@@ -1,5 +1,185 @@
 # Changelog
 
+## 0.4.0
+
+Runtime pin 0.84.1, up from 0.71.5. The public API takes the names every
+SeatLayer buyer SDK shares, and every number and word the native chrome draws
+now comes from one locked design source.
+
+- **The picker reads what a seat actually is.** A seat's accommodations, its
+  wheelchair provision, a restricted or obstructed view, a premium seat and the
+  organizer's own note arrive with the seat and are modelled as notes in one
+  fixed reading order, over the twelve accommodations the runtime reports, on
+  `SeatLayerPickerSelectedSeat.seatNotes()`. The picker also reads the
+  whole-venue and zoom-ceiling camera facts, per-section accessible counts,
+  where a seat is on screen, and the seat-view thumbnail with its distance and
+  how the view was produced. An older runtime simply sends none of it.
+- **Every ticket is its own line in the cart.** The collapsed run the ticket
+  list used to draw hid the seat a buyer was looking for behind a summary they
+  then had to open, and a row they cannot act on directly is not a shorter
+  list.
+- **No section dock bar by default on any width.** The section it named is
+  already on the map, under the buyer's thumb. `showDockBar = true` brings it
+  back for a host that wants it.
+- **The fit control became the whole-venue disc**, at the foot of the map's own
+  control column and always live whatever the camera last reported, so a pinch
+  can never strand a buyer with no way back to the venue.
+  `showZoomToFitControl` is its switch.
+- **`SeatLayerPickerStyles.scrimColor`** names the wash drawn over the map
+  while a card is up. Unset, it takes the design source's own confirm scrim
+  over the theme's background, so the wash stays in step with a rebranded
+  picker.
+- **The theme's brand mark is a composable slot**, not an image URL the SDK
+  decides the shape of: a mark is a wordmark, a painter or a whole row
+  depending on the brand.
+- **The option and callback surface is the shared one.**
+  `SeatLayerPickerOptions` gains `eventName`, `pricing` (per-category and
+  per-tier price overrides with the money formatter), `showBookedOverlay`,
+  `showDockBar`, `showExtendHoldPrompt`, `seatCardGlass`,
+  `persistColorblindPreference` and `manageSystemOverlays`;
+  `SeatLayerPickerCallbacks` gains `onBooked`, `onSeatConfidence`,
+  `onSectionFocused`, `onSeatSelected`, `onSeatRemoved`, `onSeatViewOpened`,
+  `onHoldExpired`, `onAccessExpired`, `onAccessUnavailable`,
+  `onSelectedObjectUnavailable`, `onSelectionValidityChanged`,
+  `onThemeResolved` and `onContinue`. A host can wire a moment once and not
+  again at the release that starts raising it.
+- **The controller reaches three newer runtime commands**, each gated on the
+  runtime's own command table and a no-op without it: the tapped seat can be
+  marked as the candidate (`picker.setSelectionFocus`), native chrome can tell
+  the map which rectangles it covers (`picker.setBlockedRegions`), and one seat
+  can be brought into the free part of the map (`picker.frameSeat`). It also
+  reads the `seat.retap` event, gains `releasePickerOwnedHold`, `emitHaptic`,
+  `retry`, `setCartSheetDetent`, the seat-card and seat-lift presentation
+  calls, and `supportsAccessNeeds` / `supportsAccessibilityFocus` /
+  `supportsSectionAccessCounts` / `supportsSeatViewThumbnail`.
+- **The seat card is rebuilt to the anatomy the design source describes.**
+  Section, row and seat read as one identity line; the category and price sit
+  in a full-bleed band; each accommodation, view restriction and organizer note
+  draws its own mark from one shared per-attribute icon set rather than a
+  wheelchair for everything. Ink is contrast-checked against the ground it
+  actually paints on, the card plays its own haptic cues, the view passport is
+  offered only where a host can open it, and no card is raised on a seat nobody
+  can take. The card is pinned at the foot of the map and the MAP moves to keep
+  the seat clear of it.
+- **The seat card shows the view it is selling.** Where the runtime reports
+  authored seat photographs, the card carries the picture full-bleed with the
+  ways into it on its own corners and the measured distance to the stage
+  printed on it; where it reports none, the card is a row shorter and the 3D
+  way in moves into the decision row rather than a placeholder being drawn. The
+  bytes come over a buyer-scoped transport of the SDK's own — the reference is
+  an event-scoped API path, validated against this event before any request is
+  made, cached for the session, shared between cards asking for the same
+  picture, and carried by a bearer that is re-minted before it lapses and never
+  reaches a URL. Every failure is simply "no photograph".
+- **The confirmed ticket flies to the summary that counted it.** A labelled
+  chip in the seat's own category colour leaves the card for the cart's total
+  line, and the chip itself reports its arrival: the count and total swell on
+  the landing, and only then does the map give back the lift it took to keep
+  the seat clear. Under reduced motion no chip is made and nothing waits on
+  one.
+- **The phone map has one anchored control column.** The Map/3D control, the
+  floor strip and the test badge each hold their own anchor, the discs are
+  drawn from the design tokens, and the whole column crossfades and goes inert
+  under a seat card so nothing reflows under a thumb already reaching for it.
+  The header, the price rail and the ticket panel are rows of the map's own
+  column, so the map begins and ends where they do.
+- **The ticket panel is one surface with a footer-only rest.** The checkout
+  footer is drawn in both sheet states — a buyer holding seats could not see
+  the button that takes their money — the sheet can be dragged between its
+  detents, a tap on the venue puts it away, and removing a ticket tells the
+  host which seat it was.
+- **One toast band says every transient sentence**, including the undo window
+  after a removal and the outcome of asking for more time. It sits above the
+  seat card rather than across its buttons.
+- **The buyer-facing states are designed statements**, not a map full of
+  disabled controls: sold out, a completed booking, a lapsed seat session with
+  one way back, a closed sale stated in the ticket panel as well as the wide
+  panel, and an offer of more time inside the last minute of a hold. Each
+  renders nothing at all when its own condition is false.
+- **The accessibility sheet is switch rows that apply live**, each row wearing
+  its own provision's mark with the number of seats free, a sold-out provision
+  going dark rather than disappearing, and the colour choice beside them.
+- **The hold countdown is drawn for a host-owned hold too.** The buyer's time
+  is running whoever holds the seats; only the offer of more time is withheld
+  from a hold the picker cannot mutate.
+- **The whole picker is one accessible screen, not a pile of controls.** What a
+  seat card, the ticket sheet, the accessibility sheet or a buyer state covers
+  is inert to a screen reader while it is up, so a swipe cannot wander into a
+  map the buyer cannot act on. The picker declares one reading order — header,
+  price rail, map, the map's controls, the dock, prompts, notices, the sheet —
+  rather than inheriting whatever order the layout happens to produce. The map
+  is named as one region with the actions it offers, instead of inventing a
+  control per seat on a canvas that has none. Every control carries a name, the
+  seat card is announced as a dialog its answers can be reached from, and
+  closing a sheet returns focus to the map rather than to the top of the
+  screen. There are exactly two live regions — the toast band and the hold
+  countdown — so an announcement is never said twice.
+- **Every surface grows with the platform text setting, to its own ceiling.**
+  Type scales with the buyer's setting and each surface clamps where it would
+  otherwise push its own controls off the screen. Bold text is left to the
+  platform rather than being re-implemented, and the reduced-motion setting is
+  now read in one place, so a single system switch quiets every animation the
+  picker plays.
+- **A buyer who came back to a checkout the host is holding can still act.**
+  A resumed host-owned hold no longer leaves Continue dead and the cart frozen:
+  the picker distinguishes a hold it may mutate from one it may not, and only
+  withholds what it genuinely cannot do.
+- **A cart card prints the short row word**, so a ticket reads the way the
+  venue labels it rather than in the long form.
+- **The empty ticket tray keeps its own ceiling** instead of stretching to the
+  height a full tray would take.
+- **Native chrome that sits over a lowered map still swallows its own taps.**
+  The region registry treats a lowered map cover as authoritative, so a control
+  standing over the map cannot leak a tap to the seat underneath it.
+- **A picker with no host-named locale uses the generated token table** rather
+  than falling back to English, so all 37 dictionaries are reachable without
+  the host naming one.
+- **Tokens, strings and 37 locale dictionaries are generated** from a checked-in
+  design source under `Design/`, locked by a four-key SHA-256 file and shared
+  with the other SeatLayer buyer SDKs. The generated Kotlin is checked in and
+  the release gate re-runs the generators, so a hand-edited constant cannot
+  ship.
+- **The offline JavaScript fixture is gone.** The SDK vendors no JavaScript: it
+  loads the one pinned, immutable hosted runtime page, like every other
+  SeatLayer buyer SDK.
+- The release gate is split. `checkFast` runs on every push — unit and
+  screenshot tests, the design lock, the generators, the public API and raw
+  ABI dumps, hygiene and the source-line limit — and `validateRelease` runs on
+  a tag. `./gradlew validate` is still both. JitPack is no longer configured;
+  Maven Central is the only supported channel.
+
+**Renamed.** The old names are kept as `@Deprecated` forwarders for one
+release and are removed in 0.5.0. See
+[the 0.3.x migration guide](docs/migration-0.4.md) for the full table.
+`SeatLayerPickerOptions.enableVenue3D` becomes `enable3D`; `holdTtlMillis: Int?`
+becomes `holdTtl: Duration?`; all sixteen `SeatLayerPickerChromeOptions` flags
+take their `showX` names, and a seventeenth, `showZoomToFitControl`, is new; `SeatLayerPickerTheme.onSurface`, `muted` and
+`cornerRadius` become `text`, `mutedText` and `radius`;
+`SeatLayerPickerMoneyFormatter` becomes `SeatLayerMoneyFormatter`; and eleven
+controller methods take their shared names, including `setLimitedViewFilter` →
+`setLimitedViewHidden`, `holdGeneralAdmission` → `setGeneralAdmissionQuantity`,
+`refreshAvailability` → `refreshAccess` and `rejectHandoff` →
+`rejectCheckoutHandoff`. No bridge wire name changed: only the Kotlin names
+moved.
+
+**Breaking.** `SeatLayerPickerDenseRun` and
+`SeatLayerPickerProjections.denseRuns` are removed with the dense ticket list.
+`SeatLayerPickerChromeOptions.dock` and `.fit` no longer control anything: the
+dock bar moved to `SeatLayerPickerOptions.showDockBar` and is off by default on
+every width, and the fit control's switch is now `showZoomToFitControl`
+(`SeatLayerPickerFitControl` remains public for a host-owned layout).
+`showOverviewControl`, `showZoomControls`, `showZoomToFitControl` and
+`showColorblindControl` read `Boolean?`, where null means "whatever this width
+should do". `SeatLayerPickerZoomControls` is replaced by the individual
+`SeatLayerPickerZoomInButton` and `SeatLayerPickerZoomOutButton`.
+`SeatLayerPickerUndoNotice` remains, for a host that places it itself, but it
+draws through the toast card and no longer takes a duration: the undo window is
+the design source's own. `SeatLayerPickerToastLayer` is the surface a picker
+that does not place parts by hand wants, and it says the undo sentence along
+with every other transient one.
+`SeatLayerPickerTheme` requires the new field names when constructed
+positionally.
+
 ## 0.3.5
 
 - Clarifies the Android and Jetpack Compose package names and descriptions on

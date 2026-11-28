@@ -37,7 +37,6 @@ class SeatLayerPickerNeutralFixtureTest {
             "ticketIdentity" -> verifyTicketIdentity(input, expected)
             "confirmedCart" -> verifyConfirmedCart(input, expected)
             "totals" -> verifyTotals(input, expected)
-            "denseRuns" -> verifyDenseRuns(input, expected)
             "seatRunLabel" -> verifySeatRunLabel(input, expected)
             "canUndoRemoval" -> verifyUndo(input, expected)
             "seatIdentity" -> verifySeatIdentity(input, expected)
@@ -69,25 +68,6 @@ class SeatLayerPickerNeutralFixtureTest {
             input.required("items").jsonArray.map { it.jsonObject.toCartLine() },
         )
         assertTotals(expected, actual)
-    }
-
-    private fun verifyDenseRuns(input: JsonObject, expected: JsonObject) {
-        val actual = SeatLayerPickerProjections.denseRuns(
-            input.required("items").jsonArray.map { it.jsonObject.toCartLine() },
-        )
-        val expectedRuns = expected.required("runs").jsonArray
-        assertEquals(expectedRuns.size, actual.size)
-        expectedRuns.zip(actual).forEach { (expectedValue, actualRun) ->
-            val expectedRun = expectedValue.jsonObject
-            assertEquals(expectedRun.stringList("memberLineKeys"), actualRun.memberLineKeys)
-            assertEquals(
-                expectedRun.stringList("orderedMemberLineKeys"),
-                actualRun.orderedMemberLineKeys,
-            )
-            assertEquals(expectedRun.string("seatsLabel"), actualRun.seatsLabel)
-            assertEquals(expectedRun.integer("quantity"), actualRun.quantity)
-            assertEquals(expectedRun.number("total"), actualRun.total, 0.0)
-        }
     }
 
     private fun verifySeatRunLabel(input: JsonObject, expected: JsonObject) {
@@ -202,12 +182,11 @@ class SeatLayerPickerNeutralFixtureTest {
         const val FIXTURE_RESOURCE =
             "/io/seatlayer/android/picker-pure-helpers.v1.json"
         const val FIXTURE_SHA256 =
-            "ab9fae5445a07f8d8c6053828b09dd60350ccdbc3a86bdde87e918593e383522"
+            "28bec94df370d75eefd4141d4208353f6068db6ea9860829ffc98034ccc2b088"
         val EXPECTED_CASE_IDS = listOf(
             "ticket-identity-addressed-v1",
             "confirmed-cart-per-line-addressing-v1",
             "totals-mixed-currency-v1",
-            "dense-runs-adjacent-fold-and-order-v1",
             "seat-run-label-never-invents-gaps-v1",
             "undo-requires-same-session-absence-v1",
             "structural-seat-identity-v1",
