@@ -283,7 +283,7 @@ class SeatLayerPickerSessionTest {
 
     private fun hello(holder: SeatLayerPickerStateHolder): JsonObject = JsonObject(
         mapOf(
-            "bundle" to JsonPrimitive("1.1.0"),
+            "bundle" to JsonPrimitive("1.2.0"),
             "protocol" to holder.bridgeProfile.protocolRange.toJson(),
             "capabilities" to JsonArray(
                 holder.bridgeProfile.requiredCapabilities.map(::JsonPrimitive),

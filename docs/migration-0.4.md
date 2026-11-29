@@ -180,6 +180,6 @@ never strand a buyer with no way back to the venue.
    drop the duration argument from any `SeatLayerPickerUndoNotice` call.
 7. Confirm the renderer origin `https://cdn.seatlayer.io` is still registered on
    your publishable key; the pinned page moves to
-   `seatlayer-js@1.1.0/mobile.html`.
+   `seatlayer-js@1.2.0/mobile.html`.
 8. Re-run your own checkout path end to end against real inventory. The hold,
    handoff, and rejection contracts are unchanged, but the pin is not.

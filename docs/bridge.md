@@ -9,7 +9,7 @@ SeatLayer Android exposes two intentionally separate hosted bridge profiles:
 
 Adding the native picker does not renegotiate or change an existing raw
 integration. Both profiles load the immutable
-`seatlayer-js@1.1.0/mobile.html` runtime.
+`seatlayer-js@1.2.0/mobile.html` runtime.
 
 **Wire names are unchanged in 0.4.0.** The 0.4.0 release renames a number of
 Kotlin symbols to the names every SeatLayer buyer SDK shares, but every
@@ -305,7 +305,7 @@ Replies arriving after a timeout, reload, or destroyed session are discarded.
 The exact production page is:
 
 ```text
-https://cdn.seatlayer.io/seatlayer-js@1.1.0/mobile.html
+https://cdn.seatlayer.io/seatlayer-js@1.2.0/mobile.html
 ```
 
 The AndroidX WebKit listener accepts only main-frame messages from the exact
@@ -321,7 +321,7 @@ transport failure instead of a silent blank view.
 ## Version pairing
 
 Use matching versions of the Android core and Compose artifacts. 0.4.0 moves
-the hosted renderer pin from `0.71.5` to `1.1.0`. Wire names are unchanged; a
+the hosted renderer pin from `0.71.5` to `1.2.0`. Wire names are unchanged; a
 command that can place a hold waits at least 45 seconds, and the page has 45
 seconds to report ready.
 
@@ -329,7 +329,7 @@ seconds to report ready.
 | --- | --- |
 | Android core | `0.4.0` |
 | Android Compose | `0.4.0` |
-| Hosted SeatLayer mobile runtime | `1.1.0` |
+| Hosted SeatLayer mobile runtime | `1.2.0` |
 | Raw bridge protocol | `1` |
 | Native picker bridge protocol | `2` |
 | Picker snapshot schema | `seatlayer.picker.snapshot/1` |

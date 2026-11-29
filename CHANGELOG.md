@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-Runtime pin 1.1.0, up from 0.71.5. The public API takes the names every
+Runtime pin 1.2.0, up from 0.71.5. The public API takes the names every
 SeatLayer buyer SDK shares, and every number and word the native chrome draws
 now comes from one locked design source.
 
@@ -156,9 +156,9 @@ now comes from one locked design source.
   a tag. `./gradlew validate` is still both. JitPack is no longer configured;
   Maven Central is the only supported channel.
 
-**The map: 1.1.0**
+**The map: 1.2.0**
 
-The picker loads `https://cdn.seatlayer.io/seatlayer-js@1.1.0/mobile.html`.
+The picker loads `https://cdn.seatlayer.io/seatlayer-js@1.2.0/mobile.html`.
 Wire names are unchanged.
 
 - A command that can place a hold waits at least 45 seconds: `picker.continue`,
@@ -175,6 +175,9 @@ Wire names are unchanged.
 - A second tap on a whole or party table in the cart opens the Remove card, as
   it does for a seat. Cancel keeps the table and its guest count; Remove takes
   the whole table out.
+- The map reports where the seat a card asks about is on every camera frame
+  (`seat-focus-point-v1`, `picker.focusPoint`), so the clear circle behind the
+  card stays on its seat (above).
 - What else changed on the map is in the
   [changelog](https://docs.seatlayer.io/changelog/).
 

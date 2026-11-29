@@ -10,7 +10,7 @@ import org.junit.Test
 class ModelsTest {
     @Test
     fun hostedRuntimeVersionRemainsPinned() {
-        assertEquals("1.1.0", SEATLAYER_HOSTED_WEB_VERSION)
+        assertEquals("1.2.0", SEATLAYER_HOSTED_WEB_VERSION)
         assertEquals(
             "https://cdn.seatlayer.io/seatlayer-js@$SEATLAYER_HOSTED_WEB_VERSION/mobile.html",
             SEATLAYER_MOBILE_PAGE_URL,
