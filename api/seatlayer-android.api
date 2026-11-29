@@ -2947,6 +2947,8 @@ public final class io.seatlayer.android.SeatLayerPickerFocusPoints {
     descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
   public final void focus(java.lang.String);
     descriptor: (Ljava/lang/String;)V
+  public final void present(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
   public final void hear(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void reset();

@@ -78,6 +78,19 @@ internal class SeatLayerPickerFocusPoints {
         if (seatId != null) mutablePoint.value = null
     }
 
+    /**
+     * A card has just been raised over [seatId].
+     *
+     * Whatever point is held belongs to an earlier card, even one over this
+     * same seat: a clear keeps its card's last point, and the map has moved
+     * since. It is dropped here, as the card is published, because the card's
+     * own [focus] runs after the card is first drawn.
+     */
+    fun present(seatId: String) = synchronized(lock) {
+        this.seatId = seatId
+        mutablePoint.value = null
+    }
+
     /** A `picker.focusPoint` payload; one for another seat is ignored. */
     fun hear(value: JsonElement?) {
         val heard = decodeSeatLayerPickerFocusPoint(value) ?: return

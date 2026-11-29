@@ -88,6 +88,44 @@ class PickerFocusPointTest {
     }
 
     @Test
+    fun aCardRaisedOverASeatStartsWithoutTheEarlierCardsPoint() {
+        val points = SeatLayerPickerFocusPoints()
+        points.focus("s1")
+        points.hear(point("s1", 100.0, 300.0))
+
+        // Raised before the old card's clear has run, over the same seat.
+        points.present("s1")
+        assertNull(points.point.value)
+
+        // The new card's own focus keeps what has been heard since.
+        points.hear(point("s1", 100.0, 410.0))
+        points.focus("s1")
+        assertEquals(at("s1", 100.0, 410.0), points.point.value)
+    }
+
+    @Test
+    fun aSecondTapOnTheSeatJustAskedAboutDropsThatCardsPoint() {
+        val holder = holder(
+            capabilities = setOf(SEAT_FOCUS_POINT_CAPABILITY),
+            events = setOf("seat.retap"),
+        )
+        holder.focusSeat("s1")
+        holder.acceptFocusPoint(point("s1", 100.0, 300.0))
+        // The add card was answered and has gone; its glass keeps the point.
+        holder.focusSeat(null)
+        assertEquals(at("s1", 100.0, 300.0), holder.focusPoint.value)
+
+        // The remove card is drawn before it names its seat to the runtime,
+        // and the map has moved since the add card's last point.
+        holder.acceptSeatRetap(json("""{"seat":{"id":"s1","label":"A-1"}}"""))
+
+        assertEquals("s1", holder.state.value.presentation.candidateSeat?.id)
+        assertNull(holder.focusPoint.value)
+        holder.acceptFocusPoint(point("s1", 100.0, 410.0))
+        assertEquals(at("s1", 100.0, 410.0), holder.focusPoint.value)
+    }
+
+    @Test
     fun theHolderHearsThePointOnlyWithTheCapability() {
         val without = holder(capabilities = emptySet())
         without.focusSeat("s1")
@@ -150,6 +188,7 @@ class PickerFocusPointTest {
     private fun holder(
         capabilities: Set<String>,
         commands: Set<String> = emptySet(),
+        events: Set<String> = emptySet(),
         handler: suspend (String, JsonElement?) -> JsonElement? = { _, _ -> json("{}") },
     ): SeatLayerPickerStateHolder {
         val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))
@@ -161,7 +200,7 @@ class PickerFocusPointTest {
                 bundle = "test",
                 protocolRange = profile.protocolRange,
                 capabilities = (profile.requiredCapabilities + capabilities).toList(),
-                events = (profile.requiredEvents + FOCUS_POINT_EVENT).toList(),
+                events = (profile.requiredEvents + FOCUS_POINT_EVENT + events).toList(),
                 commands = (profile.requiredCommands + commands).toList(),
             ),
         )

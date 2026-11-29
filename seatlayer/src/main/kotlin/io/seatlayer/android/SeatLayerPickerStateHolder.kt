@@ -162,12 +162,15 @@ public class SeatLayerPickerStateHolder(
                     candidate.revision <= current.revision)
             ) return@synchronized false
 
-            mutableState.value = currentState.copy(
-                snapshot = candidate,
-                holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
-                presentation = presentationForSnapshot(
-                    currentState.presentation,
-                    candidate,
+            write(
+                currentState,
+                currentState.copy(
+                    snapshot = candidate,
+                    holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
+                    presentation = presentationForSnapshot(
+                        currentState.presentation,
+                        candidate,
+                    ),
                 ),
             )
             true
@@ -331,8 +334,11 @@ public class SeatLayerPickerStateHolder(
             answeredSeatIdentities += SeatLayerPickerProjections.seatIdentity(seat)
             val current = mutableState.value
             val snapshot = current.snapshot ?: return@synchronized
-            mutableState.value = current.copy(
-                presentation = presentationForSnapshot(current.presentation, snapshot),
+            write(
+                current,
+                current.copy(
+                    presentation = presentationForSnapshot(current.presentation, snapshot),
+                ),
             )
         }
     }
@@ -494,11 +500,28 @@ public class SeatLayerPickerStateHolder(
     }
 
     private fun replace(state: SeatLayerPickerState) {
-        synchronized(lock) { mutableState.value = state }
+        synchronized(lock) { write(mutableState.value, state) }
     }
 
     private fun update(transform: (SeatLayerPickerState) -> SeatLayerPickerState) {
-        synchronized(lock) { mutableState.value = transform(mutableState.value) }
+        synchronized(lock) {
+            val before = mutableState.value
+            write(before, transform(before))
+        }
+    }
+
+    /**
+     * Publishes [after], under [lock].
+     *
+     * A card raised over a seat starts without a point; see
+     * [SeatLayerPickerFocusPoints.present].
+     */
+    private fun write(before: SeatLayerPickerState, after: SeatLayerPickerState) {
+        val seatId = after.presentation.candidateSeat?.id
+        if (seatId != null && seatId != before.presentation.candidateSeat?.id) {
+            focusPoints.present(seatId)
+        }
+        mutableState.value = after
     }
 }
 
