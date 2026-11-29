@@ -61,6 +61,14 @@ now comes from one locked design source.
   offered only where a host can open it, and no card is raised on a seat nobody
   can take. The card is pinned at the foot of the map and the MAP moves to keep
   the seat clear of it.
+- **The clear circle behind the seat card stays on its seat.** With a runtime
+  that names `seat-focus-point-v1`, the runtime reports where the card's seat
+  is on every camera frame (`picker.focusPoint`, read as
+  `SeatLayerPickerStateHolder.focusPoint`) and the circle is drawn there. It
+  was placed from the last snapshot plus the card's own pans, so a move the
+  page made by itself left the circle where the seat had been, and the card
+  asking to remove a seat, whose second tap reports no point, stood over flat
+  glass. An older runtime places it as before.
 - **The seat card shows the view it is selling.** Where the runtime reports
   authored seat photographs, the card carries the picture full-bleed with the
   ways into it on its own corners and the measured distance to the stage

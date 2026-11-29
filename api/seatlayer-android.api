@@ -898,6 +898,14 @@ public final class io.seatlayer.android.PickerControllerSelectionKt {
   public static final java.lang.Object performSetCategoryFilter(io.seatlayer.android.SeatLayerPickerController, java.util.List<java.lang.String>, boolean, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
+public final class io.seatlayer.android.PickerFocusPointKt {
+  public static final java.lang.String SEAT_FOCUS_POINT_CAPABILITY = "seat-focus-point-v1";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String FOCUS_POINT_EVENT = "picker.focusPoint";
+    descriptor: Ljava/lang/String;
+  public static final io.seatlayer.android.SeatLayerPickerFocusPoint decodeSeatLayerPickerFocusPoint(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)Lio/seatlayer/android/SeatLayerPickerFocusPoint;
+}
 public final class io.seatlayer.android.PickerSeatAnswersKt {
   public static final boolean seatLayerPickerMayAskAboutSeat(java.lang.String, boolean);
     descriptor: (Ljava/lang/String;Z)Z
@@ -2910,6 +2918,42 @@ public final class io.seatlayer.android.SeatLayerPickerFloorInfo {
   public boolean equals(java.lang.Object);
     descriptor: (Ljava/lang/Object;)Z
 }
+public final class io.seatlayer.android.SeatLayerPickerFocusPoint {
+  public io.seatlayer.android.SeatLayerPickerFocusPoint(java.lang.String, io.seatlayer.android.SeatLayerPickerScreenPoint);
+    descriptor: (Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerScreenPoint;)V
+  public final java.lang.String getSeatId();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerPickerScreenPoint getPoint();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerScreenPoint;
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerPickerScreenPoint component2();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerScreenPoint;
+  public final io.seatlayer.android.SeatLayerPickerFocusPoint copy(java.lang.String, io.seatlayer.android.SeatLayerPickerScreenPoint);
+    descriptor: (Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerScreenPoint;)Lio/seatlayer/android/SeatLayerPickerFocusPoint;
+  public static io.seatlayer.android.SeatLayerPickerFocusPoint copy$default(io.seatlayer.android.SeatLayerPickerFocusPoint, java.lang.String, io.seatlayer.android.SeatLayerPickerScreenPoint, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerFocusPoint;Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerScreenPoint;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerFocusPoint;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.SeatLayerPickerFocusPoints {
+  public io.seatlayer.android.SeatLayerPickerFocusPoints();
+    descriptor: ()V
+  public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerPickerFocusPoint> getPoint();
+    descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
+  public final void focus(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+  public final void present(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+  public final void hear(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void reset();
+    descriptor: ()V
+}
 public final class io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea {
   public io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>);
     descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;)V
@@ -4359,6 +4403,8 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final kotlinx.coroutines.flow.SharedFlow<kotlin.Unit> getReloadRequests();
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerPickerFocusPoint> getFocusPoint();
+    descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
   public final kotlinx.coroutines.flow.SharedFlow<kotlin.Unit> getHoldExpiries();
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final kotlinx.coroutines.flow.SharedFlow<java.util.List<java.lang.String>> getUnavailableSelections();
@@ -4386,6 +4432,10 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
   public final boolean acceptSnapshot$seatlayer(io.seatlayer.android.SeatLayerPickerSnapshot);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;)Z
   public final void acceptSeatRetap$seatlayer(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void focusSeat$seatlayer(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+  public final void acceptFocusPoint$seatlayer(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void acceptHoldExpired$seatlayer();
     descriptor: ()V

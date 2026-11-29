@@ -82,6 +82,9 @@ internal suspend fun SeatLayerPickerController.performFocusNextAccessibleSection
 internal suspend fun SeatLayerPickerController.performSetSelectionFocus(seatId: String?) {
     seatId?.let { requireNonEmptyValue(it, "seatId") }
     if (!supportsCommand("picker.setSelectionFocus")) return
+    // Before the command: the page reports the seat's place as soon as the
+    // focus is set, and that first point belongs to this seat.
+    stateHolder.focusSeat(seatId)
     presentation(
         "picker.setSelectionFocus",
         jsonObject("seatId" to (seatId?.let(::JsonPrimitive) ?: JsonNull)),

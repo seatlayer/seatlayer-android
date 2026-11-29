@@ -36,6 +36,7 @@ public class SeatLayerPickerStateHolder(
         extraBufferCapacity = 1,
     )
     private val answeredSeatIdentities = linkedSetOf<String>()
+    private val focusPoints = SeatLayerPickerFocusPoints()
     private var presentationSessionId: String? = null
 
     @Volatile
@@ -58,6 +59,15 @@ public class SeatLayerPickerStateHolder(
 
     /** Requests to load the map again after a failure. */
     public val reloadRequests: SharedFlow<Unit> = mutableReloadRequests.asSharedFlow()
+
+    /**
+     * Where the seat a card asks about is on screen, on every camera frame.
+     *
+     * Null until the runtime reports the seat [SeatLayerPickerController.setSelectionFocus]
+     * named, and always on a runtime without `seat-focus-point-v1`. Kept apart
+     * from [state] because it changes on every frame the map moves.
+     */
+    public val focusPoint: StateFlow<SeatLayerPickerFocusPoint?> = focusPoints.point
 
     /**
      * The runtime's own expiry signal, once per expiry.
@@ -94,6 +104,7 @@ public class SeatLayerPickerStateHolder(
             throw SeatLayerException.Destroyed()
         }
         controller.resetForLoad()
+        focusPoints.reset()
         replace(
             SeatLayerPickerState(
                 phase = SeatLayerPickerPhase.Loading,
@@ -151,12 +162,15 @@ public class SeatLayerPickerStateHolder(
                     candidate.revision <= current.revision)
             ) return@synchronized false
 
-            mutableState.value = currentState.copy(
-                snapshot = candidate,
-                holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
-                presentation = presentationForSnapshot(
-                    currentState.presentation,
-                    candidate,
+            write(
+                currentState,
+                currentState.copy(
+                    snapshot = candidate,
+                    holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
+                    presentation = presentationForSnapshot(
+                        currentState.presentation,
+                        candidate,
+                    ),
                 ),
             )
             true
@@ -183,6 +197,17 @@ public class SeatLayerPickerStateHolder(
                 ),
             )
         }
+    }
+
+    /** The seat the card now asks about, or none; see [focusPoint]. */
+    internal fun focusSeat(seatId: String?) {
+        focusPoints.focus(seatId)
+    }
+
+    /** A `picker.focusPoint` from the page, on a runtime that names the capability. */
+    internal fun acceptFocusPoint(value: JsonElement?) {
+        if (!controller.supportsCapability(SEAT_FOCUS_POINT_CAPABILITY)) return
+        focusPoints.hear(value)
     }
 
     /** An expiry the buyer was told about; a hold that just leaves is a sale. */
@@ -309,8 +334,11 @@ public class SeatLayerPickerStateHolder(
             answeredSeatIdentities += SeatLayerPickerProjections.seatIdentity(seat)
             val current = mutableState.value
             val snapshot = current.snapshot ?: return@synchronized
-            mutableState.value = current.copy(
-                presentation = presentationForSnapshot(current.presentation, snapshot),
+            write(
+                current,
+                current.copy(
+                    presentation = presentationForSnapshot(current.presentation, snapshot),
+                ),
             )
         }
     }
@@ -472,11 +500,28 @@ public class SeatLayerPickerStateHolder(
     }
 
     private fun replace(state: SeatLayerPickerState) {
-        synchronized(lock) { mutableState.value = state }
+        synchronized(lock) { write(mutableState.value, state) }
     }
 
     private fun update(transform: (SeatLayerPickerState) -> SeatLayerPickerState) {
-        synchronized(lock) { mutableState.value = transform(mutableState.value) }
+        synchronized(lock) {
+            val before = mutableState.value
+            write(before, transform(before))
+        }
+    }
+
+    /**
+     * Publishes [after], under [lock].
+     *
+     * A card raised over a seat starts without a point; see
+     * [SeatLayerPickerFocusPoints.present].
+     */
+    private fun write(before: SeatLayerPickerState, after: SeatLayerPickerState) {
+        val seatId = after.presentation.candidateSeat?.id
+        if (seatId != null && seatId != before.presentation.candidateSeat?.id) {
+            focusPoints.present(seatId)
+        }
+        mutableState.value = after
     }
 }
 
