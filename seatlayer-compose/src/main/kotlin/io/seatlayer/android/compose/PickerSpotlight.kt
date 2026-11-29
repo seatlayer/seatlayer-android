@@ -3,6 +3,7 @@ package io.seatlayer.android.compose
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import io.seatlayer.android.SeatLayerPickerFocusPoint
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 
 /*
@@ -36,6 +38,10 @@ import io.seatlayer.android.SeatLayerPickerSelectedSeat
  * so the reported point is where the seat sat BEFORE the lift. Cutting at the
  * reported point alone lands the hole one band below the seat, showing its
  * neighbours while the seat itself stays under the veil.
+ *
+ * A runtime with `seat-focus-point-v1` reports where the focused seat is on
+ * every camera frame, whoever moved the camera, and the hole is cut there; the
+ * sum above stands until its first point, and on runtimes without it.
  *
  * A runtime that reports no screen point gets the same card over flat glass,
  * which is a correct state rather than a degraded one.
@@ -59,7 +65,9 @@ internal fun SeatLayerSpotlightGlass(
             SeatLayerOpacityTokens.CONFIRM_SCRIM
         },
     )
-    val point = seat.screenPoint
+    // Read only while drawing: a point every camera frame redraws the glass
+    // and recomposes nothing.
+    val focusPoint = scope.stateHolder.focusPoint.collectAsState()
     Canvas(
         modifier
             .clearAndSetSemantics { }
@@ -68,20 +76,14 @@ internal fun SeatLayerSpotlightGlass(
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
     ) {
         drawRect(veil)
-        if (point == null) return@Canvas
+        val point = seatLayerSpotlightCentre(seat, anchorDy, focusPoint.value) ?: return@Canvas
         val clear = with(density) { SeatLayerSizeTokens.CONFIRM_SCRIM_CLEAR_RADIUS.dp.toPx() }
         val feather = with(density) {
             SeatLayerSizeTokens.CONFIRM_SCRIM_FEATHER_RADIUS.dp.toPx()
         }
         // The seat's point arrives in the map's own CSS pixels, which are this
-        // platform's density-independent pixels; the pan standing over the
-        // snapshot that reported it is added in the same units.
-        val centre = with(density) {
-            Offset(
-                point.x.toFloat().dp.toPx(),
-                (point.y.toFloat() + anchorDy).dp.toPx(),
-            )
-        }
+        // platform's density-independent pixels.
+        val centre = with(density) { Offset(point.x.dp.toPx(), point.y.dp.toPx()) }
         drawCircle(
             brush = Brush.radialGradient(
                 colorStops = arrayOf(
@@ -97,6 +99,25 @@ internal fun SeatLayerSpotlightGlass(
             blendMode = BlendMode.DstOut,
         )
     }
+}
+
+/**
+ * Where the hole goes, in the map's CSS pixels, or null for flat glass.
+ *
+ * The runtime's newest point for this seat, else the seat's snapshot point plus
+ * the pan standing over that snapshot. A point for another seat is another
+ * card's.
+ */
+internal fun seatLayerSpotlightCentre(
+    seat: SeatLayerPickerSelectedSeat,
+    anchorDy: Float,
+    focusPoint: SeatLayerPickerFocusPoint?,
+): Offset? {
+    focusPoint?.takeIf { it.seatId == seat.id }?.let {
+        return Offset(it.point.x.toFloat(), it.point.y.toFloat())
+    }
+    val point = seat.screenPoint ?: return null
+    return Offset(point.x.toFloat(), point.y.toFloat() + anchorDy)
 }
 
 /**

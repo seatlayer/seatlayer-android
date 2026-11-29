@@ -145,10 +145,18 @@ simply does not ask the map for the extra move.
 | `seatView.changed` | seat id, title, caption, badge, real/generated flag, drag hint |
 | `seat.retap` | the buyer tapped a seat already in the cart; raises that seat's removal question |
 | `telemetry.chartLoad` | a typed chart-load trace, with `chart-load-trace-v1` |
+| `picker.focusPoint` | `{ seatId, x, y }`: where the seat `picker.setSelectionFocus` names is on screen, with `seat-focus-point-v1` |
 
 `seat.retap` is read only when the runtime advertises it. Without it, a tap on
 a seat already in the cart is whatever the runtime does with it, and the SDK
 raises no removal question of its own.
+
+`picker.focusPoint` comes once when the focus is set, then on every camera
+frame while it stands, in the space of `selection[].screenPoint`. It is read
+only when the runtime names `seat-focus-point-v1`, and only for the seat the
+card asks about; `SeatLayerPickerStateHolder.focusPoint` holds the newest one.
+The glass behind the seat card cuts its hole there. Without the capability it
+uses the snapshot's point plus the card's own pans.
 
 ## Picker snapshots
 

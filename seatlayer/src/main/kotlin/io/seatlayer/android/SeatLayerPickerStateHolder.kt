@@ -36,6 +36,7 @@ public class SeatLayerPickerStateHolder(
         extraBufferCapacity = 1,
     )
     private val answeredSeatIdentities = linkedSetOf<String>()
+    private val focusPoints = SeatLayerPickerFocusPoints()
     private var presentationSessionId: String? = null
 
     @Volatile
@@ -58,6 +59,15 @@ public class SeatLayerPickerStateHolder(
 
     /** Requests to load the map again after a failure. */
     public val reloadRequests: SharedFlow<Unit> = mutableReloadRequests.asSharedFlow()
+
+    /**
+     * Where the seat a card asks about is on screen, on every camera frame.
+     *
+     * Null until the runtime reports the seat [SeatLayerPickerController.setSelectionFocus]
+     * named, and always on a runtime without `seat-focus-point-v1`. Kept apart
+     * from [state] because it changes on every frame the map moves.
+     */
+    public val focusPoint: StateFlow<SeatLayerPickerFocusPoint?> = focusPoints.point
 
     /**
      * The runtime's own expiry signal, once per expiry.
@@ -94,6 +104,7 @@ public class SeatLayerPickerStateHolder(
             throw SeatLayerException.Destroyed()
         }
         controller.resetForLoad()
+        focusPoints.reset()
         replace(
             SeatLayerPickerState(
                 phase = SeatLayerPickerPhase.Loading,
@@ -183,6 +194,17 @@ public class SeatLayerPickerStateHolder(
                 ),
             )
         }
+    }
+
+    /** The seat the card now asks about, or none; see [focusPoint]. */
+    internal fun focusSeat(seatId: String?) {
+        focusPoints.focus(seatId)
+    }
+
+    /** A `picker.focusPoint` from the page, on a runtime that names the capability. */
+    internal fun acceptFocusPoint(value: JsonElement?) {
+        if (!controller.supportsCapability(SEAT_FOCUS_POINT_CAPABILITY)) return
+        focusPoints.hear(value)
     }
 
     /** An expiry the buyer was told about; a hold that just leaves is a sale. */

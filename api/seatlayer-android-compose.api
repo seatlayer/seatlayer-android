@@ -1111,6 +1111,8 @@ public final class io.seatlayer.android.compose.PickerSheetRest extends java.lan
 public final class io.seatlayer.android.compose.PickerSpotlightKt {
   public static final void SeatLayerSpotlightGlass(io.seatlayer.android.SeatLayerPickerSelectedSeat, float, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;FLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final androidx.compose.ui.geometry.Offset seatLayerSpotlightCentre(io.seatlayer.android.SeatLayerPickerSelectedSeat, float, io.seatlayer.android.SeatLayerPickerFocusPoint);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;FLio/seatlayer/android/SeatLayerPickerFocusPoint;)Landroidx/compose/ui/geometry/Offset;
   public static final boolean seatLayerReducedTransparency(androidx.compose.runtime.Composer, int);
     descriptor: (Landroidx/compose/runtime/Composer;I)Z
 }

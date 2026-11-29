@@ -126,6 +126,7 @@ internal class SeatLayerPickerSession(
                 (payload as? JsonObject)?.get("snapshot") ?: payload,
             )
             "seat.retap" -> stateHolder.acceptSeatRetap(payload)
+            FOCUS_POINT_EVENT -> stateHolder.acceptFocusPoint(payload)
             "selection.unavailable" ->
                 stateHolder.acceptSelectedObjectsUnavailable(payload)
             "hold.expired" -> stateHolder.acceptHoldExpired()
