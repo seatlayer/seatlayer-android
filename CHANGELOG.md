@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+- **A table booked as one, on the seat card,** says how many guests it takes
+  and its name: "Gallery | Guests 4 | Table T2", or "Guests 2–6" where the
+  buyer chooses how many. It read "Row T2 | Seat T2". The table's name shows
+  with or without a section, and the card's spoken name says the same cells.
+  The Remove card over a party table names the party it carries. The words
+  are new strings, `SeatLayerPickerStrings.guestsWord` and `tableWord`.
+
 ## 0.4.0
 
 Runtime pin 1.2.0, up from 0.71.5. The public API takes the names every

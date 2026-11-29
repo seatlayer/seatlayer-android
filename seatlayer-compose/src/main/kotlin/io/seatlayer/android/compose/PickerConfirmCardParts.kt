@@ -53,11 +53,15 @@ private const val EMPTY_CELL = "—"
  * present-but-empty value printed as an em dash. Choosing the set from the
  * values instead is how a seat with a blank row label lost its row column and
  * shifted the other two under the buyer's eye.
+ *
+ * A table booked as one takes [seatLayerTableIdentityCells] after the section
+ * in place of the row and the place; [inCart] is passed on to it.
  */
 internal fun seatLayerIdentityCells(
     seat: SeatLayerPickerSelectedSeat,
     strings: SeatLayerPickerStrings,
     sectionCode: String? = null,
+    inCart: Boolean = false,
 ): List<SeatLayerIdentityCell> {
     val section = seat.sectionLabel?.trim()
     val row = seat.rowLabel?.let {
@@ -73,6 +77,8 @@ internal fun seatLayerIdentityCells(
             longSection = section.length > SeatLayerSizeTokens.CONFIRM_SECTION_SHORT_MAX,
         )
     }
+    val table = seatLayerTableIdentityCells(seat, strings, inCart)
+    if (table != null) return cells + table
     if (row != null) {
         cells += SeatLayerIdentityCell(
             eyebrow = seatLayerRowWord(seat, strings),
@@ -84,6 +90,49 @@ internal fun seatLayerIdentityCells(
         value = number.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
     )
     return cells
+}
+
+/**
+ * The cells a table booked as one (`objectType` table with a `bookingMode`)
+ * names itself with after the section: its party size and its name, "Guests 4"
+ * and "Table T2", or null for anything else. A party table gives its range
+ * ("Guests 2–6"); with [inCart], the party it carries ("Guests 3"). Before the
+ * buyer chooses, the runtime sends the least as the count, so only a table
+ * already in the cart names one.
+ *
+ * The runtime sends such a table with its name as the row and no seat number,
+ * so the row and place cells would print the name twice. The name is a cell
+ * with or without a section.
+ */
+internal fun seatLayerTableIdentityCells(
+    seat: SeatLayerPickerSelectedSeat,
+    strings: SeatLayerPickerStrings,
+    inCart: Boolean = false,
+): List<SeatLayerIdentityCell>? {
+    val mode = seat.bookingMode?.trim().orEmpty()
+    if (seat.objectType != "table" || mode.isEmpty()) return null
+    val min = seat.minOccupancy
+    val max = seat.maxOccupancy
+    val party = seat.quantity
+    val chosen = inCart && party != null && party > 0 &&
+        (min == null || party >= min) && (max == null || party <= max)
+    val guests = when {
+        mode == "variable" && chosen -> party.toString()
+        mode == "variable" && min != null && max != null ->
+            if (min == max) "$min" else "$min\u2013$max"
+        else -> seat.capacity?.toString()
+    }
+    val name = listOf(seat.rowLabel, seat.displayLabel)
+        .map { it?.trim().orEmpty() }
+        .firstOrNull(String::isNotEmpty)
+        ?: seat.buyerFacingLabel.trim()
+    return listOfNotNull(
+        guests?.let { SeatLayerIdentityCell(eyebrow = strings.guestsWord, value = it) },
+        SeatLayerIdentityCell(
+            eyebrow = strings.tableWord,
+            value = name.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
+        ),
+    )
 }
 
 /**
@@ -183,12 +232,14 @@ internal fun SeatLayerConfirmIdentityGrid(
     seat: SeatLayerPickerSelectedSeat,
     immersive: Boolean = false,
     modifier: Modifier = Modifier,
+    inCart: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val cells = seatLayerIdentityCells(
         seat,
         scope.strings,
         pickerSectionCode(scope.state.snapshot, seat.sectionLabel),
+        inCart,
     )
     Column(modifier.fillMaxWidth()) {
         Row(

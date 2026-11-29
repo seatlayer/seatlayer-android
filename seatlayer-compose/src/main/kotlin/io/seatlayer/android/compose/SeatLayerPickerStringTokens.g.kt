@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: defb411c1dc94b1071a70bc92dfa7eff0c7ab443fc110dd86c1cfbd8f54182f4
+// tokens.json         SHA-256: c6fe268b57766faff997aec1db52ec6428d05098078954bbc098cc8aaa013f7e
 // locale_strings.json SHA-256: 340645082f4280ce445375fc1675601b78665cb8b0fadb3622bdc8d69561215f
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
-// picker-spec.md      SHA-256: e54c71d029739b05f4d5cd6a34cc83c0fdcc21e926ae8552b14f129dd72cd984
+// picker-spec.md      SHA-256: 14973d09b01073d8e7700c46c809f8ae5efeac03f0619fdd118d9a0030e18d2b
 
 package io.seatlayer.android.compose
 
@@ -99,6 +99,7 @@ internal object SeatLayerStringTokens {
     internal const val FLAT2D_MAP: String = "Flat 2D map"
     internal const val FROM_PRICE: String = "From {price}"
     internal const val GENERAL_ADMISSION: String = "General admission"
+    internal const val GUESTS_WORD: String = "Guests"
     internal const val HELD_FOR: String = "{clock}"
     internal const val HIDE_LIMITED_VIEW: String = "Hide limited-view seats"
     internal const val HOLD_ALREADY_HELD_BODY: String = "Continue to checkout to keep them."
@@ -202,6 +203,7 @@ internal object SeatLayerStringTokens {
     internal const val SOLD_OUT_COPY: String = "No reserved seats are currently available for this event."
     internal const val SOLD_OUT_EYEBROW: String = "This event"
     internal const val SOLD_OUT_TITLE: String = "Sold out"
+    internal const val TABLE_WORD: String = "Table"
     internal const val TEST_MODE: String = "Test mode"
     internal const val TEST_MODE_EXPLAINED: String = "Bookings here are not real and no card is charged"
     internal const val TEST_MODE_LONG: String = "Test mode · books nothing"
