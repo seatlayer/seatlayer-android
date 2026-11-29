@@ -288,8 +288,9 @@ Unknown raw protocol-1 events remain `SeatLayerEvent.Unknown`; open value
 classes preserve unknown strings. Picker snapshot optionals are additive and
 tolerantly decoded while structural identity stays fail-closed.
 
-Every command carries a correlation id and timeout. Replies arriving after a
-timeout, reload, or destroyed session are discarded.
+Every command carries a correlation id and timeout. A command that can place a
+hold waits at least 45 seconds, longer than the page waits for the server.
+Replies arriving after a timeout, reload, or destroyed session are discarded.
 
 ## Bridge security
 
@@ -312,8 +313,9 @@ transport failure instead of a silent blank view.
 ## Version pairing
 
 Use matching versions of the Android core and Compose artifacts. 0.4.0 moves
-the hosted renderer pin from `0.71.5` to `0.84.1` and keeps every bridge
-contract on this page exactly as it was.
+the hosted renderer pin from `0.71.5` to `1.1.0`. Wire names are unchanged; a
+command that can place a hold waits at least 45 seconds, and the page has 45
+seconds to report ready.
 
 | Component | Version |
 | --- | --- |

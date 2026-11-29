@@ -8,11 +8,59 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeatLayerPickerSessionTest {
+    @Test
+    fun aReadyAfterTheHandshakeTimedOutIsIgnored() = runTest {
+        val holder = SeatLayerPickerStateHolder(
+            SeatLayerConfiguration(event = "ev", handshakeTimeoutMillis = 10),
+        )
+        val session = SeatLayerPickerSession(holder)
+        session.beginHandshake(BridgeChannel { })
+        session.ingest(
+            Envelope(kind = "hello", type = "hello", payload = hello(holder)).encode(),
+        )
+        val failure = runCatching { session.awaitReady() }.exceptionOrNull()
+        assertTrue(failure is SeatLayerException.Transport)
+
+        session.ingest(
+            Envelope(
+                kind = "evt",
+                type = "sys.ready",
+                payload = bridgeJson.parseToJsonElement(
+                    """
+                    {
+                      "protocol":2,
+                      "mode":"test",
+                      "transport":"android",
+                      "chart":{"event":"ev"},
+                      "snapshot":${minimalSnapshot(1)}
+                    }
+                    """.trimIndent(),
+                ),
+            ).encode(),
+        )
+
+        assertFalse(holder.state.value.isReady)
+    }
+
+    @Test
+    fun pickerInitAsksForTheClassic3DGestures() = runTest {
+        val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))
+        val outbound = mutableListOf<Envelope>()
+        val session = SeatLayerPickerSession(holder)
+        session.beginHandshake(BridgeChannel(outbound::add))
+        session.ingest(
+            Envelope(kind = "hello", type = "hello", payload = hello(holder)).encode(),
+        )
+        val config = (outbound.single().payload as JsonObject).objectValue("config")
+        assertEquals("classic", config?.string("touchNavigation3D"))
+    }
+
     @Test
     fun handshakeSendsPickerInitAndPublishesReadySnapshot() = runTest {
         val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))

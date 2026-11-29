@@ -3,10 +3,13 @@ package io.seatlayer.android
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -89,6 +92,37 @@ class BridgeClientTest {
             val failure = runCatching { result.await() }.exceptionOrNull()
             assertTrue(failure is SeatLayerException.Timeout)
             client.ingest(Envelope("res", "hold", id = id))
+        }
+    }
+
+    @Test
+    fun aCommandThatCanPlaceAHoldWaitsFortyFiveSeconds() = runTest {
+        val channel = RecordingChannel()
+        val client = BridgeClient(channel, timeoutMillis = 15_000)
+        val result = async(start = CoroutineStart.UNDISPATCHED) {
+            client.command("picker.continue")
+        }
+        advanceTimeBy(44_000)
+        runCurrent()
+        assertFalse(result.isCompleted)
+        val command = channel.sent.single()
+        client.ingest(Envelope("res", command.type, id = command.id))
+        result.await()
+    }
+
+    @Test
+    fun otherCommandsKeepTheirOwnLimit() = runTest {
+        supervisorScope {
+            val channel = RecordingChannel()
+            val client = BridgeClient(channel, timeoutMillis = 15_000)
+            val result = async(start = CoroutineStart.UNDISPATCHED) {
+                client.command("getSelection")
+            }
+            val failure = runCatching { result.await() }.exceptionOrNull()
+            assertTrue(failure is SeatLayerException.Timeout)
+            assertEquals(15_000L, BridgeClient.timeoutFor("getSelection", 15_000))
+            assertEquals(45_000L, BridgeClient.timeoutFor("picker.holdSelection", 15_000))
+            assertEquals(60_000L, BridgeClient.timeoutFor("picker.holdSelection", 60_000))
         }
     }
 }

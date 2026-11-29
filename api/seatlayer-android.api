@@ -39,12 +39,18 @@ public interface io.seatlayer.android.BridgeChannel {
 public final class io.seatlayer.android.BridgeClient$Companion {
   public final java.util.Set<java.lang.String> getDEFAULT_FAILABLE_COMMANDS();
     descriptor: ()Ljava/util/Set;
+  public final java.util.Set<java.lang.String> getHOLD_COMMANDS();
+    descriptor: ()Ljava/util/Set;
+  public final long timeoutFor(java.lang.String, long);
+    descriptor: (Ljava/lang/String;J)J
   public io.seatlayer.android.BridgeClient$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
     descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 public final class io.seatlayer.android.BridgeClient {
   public static final io.seatlayer.android.BridgeClient$Companion Companion;
     descriptor: Lio/seatlayer/android/BridgeClient$Companion;
+  public static final long HOLD_COMMAND_TIMEOUT_MILLIS = 45000l;
+    descriptor: J
   public io.seatlayer.android.BridgeClient(io.seatlayer.android.BridgeChannel, long, java.util.Set<java.lang.String>);
     descriptor: (Lio/seatlayer/android/BridgeChannel;JLjava/util/Set;)V
   public io.seatlayer.android.BridgeClient(io.seatlayer.android.BridgeChannel, long, java.util.Set, int, kotlin.jvm.internal.DefaultConstructorMarker);

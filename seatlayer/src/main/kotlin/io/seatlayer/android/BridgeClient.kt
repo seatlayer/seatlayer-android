@@ -53,11 +53,12 @@ internal class BridgeClient(
             throw SeatLayerException.Transport("Could not send SeatLayer command.", it)
         }
 
+        val limit = timeoutFor(name, timeoutMillis)
         return try {
-            withTimeout(timeoutMillis) { deferred.await() }
+            withTimeout(limit) { deferred.await() }
         } catch (error: kotlinx.coroutines.TimeoutCancellationException) {
             synchronized(lock) { pending.remove(id) }
-            throw SeatLayerException.Timeout(name, timeoutMillis)
+            throw SeatLayerException.Timeout(name, limit)
         }
     }
 
@@ -148,5 +149,32 @@ internal class BridgeClient(
             "release",
             "releaseLabels",
         )
+
+        /**
+         * Commands that can place a hold. The page waits up to 40 seconds for
+         * the server's answer, so a shorter native limit would report a hold
+         * that worked as failed, and the page would keep that hold.
+         */
+        val HOLD_COMMANDS: Set<String> = setOf(
+            "hold",
+            "holdGA",
+            "bestAvailable",
+            "resumeHold",
+            "extendHold",
+            "picker.continue",
+            "picker.holdSelection",
+            "picker.holdGA",
+            "picker.bestAvailable",
+            "picker.setTableQuantity",
+            "picker.resumeHold",
+            "picker.extendHold",
+        )
+
+        /** Shortest limit for a command in [HOLD_COMMANDS]. */
+        const val HOLD_COMMAND_TIMEOUT_MILLIS: Long = 45_000
+
+        /** The limit one command gets: [base], raised for a command that can place a hold. */
+        fun timeoutFor(command: String, base: Long): Long =
+            if (command in HOLD_COMMANDS) maxOf(base, HOLD_COMMAND_TIMEOUT_MILLIS) else base
     }
 }

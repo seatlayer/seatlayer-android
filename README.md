@@ -423,8 +423,8 @@ the exact contract.
 | `colorblindSafe` | Accessible palette preference. |
 | `initialView` | Flat, isometric, or perspective view. |
 | `showsWebSeatTooltip` | Shows the map's own seat tooltip; off by default. |
-| `commandTimeoutMillis` | Per-command timeout; defaults to 15 seconds. |
-| `handshakeTimeoutMillis` | Initial ready timeout; defaults to 30 seconds. |
+| `commandTimeoutMillis` | Per-command timeout; defaults to 15 seconds. A command that can place a hold waits at least 45 seconds. |
+| `handshakeTimeoutMillis` | Initial ready timeout; defaults to 45 seconds. |
 | `hostInfo` | Extra host identification sent with the handshake. |
 
 Private bearer values remain memory-only and are never placed in the page URL

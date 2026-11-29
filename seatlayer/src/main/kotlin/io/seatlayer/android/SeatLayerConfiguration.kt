@@ -43,8 +43,16 @@ public data class SeatLayerConfiguration(
     val selectableObjects: List<String>? = null,
     val numberOfPlacesToSelect: Int? = null,
     val selectionValidators: List<SelectionValidator>? = null,
+    /**
+     * How long one command waits for the page. A command that can place a hold
+     * waits at least 45 seconds, longer than the page waits for the server.
+     */
     val commandTimeoutMillis: Long = 15_000,
-    val handshakeTimeoutMillis: Long = 30_000,
+    /**
+     * How long the page has to report ready. It keeps retrying a slow server
+     * for up to about 40 seconds before it is ready.
+     */
+    val handshakeTimeoutMillis: Long = 45_000,
     val hostInfo: Map<String, String> = emptyMap(),
 ) {
     init {

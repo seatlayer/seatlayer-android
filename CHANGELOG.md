@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-Runtime pin 0.84.1, up from 0.71.5. The public API takes the names every
+Runtime pin 1.1.0, up from 0.71.5. The public API takes the names every
 SeatLayer buyer SDK shares, and every number and word the native chrome draws
 now comes from one locked design source.
 
@@ -147,6 +147,28 @@ now comes from one locked design source.
   ABI dumps, hygiene and the source-line limit — and `validateRelease` runs on
   a tag. `./gradlew validate` is still both. JitPack is no longer configured;
   Maven Central is the only supported channel.
+
+**The map: 1.1.0**
+
+The picker loads `https://cdn.seatlayer.io/seatlayer-js@1.1.0/mobile.html`.
+Wire names are unchanged.
+
+- A command that can place a hold waits at least 45 seconds: `picker.continue`,
+  `picker.holdSelection`, `picker.holdGA`, `picker.bestAvailable`,
+  `picker.setTableQuantity`, `picker.resumeHold`, `picker.extendHold`, and the
+  raw view's `hold`, `holdGA`, `bestAvailable`, `resumeHold` and `extendHold`.
+  The map waits up to 40 seconds for the server, so a shorter limit reported a
+  hold that worked as failed, and the map kept that hold. Other commands keep
+  `commandTimeoutMillis`, 15 seconds by default.
+- The map has 45 seconds to report ready (`handshakeTimeoutMillis`, was 30). A
+  ready that arrives after the picker gave up is ignored; Try again opens a new
+  page.
+- In 3D the picker keeps the gestures its Orbit / Move control drives.
+- A second tap on a whole or party table in the cart opens the Remove card, as
+  it does for a seat. Cancel keeps the table and its guest count; Remove takes
+  the whole table out.
+- What else changed on the map is in the
+  [changelog](https://docs.seatlayer.io/changelog/).
 
 **Renamed.** The old names are kept as `@Deprecated` forwarders for one
 release and are removed in 0.5.0. See
