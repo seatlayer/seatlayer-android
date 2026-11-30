@@ -34,6 +34,8 @@ import java.util.Properties
  * | Key | What it supplies |
  * | --- | --- |
  * | `event` | the event to open, when it is not passed as the intent extra |
+ * | `season` | the Season the `season-compose` integration opens |
+ * | `run` | the run the `run-compose` integration opens |
  * | `apiBase` | the API base URL the picker talks to |
  * | `publicKey` | a key-scoped event's publishable key |
  * | `buyerToken` | a private event's buyer access token |
@@ -45,6 +47,8 @@ import java.util.Properties
 internal class SampleDebugInputs private constructor(private val values: Map<String, String>) {
 
     val event: String? get() = value("event")
+    val season: String? get() = value("season")
+    val run: String? get() = value("run")
     val apiBase: String? get() = value("apiBase")
     val publicKey: String? get() = value("publicKey")
     val buyerToken: String? get() = value("buyerToken")

@@ -53,18 +53,45 @@ public fun SeatLayerPickerHeader(
     @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.Header]
-    val theme = scope.theme
-    val ground = resolvedStyle.containerColor ?: theme.surface
-    val ink = resolvedStyle.contentColor ?: theme.text
     val event = scope.state.snapshot?.event
-    val branding = scope.state.snapshot?.branding
-    val brandLabel = branding?.brandName?.trim()?.takeIf(String::isNotEmpty)
+    val brandLabel = scope.state.snapshot?.branding?.brandName?.trim()?.takeIf(String::isNotEmpty)
     val title = if (scope.options.hideEventDetails) {
         brandLabel ?: scope.strings.chooseSeats
     } else {
         scope.options.eventName ?: event?.name ?: brandLabel ?: scope.strings.chooseSeats
     }
+    PickerHeaderBar(
+        title = title,
+        brandLabel = brandLabel,
+        closeLabel = scope.strings.close,
+        onClose = onClose,
+        modifier = modifier,
+        salesClosedLabel = if (event?.salesClosed == true) scope.strings.salesClosedPill else null,
+        style = style ?: scope.styles[SeatLayerPickerPart.Header],
+        holdContent = holdContent,
+    )
+}
+
+/**
+ * The header's drawing, shared by the event picker and the Season and run
+ * pickers. Colours come from the picker theme in scope.
+ */
+@Composable
+@Suppress("LongMethod", "LongParameterList")
+internal fun PickerHeaderBar(
+    title: String,
+    brandLabel: String?,
+    closeLabel: String,
+    onClose: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    salesClosedLabel: String? = null,
+    style: SeatLayerPickerPartStyle = SeatLayerPickerPartStyle(),
+    holdContent: @Composable () -> Unit = {},
+) {
+    val resolvedStyle = style
+    val theme = LocalSeatLayerPickerTheme.current
+    val ground = resolvedStyle.containerColor ?: theme.surface
+    val ink = resolvedStyle.contentColor ?: theme.text
     val hairline = theme.divider
 
     Surface(
@@ -99,12 +126,14 @@ public fun SeatLayerPickerHeader(
                 overflow = TextOverflow.Ellipsis,
             )
             holdContent()
-            if (event?.salesClosed == true) {
+            if (salesClosedLabel != null) {
                 Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
-                PickerSalesClosedPill()
+                PickerSalesClosedPill(salesClosedLabel)
             }
-            Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
-            PickerCloseRing(onClose = onClose)
+            if (onClose != null) {
+                Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
+                PickerCloseRing(onClose = onClose, label = closeLabel)
+            }
         }
     }
 }
@@ -144,9 +173,8 @@ private fun PickerBrandMark(label: String) {
 
 /** Same pill geometry as the clock, deliberately neutral: never the accent. */
 @Composable
-private fun PickerSalesClosedPill() {
-    val scope = LocalSeatLayerPickerScope.current
-    val theme = scope.theme
+private fun PickerSalesClosedPill(label: String) {
+    val theme = LocalSeatLayerPickerTheme.current
     Surface(
         shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = theme.text.copy(alpha = HeaderLiterals.CLOSED_PILL_WASH),
@@ -160,7 +188,7 @@ private fun PickerSalesClosedPill() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = scope.strings.salesClosedPill,
+                text = label,
                 fontSize = SeatLayerTypeTokens.PILL_SIZE.sp,
                 fontWeight = FontWeight(SeatLayerTypeTokens.PILL_WEIGHT),
                 maxLines = 1,
@@ -178,9 +206,8 @@ private fun PickerSalesClosedPill() {
  * two and a control the buyer misses is not a control.
  */
 @Composable
-private fun PickerCloseRing(onClose: () -> Unit) {
-    val scope = LocalSeatLayerPickerScope.current
-    val theme = scope.theme
+private fun PickerCloseRing(onClose: () -> Unit, label: String) {
+    val theme = LocalSeatLayerPickerTheme.current
     Box(
         modifier = Modifier
             // The design's own target, raised to the platform's floor where
@@ -195,7 +222,7 @@ private fun PickerCloseRing(onClose: () -> Unit) {
             .clickable(onClick = onClose)
             .semantics {
                 role = Role.Button
-                contentDescription = scope.strings.close
+                contentDescription = label
             },
         contentAlignment = Alignment.Center,
     ) {

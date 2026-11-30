@@ -397,6 +397,26 @@ public fun SeatLayerPickerErrorView(
     modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    PickerMapErrorView(
+        onRetry = onRetry,
+        strings = scope.strings,
+        buttonRadius = scope.styles.buttonRadius,
+        modifier = modifier,
+    )
+}
+
+/**
+ * The failure view's drawing, shared by the event picker and the Season and
+ * run pickers. Colours come from the picker theme in scope.
+ */
+@Composable
+internal fun PickerMapErrorView(
+    onRetry: () -> Unit,
+    strings: SeatLayerPickerStrings,
+    buttonRadius: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    val theme = LocalSeatLayerPickerTheme.current
     // A buyer-facing state owns the screen and grows with the platform text
     // setting to the state ceiling: past it the layout breaks, and a clipped
     // sentence is worse than a slightly smaller one.
@@ -404,7 +424,7 @@ public fun SeatLayerPickerErrorView(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(scope.theme.background)
+                .background(theme.background)
                 .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite },
             contentAlignment = Alignment.Center,
         ) {
@@ -413,18 +433,18 @@ public fun SeatLayerPickerErrorView(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = scope.strings.mapDidNotLoad,
+                    text = strings.mapDidNotLoad,
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
-                    color = scope.theme.text,
-                    fontFamily = scope.theme.fontFamily,
+                    color = theme.text,
+                    fontFamily = theme.fontFamily,
                 )
                 Spacer(Modifier.height(ERROR_VIEW_GAP.dp))
                 Text(
-                    text = scope.strings.checkConnection,
+                    text = strings.checkConnection,
                     style = MaterialTheme.typography.bodySmall,
-                    color = scope.theme.mutedText,
-                    fontFamily = scope.theme.fontFamily,
+                    color = theme.mutedText,
+                    fontFamily = theme.fontFamily,
                 )
                 Spacer(Modifier.height(ERROR_VIEW_ACTION_GAP.dp))
                 Button(
@@ -432,13 +452,13 @@ public fun SeatLayerPickerErrorView(
                     modifier = Modifier.sizeIn(
                         minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp,
                     ),
-                    shape = RoundedCornerShape(scope.styles.buttonRadius),
+                    shape = RoundedCornerShape(buttonRadius),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = scope.theme.accent,
-                        contentColor = scope.theme.onAccent,
+                        containerColor = theme.accent,
+                        contentColor = theme.onAccent,
                     ),
                 ) {
-                    Text(scope.strings.retry, fontFamily = scope.theme.fontFamily)
+                    Text(strings.retry, fontFamily = theme.fontFamily)
                 }
             }
         }

@@ -53,6 +53,7 @@ internal class BridgeClient(
             throw SeatLayerException.Transport("Could not send SeatLayer command.", it)
         }
 
+        if (name in AWAITING_BUYER_COMMANDS) return deferred.await()
         val limit = timeoutFor(name, timeoutMillis)
         return try {
             withTimeout(limit) { deferred.await() }
@@ -168,7 +169,18 @@ internal class BridgeClient(
             "picker.setTableQuantity",
             "picker.resumeHold",
             "picker.extendHold",
+            "group.continue",
+            "season.holdSameSeat",
+            "season.holdBestAvailable",
+            "season.restoreOperation",
         )
+
+        /**
+         * Commands that wait for the buyer, such as a question the page puts
+         * to them: no deadline. The page answers each once, and a page that
+         * goes away fails it.
+         */
+        val AWAITING_BUYER_COMMANDS: Set<String> = setOf("season.requestClose")
 
         /** Shortest limit for a command in [HOLD_COMMANDS]. */
         const val HOLD_COMMAND_TIMEOUT_MILLIS: Long = 45_000
