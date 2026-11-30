@@ -2,6 +2,13 @@
 
 ## 0.4.1
 
+**The map: 1.2.0 to 1.2.1**
+
+The picker loads `https://cdn.seatlayer.io/seatlayer-js@1.2.1/mobile.html`.
+1.2.1 changes Season and run pages only.
+
+**A table booked as one**
+
 - **A table booked as one, on the seat card,** says how many guests it takes
   and its name: "Gallery | Guests 4 | Table T2", or "Guests 2–6" where the
   buyer chooses how many. It read "Row T2 | Seat T2". The table's name shows
