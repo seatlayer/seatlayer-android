@@ -25,7 +25,8 @@ view from each seat (3D for venues up to 60,000 seats; the 2D map benchmarked at
 [Season tickets](https://seatlayer.io/season-tickets/) · [Pricing](https://seatlayer.io/pricing/) ·
 [Live demo](https://seatlayer.io/demo/)
 
-Season tickets are in the web and server SDKs today, not in this SDK.
+Season tickets and runs open with `SeatLayerSeasonPicker` and `SeatLayerRunPicker`
+([Sell a Season or a run](#sell-a-season-or-a-run)).
 
 ## Try it
 
@@ -66,20 +67,20 @@ Both artifacts ship on the same release train.
 
 ## Install
 
-Version 0.4.0 gives the public API the names every SeatLayer buyer SDK shares
-and moves to a newer SeatLayer map. The `0.2.x` `SeatLayerView` API is
-unchanged. Apps on `0.3.x` follow the [0.3.x migration guide](docs/migration-0.4.md).
+Version 0.5.0 adds the Season and run pickers. Version 0.4.0 gave the public
+API the names every SeatLayer buyer SDK shares. The `0.2.x` `SeatLayerView` API
+is unchanged. Apps on `0.3.x` follow the [0.3.x migration guide](docs/migration-0.4.md).
 
-> **Aligned release:** Use `0.4.0` for both Android artifacts. Pin the exact
+> **Aligned release:** Use `0.5.0` for both Android artifacts. Pin the exact
 > version in production so core and Compose cannot drift.
 
-Add both aligned `0.4.0` artifacts for the native picker:
+Add both aligned `0.5.0` artifacts for the native picker:
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.seatlayer:seatlayer-android:0.4.0")
-    implementation("io.seatlayer:seatlayer-android-compose:0.4.0")
+    implementation("io.seatlayer:seatlayer-android:0.5.0")
+    implementation("io.seatlayer:seatlayer-android-compose:0.5.0")
 }
 ```
 
@@ -156,6 +157,52 @@ a new session; recover an existing hold by restoring its opaque id through
 `SeatLayerPickerOptions(initialHoldId = ...)` and the same renewable
 buyer-access provider. Verify that runtime-owned resume path with real
 inventory, and never log the hold id.
+
+## Sell a Season or a run
+
+A **Season** is a package of dates sold as the same seat for every date. A
+**run** is a few performances sold to one buyer as one hold.
+
+```kotlin
+SeatLayerSeasonPicker(
+    configuration = SeatLayerSeasonConfiguration(
+        season = "sea_your_season",
+        publicKey = "pk_test_your_key",
+    ),
+    onContinue = { handoff -> bookOnYourBackend(handoff.operationId) },
+    onClose = { close -> finish() },
+)
+```
+
+```kotlin
+SeatLayerRunPicker(
+    configuration = SeatLayerRunConfiguration(run = "pg_your_run"),
+    onContinue = { handoff -> bookOnYourBackend(handoff.operationId) },
+    onClose = { finish() },
+)
+```
+
+- `onContinue` hands over the hold. Your server books it by `operationId`, at
+  your prices, then the app calls `controller.markBooked`. A run's handoff
+  carries no prices.
+- With seats held, closing a Season asks the buyer whether to release or keep
+  them. `onClose` says how it ended: `Kept` comes with the hold's
+  `operationId`, to open it again with `initialOperationId`. Closing a run
+  releases the seats that were not handed off.
+- `initialOperationId` (and a run's `initialHoldId`) opens a hold again only
+  for the buyer who placed it, so pass that buyer's `buyerAccessToken` or
+  `buyerAccessTokenProvider` with it.
+- For a Season, the hold belongs to the buyer access session that placed it.
+  To open it again, give the page that same session's token while it is
+  still valid: a new session made for the same buyer does not see the hold.
+  The Season then opens with nothing held, and the controller's `errors` gets
+  a `SeatLayerException` with code `season_operation_not_found`.
+- With `themeMode = Auto` the Season page follows the system between light
+  and dark without a reload.
+- The bar (brand mark, name, hold clock, close) is Compose; the packages,
+  dates, map and cart are SeatLayer's page, shown inside your app. Without
+  Compose, `SeatLayerSeasonMapView` and `SeatLayerRunMapView` host the page
+  in a View layout with your own bar.
 
 ## Works as a native Android picker
 
@@ -621,7 +668,7 @@ place `SeatLayerPicker` in a bounded screen with your event configuration. It
 already includes the interactive seating chart, filters, seat confirmation,
 cart, holds, 3D/panorama controls for venues up to 60,000 seats, and checkout
 handoff. Existing production apps on `0.2.x` can continue to use
-`SeatLayerView` and migrate to `0.4.0` when ready.
+`SeatLayerView` and migrate to `0.5.0` when ready.
 
 ### What is native in the SeatLayer Android SDK?
 

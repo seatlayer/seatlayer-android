@@ -321,14 +321,14 @@ transport failure instead of a silent blank view.
 ## Version pairing
 
 Use matching versions of the Android core and Compose artifacts. 0.4.0 moves
-the hosted renderer pin from `0.71.5` to `1.2.0`, and 0.4.1 to `1.2.1`. Wire
+the hosted renderer pin from `0.71.5` to `1.2.0`, and 0.5.0 to `1.2.1`. Wire
 names are unchanged; a command that can place a hold waits at least 45
 seconds, and the page has 45 seconds to report ready.
 
 | Component | Version |
 | --- | --- |
-| Android core | `0.4.0` |
-| Android Compose | `0.4.0` |
+| Android core | `0.5.0` |
+| Android Compose | `0.5.0` |
 | Hosted SeatLayer mobile runtime | `1.2.1` |
 | Raw bridge protocol | `1` |
 | Native picker bridge protocol | `2` |

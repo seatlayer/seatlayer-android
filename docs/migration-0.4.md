@@ -6,8 +6,8 @@ Flutter and the web reads the same words in each. It also removes the dense
 ticket list and changes two chrome defaults.
 
 **Every old name still compiles.** The renamed symbols are kept as
-`@Deprecated` forwarders for exactly one release: they work in `0.4.0`, and
-they are removed in `0.5.0`. Android Studio's *Code → Inspect Code* or a
+`@Deprecated` forwarders: they work in `0.4.0` and `0.5.0`, and
+they are removed in `0.6.0`. Android Studio's *Code → Inspect Code* or a
 `Replace with` quick-fix moves a call site in one step, because every
 deprecation carries a `ReplaceWith`.
 
