@@ -299,7 +299,7 @@ one-to-one. This table is also the custom-host checklist:
 | `DockBar` | `dockBar` | `SeatLayerDockBar` |
 | `AccessibilityFilters` | `accessibilityFilters` | `SeatLayerPickerAccessibilityFilters` |
 | `Map` | `map` | `SeatLayerPickerMap` |
-| `MapControls` | `mapControls` | `SeatLayerPickerMapControls` / `SeatLayerPickerZoomControls` |
+| `MapControls` | `mapControls` | `SeatLayerPickerMapControls` / `SeatLayerPickerZoomInButton` / `SeatLayerPickerZoomOutButton` |
 | `BestAvailable` | `bestAvailable` | `SeatLayerBestSeatsForm` |
 | `SeatConfirmation` | `seatConfirmation` | `SeatLayerPickerSeatConfirmation`, tier selector and tier choices |
 | `ConfirmCard` | `confirmCard` | `SeatLayerConfirmCard` |
