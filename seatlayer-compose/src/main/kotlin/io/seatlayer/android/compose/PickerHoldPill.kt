@@ -63,6 +63,21 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
     val hold = scope.state.snapshot?.hold ?: return
     val expiresAt = hold.expiresAt ?: return
     if (!hold.active) return
+    PickerHoldClock(expiresAt = expiresAt, strings = scope.strings, modifier = modifier)
+}
+
+/**
+ * The clock's drawing for a hold that runs out at [expiresAt], shared by the
+ * event picker and the Season and run pickers. Colours come from the picker
+ * theme in scope.
+ */
+@Composable
+@Suppress("LongMethod")
+internal fun PickerHoldClock(
+    expiresAt: Double,
+    strings: SeatLayerPickerStrings,
+    modifier: Modifier = Modifier,
+) {
     val reducedMotion = pickerReducedMotion()
     val now = LocalSeatLayerPickerClock.current
     val expiryMillis = seatLayerNormalizeEpochMillis(expiresAt)
@@ -76,7 +91,7 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
         }
     }
     val expiring = seatLayerHoldIsExpiring(remaining)
-    val theme = scope.theme
+    val theme = LocalSeatLayerPickerTheme.current
     val ground = if (expiring) {
         theme.accent
     } else {
@@ -89,7 +104,7 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
     // anything.
     var announcement by remember(expiryMillis) { mutableStateOf<String?>(null) }
     LaunchedEffect(remaining) {
-        seatLayerHoldAnnouncement(remaining, scope.strings)?.let { announcement = it }
+        seatLayerHoldAnnouncement(remaining, strings)?.let { announcement = it }
     }
 
     val breathe = if (expiring && !reducedMotion) {
@@ -112,7 +127,7 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
             .sizeIn(minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
             .semantics {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = announcement ?: scope.strings.timeRemaining
+                contentDescription = announcement ?: strings.timeRemaining
             },
         shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = ground,
@@ -133,7 +148,7 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.width(HoldPillLiterals.DOT_GAP.dp))
             Text(
-                text = scope.strings.heldFor(seatLayerHoldClock(remaining)),
+                text = strings.heldFor(seatLayerHoldClock(remaining)),
                 fontSize = SeatLayerTypeTokens.PILL_SIZE.sp,
                 fontWeight = FontWeight(SeatLayerTypeTokens.PILL_WEIGHT),
                 maxLines = 1,

@@ -1,7 +1,6 @@
 package io.seatlayer.android
 
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -201,50 +200,10 @@ internal class SeatLayerPickerSession(
     }
 
     private fun provideBuyerAccessToken(payload: JsonElement?) {
-        val root = payload as? JsonObject ?: return
-        val requestId = root.string("requestId") ?: return
-        val reason = BuyerAccessRefreshReason(
-            root.string("reason") ?: BuyerAccessRefreshReason.Initial.raw,
-        )
-        val provider = stateHolder.configuration.buyerAccessTokenProvider
         val activeClient = client ?: return
-
+        val provider = stateHolder.configuration.buyerAccessTokenProvider
         generationScope.launch {
-            if (provider == null) {
-                runCatching {
-                    activeClient.command(
-                        "access.token.unavailable",
-                        jsonObject("requestId" to kotlinx.serialization.json.JsonPrimitive(requestId)),
-                    )
-                }
-                return@launch
-            }
-            try {
-                val token = provider.provide(BuyerAccessRequestContext(reason))
-                check(token.token.isNotBlank() && token.expiresAt?.isFinite() != false) {
-                    "buyer access provider returned an invalid token"
-                }
-                activeClient.command(
-                    "access.token.provide",
-                    jsonObject(
-                        "requestId" to kotlinx.serialization.json.JsonPrimitive(requestId),
-                        "token" to kotlinx.serialization.json.JsonPrimitive(token.token),
-                        "expiresAt" to jsonNumber(token.expiresAt),
-                    ),
-                )
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Throwable) {
-                // Provider errors and bearer content never cross into diagnostics.
-                runCatching {
-                    activeClient.command(
-                        "access.token.unavailable",
-                        jsonObject(
-                            "requestId" to kotlinx.serialization.json.JsonPrimitive(requestId),
-                        ),
-                    )
-                }
-            }
+            answerBuyerAccessTokenRequest(activeClient, provider, payload)
         }
     }
 

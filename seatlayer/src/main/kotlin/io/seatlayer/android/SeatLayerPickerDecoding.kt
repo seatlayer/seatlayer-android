@@ -278,7 +278,7 @@ private fun decodePickerEvent(value: JsonElement?): SeatLayerPickerEventDetails?
     )
 }
 
-private fun decodePickerBranding(value: JsonElement?): SeatLayerPickerBranding {
+internal fun decodePickerBranding(value: JsonElement?): SeatLayerPickerBranding {
     val root = value as? JsonObject
     val tokens = root?.objectValue("tokens")
     return SeatLayerPickerBranding(

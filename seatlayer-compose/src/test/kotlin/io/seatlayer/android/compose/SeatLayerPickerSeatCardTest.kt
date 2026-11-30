@@ -115,6 +115,93 @@ class SeatLayerPickerSeatCardTest {
     }
 
     @Test
+    fun aWholeTableNamesItsGuestsAndItsName() {
+        val cells = seatLayerIdentityCells(table(sectionLabel = "Gallery"), strings)
+        assertEquals(listOf("Section", "Guests", "Table"), cells.map { it.eyebrow })
+        assertEquals(listOf("Gallery", "4", "T2"), cells.map { it.value })
+        assertEquals(
+            "Gallery \u00b7 Guests 4 \u00b7 Table T2",
+            seatLayerIdentitySentence(cells, strings),
+        )
+    }
+
+    @Test
+    fun aTableWithNoSectionStillShowsItsName() {
+        val cells = seatLayerIdentityCells(table(), strings)
+        assertEquals(listOf("Guests", "Table"), cells.map { it.eyebrow })
+        assertEquals(listOf("4", "T2"), cells.map { it.value })
+    }
+
+    @Test
+    fun aPartyTableGivesItsRangeUntilItIsInTheCart() {
+        val party = table(
+            bookingMode = "variable",
+            quantity = 2,
+            capacity = 6,
+            minOccupancy = 2,
+            maxOccupancy = 6,
+        )
+        assertEquals(
+            listOf("2\u20136", "T2"),
+            seatLayerIdentityCells(party, strings).map { it.value },
+        )
+        assertEquals(
+            listOf("2", "T2"),
+            seatLayerIdentityCells(party, strings, inCart = true).map { it.value },
+        )
+        assertEquals(
+            listOf("3", "T2"),
+            seatLayerIdentityCells(party.copy(quantity = 3), strings, inCart = true)
+                .map { it.value },
+        )
+        // A count outside the table's own range is not a party it can carry.
+        assertEquals(
+            listOf("2\u20136", "T2"),
+            seatLayerIdentityCells(party.copy(quantity = 9), strings, inCart = true)
+                .map { it.value },
+        )
+        assertEquals(
+            listOf("4", "T2"),
+            seatLayerIdentityCells(
+                party.copy(minOccupancy = 4, maxOccupancy = 4, quantity = null),
+                strings,
+            ).map { it.value },
+        )
+    }
+
+    @Test
+    fun aTableNamesItselfFromItsRowThenItsDisplayLabel() {
+        assertEquals(
+            "Window 3",
+            seatLayerIdentityCells(table(rowLabel = "  ", displayLabel = "Window 3"), strings)
+                .last().value,
+        )
+        assertEquals(
+            "table-t2",
+            seatLayerIdentityCells(table(rowLabel = null), strings).last().value,
+        )
+        // A table with no capacity still says which table it is.
+        assertEquals(
+            listOf("Table"),
+            seatLayerIdentityCells(table(capacity = null), strings).map { it.eyebrow },
+        )
+    }
+
+    @Test
+    fun aTableSoldSeatBySeatKeepsTheRowAndSeatCells() {
+        val chair = table(bookingMode = null).copy(seatNumber = "3")
+        assertEquals(
+            listOf("Row", "Seat"),
+            seatLayerIdentityCells(chair, strings).map { it.eyebrow },
+        )
+        assertEquals(
+            listOf("Row", "Seat"),
+            seatLayerIdentityCells(table(bookingMode = "  ").copy(seatNumber = "3"), strings)
+                .map { it.eyebrow },
+        )
+    }
+
+    @Test
     fun theTwoAnswersAreNotEquallyWide() {
         assertEquals(0.34f, SEATLAYER_CONFIRM_CANCEL_SHARE, 0.0001f)
     }
@@ -177,14 +264,21 @@ class SeatLayerPickerSeatCardTest {
         rowLabel: String? = null,
         seatNumber: String? = null,
         objectType: String? = "seat",
+        label: String = "A-1",
+        displayLabel: String? = null,
+        bookingMode: String? = null,
+        quantity: Int? = null,
+        capacity: Int? = null,
+        minOccupancy: Int? = null,
+        maxOccupancy: Int? = null,
     ) = SeatLayerPickerSelectedSeat(
         id = "seat-1",
-        label = "A-1",
-        displayLabel = null,
+        label = label,
+        displayLabel = displayLabel,
         displayType = null,
         objectId = null,
         objectType = objectType,
-        bookingMode = null,
+        bookingMode = bookingMode,
         sectionLabel = sectionLabel,
         rowLabel = rowLabel,
         seatNumber = seatNumber,
@@ -195,9 +289,31 @@ class SeatLayerPickerSeatCardTest {
         tierId = null,
         accessibility = emptyList(),
         wheelchairSpaceType = null,
-        quantity = null,
-        capacity = null,
-        minOccupancy = null,
-        maxOccupancy = null,
+        quantity = quantity,
+        capacity = capacity,
+        minOccupancy = minOccupancy,
+        maxOccupancy = maxOccupancy,
+    )
+
+    private fun table(
+        sectionLabel: String? = null,
+        rowLabel: String? = "T2",
+        bookingMode: String? = "whole",
+        quantity: Int? = null,
+        capacity: Int? = 4,
+        minOccupancy: Int? = null,
+        maxOccupancy: Int? = null,
+        displayLabel: String? = null,
+    ) = seat(
+        sectionLabel = sectionLabel,
+        rowLabel = rowLabel,
+        objectType = "table",
+        label = "table-t2",
+        displayLabel = displayLabel,
+        bookingMode = bookingMode,
+        quantity = quantity,
+        capacity = capacity,
+        minOccupancy = minOccupancy,
+        maxOccupancy = maxOccupancy,
     )
 }

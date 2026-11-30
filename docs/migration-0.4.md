@@ -6,8 +6,8 @@ Flutter and the web reads the same words in each. It also removes the dense
 ticket list and changes two chrome defaults.
 
 **Every old name still compiles.** The renamed symbols are kept as
-`@Deprecated` forwarders for exactly one release: they work in `0.4.0`, and
-they are removed in `0.5.0`. Android Studio's *Code → Inspect Code* or a
+`@Deprecated` forwarders: they work in `0.4.0` and `0.5.0`, and
+they are removed in `0.6.0`. Android Studio's *Code → Inspect Code* or a
 `Replace with` quick-fix moves a call site in one step, because every
 deprecation carries a `ReplaceWith`.
 
@@ -180,6 +180,6 @@ never strand a buyer with no way back to the venue.
    drop the duration argument from any `SeatLayerPickerUndoNotice` call.
 7. Confirm the renderer origin `https://cdn.seatlayer.io` is still registered on
    your publishable key; the pinned page moves to
-   `seatlayer-js@1.2.0/mobile.html`.
+   `seatlayer-js@1.2.1/mobile.html`.
 8. Re-run your own checkout path end to end against real inventory. The hold,
    handoff, and rejection contracts are unchanged, but the pin is not.

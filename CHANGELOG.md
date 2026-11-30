@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.5.0
+
+**Season and run pickers**
+
+- **`SeatLayerSeasonPicker`** opens a Season: a package of dates sold as the
+  same seat for every date. **`SeatLayerRunPicker`** opens a run: a few
+  performances sold to one buyer as one hold. Each is the event picker's bar
+  (brand mark, name, hold clock, close) over SeatLayer's Season or run page,
+  which draws the packages or performances, the map and the cart. They are the
+  same pages the iOS, React Native and Flutter SDKs open.
+- `onContinue` hands over the hold: your server books it by `operationId`, at
+  your prices, then the app calls `markBooked`. Closing a Season with seats
+  held asks the buyer to release or keep them, and `onClose` says which
+  (`SeatLayerSeasonClose`). Closing a run releases the seats that were not
+  handed off.
+- `SeatLayerSeasonController` and `SeatLayerRunController` are the headless
+  APIs, with the same commands and events as on iOS. `SeatLayerSeasonMapView`
+  and `SeatLayerRunMapView` host the pages in a View layout.
+- The Season page follows the system between light and dark without a reload.
+  A page the system ended opens again on the buyer's last hold after Try
+  again.
+- The renderer loads only three pinned pages at the map version: `mobile.html`,
+  `season.html` and `group.html`.
+
+**The map: 1.2.0 to 1.2.1**
+
+Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.2.1/`. 1.2.1
+changes Season and run pages only.
+
+**Deprecated names stay one more release.** The 0.4.0 forwarders still work in
+0.5.0 and are removed in 0.6.0.
+
+**A table booked as one**
+
+- **A table booked as one, on the seat card,** says how many guests it takes
+  and its name: "Gallery | Guests 4 | Table T2", or "Guests 2–6" where the
+  buyer chooses how many. It read "Row T2 | Seat T2". The table's name shows
+  with or without a section, and the card's spoken name says the same cells.
+  The Remove card over a party table names the party it carries. The words
+  are new strings, `SeatLayerPickerStrings.guestsWord` and `tableWord`.
+
 ## 0.4.0
 
 Runtime pin 1.2.0, up from 0.71.5. The public API takes the names every
@@ -181,8 +222,8 @@ Wire names are unchanged.
 - What else changed on the map is in the
   [changelog](https://docs.seatlayer.io/changelog/).
 
-**Renamed.** The old names are kept as `@Deprecated` forwarders for one
-release and are removed in 0.5.0. See
+**Renamed.** The old names are kept as `@Deprecated` forwarders, which
+0.5.0 keeps too; they are removed in 0.6.0. See
 [the 0.3.x migration guide](docs/migration-0.4.md) for the full table.
 `SeatLayerPickerOptions.enableVenue3D` becomes `enable3D`; `holdTtlMillis: Int?`
 becomes `holdTtl: Duration?`; all sixteen `SeatLayerPickerChromeOptions` flags

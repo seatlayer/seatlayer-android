@@ -18,16 +18,29 @@ import androidx.webkit.WebViewFeature
 import java.net.URI
 import kotlinx.serialization.json.JsonPrimitive
 
-/** One hardened renderer host shared by raw and picker surfaces. */
+/**
+ * One hardened renderer host shared by the raw map, the picker, the Season and
+ * the run. Each host loads one page, which must be one of the pinned hosted
+ * pages.
+ */
 internal class SeatLayerRendererHost(
     context: Context,
     private val parent: ViewGroup,
     private val requireHostedAdapter: Boolean,
     private val onMessage: (String) -> Unit,
     private val onTransportFailure: (String) -> Unit,
+    private val pageUrl: String = SEATLAYER_MOBILE_PAGE_URL,
 ) : BridgeChannel {
+    init {
+        require(isAllowedSeatLayerPage(pageUrl)) { "not a pinned SeatLayer page" }
+    }
+
     private val webView = WebView(context)
     private var destroyed = false
+
+    /** The renderer exited or the host was torn down: load a new host. */
+    val isDestroyed: Boolean
+        get() = destroyed
 
     private val supportsMessageListener = WebViewFeature.isFeatureSupported(
         WebViewFeature.WEB_MESSAGE_LISTENER,
@@ -76,10 +89,10 @@ internal class SeatLayerRendererHost(
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest,
-            ): Boolean = !isAllowedSeatLayerPage(request.url.toString())
+            ): Boolean = request.url.toString() != pageUrl
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                if (!destroyed && !isAllowedSeatLayerPage(url)) {
+                if (!destroyed && url != pageUrl) {
                     view.stopLoading()
                     onTransportFailure("Blocked unexpected SeatLayer navigation.")
                 }
@@ -137,7 +150,7 @@ internal class SeatLayerRendererHost(
 
     fun load() {
         check(!destroyed) { "SeatLayer renderer host was destroyed" }
-        webView.loadUrl(SEATLAYER_MOBILE_PAGE_URL)
+        webView.loadUrl(pageUrl)
     }
 
     override fun send(envelope: Envelope) {
@@ -186,9 +199,20 @@ internal class SeatLayerRendererHost(
     }
 }
 
-/** Main-frame navigation is pinned to one immutable versioned document. */
+/**
+ * The hosted pages a renderer may load, each an exact immutable versioned
+ * document: the picker's, the Season's and the run's. A host's main frame
+ * stays on the one page it loaded.
+ */
+internal val SEATLAYER_HOSTED_PAGE_URLS: Set<String> = setOf(
+    SEATLAYER_MOBILE_PAGE_URL,
+    SEATLAYER_SEASON_PAGE_URL,
+    SEATLAYER_RUN_PAGE_URL,
+)
+
+/** Exact match against [SEATLAYER_HOSTED_PAGE_URLS]: no prefix, query or fragment. */
 internal fun isAllowedSeatLayerPage(rawUrl: String?): Boolean =
-    rawUrl == SEATLAYER_MOBILE_PAGE_URL
+    rawUrl != null && rawUrl in SEATLAYER_HOSTED_PAGE_URLS
 
 /** Accepts equivalent omitted and explicit HTTPS default ports, nothing else. */
 internal fun isAllowedSeatLayerOrigin(rawOrigin: String): Boolean = runCatching {

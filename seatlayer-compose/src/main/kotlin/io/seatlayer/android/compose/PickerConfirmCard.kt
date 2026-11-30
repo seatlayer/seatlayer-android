@@ -178,6 +178,7 @@ internal fun SeatLayerConfirmCardBody(
             seat,
             scope.strings,
             pickerSectionCode(scope.state.snapshot, seat.sectionLabel),
+            inCart = removing,
         ),
         scope.strings,
     )
@@ -268,7 +269,7 @@ internal fun SeatLayerConfirmCardBody(
                 ?: SeatLayerElevationTokens.CONFIRM_CARD.dp,
         ) {
             Column(Modifier.fillMaxWidth()) {
-                SeatLayerConfirmIdentityGrid(seat, immersive)
+                SeatLayerConfirmIdentityGrid(seat, immersive, inCart = removing)
                 // The band is the category speaking for itself: its colour, its
                 // name and what it costs. Without a category there is nothing
                 // for it to say, and a price with no name beside it belongs
