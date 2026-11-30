@@ -540,7 +540,7 @@ part.
 | `DockBar` | `SeatLayerDockBar` |
 | `AccessibilityFilters` | `SeatLayerPickerAccessibilityFilters` |
 | `Map` | `SeatLayerPickerMap` |
-| `MapControls` | `SeatLayerPickerMapControls` and `SeatLayerPickerZoomControls` |
+| `MapControls` | `SeatLayerPickerMapControls`, `SeatLayerPickerZoomInButton`, and `SeatLayerPickerZoomOutButton` |
 | `BestAvailable` | `SeatLayerBestSeatsForm` |
 | `SeatConfirmation` | `SeatLayerPickerSeatConfirmation`, `SeatLayerPickerTierSelector`, and `SeatLayerPickerTierChoices` |
 | `ConfirmCard` | `SeatLayerConfirmCard` |
