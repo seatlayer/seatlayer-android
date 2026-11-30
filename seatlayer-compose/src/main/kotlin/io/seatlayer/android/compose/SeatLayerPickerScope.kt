@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.seatlayer.android.SeatLayerConfiguration
 import io.seatlayer.android.SeatLayerPickerController
@@ -23,7 +24,7 @@ public interface SeatLayerPickerScope {
     public val strings: SeatLayerPickerStrings
     public val options: SeatLayerPickerOptions
     public val styles: SeatLayerPickerStyles
-    public val moneyFormatter: SeatLayerPickerMoneyFormatter
+    public val moneyFormatter: SeatLayerMoneyFormatter
     public val callbacks: SeatLayerPickerCallbacks
 }
 
@@ -35,11 +36,19 @@ private data class DefaultSeatLayerPickerScope(
     override val strings: SeatLayerPickerStrings,
     override val options: SeatLayerPickerOptions,
     override val styles: SeatLayerPickerStyles,
-    override val moneyFormatter: SeatLayerPickerMoneyFormatter,
+    override val moneyFormatter: SeatLayerMoneyFormatter,
     override val callbacks: SeatLayerPickerCallbacks,
 ) : SeatLayerPickerScope {
     override val controller: SeatLayerPickerController = stateHolder.controller
 }
+
+/**
+ * The reasons that mean the buyer's own session lapsed.
+ *
+ * A revoked link and a link that was never verified are different facts and
+ * are reported only through `onAccessUnavailable`.
+ */
+private val SEATLAYER_ACCESS_EXPIRY_REASONS = setOf("no_token", "provider_failed")
 
 internal val LocalSeatLayerPickerScope = compositionLocalOf<SeatLayerPickerScope> {
     error("SeatLayer picker component must be placed inside SeatLayerPickerScope")
@@ -70,9 +79,9 @@ public fun SeatLayerPickerScope(
     ),
     themeMode: SeatLayerPickerThemeMode = SeatLayerPickerThemeMode.Auto,
     theme: SeatLayerPickerTheme? = null,
-    strings: SeatLayerPickerStrings = SeatLayerPickerStrings.localized(),
+    strings: SeatLayerPickerStrings = pickerDefaultStrings(),
     styles: SeatLayerPickerStyles = SeatLayerPickerStyles(),
-    moneyFormatter: SeatLayerPickerMoneyFormatter = SeatLayerPickerMoneyFormatter.localized(),
+    moneyFormatter: SeatLayerMoneyFormatter = SeatLayerMoneyFormatter.localized(),
     callbacks: SeatLayerPickerCallbacks = SeatLayerPickerCallbacks(),
     content: @Composable SeatLayerPickerScope.() -> Unit,
 ) {
@@ -131,6 +140,16 @@ public fun SeatLayerPickerScope(
         LaunchedEffect(stateHolder, callbacks.onChartLoad) {
             stateHolder.chartLoads.collect(callbacks.onChartLoad)
         }
+        LaunchedEffect(state.snapshot?.map?.focusedSectionId, state.snapshot?.sessionId) {
+            state.snapshot?.let { snapshot ->
+                callbacks.onSectionFocused(
+                    snapshot.map.focusedSection
+                        ?: snapshot.sections.firstOrNull {
+                            it.id == snapshot.map.focusedSectionId
+                        },
+                )
+            }
+        }
         LaunchedEffect(state.snapshot?.sessionId, state.snapshot?.revision) {
             state.snapshot?.let { snapshot ->
                 callbacks.onSnapshot(snapshot)
@@ -138,9 +157,60 @@ public fun SeatLayerPickerScope(
                 callbacks.onHoldChanged(snapshot.hold)
             }
         }
+        // The palette the picker actually resolved, after branding and the
+        // host's own theme have had their say — a host matching its checkout
+        // to the map cannot compute this itself.
+        LaunchedEffect(resolvedTheme, callbacks.onThemeResolved) {
+            callbacks.onThemeResolved(resolvedTheme)
+        }
+        LaunchedEffect(state.snapshot?.selectionValidity, callbacks.onSelectionValidityChanged) {
+            callbacks.onSelectionValidityChanged(state.snapshot?.selectionValidity)
+        }
+        // The sale, not the hand-off: a buyer on the way to pay has not paid.
+        LaunchedEffect(state.presentation.bookedHandoff, callbacks.onBooked) {
+            state.presentation.bookedHandoff?.let(callbacks.onBooked)
+        }
+        // The runtime's own expiry signal. A snapshot only shows a hold going
+        // inactive, which is also what a deliberate release and a sale look
+        // like, so the host is told from the event rather than from state.
+        LaunchedEffect(stateHolder, callbacks.onHoldExpired) {
+            stateHolder.holdExpiries.collect { callbacks.onHoldExpired() }
+        }
+        // Seats taken from under the buyer. Also an event rather than a state:
+        // the next snapshot shows a shorter cart, which is what removing a
+        // seat looks like too.
+        LaunchedEffect(stateHolder, callbacks.onSelectedObjectUnavailable) {
+            stateHolder.unavailableSelections.collect(callbacks.onSelectedObjectUnavailable)
+        }
+        // One session the server will no longer answer for, told once per
+        // reason. `onAccessExpired` is the narrower of the two: it fires only
+        // where the session itself lapsed rather than where the link was
+        // revoked or was never verified.
+        val accessReason = state.snapshot
+            ?.takeIf { it.accessConfigured && it.accessStatus == "unavailable" }
+            ?.accessReason
+        LaunchedEffect(state.snapshot?.accessStatus, accessReason) {
+            if (state.snapshot?.accessStatus != "unavailable") return@LaunchedEffect
+            if (state.snapshot?.accessConfigured != true) return@LaunchedEffect
+            callbacks.onAccessUnavailable(accessReason)
+            if (accessReason in SEATLAYER_ACCESS_EXPIRY_REASONS) callbacks.onAccessExpired()
+        }
 
+        // The buyer's own image transport, and the two anchors the flight chip
+        // travels between: both belong to the SESSION rather than to a card,
+        // so a card closing neither drops the small photo cache nor forgets
+        // where the cart is.
+        val assets = remember(stateHolder) {
+            SeatLayerBuyerAssetLoader(stateHolder.configuration)
+        }
+        androidx.compose.runtime.DisposableEffect(assets) {
+            onDispose(assets::clear)
+        }
+        val flight = remember(stateHolder) { SeatLayerPickerFlightState() }
         androidx.compose.runtime.CompositionLocalProvider(
             LocalSeatLayerPickerScope provides scope,
+            LocalSeatLayerBuyerAssets provides assets,
+            LocalSeatLayerPickerFlight provides flight,
         ) {
             scope.content()
         }
@@ -175,3 +245,14 @@ internal fun SeatLayerPickerPart(
         )
     }
 }
+
+/**
+ * The wash drawn over the map while a card is up.
+ *
+ * A host's own [SeatLayerPickerStyles.scrimColor] wins outright; otherwise the
+ * theme's background carries the design source's confirm scrim, so a rebranded
+ * picker dims to its own ground rather than to somebody else's grey.
+ */
+internal fun SeatLayerPickerScope.confirmScrim(): Color =
+    styles.scrimColor
+        ?: theme.background.copy(alpha = SeatLayerOpacityTokens.CONFIRM_SCRIM)

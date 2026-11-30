@@ -27,12 +27,24 @@ public class SeatLayerPickerStateHolder(
     private val mutableChartLoads = MutableSharedFlow<SeatLayerChartLoad>(
         extraBufferCapacity = 1,
     )
+    private val mutableHapticCues = MutableSharedFlow<SeatLayerPickerHapticCue>(
+        extraBufferCapacity = 8,
+    )
+    private val mutableReloadRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val mutableHoldExpiries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val mutableUnavailableSelections = MutableSharedFlow<List<String>>(
+        extraBufferCapacity = 1,
+    )
     private val answeredSeatIdentities = linkedSetOf<String>()
+    private val focusPoints = SeatLayerPickerFocusPoints()
     private var presentationSessionId: String? = null
+
+    @Volatile
+    private var holdExpiredReported = false
 
     internal val bridgeProfile: SeatLayerPickerBridgeProfile =
         SeatLayerPickerBridgeProfile.create(
-            enable3D = behavior.enableVenue3D,
+            enable3D = behavior.enable3D,
             enableSeatView = behavior.enableSeatView,
             config = behavior.bridgeConfig(),
         )
@@ -40,6 +52,41 @@ public class SeatLayerPickerStateHolder(
     public val state: StateFlow<SeatLayerPickerState> = mutableState.asStateFlow()
     /** Runtime-authored load records; late collectors do not receive old attempts. */
     public val chartLoads: SharedFlow<SeatLayerChartLoad> = mutableChartLoads.asSharedFlow()
+
+    /** Cues the chrome plays; a late collector never feels an old moment. */
+    public val hapticCues: SharedFlow<SeatLayerPickerHapticCue> =
+        mutableHapticCues.asSharedFlow()
+
+    /** Requests to load the map again after a failure. */
+    public val reloadRequests: SharedFlow<Unit> = mutableReloadRequests.asSharedFlow()
+
+    /**
+     * Where the seat a card asks about is on screen, on every camera frame.
+     *
+     * Null until the runtime reports the seat [SeatLayerPickerController.setSelectionFocus]
+     * named, and always on a runtime without `seat-focus-point-v1`. Kept apart
+     * from [state] because it changes on every frame the map moves.
+     */
+    public val focusPoint: StateFlow<SeatLayerPickerFocusPoint?> = focusPoints.point
+
+    /**
+     * The runtime's own expiry signal, once per expiry.
+     *
+     * A snapshot only shows a hold going inactive, which is also what a buyer
+     * releasing their seats deliberately looks like, and what a sale looks
+     * like. Only this event says the time ran out.
+     */
+    public val holdExpiries: SharedFlow<Unit> = mutableHoldExpiries.asSharedFlow()
+
+    /**
+     * Seats the buyer had, that the server has since given to someone else.
+     *
+     * Carried as an event rather than read off a snapshot: by the time the
+     * next snapshot arrives the seats are simply gone, and a host cannot tell
+     * a seat taken away from a seat the buyer removed.
+     */
+    public val unavailableSelections: SharedFlow<List<String>> =
+        mutableUnavailableSelections.asSharedFlow()
     public val controller: SeatLayerPickerController = SeatLayerPickerController(this)
 
     public suspend fun close() {
@@ -57,6 +104,7 @@ public class SeatLayerPickerStateHolder(
             throw SeatLayerException.Destroyed()
         }
         controller.resetForLoad()
+        focusPoints.reset()
         replace(
             SeatLayerPickerState(
                 phase = SeatLayerPickerPhase.Loading,
@@ -92,6 +140,14 @@ public class SeatLayerPickerStateHolder(
         mutableChartLoads.tryEmit(load)
     }
 
+    internal fun emitHaptic(cue: SeatLayerPickerHapticCue) {
+        mutableHapticCues.tryEmit(cue)
+    }
+
+    internal fun requestReload() {
+        mutableReloadRequests.tryEmit(Unit)
+    }
+
     internal fun acceptSnapshot(value: JsonElement?): SeatLayerPickerSnapshot? =
         decodeSeatLayerPickerSnapshot(value)?.takeIf(::acceptSnapshot)
 
@@ -106,16 +162,66 @@ public class SeatLayerPickerStateHolder(
                     candidate.revision <= current.revision)
             ) return@synchronized false
 
-            mutableState.value = currentState.copy(
-                snapshot = candidate,
-                holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
-                presentation = presentationForSnapshot(
-                    currentState.presentation,
-                    candidate,
+            write(
+                currentState,
+                currentState.copy(
+                    snapshot = candidate,
+                    holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
+                    presentation = presentationForSnapshot(
+                        currentState.presentation,
+                        candidate,
+                    ),
                 ),
             )
             true
         }
+
+    /**
+     * A second tap on a seat the buyer already has.
+     *
+     * The same card comes back with the opposite question. Dropping the seat
+     * silently is how a held seat gets released by a stray thumb.
+     */
+    internal fun acceptSeatRetap(value: JsonElement?) {
+        if (!controller.supportsEvent("seat.retap")) return
+        if (behavior.readOnly || !state.value.isReady) return
+        val root = value as? kotlinx.serialization.json.JsonObject
+        val seat = decodeSeatLayerPickerRetappedSeat(root?.get("seat") ?: value) ?: return
+        if (!seat.mayBeAskedAbout(state.value.snapshot?.hold?.active == true)) return
+        update { current ->
+            if (current.presentation.candidateSeat != null) current
+            else current.copy(
+                presentation = current.presentation.copy(
+                    candidateSeat = seat,
+                    cardIntent = SeatLayerPickerCardIntent.Remove,
+                ),
+            )
+        }
+    }
+
+    /** The seat the card now asks about, or none; see [focusPoint]. */
+    internal fun focusSeat(seatId: String?) {
+        focusPoints.focus(seatId)
+    }
+
+    /** A `picker.focusPoint` from the page, on a runtime that names the capability. */
+    internal fun acceptFocusPoint(value: JsonElement?) {
+        if (!controller.supportsCapability(SEAT_FOCUS_POINT_CAPABILITY)) return
+        focusPoints.hear(value)
+    }
+
+    /** An expiry the buyer was told about; a hold that just leaves is a sale. */
+    internal fun acceptHoldExpired() {
+        holdExpiredReported = true
+        mutableHoldExpiries.tryEmit(Unit)
+    }
+
+    /** The runtime's own report that held seats went to someone else. */
+    internal fun acceptSelectedObjectsUnavailable(value: JsonElement?) {
+        val event = decodeSelectedObjectsUnavailable(value) ?: return
+        if (event.labels.isEmpty()) return
+        mutableUnavailableSelections.tryEmit(event.labels)
+    }
 
     internal fun acceptSeatView(value: JsonElement?) {
         if (!controller.supportsNativeSeatViewChrome) return
@@ -202,17 +308,19 @@ public class SeatLayerPickerStateHolder(
                 availabilityOutcome = null,
                 holdLapse = null,
                 presentation = it.presentation.copy(
-                    pendingSeat = null,
+                    candidateSeat = null,
                     pendingTable = null,
                     activePrompt = null,
                     actionInFlight = false,
+                    seatLift = null,
+                    cartLanding = SeatLayerPickerCartLanding.Idle,
                 ),
             )
         }
     }
 
     internal fun confirmPendingSeat() {
-        val pending = state.value.presentation.pendingSeat ?: return
+        val pending = state.value.presentation.candidateSeat ?: return
         answer(pending)
     }
 
@@ -226,13 +334,16 @@ public class SeatLayerPickerStateHolder(
             answeredSeatIdentities += SeatLayerPickerProjections.seatIdentity(seat)
             val current = mutableState.value
             val snapshot = current.snapshot ?: return@synchronized
-            mutableState.value = current.copy(
-                presentation = presentationForSnapshot(current.presentation, snapshot),
+            write(
+                current,
+                current.copy(
+                    presentation = presentationForSnapshot(current.presentation, snapshot),
+                ),
             )
         }
     }
 
-    internal fun setCartExpanded(expanded: Boolean) {
+    internal fun setCartSheetExpanded(expanded: Boolean) {
         update { it.copy(presentation = it.presentation.copy(cartExpanded = expanded)) }
     }
 
@@ -257,6 +368,37 @@ public class SeatLayerPickerStateHolder(
         }
     }
 
+    internal fun setCardIntent(
+        seat: SeatLayerPickerSelectedSeat?,
+        intent: SeatLayerPickerCardIntent,
+    ) {
+        update {
+            it.copy(
+                presentation = it.presentation.copy(candidateSeat = seat, cardIntent = intent),
+            )
+        }
+    }
+
+    internal fun setCartLanding(landing: SeatLayerPickerCartLanding) {
+        update { it.copy(presentation = it.presentation.copy(cartLanding = landing)) }
+    }
+
+    internal fun setSeatLift(lift: SeatLayerPickerSeatLift?) {
+        update { it.copy(presentation = it.presentation.copy(seatLift = lift)) }
+    }
+
+    internal fun setBlockedRegions(regions: List<SeatLayerPickerBlockedRegion>) {
+        update { it.copy(presentation = it.presentation.copy(blockedRegions = regions)) }
+    }
+
+    internal fun setResumeAfterCheckout(resume: Boolean) {
+        update { it.copy(presentation = it.presentation.copy(resumeAfterCheckout = resume)) }
+    }
+
+    internal fun clearBookedHandoff() {
+        update { it.copy(presentation = it.presentation.copy(bookedHandoff = null)) }
+    }
+
     internal fun setRemovalUndo(removal: SeatLayerPickerRemovalUndo?) {
         update {
             it.copy(presentation = it.presentation.copy(removalUndo = removal))
@@ -279,25 +421,41 @@ public class SeatLayerPickerStateHolder(
         val sameSession = presentationSessionId == snapshot.sessionId
         if (!sameSession) {
             presentationSessionId = snapshot.sessionId
+            holdExpiredReported = false
             answeredSeatIdentities.clear()
+            if (snapshot.hold.active) {
+                snapshot.selection.mapTo(answeredSeatIdentities) {
+                    SeatLayerPickerProjections.seatIdentity(it)
+                }
+            }
         }
         val present = snapshot.selection
             .map(SeatLayerPickerProjections::seatIdentity)
             .toSet()
         answeredSeatIdentities.retainAll(present)
 
-        val mayPrompt = !behavior.readOnly && !snapshot.hold.active
+        // A hold the session arrives with was answered before this screen
+        // existed — a resumed hold, or one the host passed in. Its seats count
+        // as answered, and every tap after that is asked about, including the
+        // ones that join a live hold.
+        val mayPrompt = !behavior.readOnly
+        // A seat nobody can take raises no card: sold and blocked never, and
+        // held only while the picker's own hold is live, which is when the
+        // buyer's own seats report as held.
+        val ownHold = snapshot.hold.active
         val pendingTable = if (mayPrompt) {
             snapshot.selection.asReversed().firstOrNull { seat ->
                 seat.isVariableTable &&
+                    seat.mayBeAskedAbout(ownHold) &&
                     SeatLayerPickerProjections.seatIdentity(seat) !in answeredSeatIdentities
             }
         } else {
             null
         }
-        val pendingSeat = if (mayPrompt && behavior.confirmSelection) {
+        val unanswered = if (mayPrompt && behavior.confirmSelection) {
             snapshot.selection.asReversed().firstOrNull { seat ->
                 !seat.isVariableTable &&
+                    seat.mayBeAskedAbout(ownHold) &&
                     SeatLayerPickerProjections.seatIdentity(seat) !in answeredSeatIdentities
             }
         } else {
@@ -305,8 +463,29 @@ public class SeatLayerPickerStateHolder(
         }
         val retainedPrompt = current.activePrompt
             .takeIf { it is SeatLayerPickerPrompt.GeneralAdmission }
+        // A hold the host took to checkout, gone without an expiry, is a sale.
+        val booked = current.checkoutHandoff
+            ?.takeIf { sameSession && !snapshot.hold.active && !holdExpiredReported }
+        val removalCandidate = current.candidateSeat
+            ?.takeIf { current.cardIntent == SeatLayerPickerCardIntent.Remove }
+            ?.takeIf { seat ->
+                sameSession &&
+                    snapshot.selection.any { it.id == seat.id || it.label == seat.label }
+            }
         return current.copy(
-            pendingSeat = pendingSeat,
+            candidateSeat = removalCandidate ?: unanswered,
+            cardIntent = if (removalCandidate != null) {
+                SeatLayerPickerCardIntent.Remove
+            } else {
+                SeatLayerPickerCardIntent.Add
+            },
+            bookedHandoff = booked ?: current.bookedHandoff.takeIf { sameSession },
+            seatLift = current.seatLift.takeIf { sameSession },
+            cartLanding = if (sameSession) {
+                current.cartLanding
+            } else {
+                SeatLayerPickerCartLanding.Idle
+            },
             pendingTable = pendingTable,
             activePrompt = retainedPrompt
                 ?: pendingTable?.let(SeatLayerPickerPrompt::Table),
@@ -321,11 +500,28 @@ public class SeatLayerPickerStateHolder(
     }
 
     private fun replace(state: SeatLayerPickerState) {
-        synchronized(lock) { mutableState.value = state }
+        synchronized(lock) { write(mutableState.value, state) }
     }
 
     private fun update(transform: (SeatLayerPickerState) -> SeatLayerPickerState) {
-        synchronized(lock) { mutableState.value = transform(mutableState.value) }
+        synchronized(lock) {
+            val before = mutableState.value
+            write(before, transform(before))
+        }
+    }
+
+    /**
+     * Publishes [after], under [lock].
+     *
+     * A card raised over a seat starts without a point; see
+     * [SeatLayerPickerFocusPoints.present].
+     */
+    private fun write(before: SeatLayerPickerState, after: SeatLayerPickerState) {
+        val seatId = after.presentation.candidateSeat?.id
+        if (seatId != null && seatId != before.presentation.candidateSeat?.id) {
+            focusPoints.present(seatId)
+        }
+        mutableState.value = after
     }
 }
 
@@ -334,7 +530,9 @@ private fun SeatLayerPickerBehavior.bridgeConfig(): kotlinx.serialization.json.J
         "readOnly" to kotlinx.serialization.json.JsonPrimitive(readOnly),
         "confirmSelection" to kotlinx.serialization.json.JsonPrimitive(confirmSelection),
         "enableBestAvailable" to kotlinx.serialization.json.JsonPrimitive(enableBestAvailable),
-        "enable3D" to kotlinx.serialization.json.JsonPrimitive(enableVenue3D),
+        "enable3D" to kotlinx.serialization.json.JsonPrimitive(enable3D),
+        // The Orbit / Move toggle drives the classic 3D gestures.
+        "touchNavigation3D" to kotlinx.serialization.json.JsonPrimitive("classic"),
         "enableSeatView" to kotlinx.serialization.json.JsonPrimitive(enableSeatView),
         "holdTtlMs" to jsonNumber(holdTtlMillis),
         "initialHoldId" to jsonString(initialHoldId),

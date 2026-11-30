@@ -40,17 +40,22 @@ class SeatLayerPickerCustomizationTest {
 
     @Test
     fun compactMapControlsAccountForEveryVisibleButton() {
-        assertEquals(5, compactMapControlCount(SeatLayerPickerChromeOptions()))
-        assertEquals(272.dp, compactMapControlsRequiredHeight(5))
+        // Three discs on the phone: the accessibility disc at the head of the
+        // column, `+`, and the whole venue. There is no `−` — a control that
+        // only sometimes had a step to take read as one that sometimes worked
+        // — and the colourblind choice lives in the accessibility sheet.
+        assertEquals(3, compactMapControlCount(SeatLayerPickerChromeOptions()))
+        assertEquals(120.dp, compactMapControlsRequiredHeight(3))
         assertEquals(
-            48.dp,
+            36.dp,
             compactMapControlsRequiredHeight(
                 compactMapControlCount(
                     SeatLayerPickerChromeOptions(
-                        zoom = false,
-                        fit = false,
-                        overview = true,
-                        colorblind = false,
+                        showAccessibilityControl = false,
+                        showZoomControls = false,
+                        showZoomToFitControl = true,
+                        showOverviewControl = true,
+                        showColorblindControl = false,
                     ),
                 ),
             ),

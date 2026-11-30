@@ -58,7 +58,7 @@ public class SeatLayerController {
     internal suspend fun awaitReady(): ReadyInfo {
         val deferred = readyDeferred
             ?: throw SeatLayerException.Transport("SeatLayer handshake was not started.")
-        val timeout = configuration?.handshakeTimeoutMillis ?: 30_000
+        val timeout = configuration?.handshakeTimeoutMillis ?: 45_000
         return try {
             withTimeout(timeout) { deferred.await() }
         } catch (error: kotlinx.coroutines.TimeoutCancellationException) {

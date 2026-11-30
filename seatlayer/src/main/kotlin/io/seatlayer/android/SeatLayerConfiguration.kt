@@ -3,8 +3,17 @@ package io.seatlayer.android
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-public const val SEATLAYER_ANDROID_VERSION: String = "0.3.5"
-public const val SEATLAYER_HOSTED_WEB_VERSION: String = "0.71.5"
+public const val SEATLAYER_ANDROID_VERSION: String = "0.4.0"
+public const val SEATLAYER_HOSTED_WEB_VERSION: String = "1.2.0"
+
+/**
+ * The runtime the retired offline JavaScript fixture carried.
+ *
+ * The SDK vendors no JavaScript: it loads the hosted runtime only, and nothing
+ * reads this. It stays because it is part of the frozen `0.2.x` surface, whose
+ * shape may not change, and a consumer compiled against it inlined this value.
+ * Use [SEATLAYER_HOSTED_WEB_VERSION] for diagnostics.
+ */
 public const val SEATLAYER_LEGACY_FIXTURE_WEB_VERSION: String = "0.59.0"
 @Deprecated(
     message = "Production uses the hosted runtime; use SEATLAYER_HOSTED_WEB_VERSION.",
@@ -34,8 +43,16 @@ public data class SeatLayerConfiguration(
     val selectableObjects: List<String>? = null,
     val numberOfPlacesToSelect: Int? = null,
     val selectionValidators: List<SelectionValidator>? = null,
+    /**
+     * How long one command waits for the page. A command that can place a hold
+     * waits at least 45 seconds, longer than the page waits for the server.
+     */
     val commandTimeoutMillis: Long = 15_000,
-    val handshakeTimeoutMillis: Long = 30_000,
+    /**
+     * How long the page has to report ready. It keeps retrying a slow server
+     * for up to about 40 seconds before it is ready.
+     */
+    val handshakeTimeoutMillis: Long = 45_000,
     val hostInfo: Map<String, String> = emptyMap(),
 ) {
     init {

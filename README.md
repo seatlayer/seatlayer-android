@@ -32,7 +32,7 @@ Season tickets are in the web and server SDKs today, not in this SDK.
 - [Buyer seat-map demo](https://app.seatlayer.io/demo/play/grand-theatre) in your browser, no account needed · [All live demos](https://seatlayer.io/demo/)
 - [Quickstart](https://docs.seatlayer.io/start/quickstart/): your first event and keys
 - [Kotlin and Jetpack Compose seat-map guide](https://docs.seatlayer.io/buyer-sdk/android/) · [Holds and checkout](https://docs.seatlayer.io/buyer-sdk/holds-and-checkout/) · [SDK catalog](https://docs.seatlayer.io/sdk-catalog.json)
-- [SeatLayer Android SDK on Maven Central](https://central.sonatype.com/artifact/io.seatlayer/seatlayer-android) · [Native picker reference](docs/native-picker.md) · [0.2.x migration guide](docs/migration-0.3.md) · [Commands and events](docs/bridge.md)
+- [SeatLayer Android SDK on Maven Central](https://central.sonatype.com/artifact/io.seatlayer/seatlayer-android) · [Native picker reference](docs/native-picker.md) · [0.3.x migration guide](docs/migration-0.4.md) · [0.2.x migration guide](docs/migration-0.3.md) · [Commands and events](docs/bridge.md)
 - [Pricing](https://seatlayer.io/pricing/): test mode is free; live, the first 100 sold seats each month are free, then 10¢ down to 5¢ per sold seat, with no subscription, and purchased credits never expire.
 
 Two-step shape: the buyer picks and holds seats in the client with your public key, then your server confirms the booking with your secret key while your platform keeps checkout and its own payment provider.
@@ -66,20 +66,20 @@ Both artifacts ship on the same release train.
 
 ## Install
 
-Version 0.3.5 includes a complete adaptive Jetpack Compose picker, reusable
-native Android components and View/XML support, and keeps the `0.2.x`
-`SeatLayerView` API unchanged.
+Version 0.4.0 gives the public API the names every SeatLayer buyer SDK shares
+and moves to a newer SeatLayer map. The `0.2.x` `SeatLayerView` API is
+unchanged. Apps on `0.3.x` follow the [0.3.x migration guide](docs/migration-0.4.md).
 
-> **Aligned release:** Use `0.3.5` for both Android artifacts. Pin the exact
+> **Aligned release:** Use `0.4.0` for both Android artifacts. Pin the exact
 > version in production so core and Compose cannot drift.
 
-Add both aligned `0.3.5` artifacts for the native picker:
+Add both aligned `0.4.0` artifacts for the native picker:
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.seatlayer:seatlayer-android:0.3.5")
-    implementation("io.seatlayer:seatlayer-android-compose:0.3.5")
+    implementation("io.seatlayer:seatlayer-android:0.4.0")
+    implementation("io.seatlayer:seatlayer-android-compose:0.4.0")
 }
 ```
 
@@ -95,9 +95,10 @@ dependencyResolutionManagement {
 
 Raw-only applications can omit `seatlayer-android-compose`.
 
-Releases before `0.2.0` used JitPack coordinates
-(`com.github.seatlayer:seatlayer-android:v0.1.3`). Maven Central is the permanent
-channel. Always pin an exact version; never depend on `main-SNAPSHOT`.
+Maven Central is the only supported channel. Releases before `0.2.0` used
+JitPack coordinates (`com.github.seatlayer:seatlayer-android:v0.1.3`); those are
+not maintained and never carried the Compose artifact. Always pin an exact
+version; never depend on `main-SNAPSHOT`.
 
 ## Ready-made native picker
 
@@ -131,10 +132,10 @@ class CheckoutActivity : ComponentActivity() {
 ```
 
 The default tree includes adaptive compact/wide layouts, native header and
-legend, floors and sections, accessibility filters, confirmation, GA/table
-quantities, dense cart, best available, checkout, 3D/seat-view controls,
-hold-lapse recovery, light/dark branding, 37 locale dictionaries, lifecycle
-reconciliation, and Android predictive back.
+price rail, floors and sections, accessibility filters, seat confirmation,
+GA/table quantities, a ticket sheet of one card per ticket, best available,
+checkout, 3D/seat-view controls, hold-lapse recovery, light/dark branding,
+37 locale dictionaries, lifecycle reconciliation, and Android predictive back.
 
 That is the complete buyer flow: live inventory, category and accessibility
 filters, venue and floor navigation, Adult/Child and other ticket types,
@@ -422,8 +423,8 @@ the exact contract.
 | `colorblindSafe` | Accessible palette preference. |
 | `initialView` | Flat, isometric, or perspective view. |
 | `showsWebSeatTooltip` | Shows the map's own seat tooltip; off by default. |
-| `commandTimeoutMillis` | Per-command timeout; defaults to 15 seconds. |
-| `handshakeTimeoutMillis` | Initial ready timeout; defaults to 30 seconds. |
+| `commandTimeoutMillis` | Per-command timeout; defaults to 15 seconds. A command that can place a hold waits at least 45 seconds. |
+| `handshakeTimeoutMillis` | Initial ready timeout; defaults to 45 seconds. |
 | `hostInfo` | Extra host identification sent with the handshake. |
 
 Private bearer values remain memory-only and are never placed in the page URL
@@ -620,7 +621,7 @@ place `SeatLayerPicker` in a bounded screen with your event configuration. It
 already includes the interactive seating chart, filters, seat confirmation,
 cart, holds, 3D/panorama controls for venues up to 60,000 seats, and checkout
 handoff. Existing production apps on `0.2.x` can continue to use
-`SeatLayerView` and migrate to `0.3.5` when ready.
+`SeatLayerView` and migrate to `0.4.0` when ready.
 
 ### What is native in the SeatLayer Android SDK?
 
@@ -678,6 +679,8 @@ and a colorblind-safe palette, and keeps clear of system bars.
   controller, adaptive UI, and capability behavior.
 - [Read the command and event reference](docs/bridge.md) for snapshots, command
   availability, lifecycle, checkout ownership and security.
+- [Migrate from 0.3.x to 0.4.0](docs/migration-0.4.md) for the renamed public
+  API, the removed parts, and the changed defaults.
 - [Migrate from raw Android 0.2.x](docs/migration-0.3.md) without breaking the
   frozen low-level JVM surface.
 - [Connect seat holds to secure server-side checkout](https://docs.seatlayer.io/buyer-sdk/holds-and-checkout/)

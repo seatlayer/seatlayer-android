@@ -53,11 +53,11 @@ public class SeatLayerPickerView @JvmOverloads constructor(
         configuration: SeatLayerConfiguration,
         themeMode: SeatLayerPickerThemeMode = SeatLayerPickerThemeMode.Auto,
         theme: SeatLayerPickerTheme? = null,
-        strings: SeatLayerPickerStrings = SeatLayerPickerStrings.localized(),
+        strings: SeatLayerPickerStrings = pickerDefaultStrings(),
         options: SeatLayerPickerOptions = SeatLayerPickerOptions(),
         styles: SeatLayerPickerStyles = SeatLayerPickerStyles(),
-        moneyFormatter: SeatLayerPickerMoneyFormatter =
-            SeatLayerPickerMoneyFormatter.localized(),
+        moneyFormatter: SeatLayerMoneyFormatter =
+            SeatLayerMoneyFormatter.localized(),
         builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
         onCheckout: suspend (SeatLayerPickerCheckoutHandoff) -> Unit = {},
         onError: (io.seatlayer.android.SeatLayerException) -> Unit = {},

@@ -125,6 +125,11 @@ internal class SeatLayerPickerSession(
             "picker.snapshot" -> stateHolder.acceptSnapshot(
                 (payload as? JsonObject)?.get("snapshot") ?: payload,
             )
+            "seat.retap" -> stateHolder.acceptSeatRetap(payload)
+            FOCUS_POINT_EVENT -> stateHolder.acceptFocusPoint(payload)
+            "selection.unavailable" ->
+                stateHolder.acceptSelectedObjectsUnavailable(payload)
+            "hold.expired" -> stateHolder.acceptHoldExpired()
             "seatView.changed" -> stateHolder.acceptSeatView(
                 (payload as? JsonObject)?.get("seatView") ?: payload,
             )
@@ -139,6 +144,10 @@ internal class SeatLayerPickerSession(
     }
 
     private fun handleReady(payload: JsonElement?) {
+        // A ready that lands after the wait for it failed is ignored: the
+        // picker already shows that failure, and Try again starts a new page.
+        val waiting = readyDeferred
+        if (waiting == null || (waiting.isCompleted && readyInfo == null)) return
         val root = payload as? JsonObject
         val readyAtNanos = monotonicNanos()
         val started = startedAtNanos

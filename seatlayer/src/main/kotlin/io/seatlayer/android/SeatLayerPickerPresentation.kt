@@ -19,18 +19,6 @@ public data class SeatLayerPickerConfirmedCartProjection(
     val totals: SeatLayerPickerCartTotals,
 )
 
-public data class SeatLayerPickerDenseRun(
-    /** Source order remains available for stable UI identity and removal. */
-    val memberLineKeys: List<String>,
-    /** Display order follows the seat numbers used by [seatsLabel]. */
-    val orderedMemberLineKeys: List<String>,
-    val items: List<SeatLayerPickerCartLine>,
-    val seatsLabel: String,
-    val quantity: Int,
-    val total: Double,
-    val currency: String?,
-)
-
 public data class SeatLayerPickerRemovalUndo(
     val line: SeatLayerPickerCartLine,
     val sessionId: String,
@@ -74,7 +62,13 @@ public value class SeatLayerPickerBackStep(public val raw: String) {
 }
 
 public data class SeatLayerPickerPresentationState(
-    val pendingSeat: SeatLayerPickerSelectedSeat? = null,
+    /**
+     * The seat a card is asking about.
+     *
+     * It is a candidate, not a purchase: it is in no cart line the buyer sees,
+     * in no ticket count and in no total until the card is answered.
+     */
+    val candidateSeat: SeatLayerPickerSelectedSeat? = null,
     val pendingTable: SeatLayerPickerSelectedSeat? = null,
     val activePrompt: SeatLayerPickerPrompt? = null,
     val actionInFlight: Boolean = false,
@@ -82,12 +76,68 @@ public data class SeatLayerPickerPresentationState(
     val lastActionError: SeatLayerException? = null,
     val cartExpanded: Boolean = false,
     val removalUndo: SeatLayerPickerRemovalUndo? = null,
+    /** Which question the card over [candidateSeat] is asking. */
+    val cardIntent: SeatLayerPickerCardIntent = SeatLayerPickerCardIntent.Add,
+    val cartLanding: SeatLayerPickerCartLanding = SeatLayerPickerCartLanding.Idle,
+    val seatLift: SeatLayerPickerSeatLift? = null,
+    /** The chrome rectangles the map must not answer taps through. */
+    val blockedRegions: List<SeatLayerPickerBlockedRegion> = emptyList(),
+    /** True while a checkout the host took is expected to come back. */
+    val resumeAfterCheckout: Boolean = false,
+    /**
+     * The handoff whose hold left without expiring.
+     *
+     * A hold the host took to checkout and that then vanishes without an expiry
+     * is a sale, not a timeout. Reading it as a timeout tells a buyer who has
+     * just paid that their seats were released.
+     */
+    val bookedHandoff: SeatLayerPickerCheckoutHandoff? = null,
 ) {
+    /** The seat a card is asking about. */
+    @Deprecated("Renamed to candidateSeat.", ReplaceWith("candidateSeat"))
+    public val pendingSeat: SeatLayerPickerSelectedSeat?
+        get() = candidateSeat
+
+    /** The seat a Remove card is asking about, if that is the question. */
+    public val seatAwaitingRemoval: SeatLayerPickerSelectedSeat?
+        get() = candidateSeat.takeIf { cardIntent == SeatLayerPickerCardIntent.Remove }
+
+    public val sheetDetent: SeatLayerPickerSheetDetent
+        get() = if (cartExpanded) {
+            SeatLayerPickerSheetDetent.Open
+        } else {
+            SeatLayerPickerSheetDetent.Collapsed
+        }
+
     public fun confirmedCart(snapshot: SeatLayerPickerSnapshot?):
         SeatLayerPickerConfirmedCartProjection = SeatLayerPickerProjections.confirmedCart(
         items = snapshot?.cartLines.orEmpty(),
-        pending = pendingSeat,
+        pending = candidateSeat.takeIf { cardIntent == SeatLayerPickerCardIntent.Add },
     )
+
+    /**
+     * Whether a checkout the host took still stands between the buyer and
+     * their cart.
+     *
+     * Nothing inside the picker ever answers a handoff the HOST carried away,
+     * so the handoff and the hold it took would otherwise gate the cart for
+     * the rest of the session. `resumeAfterCheckout()` is the host saying the
+     * buyer is back on the map, and it is the only thing that lifts them:
+     * without it Continue is dead on return, and a seat tapped afterwards
+     * cannot be acted on.
+     */
+    public val checkoutHoldsTheCart: Boolean
+        get() = checkoutHandoff != null && !resumeAfterCheckout
+
+    /**
+     * Whether the picker may still add to, or take from, the cart.
+     *
+     * A hold the host owns is not the picker's to change — until the host has
+     * said the checkout came back.
+     */
+    public fun canMutateCart(snapshot: SeatLayerPickerSnapshot?): Boolean =
+        !checkoutHoldsTheCart &&
+            (snapshot?.hold?.owner != "host" || resumeAfterCheckout)
 
     public fun canCheckout(
         snapshot: SeatLayerPickerSnapshot?,
@@ -95,12 +145,13 @@ public data class SeatLayerPickerPresentationState(
         readOnly: Boolean,
     ): Boolean = ready &&
         !readOnly &&
-        !actionInFlight &&
-        checkoutHandoff == null &&
+        // Deliberately not gated on actionInFlight: adding a seat to a live
+        // hold puts a command in flight, and greying Continue through it tells
+        // the buyer their tickets stopped being buyable.
+        canMutateCart(snapshot) &&
         activePrompt == null &&
-        pendingSeat == null &&
+        candidateSeat == null &&
         confirmedCart(snapshot).items.isNotEmpty() &&
-        snapshot?.hold?.owner != "host" &&
         snapshot?.selectionValidity?.isValid != false
 
     public fun nextBackStep(
@@ -112,7 +163,7 @@ public data class SeatLayerPickerPresentationState(
             cartExpanded -> SeatLayerPickerBackStep.Cart
             seatView != null -> SeatLayerPickerBackStep.Panorama
             snapshot?.map?.buyerView == "venue3d" -> SeatLayerPickerBackStep.Venue3D
-            pendingSeat != null -> SeatLayerPickerBackStep.Confirmation
+            candidateSeat != null -> SeatLayerPickerBackStep.Confirmation
             snapshot?.map?.buyerView != null && snapshot.map.buyerView != "map" ->
                 SeatLayerPickerBackStep.Venue
             snapshot?.map?.canZoomOut == true &&
@@ -128,14 +179,11 @@ public data class SeatLayerPickerPresentationState(
     public fun canUndoRemoval(snapshot: SeatLayerPickerSnapshot?): Boolean {
         val undo = removalUndo ?: return false
         val sameSession = snapshot?.sessionId == undo.sessionId
-        val identity = SeatLayerPickerProjections.ticketIdentity(undo.line)
+        // Per TICKET, not per line key: `lineKey` is row-scoped, so the row a
+        // removed seat came from is still in the cart while its neighbour is,
+        // and matching on it says the seat came back when it did not.
         val stillAbsent = snapshot?.cartLines.orEmpty().none { line ->
-            val candidate = SeatLayerPickerProjections.ticketIdentity(line)
-            when {
-                identity.lineKey != null -> candidate.lineKey == identity.lineKey
-                identity.seatId != null -> candidate.seatId == identity.seatId
-                else -> candidate.removalLabel == identity.removalLabel
-            }
+            SeatLayerPickerProjections.sameTicket(line, undo.line)
         }
         return SeatLayerPickerProjections.canUndoRemoval(
             phase = undo.phase,
@@ -162,6 +210,48 @@ public object SeatLayerPickerProjections {
         objectId = line.objectId.nonBlank(),
         seatId = line.seatId?.nonBlank(),
     )
+
+    /**
+     * A key that names ONE cart line.
+     *
+     * The runtime's own `lineKey` is ROW-scoped: both seats of row `102-A`
+     * arrive under a single `row_…` key. A list keyed on it draws the first
+     * line twice and never draws the second, so the seat is the identity
+     * wherever the line names one, and the line's own address together with
+     * its position in the list wherever it does not.
+     */
+    public fun cartLineKey(line: SeatLayerPickerCartLine, index: Int): String {
+        line.seatId?.nonBlank()?.let { return it }
+        val address = listOfNotNull(
+            line.sectionLabel?.nonBlank(),
+            line.rowLabel?.nonBlank(),
+            line.seatNumber?.nonBlank(),
+            line.label.nonBlank(),
+        ).joinToString(separator = "/")
+        val base = address.ifEmpty { line.lineKey }
+        return "$base#$index"
+    }
+
+    /**
+     * Whether two cart lines stand for the same ticket.
+     *
+     * The seat decides it wherever either line names one. Only where neither
+     * does — a best-available result, a resumed hold — does the address, and
+     * finally the row-scoped key, get a say.
+     */
+    public fun sameTicket(
+        first: SeatLayerPickerCartLine,
+        second: SeatLayerPickerCartLine,
+    ): Boolean {
+        val left = ticketIdentity(first)
+        val right = ticketIdentity(second)
+        if (left.seatId != null || right.seatId != null) return left.seatId == right.seatId
+        if (left.removalLabel != null || right.removalLabel != null) {
+            return left.removalLabel == right.removalLabel &&
+                first.seatNumber?.nonBlank() == second.seatNumber?.nonBlank()
+        }
+        return left.lineKey == right.lineKey
+    }
 
     public fun confirmedCart(
         items: List<SeatLayerPickerCartLine>,
@@ -192,56 +282,6 @@ public object SeatLayerPickerProjections {
             currency = currencies.singleOrNull(),
             hasMixedCurrencies = currencies.size > 1,
         )
-    }
-
-    /**
-     * Groups only structurally equivalent addressed seats. Tables, GA lines,
-     * tier-controlled lines and multi-quantity lines remain individually
-     * actionable, so dense display never changes buyer semantics.
-     */
-    public fun denseRuns(
-        items: List<SeatLayerPickerCartLine>,
-    ): List<SeatLayerPickerDenseRun> {
-        val groups = linkedMapOf<DenseRunKey, MutableList<SeatLayerPickerCartLine>>()
-        items.forEach { line ->
-            val foldable = line.objectType == "seat" &&
-                line.quantity == 1 &&
-                line.tierId == null &&
-                line.seatNumber?.isNotBlank() == true
-            val key = if (foldable) {
-                DenseRunKey(
-                    section = line.sectionLabel,
-                    row = line.rowLabel,
-                    category = line.categoryKey,
-                    unitPrice = line.unitPrice,
-                    currency = line.currency,
-                    unique = null,
-                )
-            } else {
-                DenseRunKey(
-                    section = line.sectionLabel,
-                    row = line.rowLabel,
-                    category = line.categoryKey,
-                    unitPrice = line.unitPrice,
-                    currency = line.currency,
-                    unique = line.lineKey,
-                )
-            }
-            groups.getOrPut(key) { mutableListOf() } += line
-        }
-        return groups.values.map { members ->
-            val ordered = members.sortedWith(SEAT_LINE_ORDER)
-            val totals = totals(members)
-            SeatLayerPickerDenseRun(
-                memberLineKeys = members.map(SeatLayerPickerCartLine::lineKey),
-                orderedMemberLineKeys = ordered.map(SeatLayerPickerCartLine::lineKey),
-                items = ordered,
-                seatsLabel = seatRunLabel(ordered.map { it.seatNumber ?: it.label }),
-                quantity = totals.quantity,
-                total = totals.total,
-                currency = totals.currency,
-            )
-        }
     }
 
     public fun canUndoRemoval(
@@ -293,21 +333,7 @@ public object SeatLayerPickerProjections {
 
     private val SEAT_NUMBER = Regex("^[0-9]{1,4}$")
 
-    private val SEAT_LINE_ORDER = compareBy<SeatLayerPickerCartLine>(
-        { it.seatNumber?.trim()?.toIntOrNull() ?: Int.MAX_VALUE },
-        { it.seatNumber.orEmpty() },
-        { it.lineKey },
-    )
 }
-
-private data class DenseRunKey(
-    val section: String?,
-    val row: String?,
-    val category: String,
-    val unitPrice: Double,
-    val currency: String,
-    val unique: String?,
-)
 
 private fun String.nonBlank(): String? = trim().takeIf(String::isNotEmpty)
 

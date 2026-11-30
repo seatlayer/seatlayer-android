@@ -4,6 +4,7 @@ plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.vanniktech.maven.publish")
+    id("io.github.takahirom.roborazzi")
 }
 
 android {
@@ -30,8 +31,11 @@ android {
     }
 
     testOptions {
-        unitTests.all {
-            it.useJUnit()
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.useJUnit()
+            }
         }
     }
 }
@@ -57,7 +61,16 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.activity:activity-compose:1.13.0")
 
+    testImplementation(composeBom)
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("androidx.test.ext:junit:1.3.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.73.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.73.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-junit-rule:1.73.0")
+    testImplementation("app.cash.turbine:turbine:1.2.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
@@ -110,59 +123,79 @@ mavenPublishing {
     }
 }
 
-val verifyPickerLocales = tasks.register("verifyPickerLocales") {
+val verifyPickerDesign = tasks.register("verifyPickerDesign") {
     group = "verification"
-    description = "Verifies the generated 37-locale picker catalogue source lock."
-    val source = layout.projectDirectory.file(
-        "src/main/resources/io/seatlayer/android/compose/locale_strings.json",
+    description = "Verifies Design/, source-lock.json and the generated Kotlin agree."
+    val designDirectory = rootProject.layout.projectDirectory.dir("Design")
+    val generatedDirectory = layout.projectDirectory.dir(
+        "src/main/kotlin/io/seatlayer/android/compose",
     )
-    val generated = layout.projectDirectory.file(
-        "src/main/kotlin/io/seatlayer/android/compose/SeatLayerPickerLocaleData.kt",
+    val locked = listOf(
+        "tokens.json" to "tokensSha256",
+        "locale_strings.json" to "localeStringsSha256",
+        "components.md" to "componentsSha256",
+        "picker-spec.md" to "pickerSpecSha256",
     )
-    inputs.files(source, generated)
+    val generated = listOf(
+        "SeatLayerPickerTokens.g.kt",
+        "SeatLayerPickerSizeTokens.g.kt",
+        "SeatLayerPickerStringTokens.g.kt",
+        "SeatLayerPickerStrings.g.kt",
+        "SeatLayerPickerLocaleData.g.kt",
+    )
+    inputs.files(
+        locked.map { (file, _) -> designDirectory.file(file) } +
+            designDirectory.file("source-lock.json") +
+            generated.map(generatedDirectory::file),
+    )
     doLast {
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest(source.asFile.readBytes())
-            .joinToString("") { "%02x".format(it) }
-        val declared = Regex("SOURCE_SHA256: String = \"([a-f0-9]{64})\"")
-            .find(generated.asFile.readText())
-            ?.groupValues
-            ?.get(1)
-        check(declared == digest) {
-            "Picker locale catalogue is stale. Run " +
-                "scripts/generate-picker-locales.py <source.json> <output.kt>."
-        }
-        val lineCount = generated.asFile.useLines { lines -> lines.count() }
-        check(lineCount <= 800) {
-            "Generated picker locale source exceeds the 800-line source limit: $lineCount"
-        }
-    }
-}
+        fun digest(file: java.io.File): String =
+            MessageDigest.getInstance("SHA-256")
+                .digest(file.readBytes())
+                .joinToString("") { "%02x".format(it) }
 
-val verifyPickerTokens = tasks.register("verifyPickerTokens") {
-    group = "verification"
-    description = "Verifies the generated native picker design-token source lock."
-    val source = layout.projectDirectory.file(
-        "src/main/resources/io/seatlayer/android/compose/picker_tokens.json",
-    )
-    val generated = layout.projectDirectory.file(
-        "src/main/kotlin/io/seatlayer/android/compose/SeatLayerPickerTokens.kt",
-    )
-    inputs.files(source, generated)
-    doLast {
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest(source.asFile.readBytes())
-            .joinToString("") { "%02x".format(it) }
-        val declared = Regex("SOURCE_SHA256: String = \"([a-f0-9]{64})\"")
-            .find(generated.asFile.readText())
-            ?.groupValues
-            ?.get(1)
-        check(declared == digest) {
-            "Picker token catalogue is stale. Run scripts/generate-picker-tokens.py."
+        val lock = designDirectory.file("source-lock.json").asFile.readText()
+        val digests = locked.associate { (file, field) ->
+            val actual = digest(designDirectory.file(file).asFile)
+            val declared = Regex("\"$field\"\\s*:\\s*\"([a-f0-9]{64})\"")
+                .find(lock)
+                ?.groupValues
+                ?.get(1)
+            check(declared == actual) {
+                "Design/$file does not match Design/source-lock.json.$field. " +
+                    "Re-copy the design source, then run the generators."
+            }
+            file to actual
+        }
+
+        // Every generated file repeats the three digests in its header, so a
+        // regeneration that was never run cannot pass as a fresh one.
+        val expected = listOf(
+            "tokens.json" to "tokens.json         SHA-256: ",
+            "locale_strings.json" to "locale_strings.json SHA-256: ",
+            "components.md" to "components.md       SHA-256: ",
+            "picker-spec.md" to "picker-spec.md      SHA-256: ",
+        )
+        generated.forEach { name ->
+            val header = generatedDirectory.file(name).asFile.readText().take(1_024)
+            expected.forEach { (file, marker) ->
+                check("$marker${digests.getValue(file)}" in header) {
+                    "$name was generated from a different design source. " +
+                        "Run node tool/generate-picker-tokens.mjs and " +
+                        "node tool/generate-picker-locales.mjs."
+                }
+            }
         }
     }
 }
 
 tasks.named("check").configure {
-    dependsOn(verifyPickerLocales, verifyPickerTokens)
+    dependsOn(verifyPickerDesign, "verifyRoborazziDebug")
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "seatlayer.designDirectory",
+        rootProject.layout.projectDirectory.dir("Design").asFile.absolutePath,
+    )
 }
