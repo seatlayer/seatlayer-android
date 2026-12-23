@@ -233,7 +233,7 @@ public fun SeatLayerPickerToastCard(
     val border = when (toast.tone) {
         SeatLayerPickerToastTone.Neutral -> theme.divider
         SeatLayerPickerToastTone.Error -> theme.error
-        SeatLayerPickerToastTone.Warning -> theme.accent
+        SeatLayerPickerToastTone.Warning -> theme.warning
         SeatLayerPickerToastTone.Success -> theme.success
     }
     val spoken = listOfNotNull(toast.message, toast.actionLabel).joinToString(separator = ", ")

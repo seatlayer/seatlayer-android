@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import io.seatlayer.android.SeatLayerException
 import kotlinx.coroutines.delay
 
 /** How long a hold or a search for seats may take before the picker says so. */
@@ -68,17 +69,48 @@ internal suspend fun PickerPresses?.waitingFor(press: suspend () -> Unit) {
 }
 
 /**
- * The presses of the ready-made picker, which tells a long one in its small
- * message. Null for parts placed in a layout of the app's own.
+ * The presses of the ready-made picker, which tells a press without an answer
+ * in its small message. Null for parts placed in a layout of the app's own:
+ * there may be no small message there, so the red line says it.
  */
 internal val LocalPickerPresses = staticCompositionLocalOf<PickerPresses?> { null }
 
-/** Tells a press that takes long. */
+/** Whether the small message by the button tells [error], rather than the red line. */
+@Composable
+internal fun pickerToldBesideTheButton(error: SeatLayerException): Boolean =
+    LocalPickerPresses.current != null &&
+        LocalSeatLayerPickerScope.current.state.isReady &&
+        pickerFailureKind(error) != PickerFailureKind.Refusal
+
+/** The sentence for a press that met no refusal, or null where it was refused. */
+internal fun pickerPressWords(
+    error: SeatLayerException,
+    strings: SeatLayerPickerStrings,
+): String? = when (pickerFailureKind(error)) {
+    PickerFailureKind.Refusal -> null
+    PickerFailureKind.Connection, PickerFailureKind.ServerFault -> strings.checkConnection
+}
+
+/**
+ * Tells a press that got no answer, or that the server failed, and one that
+ * takes long.
+ */
 @Composable
 internal fun PickerPressMessages(queue: SeatLayerPickerToastQueue) {
     val presses = LocalPickerPresses.current ?: return
     val scope = LocalSeatLayerPickerScope.current
     val currentScope by rememberUpdatedState(scope)
+    val error = scope.state.presentation.lastActionError.takeIf { scope.state.isReady }
+    LaunchedEffect(error, queue) {
+        if (error == null) return@LaunchedEffect
+        val strings = currentScope.strings
+        val words = pickerPressWords(error, strings) ?: return@LaunchedEffect
+        // A second press is answered for the full time again, in the same place.
+        queue.dismiss()
+        queue.show(
+            SeatLayerPickerToast(message = words, tone = SeatLayerPickerToastTone.Warning),
+        )
+    }
     LaunchedEffect(presses.waiting, queue) {
         if (!presses.waiting) return@LaunchedEffect
         delay(SLOW_PRESS_AFTER_MILLIS)

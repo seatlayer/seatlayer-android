@@ -231,6 +231,30 @@ class PickerErrorWordsTest {
     }
 
     @Test
+    fun `a press is told apart by what kept it from its answer`() {
+        fun kind(code: String, details: String? = null, message: String = "raw server words") =
+            pickerFailureKind(refusal(code, details, message))
+
+        assertEquals(
+            PickerFailureKind.Connection,
+            pickerFailureKind(SeatLayerException.Timeout("picker.continue", 45_000)),
+        )
+        assertEquals(PickerFailureKind.Connection, kind("picker_error", message = "Failed to fetch"))
+        assertEquals(PickerFailureKind.ServerFault, kind("command_failed", """{"status":500}"""))
+        assertEquals(
+            PickerFailureKind.ServerFault,
+            kind("unknown_code", """{"status":502}""", "request_failed: 502"),
+        )
+        // Each of these has a sentence of its own.
+        assertEquals(PickerFailureKind.Refusal, kind("conflict", """{"status":409}"""))
+        assertEquals(PickerFailureKind.Refusal, kind("maintenance_mode", """{"status":503}"""))
+        assertEquals(
+            PickerFailureKind.Refusal,
+            kind("command_failed", """{"status":500,"buyerMessage":"Please call us."}"""),
+        )
+    }
+
+    @Test
     fun `a press waits until its answer and is counted once`() {
         val presses = PickerPresses()
         val first = presses.begin()

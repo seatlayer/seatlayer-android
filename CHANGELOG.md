@@ -138,6 +138,11 @@
   without an answer the small message by the button reads "This is taking longer
   than usual. Please wait…". Nothing is sent again, and the command's own time
   limit is as before.
+- **A press without an answer is told in the small message,** with an amber
+  outline: "Check your connection and try again." The red line stays for what a
+  server refused. `SeatLayerPickerActionError` in your own layout says both, as
+  before. The outline of `SeatLayerPickerToastTone.Warning` is the theme's
+  `warning` colour now; it was the accent.
 - **A refused action is said in the buyer's own words.** The red line in the
   cart says what happened to the seats, the limit, the access or the connection,
   in the picker's language, for example "D-12 is no longer available. Choose

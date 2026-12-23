@@ -1,19 +1,29 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.seatlayer.android.BridgeErrorDetails
+import io.seatlayer.android.SeatLayerException
+import io.seatlayer.android.SeatLayerPickerActionFailure
+import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
-/** What the picker says while a press has no answer. */
+/** What a press that no server refused is told with, and where. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PickerPressMessagesTest {
@@ -23,10 +33,34 @@ public class PickerPressMessagesTest {
     private val strings = SeatLayerPickerStrings.localized("en")
 
     @Test
+    public fun aPressWithoutAnAnswerIsToldInTheSmallMessageAndNotInTheRedLine() {
+        show(timeout(), CHECKOUT, PickerPresses())
+
+        composeRule.onNodeWithContentDescription(strings.checkConnection).assertExists()
+        composeRule.onAllNodesWithContentDescription(strings.dismissError).assertCountEquals(0)
+    }
+
+    @Test
+    public fun aLayoutOfTheAppsOwnKeepsTheRedLine() {
+        show(timeout(), CHECKOUT, presses = null)
+
+        composeRule.onNodeWithText(strings.checkConnection).assertExists()
+        composeRule.onNodeWithContentDescription(strings.dismissError).assertHasClickAction()
+    }
+
+    @Test
+    public fun aRefusalStaysInTheRedLine() {
+        show(bridge("conflict", status = 409), CHECKOUT, PickerPresses())
+
+        composeRule.onNodeWithText(strings.seatsJustTaken).assertExists()
+        composeRule.onNodeWithContentDescription(strings.dismissError).assertHasClickAction()
+    }
+
+    @Test
     public fun aHoldWithoutAnAnswerForTenSecondsSaysItTakesLonger() {
         val presses = PickerPresses()
         val answered = presses.begin()
-        show(pickerAccessScope(), presses)
+        show(scope(null, null), presses)
 
         composeRule.mainClock.advanceTimeBy(SLOW_PRESS_AFTER_MILLIS - 2_000)
         composeRule.waitForIdle()
@@ -41,7 +75,7 @@ public class PickerPressMessagesTest {
     public fun aHoldAnsweredInTimeSaysNothing() {
         val presses = PickerPresses()
         val answered = presses.begin()
-        show(pickerAccessScope(), presses)
+        show(scope(null, null), presses)
 
         composeRule.mainClock.advanceTimeBy(5_000)
         answered()
@@ -50,14 +84,40 @@ public class PickerPressMessagesTest {
         composeRule.onAllNodesWithText(strings.takingLonger).assertCountEquals(0)
     }
 
-    private fun show(scope: SeatLayerPickerScope, presses: PickerPresses) {
+    private fun timeout() = SeatLayerException.Timeout(CHECKOUT, 45_000)
+
+    private fun bridge(code: String, status: Int) = SeatLayerException.Bridge(
+        BridgeErrorDetails(
+            code = code,
+            message = "raw server words",
+            retryable = false,
+            conflicts = emptyList(),
+            metadata = buildJsonObject { put("status", status) },
+        ),
+    )
+
+    private fun scope(
+        error: SeatLayerException?,
+        command: String?,
+    ): SeatLayerPickerScope = pickerAccessScope(
+        presentation = SeatLayerPickerPresentationState(
+            lastActionError = error,
+            lastActionFailure = command?.let { SeatLayerPickerActionFailure(it) },
+        ),
+    )
+
+    private fun show(error: SeatLayerException?, command: String?, presses: PickerPresses?) =
+        show(scope(error, command), presses)
+
+    private fun show(scope: SeatLayerPickerScope, presses: PickerPresses?) {
         composeRule.setContent { Told(scope, presses) }
         composeRule.mainClock.advanceTimeBy(500)
         composeRule.waitForIdle()
     }
 
+    /** The red line and the small message, as the ready-made picker has both. */
     @Composable
-    private fun Told(scope: SeatLayerPickerScope, presses: PickerPresses) {
+    private fun Told(scope: SeatLayerPickerScope, presses: PickerPresses?) {
         SeatLayerPickerThemeProvider(
             mode = SeatLayerPickerThemeMode.Light,
             explicitTheme = scope.theme,
@@ -67,8 +127,15 @@ public class PickerPressMessagesTest {
                 LocalSeatLayerPickerScope provides scope,
                 LocalPickerPresses provides presses,
             ) {
-                SeatLayerPickerToastLayer()
+                Column {
+                    SeatLayerPickerActionError()
+                    SeatLayerPickerToastLayer()
+                }
             }
         }
+    }
+
+    private companion object {
+        const val CHECKOUT = "picker.continue"
     }
 }

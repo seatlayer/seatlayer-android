@@ -198,6 +198,7 @@ private val HOLD_OWNERSHIP_CODES = setOf(
 public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val error = scope.state.presentation.lastActionError ?: return
+    if (pickerToldBesideTheButton(error)) return
     val handoff = scope.state.presentation.checkoutHandoff
     val hostOwnedHold = scope.state.snapshot?.hold
         ?.let { it.active && it.owner == "host" } == true
