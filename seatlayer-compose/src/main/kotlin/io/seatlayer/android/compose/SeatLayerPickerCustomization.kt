@@ -72,6 +72,11 @@ public data class SeatLayerPickerChromeOptions(
     val showAttribution: Boolean = true,
     /** The strip of levels at the top of a phone's map, in place of the level button. */
     val showFloorStripOnPhone: Boolean = false,
+    /**
+     * The list of sections in the side panel of a wide layout. A buyer with a
+     * screen reader has it either way: it is how they reach a section.
+     */
+    val showSectionNavigator: Boolean = false,
 ) {
     @Deprecated("Renamed to showHeader.", ReplaceWith("showHeader"))
     val header: Boolean get() = showHeader

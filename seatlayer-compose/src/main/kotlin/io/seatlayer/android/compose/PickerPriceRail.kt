@@ -204,7 +204,7 @@ internal fun pickerCategoryAmount(
     }
 }
 
-private fun pickerCategorySpoken(
+internal fun pickerCategorySpoken(
     category: SeatLayerPickerCategory,
     amount: String?,
     counted: Boolean,

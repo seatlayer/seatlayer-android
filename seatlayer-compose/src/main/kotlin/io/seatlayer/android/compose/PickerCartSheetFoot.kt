@@ -24,10 +24,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The wide panel's foot: the cart's line over a button as wide as the panel. */
+/**
+ * The wide panel's foot: the cart's line over a button as wide as the panel, and
+ * the by-line. It is there with an empty cart too.
+ */
 @Composable
 internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
-    // A fixed band with a price in it stops growing sooner than the panel does.
+    // In the ready-made panel the cards over it name the seats, and the
+    // best-seats card is the way to the first one. An app's own layout may have
+    // neither.
+    val inPanel = LocalPickerWideLayout.current
+    // It takes its height from the tickets, so it stops growing sooner than they do.
     SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_PEEK) {
         Column(
             modifier = modifier
@@ -36,32 +43,33 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
                 // has just changed, so it is what the chip flies to.
                 .pickerFlightTarget(LocalSeatLayerPickerFlight.current)
                 .padding(
-                    start = SeatLayerSizeTokens.FOOT_PAD_X.dp,
-                    end = SeatLayerSizeTokens.FOOT_PAD_X.dp,
-                    top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp,
+                    start = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
+                    end = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
+                    top = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp,
                     bottom = SeatLayerSizeTokens.FOOT_MIN_INSET.dp,
                 ),
         ) {
             SeatLayerHoldLapseNotice()
             SeatLayerPickerActionError()
-            PickerTotalLine()
+            PickerTotalLine(names = !inPanel)
             Spacer(Modifier.height(SeatLayerSizeTokens.FOOT_TOTAL_GAP.dp))
             CompositionLocalProvider(LocalPickerCartBarRow provides false) {
-                SeatLayerBookButton()
+                PickerBookButton(namesFinder = inPanel)
             }
-            SeatLayerPickerAttribution(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp),
-                compact = true,
+            PickerByLine(
+                Modifier.padding(top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp),
+                if (inPanel) Alignment.CenterEnd else Alignment.Center,
             )
         }
     }
 }
 
-/** The panel's count and total, each at its own end of the line, over the seats' names. */
+/**
+ * The panel's count and total, each at its own end of the line, over the seats'
+ * names where [names] asks for them.
+ */
 @Composable
-internal fun PickerTotalLine(modifier: Modifier = Modifier) {
+internal fun PickerTotalLine(modifier: Modifier = Modifier, names: Boolean = true) {
     val scope = LocalSeatLayerPickerScope.current
     val summary = pickerCartSummary()
     val swell = pickerLandingSwell(summary.count + summary.total)
@@ -112,7 +120,7 @@ internal fun PickerTotalLine(modifier: Modifier = Modifier) {
                 )
             }
         }
-        summary.seats?.let { seats ->
+        summary.seats?.takeIf { names }?.let { seats ->
             Text(
                 text = seats,
                 modifier = Modifier.padding(top = CartSheetLiterals.SEAT_LINE_PAD_TOP.dp),

@@ -261,13 +261,28 @@ public fun SeatLayerBookButton(
     style: SeatLayerPickerPartStyle? = null,
     onFindBestSeats: (() -> Unit)? = null,
 ) {
+    PickerBookButton(modifier, style, onFindBestSeats)
+}
+
+/**
+ * The same button. With [namesFinder] an empty cart names the way to seats and
+ * leaves the button off: the best-seats card stands over it, and a second live
+ * way there would ask the same question twice.
+ */
+@Composable
+internal fun PickerBookButton(
+    modifier: Modifier = Modifier,
+    style: SeatLayerPickerPartStyle? = null,
+    onFindBestSeats: (() -> Unit)? = null,
+    namesFinder: Boolean = false,
+) {
     val scope = LocalSeatLayerPickerScope.current
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.CheckoutBar]
     val coroutineScope = rememberCoroutineScope()
     val presses = LocalPickerPresses.current ?: remember { PickerPresses() }
     // A door into an empty room is worse than none: the finder is only offered
     // where the form behind it would actually be drawn.
-    val canOfferFind = onFindBestSeats != null &&
+    val canOfferFind = (onFindBestSeats != null || namesFinder) &&
         scope.options.enableBestAvailable &&
         !scope.options.readOnly &&
         scope.controller.supportsCommand("picker.bestAvailable")
@@ -295,7 +310,7 @@ public fun SeatLayerBookButton(
         label = scope.strings.holdAndCheckout,
         securing = presses.securing,
         canOfferFind = canOfferFind,
-    )
+    ).let { if (it.findsBestSeats && namesFinder) it.copy(enabled = false) else it }
     SeatLayerPickerCtaButton(
         modifier = modifier,
         state = cta,
@@ -380,13 +395,8 @@ private fun PickerCtaButtonFace(
     Surface(
         modifier = modifier
             .then(if (fit == null) Modifier.fillMaxWidth() else Modifier.width(fit.buttonWidth))
-            .then(
-                if (line == null && fit == null) {
-                    Modifier.height(height)
-                } else {
-                    Modifier.heightIn(min = height)
-                },
-            )
+            // Words too long for one line take another, and the button grows.
+            .heightIn(min = height)
             .clickable(enabled = state.enabled, onClick = onPress)
             .semantics { role = Role.Button },
         shape = shape,
@@ -416,7 +426,13 @@ private fun PickerCtaButtonFace(
                 PickerLineWords(state.label)
                 return@Box
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.padding(
+                    horizontal = CheckoutCtaLiterals.LINE_PAD_X.dp,
+                    vertical = CheckoutCtaLiterals.LINE_PAD_Y.dp,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (state.busy) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(CheckoutCtaLiterals.SPINNER_SIZE.dp),
@@ -429,8 +445,7 @@ private fun PickerCtaButtonFace(
                     text = state.label,
                     fontSize = SeatLayerTypeTokens.BOOK_BUTTON_SIZE.sp,
                     fontWeight = FontWeight(SeatLayerTypeTokens.BOOK_BUTTON_WEIGHT),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -485,7 +500,8 @@ public fun SeatLayerPickerCheckoutBar(
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.CheckoutBar]
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = resolvedStyle.containerColor ?: scope.theme.background,
+        color = resolvedStyle.containerColor
+            ?: if (LocalPickerWideLayout.current) scope.theme.surface else scope.theme.background,
         contentColor = resolvedStyle.contentColor ?: scope.theme.text,
     ) {
         // The panel has its own place for the waiting line's note.
