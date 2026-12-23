@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +47,8 @@ import kotlinx.coroutines.launch
  *
  * The seat is named in one sentence after a dot in its category's colour, the
  * colour it is painted on the map. Where its ticket types each have a price,
- * those rows say the prices and the first line says none.
+ * those rows say the prices and the first line says none, unless the rows have to
+ * scroll: then the line has the price of the type that is chosen.
  *
  * The same card asks the opposite question about a seat already in the cart
  * ([SeatLayerPickerCardIntent.Remove]), raised by a second tap on it. Same box,
@@ -257,6 +258,11 @@ internal fun SeatLayerConfirmCardBody(
         onClick = open3D.takeIf { !busy },
     ).takeIf { hasVenue3D && !photoUp && !immersive }
 
+    val scroll = rememberScrollState()
+    // A ticket type out of view says no price, so the first line does.
+    val typesScroll by remember(scroll) { derivedStateOf { pickerOverflows(scroll) } }
+    val ground = resolvedStyle.containerColor ?: scope.theme.surface
+
     PickerCardType {
         Surface(
             // The largest width goes first: after fillMaxWidth it has no effect.
@@ -291,7 +297,7 @@ internal fun SeatLayerConfirmCardBody(
             shape = RoundedCornerShape(
                 resolvedStyle.cornerRadius ?: SeatLayerRadiusTokens.CONFIRM_CARD.dp,
             ),
-            color = resolvedStyle.containerColor ?: scope.theme.surface,
+            color = ground,
             contentColor = resolvedStyle.contentColor ?: scope.theme.text,
             border = BorderStroke(Dp.Hairline, scope.theme.divider),
             shadowElevation = resolvedStyle.elevation
@@ -309,7 +315,7 @@ internal fun SeatLayerConfirmCardBody(
                     color = categoryColor,
                     category = categoryName,
                     // Ticket types with a price each say it themselves.
-                    price = shownPrice?.takeIf { tiers.size < 2 }
+                    price = shownPrice?.takeIf { tiers.size < 2 || typesScroll }
                         ?.let { scope.moneyFormatter.format(it, shownCurrency) },
                 )
                 if (!immersive && realPhoto && thumbnail != null) {
@@ -328,11 +334,7 @@ internal fun SeatLayerConfirmCardBody(
                 // the prices. They reach both edges, so the body owns no padding
                 // and the ticket types carry the card's gutter themselves.
                 if (bodyContent) {
-                    Column(
-                        Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
+                    PickerCardScroll(scroll, ground, Modifier.weight(1f, fill = false)) {
                         if (notes.isNotEmpty() || suiteNotes.isNotEmpty()) {
                             Spacer(Modifier.height(PART_GAP))
                         }
