@@ -64,15 +64,19 @@ public fun SeatLayerConfirmCard(
     compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    val coroutineScope = rememberCoroutineScope()
     val seat = scope.state.presentation.candidateSeat ?: return
+    val intent = scope.state.presentation.cardIntent
     SeatLayerConfirmCardBody(
         seat = seat,
-        intent = scope.state.presentation.cardIntent,
+        intent = intent,
         modifier = modifier,
         style = style,
         immersive = false,
         answered = false,
-        onAnswered = {},
+        onAnswered = { answer ->
+            coroutineScope.launch { scope.answerSeatCard(answer, intent) }
+        },
     )
 }
 
@@ -91,6 +95,8 @@ public fun SeatLayerPickerSeatConfirmation(
 
 /**
  * The card over one named seat.
+ *
+ * [onAnswered] is given the seat with the ticket type chosen here.
  *
  * [answered] is the card's own latch rather than a snapshot fact: the cart is
  * told on the press, and only the card's departure waits for the sweep, so the
@@ -178,7 +184,9 @@ internal fun SeatLayerConfirmCardBody(
     }
     val onPrimaryAction = {
         engaged = true
-        if (!answered) onAnswered(seat)
+        if (!answered) {
+            onAnswered(if (selectedTier == null) seat else seat.copy(tierId = selectedTier.id))
+        }
     }
     // The identity reads as ONE sentence — section, row, seat, category, price
     // — rather than as six unlabelled cells, and that sentence IS the card's
