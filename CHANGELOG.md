@@ -139,11 +139,11 @@
 - On tablets a screen reader reaches the seat card. It was hidden with the map
   behind it.
 - **On tablets the side panel's parts stand clear of its edges.** The best-seats
-  form, the floors, the accessibility button and the cards touched them. "Ticket
-  prices" and "Your seats" say what each part is.
-- **Map | 3D is drawn once on tablets,** on the map with the other controls. It
-  was in the side panel too. An app that hides or replaces the map's controls
-  keeps it in the panel.
+  form, the floors and the cards touched them. "Ticket prices" and "Your seats"
+  say what each part is.
+- **Map | 3D and the accessibility button are drawn once on tablets,** on the
+  map with the other controls. They were in the side panel too. An app that
+  hides or replaces the map's controls keeps them in the panel.
 - "Powered by SeatLayer" no longer touches the bottom edge.
 - After a whole suite was removed the message says its name, beside "Undo". It
   said that one ticket was removed.

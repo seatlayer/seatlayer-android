@@ -50,7 +50,9 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
                 SeatLayerBookButton()
             }
             SeatLayerPickerAttribution(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp),
                 compact = true,
             )
         }
