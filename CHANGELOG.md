@@ -40,6 +40,22 @@
   on `SeatLayerPickerController`, `SeatLayerPickerMapState.connection`, and the
   Compose part `SeatLayerPickerConnectionStatus`. On a run or a Season the page
   draws its own status over its map.
+- **Your own prices are shown.** `SeatLayerPickerOptions(pricing = ...)` had no
+  effect. With a page that names `host-pricing-v1` its prices now stand in place
+  of the chart's on the price rail, the seat card, the cart and the checkout
+  handoff, and its `formatter` writes every amount. New is
+  `SeatLayerPickerPricing.objects`: prices of single seats and tables by label,
+  with `SeatLayerSeatPricing(60.0)` or `SeatLayerSeatPricing.tiers(...)`. A
+  seat's own price wins over its category's. They are for display only: you
+  charge from your server.
+- **`SeatLayerPickerController.setPricing(...)`** changes these prices while the
+  picker is open, without loading the page again; null gives the chart's own
+  back. `supportsHostPricing` says whether the page takes them.
+- **`SeatLayerPickerController.markBooked(holdId)`,** with a page that names
+  `hold-mark-booked-v1`: call it after your server has booked. The map shows the
+  seats booked, the clock stops, the hold is never released, and "You're all
+  set" opens at once. It answers false, and changes nothing, for another hold or
+  no hold. `supportsMarkBooked` says whether the page has it.
 - **Whole suites,** with a page that names `whole-suites-v1`. An event can sell
   a section as one suite, all its seats to one buyer. One tap opens one card for
   the suite, with its guests, its price, where its seats are and what comes with
@@ -83,7 +99,12 @@
 - `onSeatSelected` and `onSeatRemoved` are called only when the picker took the
   answer. They were also called for one the server refused. `onSeatSelected` gets
   the seat in the ticket type the buyer chose, with that type's price.
-
+- **`onBooked` and "You're all set" (behaviour change)** come only when the page
+  says that the hold is booked, with a page that names `hold-mark-booked-v1`. It
+  does so after your server has booked and you call `markBooked`. They also came
+  when the hold left the map for another reason, and the buyer read that their
+  tickets were confirmed with nothing booked. A hold is told once. Take a sale
+  from your own server, never from `onBooked`.
 - **While the connection is down** a hold clock that reaches 0:00 stays at 0:00
   in grey until the server has said what became of the seats, on the event, run
   and Season pickers.

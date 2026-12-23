@@ -95,6 +95,7 @@ internal class SeatLayerPickerSession(
                 stateHolder.bridgeProfile.initPayload(
                     configuration = stateHolder.configuration,
                     bundle = bundle,
+                    pricing = stateHolder.hostPricing,
                 ),
             )
         } catch (error: SeatLayerException) {

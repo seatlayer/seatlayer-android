@@ -118,6 +118,14 @@ public class SeatLayerPickerController internal constructor(
     public val supportsWaitingLine: Boolean
         get() = supportsCapabilityAndCommand(WAITING_LINE_CAPABILITY, JOIN_LINE_COMMAND)
 
+    /** Whether the page shows your own prices; see [setPricing]. */
+    public val supportsHostPricing: Boolean
+        get() = supportsCapabilityAndCommand(HOST_PRICING_CAPABILITY, SET_PRICING_COMMAND)
+
+    /** Whether the page takes your word that a hold is booked; see [markBooked]. */
+    public val supportsMarkBooked: Boolean
+        get() = supportsCapabilityAndCommand(MARK_BOOKED_CAPABILITY, MARK_BOOKED_COMMAND)
+
     /** Whether the page says how its line to the server is; see [connection]. */
     public val supportsConnectionState: Boolean
         get() = supportsCapability(CONNECTION_STATE_CAPABILITY)
@@ -452,6 +460,28 @@ public class SeatLayerPickerController internal constructor(
         }
     }
 
+    /**
+     * Settles a hold that your server has booked: the seats are painted booked,
+     * the hold clock stops, and the picker never releases that hold.
+     *
+     * Call it only after your server has booked. The picker takes your word for
+     * it: called earlier, the seats show as taken until the server's hold runs out.
+     *
+     * Without [holdId] it means the hold this picker handed to your checkout,
+     * never any other. A named one must be the hold held now. True when the hold
+     * is booked, or was already marked so. False, with nothing changed, for
+     * another hold, no hold, and a page without [supportsMarkBooked].
+     */
+    public suspend fun markBooked(holdId: String? = null): Boolean = performMarkBooked(holdId)
+
+    /**
+     * Shows [pricing] in place of the chart's prices without a reload; null gives
+     * the chart's own back. A page without [supportsHostPricing] keeps the
+     * chart's. Prices set before the page is ready are the ones it opens with.
+     */
+    public suspend fun setPricing(pricing: SeatLayerHostPricing?): Unit =
+        performSetPricing(pricing)
+
     /** Delivers one checkout handoff; handler failure releases that exact hold. */
     public suspend fun handoffCheckout(
         handler: suspend (SeatLayerPickerCheckoutHandoff) -> Unit,
@@ -674,6 +704,14 @@ public class SeatLayerPickerController internal constructor(
         payload: JsonElement? = null,
     ): SeatLayerPickerSnapshot? = answering(command, payload) {
         mutationMutex.withLock { applyMutationResult(send(command, payload)) }
+    }
+
+    /** A [mutation] whose own answer says more than its snapshot. */
+    internal suspend fun answeredMutation(
+        command: String,
+        payload: JsonElement? = null,
+    ): JsonElement? = mutationMutex.withLock {
+        send(command, payload).also { applyMutationResult(it) }
     }
 
     /** Sends one command whose answer is not a snapshot, in its turn with the others. */
