@@ -105,6 +105,14 @@
   when the hold left the map for another reason, and the buyer read that their
   tickets were confirmed with nothing booked. A hold is told once. Take a sale
   from your own server, never from `onBooked`.
+- **The phone's cart is one row.** The count, the total and the names of the
+  seats stand at the start and the checkout button at the end, in place of two
+  lines over a button as wide as the screen, so the map gets more room. The
+  circle at the start opens and closes the list, and so do the words; the arrow
+  over the sheet's edge is gone. With very large text the button goes under the
+  words. Every style slot works as before, and a checkout button of your own
+  that fills its width stands under the words. After a sale has closed the row
+  says so, without a button that can do nothing.
 - **While the connection is down** a hold clock that reaches 0:00 stays at 0:00
   in grey until the server has said what became of the seats, on the event, run
   and Season pickers.

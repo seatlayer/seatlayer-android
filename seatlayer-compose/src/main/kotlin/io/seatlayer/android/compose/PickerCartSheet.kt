@@ -2,20 +2,17 @@ package io.seatlayer.android.compose
 
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -26,25 +23,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerSheetDetent
@@ -56,8 +44,9 @@ import kotlin.math.roundToInt
 /**
  * The picker's ticket panel: one surface, in two states.
  *
- * **Collapsed, the sheet IS the footer block** — the total line, the call to
- * action and the by-line. The cards wait behind the handle. A list that
+ * **Collapsed, the sheet is one row** — a circle that opens the list, what the
+ * cart holds and what it comes to, and the button. The cards wait behind the
+ * circle. A list that
  * unrolled itself every time a seat was added read as a panel the buyer had not
  * opened, so the cart region's height at rest is zero and an add leaves the
  * sheet exactly as it was.
@@ -127,6 +116,11 @@ public fun SeatLayerPickerCartSheet(
             ) { value, _ -> bodyValue = value }
             bodyValue = detents.heightOf(target)
         }
+    }
+
+    fun showList(shown: Boolean) {
+        settleTo(if (shown) PickerSheetRest.Content else PickerSheetRest.Peek, 0f)
+        scope.controller.setCartSheetExpanded(shown)
     }
 
     // The host — or the back gesture — asking for a state the sheet is not in.
@@ -203,7 +197,6 @@ public fun SeatLayerPickerCartSheet(
                         },
                     ),
             ) {
-                Spacer(Modifier.height(SeatLayerSizeTokens.SHEET_HEAD_HEIGHT.dp))
                 PickerCartRegion(
                     height = bodyValue.coerceAtLeast(0f),
                     open = open,
@@ -213,38 +206,16 @@ public fun SeatLayerPickerCartSheet(
                     onCartMeasured = { cartNatural = it },
                     onExtrasMeasured = { extrasNatural = it },
                 )
-                SeatLayerPickerSheetFoot(
+                PickerCartBarFoot(
                     showHairline = open && hasTickets,
-                    checkoutBar = checkoutBar,
+                    open = open,
+                    // A seat card is the only question until it is answered.
+                    asking = confirming,
                     // The sheet answers its own controls itself and then publishes
                     // the answer, rather than waiting to be told what it just did.
-                    onOpenFinder = {
-                        settleTo(PickerSheetRest.Content, 0f)
-                        scope.controller.setCartSheetExpanded(true)
-                    },
-                    onOpenCart = {
-                        settleTo(PickerSheetRest.Content, 0f)
-                        scope.controller.setCartSheetExpanded(true)
-                    },
-                    collapsed = !open,
+                    onToggle = { showList(!open) },
                     modifier = Modifier.onGloballyPositioned { footHeight = it.size.height / density },
-                )
-            }
-            // The handle straddles the sheet's own top edge. It is not drawn at all
-            // while a confirm card is up: the disc sat half under the card's scrim,
-            // and the card is the only question until it is answered.
-            if (!confirming) {
-                PickerSheetHandle(
-                    open = open,
-                    onToggle = {
-                        settleTo(
-                            if (open) PickerSheetRest.Peek else PickerSheetRest.Content,
-                            0f,
-                        )
-                        scope.controller.setCartSheetExpanded(!open)
-                    },
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
+                ) { checkoutBar { showList(true) } }
             }
         }
     }
@@ -275,8 +246,7 @@ internal fun pickerSheetDetents(
         SeatLayerSizeTokens.EMPTY_TRAY_MAX_HEIGHT
     }
     val maxSheet = min(screenHeight * fraction, ceiling)
-    val chrome = SeatLayerSizeTokens.SHEET_HEAD_HEIGHT + footHeight
-    val maxBody = (maxSheet - chrome).coerceIn(0f, screenHeight)
+    val maxBody = (maxSheet - footHeight).coerceIn(0f, screenHeight)
     // Three whole cards and a sliver of the fourth, then the region scrolls.
     val tray = if (cartNatural > 0f) {
         SeatLayerSizeTokens.CART_TRAY_PAD_TOP + SeatLayerSizeTokens.CART_TRAY_PAD_BOTTOM
@@ -286,7 +256,7 @@ internal fun pickerSheetDetents(
     val openNatural =
         min(cartNatural, SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT) + tray + extrasNatural
     val fullCeiling =
-        (screenHeight * SeatLayerSizeTokens.SHEET_FULL_HEIGHT_FRACTION - chrome)
+        (screenHeight * SeatLayerSizeTokens.SHEET_FULL_HEIGHT_FRACTION - footHeight)
             .coerceIn(0f, screenHeight)
     return PickerSheetDetents(
         content = min(openNatural, maxBody).coerceIn(0f, maxBody),
@@ -381,91 +351,16 @@ private fun PickerCartRegion(
 }
 
 /**
- * The one named control for the sheet, in both states.
- *
- * A disc on the line rather than a bar above it, with the chevron inside it, so
- * the state and the control that changes it are one thing. There is deliberately
- * no hairline and no band under it: an arrow between two lines read as a band.
- */
-@Composable
-private fun PickerSheetHandle(
-    open: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val overhang = SeatLayerSizeTokens.SHEET_HANDLE_OVERHANG
-    val band = overhang + SeatLayerSizeTokens.SHEET_HEAD_HEIGHT
-    Box(
-        modifier = modifier
-            .offset { IntOffset(0, -(overhang * density).roundToInt()) }
-            .fillMaxWidth()
-            .height(band.dp)
-            .pointerInput(open) {
-                detectTapGestures { onToggle() }
-            }
-            .semantics(mergeDescendants = true) {
-                role = Role.Button
-                contentDescription = if (open) {
-                    scope.strings.collapseCart
-                } else {
-                    scope.strings.expandCart
-                }
-                onClick(
-                    label = if (open) scope.strings.collapseCart else scope.strings.expandCart,
-                ) {
-                    onToggle()
-                    true
-                }
-                // The platform says "expanded"/"collapsed" in the buyer's own
-                // language, so the state needs no string of its own.
-                if (open) {
-                    collapse { onToggle(); true }
-                } else {
-                    expand { onToggle(); true }
-                }
-            },
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(
-                    width = SeatLayerSizeTokens.SHEET_HANDLE_WIDTH.dp,
-                    height = SeatLayerSizeTokens.SHEET_HANDLE_HEIGHT.dp,
-                )
-                .shadow(
-                    elevation = CartSheetLiterals.HANDLE_SHADOW_BLUR.dp,
-                    shape = CircleShape,
-                    clip = false,
-                )
-                .background(scope.theme.background, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            SeatLayerPickerIcon(
-                glyph = SeatLayerPickerGlyph.ChevronUp,
-                color = scope.theme.mutedText,
-                modifier = Modifier
-                    .size(CartSheetLiterals.HANDLE_CHEVRON_SIZE.dp)
-                    .rotate(if (open) 180f else 0f),
-            )
-        }
-    }
-}
-
-/**
  * Numbers the design source keeps as file-local constants.
  *
  * Reported as a tokens.json gap. A constant invented here would be a design
  * decision the design source never took.
  */
 internal object CartSheetLiterals {
-    const val HANDLE_SHADOW_BLUR = 10f
-    const val HANDLE_CHEVRON_SIZE = 16f
     const val SEAT_LINE_FONT_SIZE = 12f
     const val SEAT_LINE_WEIGHT = 600
     const val SEAT_LINE_PAD_TOP = 3f
-    const val SEAT_LINE_GLYPH_SIZE = 16f
-    const val SEAT_LINE_GLYPH_GAP = 6f
+    const val COUNT_GAP = 6f
     const val SWELL_SCALE = 0.3f
     const val SWELL_PEAK = 0.45f
 }

@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: c508f211dcb35b3efc3248351f801b7e97e61df25575884555e5467f50f73f2a
+// tokens.json         SHA-256: a31c75ef460c58b9eef5fda7d937bb75e69582990e7e29f5daada565927d8e57
 // locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 9b02ba452f34538795d58ebc652abe5b23ba472e3d3ebeb35d069dea1c0711d9
-// picker-spec.md      SHA-256: defbd595ff8affe329351084661ec3f060bb7cce56a117c1748d0aad58406dd4
+// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
+// picker-spec.md      SHA-256: 999619e59e593049e9799920590a988a155430cb3e2e2fe15cb8fecc3df28a83
 
 package io.seatlayer.android.compose
 
@@ -42,6 +42,22 @@ internal object SeatLayerSizeTokens {
     internal const val ATTRIBUTION_HEIGHT: Float = 18.0f
     internal const val BEST_SEATS_SELECT_HEIGHT: Float = 34.0f
     internal const val BEST_SEATS_STEPPER_WIDTH: Float = 112.0f
+    internal const val CART_BAR_BUTTON_LEAST_FONT_SIZE: Float = 11.5f
+    internal const val CART_BAR_BUTTON_LINE_HEIGHT: Float = 1.1f
+    internal const val CART_BAR_BUTTON_MAX_SHARE: Float = 0.46f
+    internal const val CART_BAR_BUTTON_MIN_WIDTH: Float = 112.0f
+    internal const val CART_BAR_BUTTON_PAD_X: Float = 14.0f
+    internal const val CART_BAR_BUTTON_PAD_Y: Float = 6.0f
+    internal const val CART_BAR_BUTTON_RADIUS: Float = 7.7f
+    internal const val CART_BAR_BUTTON_SECOND_FONT_SIZE: Float = 12.5f
+    internal const val CART_BAR_CHEVRON: Float = 16.0f
+    internal const val CART_BAR_DISC: Float = 28.0f
+    internal const val CART_BAR_GAP: Float = 10.0f
+    internal const val CART_BAR_LINE_HEIGHT: Float = 18.0f
+    internal const val CART_BAR_PAD_X: Float = 12.0f
+    internal const val CART_BAR_PAD_Y: Float = 10.0f
+    internal const val CART_BAR_TOTAL_GAP: Float = 7.0f
+    internal const val CART_BAR_UNDER_GAP: Float = 8.0f
     internal const val CART_CARD_GAP: Float = 6.0f
     internal const val CART_CARD_MIN_HEIGHT: Float = 52.0f
     internal const val CART_CARD_RADIUS: Float = 12.0f
@@ -142,7 +158,6 @@ internal object SeatLayerSizeTokens {
     internal const val FLOOR_RAIL_GAP: Float = 1.0f
     internal const val FLOOR_RAIL_PADDING: Float = 3.0f
     internal const val FOOT_MIN_INSET: Float = 10.0f
-    internal const val FOOT_PAD_BOTTOM: Float = 2.0f
     internal const val FOOT_PAD_TOP: Float = 4.0f
     internal const val FOOT_PAD_X: Float = 16.0f
     internal const val FOOT_TOTAL_GAP: Float = 8.0f
@@ -189,10 +204,6 @@ internal object SeatLayerSizeTokens {
     internal const val SHEET_GRABBER_HEIGHT: Float = 4.0f
     internal const val SHEET_GRABBER_INSET: Float = 4.0f
     internal const val SHEET_GRABBER_WIDTH: Float = 35.0f
-    internal const val SHEET_HANDLE_HEIGHT: Float = 44.0f
-    internal const val SHEET_HANDLE_OVERHANG: Float = 22.0f
-    internal const val SHEET_HANDLE_WIDTH: Float = 44.0f
-    internal const val SHEET_HEAD_HEIGHT: Float = 16.0f
     internal const val SHEET_MAX_HEIGHT: Float = 480.0f
     internal const val SHEET_MAX_HEIGHT_FRACTION: Float = 0.72f
     internal const val SHEET_OPEN_HEAD_HEIGHT: Float = 36.0f

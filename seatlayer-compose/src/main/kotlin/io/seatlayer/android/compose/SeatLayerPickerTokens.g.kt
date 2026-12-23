@@ -4,19 +4,19 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: c508f211dcb35b3efc3248351f801b7e97e61df25575884555e5467f50f73f2a
+// tokens.json         SHA-256: a31c75ef460c58b9eef5fda7d937bb75e69582990e7e29f5daada565927d8e57
 // locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 9b02ba452f34538795d58ebc652abe5b23ba472e3d3ebeb35d069dea1c0711d9
-// picker-spec.md      SHA-256: defbd595ff8affe329351084661ec3f060bb7cce56a117c1748d0aad58406dd4
+// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
+// picker-spec.md      SHA-256: 999619e59e593049e9799920590a988a155430cb3e2e2fe15cb8fecc3df28a83
 
 package io.seatlayer.android.compose
 
 /** Every generated constant carries the digest of the design file above. */
 internal object SeatLayerDesignSource {
-    internal const val TOKENS_SHA256: String = "c508f211dcb35b3efc3248351f801b7e97e61df25575884555e5467f50f73f2a"
+    internal const val TOKENS_SHA256: String = "a31c75ef460c58b9eef5fda7d937bb75e69582990e7e29f5daada565927d8e57"
     internal const val LOCALE_STRINGS_SHA256: String = "f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3"
-    internal const val COMPONENTS_SHA256: String = "9b02ba452f34538795d58ebc652abe5b23ba472e3d3ebeb35d069dea1c0711d9"
-    internal const val PICKER_SPEC_SHA256: String = "defbd595ff8affe329351084661ec3f060bb7cce56a117c1748d0aad58406dd4"
+    internal const val COMPONENTS_SHA256: String = "7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe"
+    internal const val PICKER_SPEC_SHA256: String = "999619e59e593049e9799920590a988a155430cb3e2e2fe15cb8fecc3df28a83"
 }
 
 internal object SeatLayerLightTokens {
@@ -97,6 +97,7 @@ internal object SeatLayerElevationTokens {
 }
 
 internal object SeatLayerOpacityTokens {
+    internal const val CART_BAR_ASKING: Float = 0.58f
     internal const val CONFIRM_SCRIM: Float = 0.38f
     internal const val CONFIRM_SCRIM_FLAT: Float = 0.5f
     internal const val LEGEND_SOLD_OUT: Float = 0.55f
@@ -120,6 +121,12 @@ internal object SeatLayerTypeTokens {
     internal const val BEST_SEATS_SELECT_WEIGHT: Int = 700
     internal const val BOOK_BUTTON_SIZE: Float = 14.0f
     internal const val BOOK_BUTTON_WEIGHT: Int = 800
+    internal const val CART_BAR_COUNT_SIZE: Float = 13.5f
+    internal const val CART_BAR_COUNT_WEIGHT: Int = 600
+    internal const val CART_BAR_NAMES_SIZE: Float = 12.5f
+    internal const val CART_BAR_NAMES_WEIGHT: Int = 400
+    internal const val CART_BAR_TOTAL_SIZE: Float = 14.5f
+    internal const val CART_BAR_TOTAL_WEIGHT: Int = 800
     internal const val CART_CARD_AMOUNT_SIZE: Float = 15.0f
     internal const val CART_CARD_AMOUNT_WEIGHT: Int = 800
     internal const val CART_CARD_NAME_SIZE: Float = 15.0f
