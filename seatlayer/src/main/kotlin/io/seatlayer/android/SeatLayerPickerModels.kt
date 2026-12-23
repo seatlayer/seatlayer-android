@@ -469,6 +469,8 @@ public data class SeatLayerPickerBehavior(
     val refreshOnResume: Boolean = true,
     val announceHoldLapse: Boolean = true,
     val languages: List<String> = emptyList(),
+    /** Your own prices from the first picture on; see [SeatLayerPickerController.setPricing]. */
+    val pricing: SeatLayerHostPricing? = null,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

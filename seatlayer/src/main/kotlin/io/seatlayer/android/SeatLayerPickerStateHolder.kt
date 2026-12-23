@@ -47,6 +47,11 @@ public class SeatLayerPickerStateHolder(
 
     @Volatile
     private var holdExpiredReported = false
+    private val bookedHolds = SeatLayerBookedHolds()
+
+    /** The app's own prices now; a page that opens again opens with them. */
+    @Volatile
+    internal var hostPricing: SeatLayerHostPricing? = behavior.pricing
 
     internal val bridgeProfile: SeatLayerPickerBridgeProfile =
         SeatLayerPickerBridgeProfile.create(
@@ -432,7 +437,13 @@ public class SeatLayerPickerStateHolder(
 
     internal fun setCheckoutHandoff(handoff: SeatLayerPickerCheckoutHandoff?) {
         update {
-            it.copy(presentation = it.presentation.copy(checkoutHandoff = handoff))
+            it.copy(
+                presentation = it.presentation.copy(
+                    checkoutHandoff = handoff,
+                    // The app may have booked before its checkout callback returned.
+                    bookedHandoff = bookedHolds.tell(handoff) ?: it.presentation.bookedHandoff,
+                ),
+            )
         }
     }
 
@@ -487,6 +498,16 @@ public class SeatLayerPickerStateHolder(
 
     internal fun setResumeAfterCheckout(resume: Boolean) {
         update { it.copy(presentation = it.presentation.copy(resumeAfterCheckout = resume)) }
+    }
+
+    /** The page said that [holdId] is booked; null is the hold handed to checkout. */
+    internal fun acceptBooked(holdId: String?) {
+        update {
+            val handoff = it.presentation.checkoutHandoff
+            (holdId ?: handoff?.holdId)?.let(bookedHolds::say)
+            val booked = bookedHolds.tell(handoff) ?: return@update it
+            it.copy(presentation = it.presentation.copy(bookedHandoff = booked))
+        }
     }
 
     internal fun clearBookedHandoff() {
@@ -556,9 +577,14 @@ public class SeatLayerPickerStateHolder(
         }
         val retainedPrompt = current.activePrompt
             .takeIf { it is SeatLayerPickerPrompt.GeneralAdmission }
-        // A hold the host took to checkout, gone without an expiry, is a sale.
+        // A page that takes the app's word for a booking says it itself: there a
+        // hold that only leaves the map is no sale. On an older page a hold the
+        // host took to checkout, gone without an expiry, is taken for one.
         val booked = current.checkoutHandoff
             ?.takeIf { sameSession && !snapshot.hold.active && !holdExpiredReported }
+            ?.takeUnless { controller.supportsCapability(MARK_BOOKED_CAPABILITY) }
+            ?.also { bookedHolds.say(it.holdId) }
+            ?.let(bookedHolds::tell)
         val removalCandidate = current.candidateSeat
             ?.takeIf { current.cardIntent == SeatLayerPickerCardIntent.Remove }
             ?.takeIf { seat ->
@@ -572,7 +598,9 @@ public class SeatLayerPickerStateHolder(
             } else {
                 SeatLayerPickerCardIntent.Add
             },
-            bookedHandoff = booked ?: current.bookedHandoff.takeIf { sameSession },
+            // A live hold is another purchase.
+            bookedHandoff = booked
+                ?: current.bookedHandoff.takeIf { sameSession && !snapshot.hold.active },
             seatLift = current.seatLift.takeIf { sameSession },
             cartLanding = if (sameSession) {
                 current.cartLanding

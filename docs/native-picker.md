@@ -160,13 +160,13 @@ runtime fails clearly instead of showing controls that cannot work.
 | `haptics` | Enables semantic Android haptic cues |
 | `languages` | Advertises the host's preferred language sequence to the runtime |
 | `eventName` | The event's name, where the host would rather say it than the chart |
-| `showBookedOverlay` | Whether a hold that leaves without expiring raises the booked overlay |
+| `showBookedOverlay` | Whether a hold that is booked raises the booked overlay |
 | `showDockBar` | The section dock bar. Unset is off on every width |
 | `showExtendHoldPrompt` | The card offering more time on a hold. Unset is off on a phone |
 | `seatCardGlass` | Whether the seat card is drawn on glass over the map |
 | `persistColorblindPreference` | Whether a colourblind choice outlives the session on this device |
 | `manageSystemOverlays` | Whether the picker takes over the status and navigation bars |
-| `pricing` | Host price overrides per category and tier, and the money formatter |
+| `pricing` | Your own prices per category, tier and single seat, and the money formatter. The prices need `host-pricing-v1`; a changed value is sent to the open page |
 
 `SeatLayerPickerChromeOptions` independently controls `showHeader`,
 `showPriceRail`, `showFloorSelector`, `showFloorStrip`, `showMapControls`,
@@ -654,7 +654,8 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets` |
 | Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
-| Checkout and ownership | `checkout`, `handoffCheckout`, `rejectCheckoutHandoff`, `bookedHandoff`, `dismissBookedOverlay`, `setResumeAfterCheckout` |
+| Host prices | `setPricing` |
+| Checkout and ownership | `checkout`, `handoffCheckout`, `rejectCheckoutHandoff`, `markBooked`, `bookedHandoff`, `dismissBookedOverlay`, `setResumeAfterCheckout` |
 | Native presentation | `confirmPending`, `confirmPendingTable`, `cancelPending`, `cancelPendingTable`, `setCartSheetExpanded`, `setCartSheetDetent`, `setCartLanding`, `openSeatCard`, `closeSeatCard`, `liftSeat`, `restoreSeatLift`, `seatAwaitingRemoval`, `dismissSeatRemoval`, `dismissError`, `dismissRemovalUndo`, `dismissHoldLapse`, `emitHaptic` |
 | Exit | `back`, `close`, `destroy` |
 
@@ -663,8 +664,8 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsSeatViewClose`, `supportsNativeSeatViewChrome`, `supportsFloorStack`,
 `supportsViewportInsets`, `supportsHoldSelection`, `supportsAccessNeeds`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
-`supportsSeatViewThumbnail`, `supportsWaitingLine`, and
-`supportsAvailabilityRefresh` combine the
+`supportsSeatViewThumbnail`, `supportsWaitingLine`, `supportsHostPricing`,
+`supportsMarkBooked`, and `supportsAvailabilityRefresh` combine the
 required capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.

@@ -2414,6 +2414,13 @@ subtitle of the ticket count plus `strings.confirmedAndOnWay`; a scrolling list
 of the seats as pills; and a way back, `strings.backToMap`, at `radius.pill`,
 focused on the next frame. The copy rises in sequence behind the badge.
 
+It is never shown on the hand-off: a buyer on the way to pay has not paid. With
+the capability `hold-mark-booked-v1` it appears when the page answers
+`picker.markBooked` with `booked` or `already_booked`, and a hold that leaves the
+snapshot for any other reason is not a sale. Without the capability it appears
+when the handed-off hold leaves the snapshot and no `hold.expired` came first. A
+hold is told once, by the overlay and by `onBooked`.
+
 #### 3.13.11 General-admission prompt
 
 `SeatLayerPickerGeneralAdmissionPrompt` — `lib/src/picker/picker_prompts.dart`.
@@ -2996,6 +3003,8 @@ from the wrong one.
 | `checkout-handoff-v1`, `checkout-handoff-reject-v1` | the hold crossing to the host, and giving it back |
 | `cart-line-remove-v1` | removing a cart line the selection cannot name |
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
+| `host-pricing-v1` | the host's own prices by category, ticket type and single seat, in `init.config.pricing` and `picker.setPricing`; a seat's own price wins, and what is left out keeps the chart's price |
+| `hold-mark-booked-v1` | `picker.markBooked`: the host's server has booked the hold (§3.13.10) |
 | `connection-state-v1` | the page's line to the server: `connection.changed`, `map.connection` (§3.4.2) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
 
