@@ -139,7 +139,7 @@ public class SeatLayerPickerAccessibilityEvidenceTest {
             .assertHeightIsAtLeast(48.dp)
 
         composeRule.onNodeWithText("Fixture Arena").assertIsDisplayed()
-        composeRule.onNodeWithText("TEST MODE").assertIsDisplayed()
+        composeRule.onNodeWithText("Test mode").assertIsDisplayed()
 
         // The sheet is opened LAST: it covers the map, so everything drawn on
         // the map has to be read before the sheet is asked for.

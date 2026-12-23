@@ -94,7 +94,9 @@ internal fun PickerCartBarFoot(
             }
             PickerCartBar(open = open, asking = asking, onToggle = onToggle, button = button)
             SeatLayerPickerAttribution(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp),
                 compact = true,
             )
         }

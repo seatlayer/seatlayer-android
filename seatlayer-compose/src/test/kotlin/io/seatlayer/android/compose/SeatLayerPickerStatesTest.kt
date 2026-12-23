@@ -305,7 +305,7 @@ public class SeatLayerPickerStatesTest {
         composeRule.onNodeWithText(strings.holdAlreadyHeldBody).assertExists()
         composeRule.onAllNodesWithText(strings.releaseAndChangeSeats).assertCountEquals(0)
         composeRule.onAllNodesWithText("a hold is already active").assertCountEquals(0)
-        composeRule.onNodeWithText(strings.dismiss).assertHasClickAction()
+        composeRule.onNodeWithContentDescription(strings.dismissError).assertHasClickAction()
     }
 
     @Test

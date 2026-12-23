@@ -96,15 +96,16 @@ compact composition unless a row says otherwise; the wide composition moves the
 cart into a side pane and the Map/3D control into the corner-control stack, and
 otherwise reuses the same components.
 
-**The wide panel** is `size.widePanelWidth` wide at the end edge. From the top:
-`strings.ticketPrices` over the prices, the floors, the sections, the
-accessibility button, `strings.yourSeats` over the best-seats form or the cart,
-and the foot (§3.9). A heading is `size.widePanelHeadingFontSize` at w700 in
-`color.*.mutedText`, `size.widePanelHeadingPadTop` under what is above it
+**The wide panel** stands at the end edge. From the top: `strings.ticketPrices`
+over the prices, the floors, the sections, `strings.yourSeats` over the
+best-seats form or the cart, and the foot (§3.9). A heading is
+`size.widePanelHeadingFontSize` at w700 in `color.*.mutedText`,
+`size.widePanelHeadingPadTop` under what is above it
 (`size.widePanelSeatsHeadingPadTop` for the seats) and exposed as a heading.
 Every part stands `size.widePanelPadX` clear of the panel's edges, with
-`size.widePanelGap` between two of them. Map | 3D is on the map alone; the panel
-draws it only where the map's own controls are hidden or replaced.
+`size.widePanelGap` between two of them. Map | 3D and the accessibility button
+are on the map alone; the panel draws them only where the map's own controls are
+hidden or replaced.
 
 ### 2.2 The compact column
 
@@ -1774,8 +1775,8 @@ do about it, on the one line a buyer reads to find out what they are about to
 pay. `fromAmount` / `fromPriceText` and every path that carried them are gone.
 
 **The foot** is the lapse notice, the inline action error, the row and the
-centred attribution, which stands `size.footMinInset` (10) over the sheet's
-bottom edge. The wide panel's foot has the same order inside `size.footPadX`
+centred attribution, 4 under the row and `size.footMinInset` (10) over the
+sheet's bottom edge. The wide panel's foot has the same order inside `size.footPadX`
 (16) / `size.footPadTop` (4) / `size.footMinInset`. The phone's foot carries a
 hairline on its top edge **only when the sheet is open and there are tickets
 above it** — the collapsed sheet has nothing above the foot but its own top edge,
