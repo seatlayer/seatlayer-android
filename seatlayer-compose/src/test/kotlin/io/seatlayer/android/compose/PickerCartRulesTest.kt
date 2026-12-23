@@ -100,7 +100,7 @@ public class PickerCartRulesTest {
             extrasNatural = 0f,
             hasTickets = true,
         )
-        val tray = SeatLayerSizeTokens.CART_TRAY_PAD_TOP + SeatLayerSizeTokens.CART_TRAY_PAD_BOTTOM
+        val tray = SeatLayerSizeTokens.CART_TRAY_PAD_TOP + CartSheetLiterals.LIST_PAD_BOTTOM
         assertEquals(SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT + tray, detents.content, 0.001f)
         val threeCards = 3 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
             2 * SeatLayerSizeTokens.CART_CARD_GAP
