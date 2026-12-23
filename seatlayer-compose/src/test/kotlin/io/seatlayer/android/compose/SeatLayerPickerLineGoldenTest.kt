@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import io.seatlayer.android.SeatLayerPickerThemeMode
 import io.seatlayer.android.SeatLayerWaitingLine
 import io.seatlayer.android.SeatLayerWaitingLineButton
@@ -96,7 +94,7 @@ public class SeatLayerPickerLineGoldenTest {
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(500)
         composeRule.waitForIdle()
-        composeRule.onRoot().captureRoboImage("src/test/snapshots/$name.png")
+        composeRule.captureReference(name)
     }
 
     private companion object {
