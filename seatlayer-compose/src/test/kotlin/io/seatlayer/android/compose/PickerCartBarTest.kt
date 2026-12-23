@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
@@ -46,6 +50,9 @@ public class PickerCartBarTest {
 
     private val strings = SeatLayerPickerStrings()
     private var presses = 0
+
+    /** What one press counts for. A new number gives the row a new press to call. */
+    private var step by mutableIntStateOf(1)
 
     @Test
     public fun theCountTheTotalAndTheButtonStandInOneRow() {
@@ -73,6 +80,19 @@ public class PickerCartBarTest {
         assertEquals(1, presses)
         composeRule.onNodeWithText(strings.ticketCount(3)).performClick()
         assertEquals(2, presses)
+    }
+
+    @Test
+    public fun aRowDrawnAgainUnderAFingerKeepsThePress() {
+        show(cart())
+
+        val words = composeRule.onNodeWithText(strings.ticketCount(3))
+        words.performTouchInput { down(center) }
+        composeRule.runOnIdle { step = 10 }
+        composeRule.waitForIdle()
+        words.performTouchInput { up() }
+        composeRule.waitForIdle()
+        assertEquals(10, presses)
     }
 
     @Test
@@ -159,11 +179,12 @@ public class PickerCartBarTest {
                     LocalDensity provides Density(density, fontScale),
                     LocalSeatLayerPickerScope provides scope,
                 ) {
+                    val each = step
                     Box(Modifier.width(width)) {
                         PickerCartBar(
                             open = false,
                             asking = asking,
-                            onToggle = { presses += 1 },
+                            onToggle = { presses += each },
                             modifier = Modifier.testTag(BAR),
                             button = button,
                         )

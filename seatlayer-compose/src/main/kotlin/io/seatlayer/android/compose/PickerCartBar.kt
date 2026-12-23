@@ -19,6 +19,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -256,6 +258,8 @@ internal fun PickerCartBarWords(
     modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    // Keyed on nothing, so that a row drawn again under a finger keeps the press.
+    val currentOnPress by rememberUpdatedState(onPress)
     val summary = if (closed) {
         PickerCartSummary(scope.strings.salesClosed, total = "", seats = null, wraps = true)
     } else {
@@ -268,7 +272,7 @@ internal fun PickerCartBarWords(
                 if (onPress == null) {
                     Modifier
                 } else {
-                    Modifier.pointerInput(onPress) { detectTapGestures { onPress() } }
+                    Modifier.pointerInput(Unit) { detectTapGestures { currentOnPress?.invoke() } }
                 },
             )
             .heightIn(min = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
