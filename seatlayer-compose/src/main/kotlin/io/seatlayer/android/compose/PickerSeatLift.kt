@@ -183,16 +183,19 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
 
     // The glass takes no pointer event of its own: a press over it reaches the
     // map underneath and cancels the card, exactly as a press on bare map does.
-    SeatLayerSpotlightGlass(
-        seat = shownSeat,
-        anchorDy = anchorDy,
-        modifier = Modifier
-            .matchParentSize()
-            .onGloballyPositioned { mapHeightPx = it.size.height.toFloat() }
-            .pointerInput(shownSeat.id, shownIntent) {
-                detectTapGestures { cancel() }
-            },
-    )
+    val around = Modifier
+        .matchParentSize()
+        .onGloballyPositioned { mapHeightPx = it.size.height.toFloat() }
+        .pointerInput(shownSeat.id, shownIntent) {
+            detectTapGestures { cancel() }
+        }
+    if (immersive) {
+        // In the scene the seat is the picture: there is nothing to dim, and the
+        // seat's point on the flat map would cut the hole somewhere else.
+        Box(around)
+    } else {
+        SeatLayerSpotlightGlass(seat = shownSeat, anchorDy = anchorDy, modifier = around)
+    }
 
     Box(
         modifier = modifier

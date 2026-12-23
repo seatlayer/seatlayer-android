@@ -1,6 +1,5 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,14 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -191,6 +191,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
                     intent = intent,
                     answered = answered,
                     onAnswered = onAnswered,
+                    modifier = if (venue3D) Modifier.pickerSceneCardWidth() else Modifier,
                     immersive = venue3D,
                 )
             }
@@ -262,23 +263,6 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
                     .padding(end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
                 compact = false,
             )
-        }
-    }
-    if (scope.options.chrome.showConfirmCard &&
-        scope.state.presentation.candidateSeat != null
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(scope.confirmScrim()),
-            contentAlignment = Alignment.Center,
-        ) {
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.SeatConfirmation,
-                builders[SeatLayerPickerPart.SeatConfirmation],
-            ) {
-                SeatLayerPickerSeatConfirmation(Modifier.width(420.dp))
-            }
         }
     }
 }
@@ -446,6 +430,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
     val panorama = scope.state.seatView != null
     val venue3D = scope.state.snapshot?.map?.isVenue3D == true
     val immersive = panorama || venue3D
+    val sceneFoot = remember { PickerSceneFoot() }
     // The overlays are grouped by the rung they are READ at, in the order they
     // are PAINTED. A stack's paint order is not a reading order, and a group
     // with some ordered members falls back to geometry for the rest — so every
@@ -453,16 +438,19 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
     Box(
         Modifier
             .matchParentSize()
-            .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME),
+            .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
+            .pickerHiddenFromAccessibility(pickerDecisionSurfaceUp()),
     ) {
-        SeatLayerPickerPart(
-            SeatLayerPickerPart.Venue3D,
-            builders[SeatLayerPickerPart.Venue3D],
-        ) { SeatLayerVenue3D() }
-        SeatLayerPickerPart(
-            SeatLayerPickerPart.SeatViewChrome,
-            builders[SeatLayerPickerPart.SeatViewChrome],
-        ) { SeatLayerSeatViewChrome() }
+        CompositionLocalProvider(LocalPickerSceneFoot provides sceneFoot) {
+            SeatLayerPickerPart(
+                SeatLayerPickerPart.Venue3D,
+                builders[SeatLayerPickerPart.Venue3D],
+            ) { SeatLayerVenue3D() }
+            SeatLayerPickerPart(
+                SeatLayerPickerPart.SeatViewChrome,
+                builders[SeatLayerPickerPart.SeatViewChrome],
+            ) { SeatLayerSeatViewChrome() }
+        }
         SeatLayerSelectionFlight(wide = wide, bottomPadding = bottomPadding)
     }
     Box(
@@ -489,7 +477,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
         // The sheet's own foot carries the lapse notice and the inline action
         // error. They are only raised over the map where there is no foot to
         // hold them, or a buyer with no ticket panel would never be told.
-        if (!immersive && !scope.options.chrome.showTicketPanel) Column(
+        if (!scope.options.chrome.showTicketPanel) Column(
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(end = if (wide) scope.styles.panelWidth else 0.dp),
@@ -506,15 +494,22 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
         }
         // ONE surface owns transient speech. The toast band is it, so anything
         // that would otherwise announce for itself — the extend-hold card among
-        // them — says its sentence through this same queue.
-        if (!immersive) {
-            SeatLayerPickerToastLayer(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                bottomInset = bottomPadding,
-                lifted = scope.state.presentation.candidateSeat != null,
-                queue = toasts,
-            )
-        }
+        // them — says its sentence through this same queue. A press inside the
+        // 3D venue or the view from a seat is answered there too, above the
+        // controls that stand at the foot of it.
+        val cardUp = !panorama &&
+            scope.state.presentation.candidateSeat != null &&
+            (!venue3D || scope.options.chrome.showConfirmCard)
+        SeatLayerPickerToastLayer(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            bottomInset = if (cardUp) {
+                bottomPadding
+            } else {
+                pickerNoticeInset(bottomPadding, sceneFoot.height, panorama)
+            },
+            lifted = cardUp,
+            queue = toasts,
+        )
     }
 
     if (!wide && !immersive && (!compact || !scope.options.chrome.showTicketPanel)) {

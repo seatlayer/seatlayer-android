@@ -1,5 +1,6 @@
 package io.seatlayer.android
 
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,6 +74,21 @@ class PickerSeatAnswersTest {
     }
 
     @Test
+    fun backFromARemoveCardKeepsTheSeat() = runTest {
+        val commands = mutableListOf<String>()
+        val holder = holder(events = setOf("seat.retap"), onCommand = commands::add)
+        holder.acceptSnapshot(json(snapshot(revision = 2, hold = true)))
+        holder.acceptSeatRetap(
+            json("""{"seat":{"id":"seat-1","label":"A-1","status":"held"}}"""),
+        )
+
+        assertEquals(SeatLayerPickerBackStep.Confirmation, holder.controller.back())
+
+        assertNull(holder.state.value.presentation.candidateSeat)
+        assertEquals(emptyList<String>(), commands.filter { it == "picker.deselectObjects" })
+    }
+
+    @Test
     fun anUnansweredAddOutranksARetap() {
         val holder = holder(events = setOf("seat.retap"))
         holder.acceptSnapshot(
@@ -102,12 +118,18 @@ class PickerSeatAnswersTest {
         assertEquals(listOf("blocked", null, null), statuses)
     }
 
-    private fun holder(events: Set<String> = emptySet()): SeatLayerPickerStateHolder {
+    private fun holder(
+        events: Set<String> = emptySet(),
+        onCommand: (String) -> Unit = {},
+    ): SeatLayerPickerStateHolder {
         val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))
         val profile = holder.bridgeProfile
         holder.beginLoading()
         holder.connect(
-            SeatLayerPickerCommandTransport { _, _ -> null },
+            SeatLayerPickerCommandTransport { command, _ ->
+                onCommand(command)
+                null
+            },
             BundleInfo(
                 bundle = "test",
                 protocolRange = profile.protocolRange,

@@ -238,6 +238,12 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             }
                             WideMapChrome(builders)
                         }
+                        // Outside the band above, which is inert while the card asks.
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
+                        ) { WideSeatCard(builders) }
                         CommonOverlays(
                             builders = builders,
                             wide = true,

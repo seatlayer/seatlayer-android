@@ -215,7 +215,14 @@ internal class SeatLayerPickerPresentationCoordinator(
             SeatLayerPickerBackStep.Venue3D -> runAction {
                 controller.venue3D(SeatLayerPickerVenue3DAction.Back)
             }
-            SeatLayerPickerBackStep.Confirmation -> cancelPending()
+            // Away from a Remove card is a way out of its question: the seat stays.
+            SeatLayerPickerBackStep.Confirmation -> if (
+                stateHolder.state.value.presentation.seatAwaitingRemoval != null
+            ) {
+                controller.dismissSeatRemoval()
+            } else {
+                cancelPending()
+            }
             SeatLayerPickerBackStep.Section -> runAction { controller.zoomOut() }
             SeatLayerPickerBackStep.Venue -> runAction {
                 if (

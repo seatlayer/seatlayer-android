@@ -52,6 +52,7 @@ public fun SeatLayerSeatViewChrome(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .pickerSceneFoot()
                 .padding(
                     start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
                     top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
@@ -138,7 +139,8 @@ public fun SeatLayerSeatViewChrome(
 
 private const val SEAT_VIEW_MAX_WIDTH: Float = 420f
 private const val SEAT_VIEW_PAD_Y: Float = 9f
-private const val SEAT_VIEW_RUNTIME_BAND: Float = 48f
+/** The page's own close control and drag hint stand in this band. */
+internal const val SEAT_VIEW_RUNTIME_BAND: Float = 48f
 private const val SEAT_VIEW_MUTED: Float = 0.72f
 private const val SEAT_VIEW_BADGE_WASH: Float = 0.12f
 private const val SEAT_VIEW_BADGE_PAD_X: Float = 9f
