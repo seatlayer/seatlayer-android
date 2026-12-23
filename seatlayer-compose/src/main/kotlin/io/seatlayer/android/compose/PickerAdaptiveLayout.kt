@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +25,11 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerPhase
 import kotlinx.coroutines.launch
 
@@ -299,9 +304,15 @@ internal fun WideSidePanel(
     modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    val chrome = scope.options.chrome
     val snapshot = scope.state.snapshot
     val confirmed = scope.state.presentation.confirmedCart(snapshot)
     val immersive = scope.state.seatView != null || snapshot?.map?.isVenue3D == true
+    // The map's own column of controls has Map | 3D. The panel has it only
+    // where that column is not drawn, or is the app's own.
+    val viewModeHere = chrome.showViewModeControl &&
+        (!chrome.showMapControls || builders[SeatLayerPickerPart.MapControls] != null)
+    val inset = Modifier.padding(horizontal = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp)
     Surface(
         modifier = modifier.fillMaxHeight().width(scope.styles.panelWidth),
         color = scope.theme.surface,
@@ -310,52 +321,68 @@ internal fun WideSidePanel(
     ) {
         BoxWithConstraints {
             val prioritiseCart = confirmed.items.isNotEmpty() && maxHeight < 520.dp
+            val choosing = !immersive && !prioritiseCart
             Column {
-                if (!immersive && scope.options.enable3D && scope.options.chrome.showViewModeControl) {
+                if (!immersive && scope.options.enable3D && viewModeHere) {
                     SeatLayerPickerViewModeControl(
                         Modifier.align(Alignment.CenterHorizontally).padding(10.dp),
                     )
                 }
-                if (!immersive && !prioritiseCart && scope.options.chrome.showPriceRail) {
+                if (choosing && chrome.showPriceRail) {
+                    if (snapshot?.categories.orEmpty().any { !it.notForSale }) {
+                        PickerPanelHeading(
+                            words = scope.strings.ticketPrices,
+                            above = SeatLayerSizeTokens.WIDE_PANEL_HEADING_PAD_TOP,
+                        )
+                    }
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.Legend,
                         builders[SeatLayerPickerPart.Legend],
                     ) { SeatLayerPriceLegend(compact = false) }
                 }
-                if (!immersive && !prioritiseCart && scope.options.chrome.showFloorStrip &&
+                if (choosing && chrome.showFloorStrip &&
                     snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
                 ) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.FloorStrip,
                         builders[SeatLayerPickerPart.FloorStrip],
-                    ) { SeatLayerFloorStrip(compact = false) }
-                } else if (!immersive && !prioritiseCart && scope.options.chrome.showFloorSelector) {
+                    ) { SeatLayerFloorStrip(inset.padding(top = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp), compact = false) }
+                } else if (choosing && chrome.showFloorSelector) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.FloorSelector,
                         builders[SeatLayerPickerPart.FloorSelector],
-                    ) { SeatLayerPickerFloorSelector(Modifier.padding(12.dp)) }
+                    ) { SeatLayerPickerFloorSelector(inset.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)) }
                 }
-                if (!immersive && !prioritiseCart) {
+                if (choosing) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.SectionNavigator,
                         builders[SeatLayerPickerPart.SectionNavigator],
-                    ) { SeatLayerPickerSectionNavigator(Modifier.weight(1f)) }
+                    ) {
+                        SeatLayerPickerSectionNavigator(
+                            // Its rows have a padding of their own.
+                            Modifier.weight(1f).padding(horizontal = PANEL_ROWS_INSET.dp),
+                        )
+                    }
                 } else if (immersive) {
                     Spacer(Modifier.weight(1f))
                 }
-                if (!immersive && !prioritiseCart && scope.options.chrome.showAccessibilityControl) {
+                if (choosing && chrome.showAccessibilityControl) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.AccessibilityFilters,
                         builders[SeatLayerPickerPart.AccessibilityFilters],
-                    ) { SeatLayerPickerAccessibilityFilters() }
+                    ) { SeatLayerPickerAccessibilityFilters(inset) }
                 }
+                PickerPanelHeading(
+                    words = scope.strings.yourSeats,
+                    above = SeatLayerSizeTokens.WIDE_PANEL_SEATS_HEADING_PAD_TOP,
+                )
                 if (!immersive && scope.options.enableBestAvailable && confirmed.items.isEmpty()) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.BestAvailable,
                         builders[SeatLayerPickerPart.BestAvailable],
-                    ) { SeatLayerBestSeatsForm() }
+                    ) { SeatLayerBestSeatsForm(inset.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)) }
                 }
-                SeatLayerPickerLineNote(Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                SeatLayerPickerLineNote(inset.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp))
                 if (confirmed.items.isNotEmpty()) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.CartList,
@@ -363,14 +390,14 @@ internal fun WideSidePanel(
                     ) {
                         SeatLayerPickerCartList(
                             if (prioritiseCart) {
-                                Modifier.weight(1f)
+                                inset.weight(1f)
                             } else {
-                                Modifier.heightIn(max = 280.dp)
+                                inset.heightIn(max = 280.dp)
                             },
                         )
                     }
                 }
-                SeatLayerPickerSalesClosedStatement(Modifier.padding(horizontal = 12.dp))
+                SeatLayerPickerSalesClosedStatement(inset)
                 SeatLayerPickerPart(
                     SeatLayerPickerPart.CheckoutBar,
                     builders[SeatLayerPickerPart.CheckoutBar],
@@ -379,6 +406,29 @@ internal fun WideSidePanel(
         }
     }
 }
+
+/** What a part of the panel is about, over it. */
+@Composable
+private fun PickerPanelHeading(words: String, above: Float) {
+    Text(
+        text = words,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
+                end = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
+                top = above.dp,
+                bottom = SeatLayerSizeTokens.WIDE_PANEL_HEADING_PAD_BOTTOM.dp,
+            )
+            .semantics { heading() },
+        color = LocalSeatLayerPickerScope.current.theme.mutedText,
+        fontSize = SeatLayerSizeTokens.WIDE_PANEL_HEADING_FONT_SIZE.sp,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+/** What the panel's inset is more than the padding of the section rows. */
+private const val PANEL_ROWS_INSET = SeatLayerSizeTokens.WIDE_PANEL_PAD_X - 12f
 
 @Composable
 internal fun PickerHeader(
@@ -547,7 +597,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             SeatLayerPickerAttribution(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 8.dp, bottom = bottomPadding + 4.dp),
+                    .padding(
+                        end = 8.dp,
+                        bottom = bottomPadding + SeatLayerSizeTokens.FOOT_MIN_INSET.dp,
+                    ),
                 compact = compact,
             )
         }
