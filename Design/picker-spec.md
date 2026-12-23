@@ -96,6 +96,16 @@ compact composition unless a row says otherwise; the wide composition moves the
 cart into a side pane and the Map/3D control into the corner-control stack, and
 otherwise reuses the same components.
 
+**The wide panel** is `size.widePanelWidth` wide at the end edge. From the top:
+`strings.ticketPrices` over the prices, the floors, the sections, the
+accessibility button, `strings.yourSeats` over the best-seats form or the cart,
+and the foot (§3.9). A heading is `size.widePanelHeadingFontSize` at w700 in
+`color.*.mutedText`, `size.widePanelHeadingPadTop` under what is above it
+(`size.widePanelSeatsHeadingPadTop` for the seats) and exposed as a heading.
+Every part stands `size.widePanelPadX` clear of the panel's edges, with
+`size.widePanelGap` between two of them. Map | 3D is on the map alone; the panel
+draws it only where the map's own controls are hidden or replaced.
+
 ### 2.2 The compact column
 
 ```

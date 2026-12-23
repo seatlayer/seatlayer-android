@@ -79,7 +79,7 @@ public fun SeatLayerPriceLegend(
                     .height(pickerRailBandHeight(compact))
                     .padding(
                         horizontal = resolvedStyle.horizontalPadding
-                            ?: if (compact) LEGEND_PADDING_X_COMPACT else LEGEND_PADDING_X_WIDE,
+                            ?: if (compact) LEGEND_PADDING_X_COMPACT else SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
