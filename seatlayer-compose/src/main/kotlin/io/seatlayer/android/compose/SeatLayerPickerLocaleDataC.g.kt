@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -218,7 +218,7 @@ internal object SeatLayerPickerLocaleDataC {
             "sightline" to "≈ {m} m lavalle", "soldOutCopy" to "Tähän tapahtumaan ei ole tällä hetkellä vapaita numeroituja paikkoja.",
             "soldOutEyebrow" to "Tämä tapahtuma", "soldOutTitle" to "Loppuunmyyty",
             "tableWord" to "Pöytä", "takingLonger" to "Tämä kestää tavallista pidempään. Odota hetki…",
-            "testMode" to "Testitila", "testModeExplained" to "Varaukset täällä eivät ole oikeita, eikä korttia veloiteta",
+            "testMode" to "TESTITILA", "testModeExplained" to "Varaukset täällä eivät ole oikeita, eikä korttia veloiteta",
             "testModeLong" to "Testitila · mitään ei varata", "ticketCount.one" to "{count} lippu",
             "ticketCount.other" to "{count} lippua", "ticketOptionNotApplicable" to "Tämä lippuvalinta ei ole saatavilla valitulle paikalle.",
             "ticketType" to "Lipputyyppi", "ticketTypeSoldOut" to "Tuo lipputyyppi on loppuunmyyty. Kokeile toista lipputyyppiä.",
@@ -327,7 +327,7 @@ internal object SeatLayerPickerLocaleDataC {
             "sightline" to "≈ {m} m de la scène", "soldOutCopy" to "Aucune place réservée n’est actuellement disponible pour cet événement.",
             "soldOutEyebrow" to "Cet événement", "soldOutTitle" to "Complet",
             "tableWord" to "Table", "takingLonger" to "Cela prend plus de temps que d’habitude. Veuillez patienter…",
-            "testMode" to "Mode test", "testModeExplained" to "Les réservations ici ne sont pas réelles et aucune carte n'est débitée",
+            "testMode" to "MODE TEST", "testModeExplained" to "Les réservations ici ne sont pas réelles et aucune carte n'est débitée",
             "testModeLong" to "Mode test · rien n’est réservé", "ticketCount.one" to "{count} billet",
             "ticketCount.other" to "{count} billets", "ticketOptionNotApplicable" to "Ce choix de billet n’est pas disponible pour la place sélectionnée.",
             "ticketType" to "Type de billet", "ticketTypeSoldOut" to "Ce type de billet est épuisé. Essayez un autre type de billet.",
@@ -654,7 +654,7 @@ internal object SeatLayerPickerLocaleDataC {
             "sightline" to "≈ {m} m do pozornice", "soldOutCopy" to "Trenutačno nema dostupnih numeriranih mjesta za ovaj događaj.",
             "soldOutEyebrow" to "Ovaj događaj", "soldOutTitle" to "Rasprodano",
             "tableWord" to "Stol", "takingLonger" to "Ovo traje dulje nego obično. Molimo pričekajte…",
-            "testMode" to "Testni način", "testModeExplained" to "Rezervacije ovdje nisu stvarne i kartica se ne naplaćuje",
+            "testMode" to "TESTNI NAČIN", "testModeExplained" to "Rezervacije ovdje nisu stvarne i kartica se ne naplaćuje",
             "testModeLong" to "Testni način · ništa se ne rezervira", "ticketCount.one" to "{count} ulaznica",
             "ticketCount.other" to "{count} ulaznica", "ticketOptionNotApplicable" to "Ta vrsta ulaznice nije dostupna za odabrano mjesto.",
             "ticketType" to "Vrsta ulaznice", "ticketTypeSoldOut" to "Ta je vrsta ulaznice rasprodana. Pokušajte s drugom vrstom.",

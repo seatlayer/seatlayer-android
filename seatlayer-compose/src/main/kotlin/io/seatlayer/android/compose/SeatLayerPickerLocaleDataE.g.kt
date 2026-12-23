@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -109,7 +109,7 @@ internal object SeatLayerPickerLocaleDataE {
             "sightline" to "≈ {m} m iki scenos", "soldOutCopy" to "Šiuo metu šiam renginiui nėra laisvų numeruotų vietų.",
             "soldOutEyebrow" to "Šis renginys", "soldOutTitle" to "Išparduota",
             "tableWord" to "Stalas", "takingLonger" to "Tai trunka ilgiau nei įprasta. Palaukite…",
-            "testMode" to "Bandymo režimas", "testModeExplained" to "Užsakymai čia nėra tikri, jokia kortelė nenuskaičiuojama",
+            "testMode" to "BANDYMO REŽIMAS", "testModeExplained" to "Užsakymai čia nėra tikri, jokia kortelė nenuskaičiuojama",
             "testModeLong" to "Bandymo režimas · nieko nerezervuojama", "ticketCount.one" to "{count} bilietas",
             "ticketCount.other" to "{count} bilietų", "ticketOptionNotApplicable" to "Šis bilieto variantas pasirinktai vietai negalimas.",
             "ticketType" to "Bilieto tipas", "ticketTypeSoldOut" to "Šis bilieto tipas išparduotas. Pabandykite kitą tipą.",
@@ -218,7 +218,7 @@ internal object SeatLayerPickerLocaleDataE {
             "sightline" to "≈ {m} m līdz skatuvei", "soldOutCopy" to "Šim pasākumam pašlaik nav pieejamu numurētu vietu.",
             "soldOutEyebrow" to "Šis pasākums", "soldOutTitle" to "Izpārdots",
             "tableWord" to "Galds", "takingLonger" to "Tas aizņem ilgāk nekā parasti. Lūdzu, uzgaidiet…",
-            "testMode" to "Testa režīms", "testModeExplained" to "Rezervācijas šeit nav īstas, un neviena karte netiek apmaksāta",
+            "testMode" to "TESTA REŽĪMS", "testModeExplained" to "Rezervācijas šeit nav īstas, un neviena karte netiek apmaksāta",
             "testModeLong" to "Testa režīms · nekas netiek rezervēts", "ticketCount.one" to "{count} biļete",
             "ticketCount.other" to "{count} biļetes", "ticketOptionNotApplicable" to "Šis biļetes variants izvēlētajai vietai nav pieejams.",
             "ticketType" to "Biļetes veids", "ticketTypeSoldOut" to "Šis biļešu veids ir izpārdots. Mēģiniet citu veidu.",
@@ -321,7 +321,7 @@ internal object SeatLayerPickerLocaleDataE {
             "showLess" to "Tunjuk kurang", "sightline" to "≈ {m} m ke pentas",
             "soldOutCopy" to "Tiada tempat duduk bernombor yang tersedia untuk acara ini buat masa ini.", "soldOutEyebrow" to "Acara ini",
             "soldOutTitle" to "Habis dijual", "tableWord" to "Meja",
-            "takingLonger" to "Proses ini mengambil masa lebih lama daripada biasa. Sila tunggu…", "testMode" to "Mod ujian",
+            "takingLonger" to "Proses ini mengambil masa lebih lama daripada biasa. Sila tunggu…", "testMode" to "MOD UJIAN",
             "testModeExplained" to "Tempahan di sini bukan tempahan sebenar dan kad tidak dicaj", "testModeLong" to "Mod ujian · tiada tempahan dibuat",
             "ticketCount.other" to "{count} tiket", "ticketOptionNotApplicable" to "Pilihan tiket itu tidak tersedia untuk tempat duduk yang dipilih.",
             "ticketType" to "Jenis tiket", "ticketTypeSoldOut" to "Jenis tiket itu sudah habis dijual. Cuba jenis tiket lain.",
@@ -430,7 +430,7 @@ internal object SeatLayerPickerLocaleDataE {
             "sightline" to "≈ {m} m tot het podium", "soldOutCopy" to "Er zijn momenteel geen genummerde plaatsen beschikbaar voor dit evenement.",
             "soldOutEyebrow" to "Dit evenement", "soldOutTitle" to "Uitverkocht",
             "tableWord" to "Tafel", "takingLonger" to "Dit duurt langer dan normaal. Even geduld…",
-            "testMode" to "Testmodus", "testModeExplained" to "Boekingen hier zijn niet echt en er wordt geen kaart belast",
+            "testMode" to "TESTMODUS", "testModeExplained" to "Boekingen hier zijn niet echt en er wordt geen kaart belast",
             "testModeLong" to "Testmodus · boekt niets", "ticketCount.one" to "{count} ticket",
             "ticketCount.other" to "{count} tickets", "ticketOptionNotApplicable" to "Die ticketkeuze is niet beschikbaar voor de geselecteerde plaats.",
             "ticketType" to "Tickettype", "ticketTypeSoldOut" to "Dat tickettype is uitverkocht. Probeer een ander tickettype.",
@@ -539,7 +539,7 @@ internal object SeatLayerPickerLocaleDataE {
             "sightline" to "≈ {m} m til scenen", "soldOutCopy" to "Det er ingen nummererte plasser ledige til dette arrangementet akkurat nå.",
             "soldOutEyebrow" to "Dette arrangementet", "soldOutTitle" to "Utsolgt",
             "tableWord" to "Bord", "takingLonger" to "Dette tar lengre tid enn vanlig. Vent litt…",
-            "testMode" to "Testmodus", "testModeExplained" to "Bestillinger her er ikke ekte, og ingen kort blir belastet",
+            "testMode" to "TESTMODUS", "testModeExplained" to "Bestillinger her er ikke ekte, og ingen kort blir belastet",
             "testModeLong" to "Testmodus · ingenting bestilles", "ticketCount.one" to "{count} billett",
             "ticketCount.other" to "{count} billetter", "ticketOptionNotApplicable" to "Det billettvalget er ikke tilgjengelig for den valgte plassen.",
             "ticketType" to "Billettype", "ticketTypeSoldOut" to "Den billettypen er utsolgt. Prøv en annen billettype.",
@@ -648,7 +648,7 @@ internal object SeatLayerPickerLocaleDataE {
             "sightline" to "≈ {m} m do sceny", "soldOutCopy" to "Obecnie nie ma dostępnych miejsc numerowanych na to wydarzenie.",
             "soldOutEyebrow" to "To wydarzenie", "soldOutTitle" to "Wyprzedane",
             "tableWord" to "Stolik", "takingLonger" to "To trwa dłużej niż zwykle. Poczekaj chwilę…",
-            "testMode" to "Tryb testowy", "testModeExplained" to "Rezerwacje tutaj nie są prawdziwe i nie pobierzemy żadnej karty",
+            "testMode" to "TRYB TESTOWY", "testModeExplained" to "Rezerwacje tutaj nie są prawdziwe i nie pobierzemy żadnej karty",
             "testModeLong" to "Tryb testowy · nic nie zostanie zarezerwowane", "ticketCount.one" to "{count} bilet",
             "ticketCount.other" to "{count} biletu", "ticketOptionNotApplicable" to "Ten rodzaj biletu nie jest dostępny dla wybranego miejsca.",
             "ticketType" to "Rodzaj biletu", "ticketTypeSoldOut" to "Ten rodzaj biletu jest wyprzedany. Spróbuj innego rodzaju biletu.",

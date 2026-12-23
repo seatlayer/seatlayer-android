@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -109,7 +109,7 @@ internal object SeatLayerPickerLocaleDataF {
             "sightline" to "≈ {m} m até ao palco", "soldOutCopy" to "Não há lugares marcados disponíveis para este evento neste momento.",
             "soldOutEyebrow" to "Este evento", "soldOutTitle" to "Esgotado",
             "tableWord" to "Mesa", "takingLonger" to "Está a demorar mais do que o habitual. Aguarda…",
-            "testMode" to "Modo de teste", "testModeExplained" to "As reservas aqui não são reais e nenhum cartão é cobrado",
+            "testMode" to "MODO DE TESTE", "testModeExplained" to "As reservas aqui não são reais e nenhum cartão é cobrado",
             "testModeLong" to "Modo de teste · não reserva nada", "ticketCount.one" to "{count} bilhete",
             "ticketCount.other" to "{count} bilhetes", "ticketOptionNotApplicable" to "Essa opção de bilhete não está disponível para o lugar selecionado.",
             "ticketType" to "Tipo de bilhete", "ticketTypeSoldOut" to "Esse tipo de bilhete está esgotado. Tenta outro tipo de bilhete.",
@@ -218,7 +218,7 @@ internal object SeatLayerPickerLocaleDataF {
             "sightline" to "≈ {m} m până la scenă", "soldOutCopy" to "Momentan nu există locuri numerotate disponibile pentru acest eveniment.",
             "soldOutEyebrow" to "Acest eveniment", "soldOutTitle" to "Epuizat",
             "tableWord" to "Masă", "takingLonger" to "Durează mai mult decât de obicei. Te rugăm să aștepți…",
-            "testMode" to "Mod de testare", "testModeExplained" to "Rezervările de aici nu sunt reale și niciun card nu este taxat",
+            "testMode" to "MOD DE TESTARE", "testModeExplained" to "Rezervările de aici nu sunt reale și niciun card nu este taxat",
             "testModeLong" to "Mod de testare · nu se rezervă nimic", "ticketCount.one" to "{count} bilet",
             "ticketCount.other" to "{count} de bilete", "ticketOptionNotApplicable" to "Această opțiune de bilet nu este disponibilă pentru locul selectat.",
             "ticketType" to "Tip de bilet", "ticketTypeSoldOut" to "Acel tip de bilet este epuizat. Încearcă alt tip de bilet.",
@@ -327,7 +327,7 @@ internal object SeatLayerPickerLocaleDataF {
             "sightline" to "≈ {m} м до сцены", "soldOutCopy" to "Сейчас на это мероприятие нет свободных нумерованных мест.",
             "soldOutEyebrow" to "Это мероприятие", "soldOutTitle" to "Всё продано",
             "tableWord" to "Стол", "takingLonger" to "Это занимает больше времени, чем обычно. Пожалуйста, подождите…",
-            "testMode" to "Тестовый режим", "testModeExplained" to "Бронирования здесь ненастоящие, списания с карты не будет",
+            "testMode" to "ТЕСТОВЫЙ РЕЖИМ", "testModeExplained" to "Бронирования здесь ненастоящие, списания с карты не будет",
             "testModeLong" to "Тестовый режим · ничего не бронируется", "ticketCount.one" to "{count} билет",
             "ticketCount.other" to "{count} билета", "ticketOptionNotApplicable" to "Этот вариант билета недоступен для выбранного места.",
             "ticketType" to "Тип билета", "ticketTypeSoldOut" to "Этот тип билета распродан. Попробуйте другой тип.",
@@ -436,7 +436,7 @@ internal object SeatLayerPickerLocaleDataF {
             "sightline" to "≈ {m} m k pódiu", "soldOutCopy" to "Na toto podujatie momentálne nie sú dostupné žiadne číslované miesta.",
             "soldOutEyebrow" to "Toto podujatie", "soldOutTitle" to "Vypredané",
             "tableWord" to "Stôl", "takingLonger" to "Trvá to dlhšie než zvyčajne. Chvíľu strpenia…",
-            "testMode" to "Testovací režim", "testModeExplained" to "Rezervácie tu nie sú skutočné a karta sa neúčtuje",
+            "testMode" to "TESTOVACÍ REŽIM", "testModeExplained" to "Rezervácie tu nie sú skutočné a karta sa neúčtuje",
             "testModeLong" to "Testovací režim · nič sa nerezervuje", "ticketCount.one" to "{count} vstupenka",
             "ticketCount.other" to "{count} vstupeniek", "ticketOptionNotApplicable" to "Tento typ vstupenky nie je pre vybrané miesto dostupný.",
             "ticketType" to "Typ vstupenky", "ticketTypeSoldOut" to "Tento typ vstupenky je vypredaný. Skúste iný typ.",
@@ -545,7 +545,7 @@ internal object SeatLayerPickerLocaleDataF {
             "sightline" to "≈ {m} m do odra", "soldOutCopy" to "Za ta dogodek trenutno ni prostih oštevilčenih sedežev.",
             "soldOutEyebrow" to "Ta dogodek", "soldOutTitle" to "Razprodano",
             "tableWord" to "Miza", "takingLonger" to "To traja dlje kot običajno. Trenutek, prosim…",
-            "testMode" to "Testni način", "testModeExplained" to "Rezervacije tukaj niso resnične in nobena kartica ni obremenjena",
+            "testMode" to "TESTNI NAČIN", "testModeExplained" to "Rezervacije tukaj niso resnične in nobena kartica ni obremenjena",
             "testModeLong" to "Testni način · nič se ne rezervira", "ticketCount.one" to "{count} vstopnica",
             "ticketCount.other" to "{count} vstopnic", "ticketOptionNotApplicable" to "Ta vrsta vstopnice za izbrani sedež ni na voljo.",
             "ticketType" to "Vrsta vstopnice", "ticketTypeSoldOut" to "Ta vrsta vstopnice je razprodana. Poskusite drugo vrsto.",
@@ -654,7 +654,7 @@ internal object SeatLayerPickerLocaleDataF {
             "sightline" to "≈ {m} m до бине", "soldOutCopy" to "Тренутно нема доступних нумерисаних места за овај догађај.",
             "soldOutEyebrow" to "Овај догађај", "soldOutTitle" to "Распродато",
             "tableWord" to "Сто", "takingLonger" to "Ово траје дуже него обично. Сачекајте тренутак…",
-            "testMode" to "Тест режим", "testModeExplained" to "Резервације овде нису стварне и картица се не наплаћује",
+            "testMode" to "ТЕСТ РЕЖИМ", "testModeExplained" to "Резервације овде нису стварне и картица се не наплаћује",
             "testModeLong" to "Тест режим · ништа се не резервише", "ticketCount.one" to "{count} улазница",
             "ticketCount.other" to "{count} улазница", "ticketOptionNotApplicable" to "Та врста улазнице није доступна за изабрано место.",
             "ticketType" to "Врста улазнице", "ticketTypeSoldOut" to "Та врста улазнице је распродата. Покушајте са другом врстом.",

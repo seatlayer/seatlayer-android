@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -434,7 +434,6 @@ public data class SeatLayerPickerStrings(
                 accessRevokedCopy = text("accessRevokedCopy", defaults.accessRevokedCopy),
                 accessRevokedTitle = text("accessRevokedTitle", defaults.accessRevokedTitle),
                 accessUnverifiedCopy = text("accessUnverifiedCopy", defaults.accessUnverifiedCopy),
-                accessUnverifiedTitle = text("accessUnverifiedTitle", defaults.accessUnverifiedTitle),
                 accessibility = text("accessibility", defaults.accessibility),
                 accessibilityTitle = text("accessibilityTitle", defaults.accessibilityTitle),
                 accessiblePhysicalSeat = text("accessiblePhysicalSeat", defaults.accessiblePhysicalSeat),
@@ -444,10 +443,8 @@ public data class SeatLayerPickerStrings(
                 addTickets = text("addTickets", defaults.addTickets),
                 added = text("added", defaults.added),
                 addingEllipsis = text("addingEllipsis", defaults.addingEllipsis),
-                adjustSelection = text("adjustSelection", defaults.adjustSelection),
                 allFloors = text("allFloors", defaults.allFloors),
                 allPrices = text("allPrices", defaults.allPrices),
-                allSetTitle = text("allSetTitle", defaults.allSetTitle),
                 anyTicketType = text("anyTicketType", defaults.anyTicketType),
                 anyVenueZone = text("anyVenueZone", defaults.anyVenueZone),
                 backToMap = text("backToMap", defaults.backToMap),
@@ -471,7 +468,6 @@ public data class SeatLayerPickerStrings(
                 confirmedAndOnWay = text("confirmedAndOnWay", defaults.confirmedAndOnWay),
                 continueToCheckout = text("continueToCheckout", defaults.continueToCheckout),
                 continueWord = text("continueWord", defaults.continueWord),
-                couldNotAddMoreTime = text("couldNotAddMoreTime", defaults.couldNotAddMoreTime),
                 couldNotFindSeatsTogether = text("couldNotFindSeatsTogether", defaults.couldNotFindSeatsTogether),
                 couldNotRemoveLabel = text("couldNotRemoveLabel", defaults.couldNotRemoveLabel),
                 displayOptions = text("displayOptions", defaults.displayOptions),
@@ -500,7 +496,6 @@ public data class SeatLayerPickerStrings(
                 holdAlreadyHeldBody = text("holdAlreadyHeldBody", defaults.holdAlreadyHeldBody),
                 holdAlreadyHeldTitle = text("holdAlreadyHeldTitle", defaults.holdAlreadyHeldTitle),
                 holdAndCheckout = text("holdAndCheckout", defaults.holdAndCheckout),
-                holdExpired = text("holdExpired", defaults.holdExpired),
                 holdInCheckoutBody = text("holdInCheckoutBody", defaults.holdInCheckoutBody),
                 holdInCheckoutTitle = text("holdInCheckoutTitle", defaults.holdInCheckoutTitle),
                 holdLapsedAllTakenOne = text("holdLapsedAllTaken.one", text("holdLapsedAllTaken.other", defaults.holdLapsedAllTakenOne)),
@@ -509,7 +504,6 @@ public data class SeatLayerPickerStrings(
                 holdLapsedSomeTakenOther = text("holdLapsedSomeTaken.other", defaults.holdLapsedSomeTakenOther),
                 holdLapsedStillFreeOne = text("holdLapsedStillFree.one", text("holdLapsedStillFree.other", defaults.holdLapsedStillFreeOne)),
                 holdLapsedStillFreeOther = text("holdLapsedStillFree.other", defaults.holdLapsedStillFreeOther),
-                holdLapsedTitle = text("holdLapsedTitle", defaults.holdLapsedTitle),
                 holdMinutesLeftOne = text("holdMinutesLeft.one", text("holdMinutesLeft.other", defaults.holdMinutesLeftOne)),
                 holdMinutesLeftOther = text("holdMinutesLeft.other", defaults.holdMinutesLeftOther),
                 holdSecondsLeftOne = text("holdSecondsLeft.one", text("holdSecondsLeft.other", defaults.holdSecondsLeftOne)),
@@ -521,15 +515,12 @@ public data class SeatLayerPickerStrings(
                 maintenancePausedOne = text("maintenancePaused.one", text("maintenancePaused.other", defaults.maintenancePausedOne)),
                 maintenancePausedOther = text("maintenancePaused.other", defaults.maintenancePausedOther),
                 maintenancePausedShortly = text("maintenancePausedShortly", defaults.maintenancePausedShortly),
-                mapDidNotLoad = text("mapDidNotLoad", defaults.mapDidNotLoad),
                 mapView = text("mapView", defaults.mapView),
                 maxOneTicketForOrder = text("maxOneTicketForOrder", defaults.maxOneTicketForOrder),
                 maxTicketsForOrder = text("maxTicketsForOrder", defaults.maxTicketsForOrder),
                 moreCount = text("moreCount", defaults.moreCount),
                 moreGuests = text("moreGuests", defaults.moreGuests),
                 moreTickets = text("moreTickets", defaults.moreTickets),
-                moreTimeAdded = text("moreTimeAdded", defaults.moreTimeAdded),
-                moveVenue = text("moveVenue", defaults.moveVenue),
                 nextSeat = text("nextSeat", defaults.nextSeat),
                 nextSection = text("nextSection", defaults.nextSection),
                 noSeatsSelected = text("noSeatsSelected", defaults.noSeatsSelected),
@@ -544,9 +535,7 @@ public data class SeatLayerPickerStrings(
                 overview = text("overview", defaults.overview),
                 panMode = text("panMode", defaults.panMode),
                 passport = text("passport", defaults.passport),
-                peekSecured = text("peekSecured", defaults.peekSecured),
                 pickYourSeats = text("pickYourSeats", defaults.pickYourSeats),
-                placeWord = text("placeWord", defaults.placeWord),
                 poweredBy = text("poweredBy", defaults.poweredBy),
                 premiumSeat = text("premiumSeat", defaults.premiumSeat),
                 previousSeat = text("previousSeat", defaults.previousSeat),
@@ -562,7 +551,6 @@ public data class SeatLayerPickerStrings(
                 reselectSeatsOther = text("reselectSeats.other", defaults.reselectSeatsOther),
                 restrictedView = text("restrictedView", defaults.restrictedView),
                 retry = text("retry", defaults.retry),
-                rotateVenue = text("rotateVenue", defaults.rotateVenue),
                 rowWord = text("rowWord", defaults.rowWord),
                 salesClosed = text("salesClosed", defaults.salesClosed),
                 salesClosedCopy = text("salesClosedCopy", defaults.salesClosedCopy),
@@ -607,7 +595,6 @@ public data class SeatLayerPickerStrings(
                 ticketOptionNotApplicable = text("ticketOptionNotApplicable", defaults.ticketOptionNotApplicable),
                 ticketType = text("ticketType", defaults.ticketType),
                 ticketTypeSoldOut = text("ticketTypeSoldOut", defaults.ticketTypeSoldOut),
-                tierCompanionGuidance = text("tierCompanionGuidance", defaults.tierCompanionGuidance),
                 tooManyAttempts = text("tooManyAttempts", defaults.tooManyAttempts),
                 undo = text("undo", defaults.undo),
                 updateTable = text("updateTable", defaults.updateTable),

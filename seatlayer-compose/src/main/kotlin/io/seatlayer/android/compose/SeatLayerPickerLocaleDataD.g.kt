@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -109,7 +109,7 @@ internal object SeatLayerPickerLocaleDataD {
             "sightline" to "≈ {m} m a színpadig", "soldOutCopy" to "Jelenleg nincs szabad számozott hely erre az eseményre.",
             "soldOutEyebrow" to "Ez az esemény", "soldOutTitle" to "Elfogyott",
             "tableWord" to "Asztal", "takingLonger" to "Ez a szokásosnál tovább tart. Kérjük, várj…",
-            "testMode" to "Tesztüzemmód", "testModeExplained" to "Az itteni foglalások nem valósak, és nem terhelünk meg semmilyen kártyát",
+            "testMode" to "TESZTÜZEMMÓD", "testModeExplained" to "Az itteni foglalások nem valósak, és nem terhelünk meg semmilyen kártyát",
             "testModeLong" to "Tesztüzemmód · nem foglal semmit", "ticketCount.one" to "{count} jegy",
             "ticketCount.other" to "{count} jegy", "ticketOptionNotApplicable" to "Ez a jegytípus nem érhető el a kiválasztott helyre.",
             "ticketType" to "Jegytípus", "ticketTypeSoldOut" to "Ez a jegytípus elfogyott. Próbálj másik jegytípust.",
@@ -212,7 +212,7 @@ internal object SeatLayerPickerLocaleDataD {
             "showLess" to "Tampilkan lebih sedikit", "sightline" to "≈ {m} m ke panggung",
             "soldOutCopy" to "Saat ini tidak ada kursi bernomor yang tersedia untuk acara ini.", "soldOutEyebrow" to "Acara ini",
             "soldOutTitle" to "Terjual habis", "tableWord" to "Meja",
-            "takingLonger" to "Proses ini lebih lama dari biasanya. Mohon tunggu…", "testMode" to "Mode uji",
+            "takingLonger" to "Proses ini lebih lama dari biasanya. Mohon tunggu…", "testMode" to "MODE UJI",
             "testModeExplained" to "Pesanan di sini bukan pesanan sungguhan dan kartu tidak ditagih", "testModeLong" to "Mode uji · tidak memesan apa pun",
             "ticketCount.other" to "{count} tiket", "ticketOptionNotApplicable" to "Pilihan tiket tersebut tidak tersedia untuk kursi yang dipilih.",
             "ticketType" to "Jenis tiket", "ticketTypeSoldOut" to "Jenis tiket tersebut sudah habis. Coba jenis tiket lain.",
@@ -321,7 +321,7 @@ internal object SeatLayerPickerLocaleDataD {
             "sightline" to "≈ {m} m dal palco", "soldOutCopy" to "Al momento non ci sono posti numerati disponibili per questo evento.",
             "soldOutEyebrow" to "Questo evento", "soldOutTitle" to "Esaurito",
             "tableWord" to "Tavolo", "takingLonger" to "Sta richiedendo più tempo del solito. Attendi…",
-            "testMode" to "Modalità test", "testModeExplained" to "Le prenotazioni qui non sono reali e non addebitiamo alcuna carta",
+            "testMode" to "MODALITÀ TEST", "testModeExplained" to "Le prenotazioni qui non sono reali e non addebitiamo alcuna carta",
             "testModeLong" to "Modalità test · nessuna prenotazione reale", "ticketCount.one" to "{count} biglietto",
             "ticketCount.other" to "{count} biglietti", "ticketOptionNotApplicable" to "Quella scelta di biglietto non è disponibile per il posto selezionato.",
             "ticketType" to "Tipo di biglietto", "ticketTypeSoldOut" to "Quel tipo di biglietto è esaurito. Prova un altro tipo di biglietto.",
@@ -636,7 +636,7 @@ internal object SeatLayerPickerLocaleDataD {
             "sightline" to "≈ {m} m heta dikê", "soldOutCopy" to "Ji bo vê çalakiyê niha tu cihên hejmarkirî berdest nînin.",
             "soldOutEyebrow" to "Ev çalakî", "soldOutTitle" to "Tev hatin firotin",
             "tableWord" to "Mase", "takingLonger" to "Ev ji ya asayî dirêjtir dajo. Ji kerema xwe li bendê be…",
-            "testMode" to "Moda ceribandinê", "testModeExplained" to "Rezervasyonên li vir ne rastîn in û tu kart nayê hesibandin",
+            "testMode" to "MODA CERIBANDINÊ", "testModeExplained" to "Rezervasyonên li vir ne rastîn in û tu kart nayê hesibandin",
             "testModeLong" to "Moda ceribandinê · tiştek nayê rezervekirin", "ticketCount.one" to "{count} bilêt",
             "ticketCount.other" to "{count} bilêt", "ticketOptionNotApplicable" to "Ew vebijarka bilêtê ji bo cihê hilbijartî ne berdest e.",
             "ticketType" to "Cureya bilêtê", "ticketTypeSoldOut" to "Ew cureya bilêtê tev hatiye firotin. Cureyeke din biceribîne.",

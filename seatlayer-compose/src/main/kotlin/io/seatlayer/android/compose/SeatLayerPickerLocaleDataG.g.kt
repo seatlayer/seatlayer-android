@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -109,7 +109,7 @@ internal object SeatLayerPickerLocaleDataG {
             "sightline" to "≈ {m} m till scenen", "soldOutCopy" to "Det finns inga numrerade platser tillgängliga för det här evenemanget just nu.",
             "soldOutEyebrow" to "Det här evenemanget", "soldOutTitle" to "Slutsålt",
             "tableWord" to "Bord", "takingLonger" to "Det här tar längre tid än vanligt. Vänta…",
-            "testMode" to "Testläge", "testModeExplained" to "Bokningar här är inte riktiga och inget kort debiteras",
+            "testMode" to "TESTLÄGE", "testModeExplained" to "Bokningar här är inte riktiga och inget kort debiteras",
             "testModeLong" to "Testläge · inget bokas", "ticketCount.one" to "{count} biljett",
             "ticketCount.other" to "{count} biljetter", "ticketOptionNotApplicable" to "Det biljettvalet är inte tillgängligt för den valda platsen.",
             "ticketType" to "Biljettyp", "ticketTypeSoldOut" to "Den biljettypen är slutsåld. Prova en annan biljettyp.",
@@ -321,7 +321,7 @@ internal object SeatLayerPickerLocaleDataG {
             "sightline" to "Sahneye ≈ {m} m", "soldOutCopy" to "Bu etkinlik için şu anda müsait numaralı koltuk yok.",
             "soldOutEyebrow" to "Bu etkinlik", "soldOutTitle" to "Tükendi",
             "tableWord" to "Masa", "takingLonger" to "Bu, her zamankinden uzun sürüyor. Lütfen bekleyin…",
-            "testMode" to "Test modu", "testModeExplained" to "Buradaki rezervasyonlar gerçek değildir ve herhangi bir karttan ücret alınmayacak",
+            "testMode" to "TEST MODU", "testModeExplained" to "Buradaki rezervasyonlar gerçek değildir ve herhangi bir karttan ücret alınmayacak",
             "testModeLong" to "Test modu · hiçbir şey rezerve edilmez", "ticketCount.one" to "{count} bilet",
             "ticketCount.other" to "{count} bilet", "ticketOptionNotApplicable" to "Bu bilet seçeneği seçilen koltuk için kullanılamıyor.",
             "ticketType" to "Bilet türü", "ticketTypeSoldOut" to "Bu bilet türü tükendi. Başka bir bilet türü deneyin.",
@@ -430,7 +430,7 @@ internal object SeatLayerPickerLocaleDataG {
             "sightline" to "≈ {m} м до сцени", "soldOutCopy" to "Зараз на цю подію немає вільних нумерованих місць.",
             "soldOutEyebrow" to "Ця подія", "soldOutTitle" to "Розпродано",
             "tableWord" to "Стіл", "takingLonger" to "Це триває довше, ніж зазвичай. Будь ласка, зачекайте…",
-            "testMode" to "Тестовий режим", "testModeExplained" to "Бронювання тут несправжні, і жодна картка не списується",
+            "testMode" to "ТЕСТОВИЙ РЕЖИМ", "testModeExplained" to "Бронювання тут несправжні, і жодна картка не списується",
             "testModeLong" to "Тестовий режим · нічого не бронюється", "ticketCount.one" to "{count} квиток",
             "ticketCount.other" to "{count} квитка", "ticketOptionNotApplicable" to "Цей варіант квитка недоступний для вибраного місця.",
             "ticketType" to "Тип квитка", "ticketTypeSoldOut" to "Цей тип квитка розпродано. Спробуйте інший тип.",
@@ -533,7 +533,7 @@ internal object SeatLayerPickerLocaleDataG {
             "showLess" to "Thu gọn", "sightline" to "Cách sân khấu ≈ {m} m",
             "soldOutCopy" to "Hiện không còn ghế có số nào cho sự kiện này.", "soldOutEyebrow" to "Sự kiện này",
             "soldOutTitle" to "Hết vé", "tableWord" to "Bàn",
-            "takingLonger" to "Việc này đang lâu hơn bình thường. Vui lòng chờ…", "testMode" to "Chế độ thử",
+            "takingLonger" to "Việc này đang lâu hơn bình thường. Vui lòng chờ…", "testMode" to "CHẾ ĐỘ THỬ",
             "testModeExplained" to "Đặt vé tại đây chỉ là thử nghiệm, thẻ của bạn không bị trừ tiền", "testModeLong" to "Chế độ thử · không đặt vé thật",
             "ticketCount.other" to "{count} vé", "ticketOptionNotApplicable" to "Lựa chọn vé đó không áp dụng cho ghế đã chọn.",
             "ticketType" to "Loại vé", "ticketTypeSoldOut" to "Loại vé đó đã hết. Hãy chọn loại vé khác.",

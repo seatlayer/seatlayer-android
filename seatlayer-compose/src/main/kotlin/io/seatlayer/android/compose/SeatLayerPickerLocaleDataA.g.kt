@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
@@ -218,7 +218,7 @@ internal object SeatLayerPickerLocaleDataA {
             "sightline" to "≈ {m} м да сцэны", "soldOutCopy" to "Зараз на гэтую падзею няма вольных нумараваных месцаў.",
             "soldOutEyebrow" to "Гэтая падзея", "soldOutTitle" to "Усё прададзена",
             "tableWord" to "Стол", "takingLonger" to "Гэта займае больш часу, чым звычайна. Калі ласка, пачакайце…",
-            "testMode" to "Тэставы рэжым", "testModeExplained" to "Браніраванні тут несапраўдныя, і карта не спісваецца",
+            "testMode" to "ТЭСТАВЫ РЭЖЫМ", "testModeExplained" to "Браніраванні тут несапраўдныя, і карта не спісваецца",
             "testModeLong" to "Тэставы рэжым · нічога не браніруецца", "ticketCount.one" to "{count} білет",
             "ticketCount.other" to "{count} білета", "ticketOptionNotApplicable" to "Гэты варыянт білета недаступны для выбранага месца.",
             "ticketType" to "Тып білета", "ticketTypeSoldOut" to "Гэты тып білета распрададзены. Паспрабуйце іншы тып.",
@@ -327,7 +327,7 @@ internal object SeatLayerPickerLocaleDataA {
             "sightline" to "≈ {m} м до сцената", "soldOutCopy" to "В момента няма свободни номерирани места за това събитие.",
             "soldOutEyebrow" to "Това събитие", "soldOutTitle" to "Изчерпано",
             "tableWord" to "Маса", "takingLonger" to "Това отнема повече време от обичайното. Моля, изчакайте…",
-            "testMode" to "Тестов режим", "testModeExplained" to "Резервациите тук не са истински и не се таксува карта",
+            "testMode" to "ТЕСТОВ РЕЖИМ", "testModeExplained" to "Резервациите тук не са истински и не се таксува карта",
             "testModeLong" to "Тестов режим · нищо не се резервира", "ticketCount.one" to "{count} билет",
             "ticketCount.other" to "{count} билета", "ticketOptionNotApplicable" to "Този вариант на билет не е наличен за избраното място.",
             "ticketType" to "Вид билет", "ticketTypeSoldOut" to "Този вид билет е изчерпан. Опитайте с друг вид.",
@@ -436,7 +436,7 @@ internal object SeatLayerPickerLocaleDataA {
             "sightline" to "≈ {m} m fins a l'escenari", "soldOutCopy" to "Ara mateix no hi ha seients numerats disponibles per a aquest esdeveniment.",
             "soldOutEyebrow" to "Aquest esdeveniment", "soldOutTitle" to "Esgotat",
             "tableWord" to "Taula", "takingLonger" to "Això triga més del normal. Espera un moment…",
-            "testMode" to "Mode de prova", "testModeExplained" to "Les reserves aquí no són reals i no es cobra cap targeta",
+            "testMode" to "MODE DE PROVA", "testModeExplained" to "Les reserves aquí no són reals i no es cobra cap targeta",
             "testModeLong" to "Mode de prova · no reserva res", "ticketCount.one" to "{count} entrada",
             "ticketCount.other" to "{count} entrades", "ticketOptionNotApplicable" to "Aquesta opció d’entrada no està disponible per al seient seleccionat.",
             "ticketType" to "Tipus d’entrada", "ticketTypeSoldOut" to "Aquest tipus d'entrada està esgotat. Prova un altre tipus.",
@@ -545,7 +545,7 @@ internal object SeatLayerPickerLocaleDataA {
             "sightline" to "≈ {m} m k pódiu", "soldOutCopy" to "Na tuto akci nejsou momentálně dostupná žádná číslovaná místa.",
             "soldOutEyebrow" to "Tato akce", "soldOutTitle" to "Vyprodáno",
             "tableWord" to "Stůl", "takingLonger" to "Trvá to déle než obvykle. Chvíli strpení…",
-            "testMode" to "Testovací režim", "testModeExplained" to "Rezervace zde nejsou skutečné a karta se neúčtuje",
+            "testMode" to "TESTOVACÍ REŽIM", "testModeExplained" to "Rezervace zde nejsou skutečné a karta se neúčtuje",
             "testModeLong" to "Testovací režim · nic se nerezervuje", "ticketCount.one" to "{count} vstupenka",
             "ticketCount.other" to "{count} vstupenek", "ticketOptionNotApplicable" to "Tento typ vstupenky není pro vybrané místo dostupný.",
             "ticketType" to "Typ vstupenky", "ticketTypeSoldOut" to "Tento typ vstupenky je vyprodaný. Zkuste jiný typ.",
@@ -654,7 +654,7 @@ internal object SeatLayerPickerLocaleDataA {
             "sightline" to "≈ {m} m at y llwyfan", "soldOutCopy" to "Nid oes seddi rhifedig ar gael ar gyfer y digwyddiad hwn ar hyn o bryd.",
             "soldOutEyebrow" to "Y digwyddiad hwn", "soldOutTitle" to "Wedi gwerthu allan",
             "tableWord" to "Bwrdd", "takingLonger" to "Mae hyn yn cymryd mwy o amser nag arfer. Arhosa funud…",
-            "testMode" to "Modd profi", "testModeExplained" to "Nid yw'r archebion yma'n real ac ni chodir tâl ar unrhyw gerdyn",
+            "testMode" to "MODD PROFI", "testModeExplained" to "Nid yw'r archebion yma'n real ac ni chodir tâl ar unrhyw gerdyn",
             "testModeLong" to "Modd profi · dim byd yn cael ei archebu", "ticketCount.one" to "{count} tocyn",
             "ticketCount.other" to "{count} o docynnau", "ticketOptionNotApplicable" to "Dyw’r dewis tocyn hwnnw ddim ar gael ar gyfer y sedd a ddewiswyd.",
             "ticketType" to "Math o docyn", "ticketTypeSoldOut" to "Mae'r math hwnnw o docyn wedi gwerthu allan. Rho gynnig ar fath arall.",
