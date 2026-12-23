@@ -3,11 +3,15 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +19,7 @@ import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerRemovalUndo
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -71,6 +76,80 @@ public class PickerWidePanelTest {
     }
 
     @Test
+    public fun thePricesAreAListUnderTheirHeadingAndNotChipsToo() {
+        show(SeatLayerPickerOptions())
+
+        val heading = bounds(strings.ticketPrices)
+        val standard = row("Standard").getUnclippedBoundsInRoot()
+        val premium = row("Premium").getUnclippedBoundsInRoot()
+        assertTrue("$standard is under $heading", standard.top >= heading.bottom)
+        assertTrue("$premium is under $standard", premium.top >= standard.bottom - ROUNDING)
+        assertEquals("one under the other", standard.left.value, premium.left.value, 0.5f)
+        assertTrue("$standard is in the panel", standard.left >= PANEL_START)
+        composeRule.onAllNodesWithText("Standard", useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    public fun theFootStandsUnderAnEmptyCart() {
+        show(SeatLayerPickerOptions())
+
+        composeRule.onNodeWithText(strings.noSeatsSelected, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText(strings.findBestSeatsCta).assertIsDisplayed().assertIsNotEnabled()
+    }
+
+    @Test
+    public fun theButtonAsksForSeatsWhereNoneAreFoundForTheBuyer() {
+        show(SeatLayerPickerOptions(enableBestAvailable = false))
+
+        composeRule.onAllNodesWithText(strings.findBestSeatsCta).assertCountEquals(0)
+        composeRule.onNodeWithText(strings.selectSeats).assertIsDisplayed().assertIsNotEnabled()
+    }
+
+    @Test
+    public fun theSectionsAreListedOnlyWhereTheAppAsksForThem() {
+        show(SeatLayerPickerOptions())
+
+        composeRule.onAllNodesWithText("Section 103", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    public fun theSectionsAreListedByTheOption() {
+        show(
+            SeatLayerPickerOptions(chrome = SeatLayerPickerChromeOptions(showSectionNavigator = true)),
+        )
+
+        val section = bounds("Section 103")
+        assertTrue("$section is in the panel", section.left >= PANEL_START)
+    }
+
+    @Test
+    public fun theHeaderSaysWhenAndWhereTheEventIs() {
+        show(SeatLayerPickerOptions())
+
+        val name = bounds("Fixture Arena")
+        val line = bounds("Fri, 14 May, 19:30 \u00b7 North Hall")
+        assertTrue("$line is under $name", line.top >= name.bottom - ROUNDING)
+    }
+
+    @Test
+    public fun theHeaderSaysOnlyTheNameWhereTheAppHidesTheDetails() {
+        show(SeatLayerPickerOptions(hideEventDetails = true))
+
+        composeRule.onAllNodesWithText("North Hall", substring = true, useUnmergedTree = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    public fun atALargeTextSizeEverythingOverTheFootScrollsTogether() {
+        show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart, fontScale = 1.6f)
+
+        composeRule.onNodeWithText(strings.continueToCheckout).assertIsDisplayed()
+        val last = composeRule.onNodeWithText("Seat 14", substring = true, useUnmergedTree = true)
+        last.performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(strings.ticketPrices).assertIsNotDisplayed()
+    }
+
+    @Test
     public fun theByLineIsClearOfTheBottomEdge() {
         show(SeatLayerPickerOptions())
 
@@ -106,11 +185,17 @@ public class PickerWidePanelTest {
     private fun bounds(words: String): DpRect =
         composeRule.onNodeWithText(words, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
-    private fun show(options: SeatLayerPickerOptions) {
-        val scenario = PickerEvidenceScenario.SectionFocus
+    private fun row(name: String) = composeRule.onNodeWithText(name)
+
+    private fun show(
+        options: SeatLayerPickerOptions,
+        scenario: PickerEvidenceScenario = PickerEvidenceScenario.SectionFocus,
+        fontScale: Float = 1f,
+    ) {
         composeRule.showWholePicker(
             pickerEvidenceScope(scenario, SeatLayerPickerThemeMode.Light, options),
             scenario,
+            fontScale,
         )
     }
 
