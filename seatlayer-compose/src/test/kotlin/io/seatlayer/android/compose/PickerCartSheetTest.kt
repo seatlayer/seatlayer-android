@@ -190,8 +190,8 @@ public class PickerCartSheetTest {
         }
         render(scope)
         // The SHORT row word beside each seat, not the chart's qualified one.
-        composeRule.onNodeWithText("A · 12", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("A · 13", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a012").assertIsDisplayed()
+        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a013").assertIsDisplayed()
         composeRule.onAllNodesWithText("102-A", substring = true).assertCountEquals(0)
     }
 
@@ -223,8 +223,8 @@ public class PickerCartSheetTest {
         }
         render(scope)
         composeRule.onNodeWithText("6 tickets").assertIsDisplayed()
-        composeRule.onNodeWithText("A · 17", substring = true).assertIsNotDisplayed()
-        composeRule.onNodeWithText("A · 17", substring = true)
+        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a017").assertIsNotDisplayed()
+        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a017")
             .performScrollTo()
             .assertIsDisplayed()
     }

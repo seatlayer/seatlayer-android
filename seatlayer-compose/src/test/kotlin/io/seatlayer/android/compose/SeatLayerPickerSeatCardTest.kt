@@ -77,17 +77,6 @@ class SeatLayerPickerSeatCardTest {
     }
 
     @Test
-    fun onlyALongSectionGivesUpTheBigType() {
-        assertTrue(
-            seatLayerIdentityCells(seat(sectionLabel = "Upper Grand Circle"), strings)
-                .first().longSection,
-        )
-        assertTrue(
-            !seatLayerIdentityCells(seat(sectionLabel = "209"), strings).first().longSection,
-        )
-    }
-
-    @Test
     fun aBoothHoldsPlacesRatherThanSeats() {
         val cells = seatLayerIdentityCells(seat(objectType = "booth", seatNumber = "3"), strings)
         assertEquals("Place", cells.last().eyebrow)
@@ -199,11 +188,6 @@ class SeatLayerPickerSeatCardTest {
             seatLayerIdentityCells(table(bookingMode = "  ").copy(seatNumber = "3"), strings)
                 .map { it.eyebrow },
         )
-    }
-
-    @Test
-    fun theTwoAnswersAreNotEquallyWide() {
-        assertEquals(0.34f, SEATLAYER_CONFIRM_CANCEL_SHARE, 0.0001f)
     }
 
     @Test

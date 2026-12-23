@@ -249,7 +249,7 @@ internal fun pickerSheetDetents(
     val maxBody = (maxSheet - footHeight).coerceIn(0f, screenHeight)
     // Three whole cards and a sliver of the fourth, then the region scrolls.
     val tray = if (cartNatural > 0f) {
-        SeatLayerSizeTokens.CART_TRAY_PAD_TOP + SeatLayerSizeTokens.CART_TRAY_PAD_BOTTOM
+        SeatLayerSizeTokens.CART_TRAY_PAD_TOP + CartSheetLiterals.LIST_PAD_BOTTOM
     } else {
         0f
     }
@@ -301,7 +301,7 @@ private fun PickerCartRegion(
                             start = SeatLayerSizeTokens.CART_TRAY_PAD_X.dp,
                             end = SeatLayerSizeTokens.CART_TRAY_PAD_X.dp,
                             top = SeatLayerSizeTokens.CART_TRAY_PAD_TOP.dp,
-                            bottom = SeatLayerSizeTokens.CART_TRAY_PAD_BOTTOM.dp,
+                            bottom = CartSheetLiterals.LIST_PAD_BOTTOM.dp,
                         ),
                 ) {
                     // The cap is on the CARDS, not on the tray around them: the
@@ -357,6 +357,8 @@ private fun PickerCartRegion(
  * decision the design source never took.
  */
 internal object CartSheetLiterals {
+    /** The last card stands as clear of the foot as the first of the map. */
+    const val LIST_PAD_BOTTOM = 10f
     const val SEAT_LINE_FONT_SIZE = 12f
     const val SEAT_LINE_WEIGHT = 600
     const val SEAT_LINE_PAD_TOP = 3f

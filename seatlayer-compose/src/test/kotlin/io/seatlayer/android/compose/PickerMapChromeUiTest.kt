@@ -74,10 +74,10 @@ public class PickerMapChromeUiTest {
                 Box(Modifier.fillMaxSize().onGloballyPositioned(registry::bindMap)) {
                     CompositionLocalProvider(LocalPickerBlockedRegions provides registry) {
                         PickerMapAnchorRegion(PickerMapAnchor.TopStart) {
-                            Box(Modifier.size(36.dp))
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
                         }
                         PickerMapAnchorRegion(PickerMapAnchor.BottomEnd) {
-                            Box(Modifier.size(36.dp))
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
                         }
                     }
                 }
@@ -106,7 +106,7 @@ public class PickerMapChromeUiTest {
                 CompositionLocalProvider(LocalPickerBlockedRegions provides registry) {
                     if (mounted.value) {
                         PickerMapAnchorRegion(PickerMapAnchor.BottomEnd) {
-                            Box(Modifier.size(36.dp))
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
                         }
                     }
                 }
@@ -129,10 +129,18 @@ public class PickerMapChromeUiTest {
     }
 
     @Test
-    public fun plusRetiresAtTheZoomCeilingAndAmongTheSeats() {
+    public fun plusFadesInItsPlaceAtTheZoomCeiling() {
         renderControls(rung = "sections", canZoomIn = false)
-        composeRule.onAllNodesWithContentDescription("Zoom in").assertCountEquals(0)
-        composeRule.onNodeWithContentDescription("Zoom in", useUnmergedTree = true)
+        composeRule.onNodeWithContentDescription("Zoom in")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+    }
+
+    @Test
+    public fun plusFadesInItsPlaceAmongTheSeats() {
+        renderControls(rung = "seats", canZoomIn = true)
+        composeRule.onNodeWithContentDescription("Zoom in")
+            .assertIsDisplayed()
             .assertIsNotEnabled()
     }
 
@@ -161,14 +169,14 @@ public class PickerMapChromeUiTest {
     @Test
     public fun theFloorStripOffersAllFloorsOnlyOnBothHalvesOfTheRuntimesWord() {
         renderFloors(floorMode = null)
-        composeRule.onAllNodesWithText("All floors").assertCountEquals(0)
+        composeRule.onAllNodesWithText("All levels").assertCountEquals(0)
         composeRule.onAllNodesWithText("Lower").assertCountEquals(1)
     }
 
     @Test
     public fun theFloorStripOffersAllFloorsWhenTheRuntimeReportsAMode() {
         renderFloors(floorMode = "single")
-        composeRule.onAllNodesWithText("All floors").assertCountEquals(1)
+        composeRule.onAllNodesWithText("All levels").assertCountEquals(1)
     }
 
     private fun renderControls(

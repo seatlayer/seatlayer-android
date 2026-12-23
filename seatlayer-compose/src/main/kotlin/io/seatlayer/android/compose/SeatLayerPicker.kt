@@ -185,7 +185,10 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     // they are the answer, the question and what the seat is added to.
     val covered = pickerDecisionSurfaceUp()
 
-    CompositionLocalProvider(LocalPickerBlockedRegions provides blockedRegions) {
+    CompositionLocalProvider(
+        LocalPickerBlockedRegions provides blockedRegions,
+        LocalPickerPresses provides remember(controller) { PickerPresses() },
+    ) {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()

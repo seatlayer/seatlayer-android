@@ -99,6 +99,7 @@ public fun SeatLayerBestSeatsForm(modifier: Modifier = Modifier) {
     }
     var explaining by remember { mutableStateOf(false) }
     var submitting by remember { mutableStateOf(false) }
+    val presses = LocalPickerPresses.current
     val coroutineScope = rememberCoroutineScope()
     val enabled = scope.state.isReady && !submitting && !scope.state.presentation.actionInFlight
 
@@ -207,15 +208,17 @@ public fun SeatLayerBestSeatsForm(modifier: Modifier = Modifier) {
                     coroutineScope.launch {
                         submitting = true
                         try {
-                            scope.performAction {
-                                scope.controller.bestAvailable(
-                                    quantity = quantity,
-                                    categoryKey = category?.key,
-                                    zoneId = zone?.id,
-                                    ttlMillis = scope.options.holdTtl
-                                        ?.inWholeMilliseconds
-                                        ?.toInt(),
-                                )
+                            presses.waitingFor {
+                                scope.performAction {
+                                    scope.controller.bestAvailable(
+                                        quantity = quantity,
+                                        categoryKey = category?.key,
+                                        zoneId = zone?.id,
+                                        ttlMillis = scope.options.holdTtl
+                                            ?.inWholeMilliseconds
+                                            ?.toInt(),
+                                    )
+                                }
                             }
                         } finally {
                             submitting = false

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -164,10 +165,15 @@ private fun PickerBrandMark(label: String) {
         if (logo != null) {
             logo()
         } else {
+            // The box has one size, so the letter and its line have one too.
+            val letter = with(LocalDensity.current) {
+                SeatLayerSizeTokens.HEADER_NAME_FONT_SIZE.dp.toSp()
+            }
             Text(
                 text = label.trim().take(1).uppercase(),
                 color = theme.onAccent,
-                fontSize = SeatLayerSizeTokens.HEADER_NAME_FONT_SIZE.sp,
+                fontSize = letter,
+                lineHeight = letter,
                 fontWeight = FontWeight(SeatLayerTypeTokens.HEADER_TITLE_WEIGHT),
                 maxLines = 1,
             )

@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
-// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
+// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
+// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
+// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
 
 package io.seatlayer.android.compose
 
@@ -35,7 +35,7 @@ internal object SeatLayerPickerLocaleDataD {
             "addMinutes" to "+{count} perc", "addSeat" to "Hely hozzáadása",
             "addTickets" to "Jegyek hozzáadása", "added" to "Hozzáadva",
             "addingEllipsis" to "Hozzáadás…", "adjustSelection" to "Helykiválasztás módosítása",
-            "allFloors" to "Minden emelet", "allPrices" to "Minden ár",
+            "allFloors" to "Minden szint", "allPrices" to "Minden ár",
             "allSetTitle" to "Minden készen áll", "anyTicketType" to "Bármelyik jegytípus",
             "anyVenueZone" to "Bármelyik zóna", "backOnline" to "Újra online",
             "backToMap" to "Vissza az üléstervhez", "backToSeatMap" to "Vissza az üléstervhez",
@@ -156,7 +156,7 @@ internal object SeatLayerPickerLocaleDataD {
             "activeFilters.other" to "{count} filter", "addMinutes" to "+{count} menit",
             "addSeat" to "Tambah kursi", "addTickets" to "Tambahkan tiket",
             "added" to "Ditambahkan", "addingEllipsis" to "Menambahkan…",
-            "adjustSelection" to "Ubah pilihan kursi", "allFloors" to "Semua lantai",
+            "adjustSelection" to "Ubah pilihan kursi", "allFloors" to "Semua level",
             "allPrices" to "Semua harga", "allSetTitle" to "Semua beres",
             "anyTicketType" to "Jenis tiket apa saja", "anyVenueZone" to "Zona mana saja",
             "backOnline" to "Kembali online", "backToMap" to "Kembali ke denah",
@@ -272,7 +272,7 @@ internal object SeatLayerPickerLocaleDataD {
             "addMinutes" to "+{count} min", "addSeat" to "Aggiungi posto",
             "addTickets" to "Aggiungi biglietti", "added" to "Aggiunto",
             "addingEllipsis" to "Aggiunta…", "adjustSelection" to "Modifica la selezione dei posti",
-            "allFloors" to "Tutti i piani", "allPrices" to "Tutti i prezzi",
+            "allFloors" to "Tutti i livelli", "allPrices" to "Tutti i prezzi",
             "allSetTitle" to "È tutto pronto", "anyTicketType" to "Qualsiasi tipo di biglietto",
             "anyVenueZone" to "Qualsiasi zona dell'impianto", "backOnline" to "Di nuovo online",
             "backToMap" to "Torna alla mappa", "backToSeatMap" to "Torna alla mappa dei posti",
@@ -393,7 +393,7 @@ internal object SeatLayerPickerLocaleDataD {
             "activeFilters.other" to "絞り込み{count}件", "addMinutes" to "+{count}分",
             "addSeat" to "席を追加", "addTickets" to "チケットを追加",
             "added" to "追加済み", "addingEllipsis" to "追加しています…",
-            "adjustSelection" to "座席の選択を調整", "allFloors" to "すべてのフロア",
+            "adjustSelection" to "座席の選択を調整", "allFloors" to "すべての階層",
             "allPrices" to "すべての価格", "allSetTitle" to "準備完了です",
             "anyTicketType" to "すべてのチケット種別", "anyVenueZone" to "すべての会場エリア",
             "backOnline" to "オンラインに戻りました", "backToMap" to "座席図に戻る",
@@ -623,7 +623,7 @@ internal object SeatLayerPickerLocaleDataD {
             "addMinutes" to "+{count} deq", "addSeat" to "Cih zêde bike",
             "addTickets" to "Bilêtan zêde bike", "added" to "Zêde bû",
             "addingEllipsis" to "Tê zêdekirin…", "adjustSelection" to "Hilbijartina cihan sererast bike",
-            "allFloors" to "Hemû qat", "allPrices" to "Hemû biha",
+            "allFloors" to "Hemû ast", "allPrices" to "Hemû biha",
             "allSetTitle" to "Her tişt amade ye", "anyTicketType" to "Her cureya bilêtê",
             "anyVenueZone" to "Her herêma cihê", "backOnline" to "Dîsa girêdayî yî",
             "backToMap" to "Vegere nexşeyê", "backToSeatMap" to "Vegere nexşeya cihan",

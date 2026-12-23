@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
-// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
+// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
+// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
+// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
 
 package io.seatlayer.android.compose
 
@@ -35,7 +35,7 @@ internal object SeatLayerPickerLocaleDataC {
             "addMinutes" to "+{count} دقیقه", "addSeat" to "افزودن صندلی",
             "addTickets" to "افزودن بلیت", "added" to "افزوده شد",
             "addingEllipsis" to "در حال افزودن…", "adjustSelection" to "تنظیم انتخاب صندلی‌ها",
-            "allFloors" to "همهٔ طبقه‌ها", "allPrices" to "همهٔ قیمت‌ها",
+            "allFloors" to "همهٔ سطح‌ها", "allPrices" to "همهٔ قیمت‌ها",
             "allSetTitle" to "همه‌چیز آماده است", "anyTicketType" to "هر نوع بلیت",
             "anyVenueZone" to "هر منطقهٔ سالن", "backOnline" to "دوباره آنلاین شدید",
             "backToMap" to "بازگشت به نقشه", "backToSeatMap" to "بازگشت به نقشهٔ صندلی‌ها",
@@ -158,7 +158,7 @@ internal object SeatLayerPickerLocaleDataC {
             "addMinutes" to "+{count} min", "addSeat" to "Lisää paikka",
             "addTickets" to "Lisää liput", "added" to "Lisätty",
             "addingEllipsis" to "Lisätään…", "adjustSelection" to "Säädä paikkavalintaa",
-            "allFloors" to "Kaikki kerrokset", "allPrices" to "Kaikki hinnat",
+            "allFloors" to "Kaikki tasot", "allPrices" to "Kaikki hinnat",
             "allSetTitle" to "Kaikki valmista", "anyTicketType" to "Mikä tahansa lipputyyppi",
             "anyVenueZone" to "Mikä tahansa alue", "backOnline" to "Taas verkossa",
             "backToMap" to "Takaisin karttaan", "backToSeatMap" to "Takaisin paikkakarttaan",
@@ -281,7 +281,7 @@ internal object SeatLayerPickerLocaleDataC {
             "addMinutes" to "+{count} min", "addSeat" to "Ajouter place",
             "addTickets" to "Ajouter des billets", "added" to "Ajouté",
             "addingEllipsis" to "Ajout en cours…", "adjustSelection" to "Ajustez la sélection des sièges",
-            "allFloors" to "Tous les étages", "allPrices" to "Tous les prix",
+            "allFloors" to "Tous les niveaux", "allPrices" to "Tous les prix",
             "allSetTitle" to "Tout est prêt", "anyTicketType" to "Tout type de billet",
             "anyVenueZone" to "Toute zone du lieu", "backOnline" to "De nouveau en ligne",
             "backToMap" to "Retour au plan", "backToSeatMap" to "Retour au plan de salle",
@@ -404,7 +404,7 @@ internal object SeatLayerPickerLocaleDataC {
             "addMinutes" to "+{count} דק׳", "addSeat" to "הוספת מושב",
             "addTickets" to "הוספת כרטיסים", "added" to "נוסף",
             "addingEllipsis" to "מוסיפים…", "adjustSelection" to "התאמת בחירת המושבים",
-            "allFloors" to "כל הקומות", "allPrices" to "כל המחירים",
+            "allFloors" to "כל המפלסים", "allPrices" to "כל המחירים",
             "allSetTitle" to "הכול מוכן", "anyTicketType" to "כל סוג כרטיס",
             "anyVenueZone" to "כל אזור במתחם", "backOnline" to "החיבור חזר",
             "backToMap" to "חזרה למפה", "backToSeatMap" to "חזרה למפת המושבים",
@@ -527,7 +527,7 @@ internal object SeatLayerPickerLocaleDataC {
             "addMinutes" to "+{count} मिनट", "addSeat" to "सीट जोड़ें",
             "addTickets" to "टिकट जोड़ें", "added" to "जोड़ी गई",
             "addingEllipsis" to "जोड़ रहे हैं…", "adjustSelection" to "सीट चयन बदलें",
-            "allFloors" to "सभी फ़्लोर", "allPrices" to "सभी कीमतें",
+            "allFloors" to "सभी लेवल", "allPrices" to "सभी कीमतें",
             "allSetTitle" to "सब तैयार है", "anyTicketType" to "कोई भी टिकट टाइप",
             "anyVenueZone" to "कोई भी ज़ोन", "backOnline" to "फिर से ऑनलाइन",
             "backToMap" to "मैप पर वापस", "backToSeatMap" to "सीट मैप पर वापस",
@@ -650,7 +650,7 @@ internal object SeatLayerPickerLocaleDataC {
             "addMinutes" to "+{count} min", "addSeat" to "Dodaj mjesto",
             "addTickets" to "Dodaj ulaznice", "added" to "Dodano",
             "addingEllipsis" to "Dodavanje…", "adjustSelection" to "Prilagodi odabir mjesta",
-            "allFloors" to "Svi katovi", "allPrices" to "Sve cijene",
+            "allFloors" to "Sve razine", "allPrices" to "Sve cijene",
             "allSetTitle" to "Sve je spremno", "anyTicketType" to "Bilo koja vrsta ulaznice",
             "anyVenueZone" to "Bilo koja zona prostora", "backOnline" to "Ponovno na mreži",
             "backToMap" to "Natrag na plan", "backToSeatMap" to "Natrag na plan mjesta",

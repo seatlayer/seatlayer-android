@@ -77,7 +77,9 @@ public class PickerSceneAnswersTest {
     public fun cancelInTheSceneKeepsASeatOfTheCart() {
         show(SeatLayerPickerCardIntent.Remove)
 
-        press(strings.cancel)
+        composeRule.onNodeWithContentDescription(strings.cancel, useUnmergedTree = true)
+            .performClick()
+        composeRule.waitForIdle()
 
         assertEquals(0, commands.count { it == "picker.removeCartLine" })
         assertEquals(null, removed)

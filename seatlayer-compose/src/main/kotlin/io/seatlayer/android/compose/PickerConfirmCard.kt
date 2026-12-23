@@ -2,7 +2,7 @@ package io.seatlayer.android.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +20,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.dialog
@@ -27,8 +27,10 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
@@ -40,13 +42,12 @@ import kotlinx.coroutines.launch
  *
  * A buyer who has just tapped a seat is answering one question — this seat,
  * this price, yes or no — so the card is read top to bottom as that question:
- * where the seat is, what it costs, what is special about it, and then the two
- * answers.
+ * where the seat is and what it costs, what is special about it, and then the
+ * answers in one row.
  *
- * Where it is comes first as a grid rather than a sentence. One long label is
- * something a buyer has to parse; three labelled cells let the eye land on the
- * number it came for. The category and the price share the band under it, in
- * the same colour the seat is painted on the map.
+ * The seat is named in one sentence after a dot in its category's colour, the
+ * colour it is painted on the map. Where its ticket types each have a price,
+ * those rows say the prices and the first line says none.
  *
  * The same card asks the opposite question about a seat already in the cart
  * ([SeatLayerPickerCardIntent.Remove]), raised by a second tap on it. Same box,
@@ -63,6 +64,11 @@ public fun SeatLayerConfirmCard(
     style: SeatLayerPickerPartStyle? = null,
     compact: Boolean = false,
 ) {
+    SeatCard(modifier, style, wide = false)
+}
+
+@Composable
+private fun SeatCard(modifier: Modifier, style: SeatLayerPickerPartStyle?, wide: Boolean) {
     val scope = LocalSeatLayerPickerScope.current
     val answers = rememberSeatCardAnswers()
     val seat = scope.state.presentation.candidateSeat ?: return
@@ -73,6 +79,7 @@ public fun SeatLayerConfirmCard(
         modifier = modifier,
         style = style,
         immersive = false,
+        wide = wide,
         answered = false,
         onAnswered = { answers.give(scope, it, intent) },
     )
@@ -85,9 +92,10 @@ public fun SeatLayerPickerSeatConfirmation(
     style: SeatLayerPickerPartStyle? = null,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    SeatLayerConfirmCard(
+    SeatCard(
         modifier = modifier,
         style = style ?: scope.styles[SeatLayerPickerPart.SeatConfirmation],
+        wide = true,
     )
 }
 
@@ -100,6 +108,9 @@ public fun SeatLayerPickerSeatConfirmation(
  * told on the press, and only the card's departure waits for the sweep, so the
  * card has to keep drawing itself for a moment after the seat has stopped being
  * a candidate.
+ *
+ * [wide] is the card of the wide layout: a little broader, and with both ways to
+ * look at the seat in its answer row.
  */
 @Composable
 internal fun SeatLayerConfirmCardBody(
@@ -110,6 +121,7 @@ internal fun SeatLayerConfirmCardBody(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
     immersive: Boolean = false,
+    wide: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.ConfirmCard]
@@ -134,7 +146,7 @@ internal fun SeatLayerConfirmCardBody(
     val shownCurrency = suite?.told?.currency ?: selectedTier?.currency ?: seat.currency
     val category = scope.state.snapshot?.categories?.firstOrNull { it.key == seat.categoryKey }
     val categoryColor = parseColor(category?.color.orEmpty()) ?: scope.theme.accent
-    val bandName = suite?.told?.kindText ?: category?.label
+    val categoryName = suite?.told?.kindText ?: category?.label
         ?: seat.categoryKey?.trim()?.ifEmpty { null }
         ?: scope.strings.ticketWord
     // What the organizer said about one seat of a suite is not about the suite.
@@ -162,13 +174,13 @@ internal fun SeatLayerConfirmCardBody(
     val sweep = rememberPressSweep(answered, !pickerReducedMotion())
     var engaged by remember(seat.id) { mutableStateOf(false) }
 
-    val primaryLabel = when {
+    val answer = when {
         removing -> suite?.told?.removeText ?: scope.strings.removeSeat
-        answered -> scope.strings.added
         suite != null -> suite.told?.addText ?: scope.strings.select
         seat.objectType == "seat" || seat.objectType == null -> scope.strings.addSeat
         else -> scope.strings.select
     }
+    val primaryLabel = if (answered && !removing) scope.strings.added else answer
     val onCancelAction = {
         engaged = true
         coroutineScope.launch {
@@ -188,16 +200,15 @@ internal fun SeatLayerConfirmCardBody(
             onAnswered(if (selectedTier == null) seat else seat.soldAs(selectedTier))
         }
     }
-    // The identity reads as ONE sentence — section, row, seat, category, price
-    // — rather than as six unlabelled cells, and that sentence IS the card's
-    // name to assistive technology.
+    // The identity, the category and the price are ONE sentence, and that
+    // sentence IS the card's name to assistive technology.
     val identity = seatLayerIdentitySentence(
         seatLayerCardCells(seat, scope.state.snapshot, scope.strings, inCart = removing),
         scope.strings,
     )
     val spokenName = listOfNotNull(
         identity,
-        bandName,
+        categoryName,
         shownPrice?.let { scope.moneyFormatter.format(it, shownCurrency) },
     ).joinToString(separator = " \u00b7 ")
 
@@ -208,19 +219,14 @@ internal fun SeatLayerConfirmCardBody(
     val tierContent = tiers.size > 1 || loneTierNote != null
     val bodyContent = notes.isNotEmpty() || suiteNotes.isNotEmpty() || tierContent
     // Inside the scene the passport and the view from the seat are ONE row of
-    // compact chips; the 3D square is never drawn there, because the buyer is
-    // already in the scene it opens.
+    // compact chips. Without a passport the view stands in the answer row.
     val openPassport = onConfidence
     val onPassport: (() -> Unit)? = if (immersive && confidence != null && openPassport != null) {
         { openPassport(confidence) }
     } else {
         null
     }
-    val passportUp = onPassport != null
-    val inspectRow = immersive && (passportUp || hasSeatView)
-    // No photograph, no strip — so the 3D way in takes its place in the
-    // decision row. It is still one tap away, and it costs no row of its own.
-    val show3DSquare = !immersive && hasVenue3D && !(realPhoto && !photoMissed)
+    val photoUp = !immersive && realPhoto && !photoMissed
     val open3D: () -> Unit = {
         coroutineScope.launch {
             scope.performAction {
@@ -236,18 +242,33 @@ internal fun SeatLayerConfirmCardBody(
         }
         Unit
     }
+    // The way to look first. The venue in 3D from the flat map, the view from
+    // the seat inside the venue. A photograph carries both on itself.
+    val seatLook = SeatLayerCardLook(
+        glyph = SeatLayerPickerGlyph.Eye,
+        label = scope.strings.viewFromHere,
+        spoken = scope.strings.viewFromThisSeat,
+        onClick = openSeatView.takeIf { !busy },
+    ).takeIf { hasSeatView && !photoUp && (wide || immersive) && onPassport == null }
+    val venueLook = SeatLayerCardLook(
+        glyph = SeatLayerPickerGlyph.Cube,
+        label = scope.strings.seeItIn3D,
+        spoken = scope.strings.seeItIn3D,
+        onClick = open3D.takeIf { !busy },
+    ).takeIf { hasVenue3D && !photoUp && !immersive }
 
-    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_CARD) {
+    PickerCardType {
         Surface(
+            // The largest width goes first: after fillMaxWidth it has no effect.
             modifier = modifier
-                .fillMaxWidth()
                 .widthIn(
-                    max = if (immersive) {
-                        SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH.dp
-                    } else {
-                        SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH.dp
+                    max = when {
+                        immersive -> SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH.dp
+                        wide -> SeatLayerSizeTokens.CONFIRM_CARD_WIDE_MAX_WIDTH.dp
+                        else -> SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH.dp
                     },
                 )
+                .fillMaxWidth()
                 // A dialog: it names itself, it is traversed first, and both
                 // answers are also actions a rotor can reach without hunting
                 // for the buttons.
@@ -272,31 +293,27 @@ internal fun SeatLayerConfirmCardBody(
             ),
             color = resolvedStyle.containerColor ?: scope.theme.surface,
             contentColor = resolvedStyle.contentColor ?: scope.theme.text,
-            // The card's edge is the divider pulled toward the ink, so it holds
-            // against a map of any colour behind it.
-            border = BorderStroke(
-                Dp.Hairline,
-                lerp(scope.theme.divider, scope.theme.text, EDGE_TOWARD_INK),
-            ),
+            border = BorderStroke(Dp.Hairline, scope.theme.divider),
             shadowElevation = resolvedStyle.elevation
                 ?: SeatLayerElevationTokens.CONFIRM_CARD.dp,
         ) {
             Column(Modifier.fillMaxWidth()) {
-                SeatLayerConfirmIdentityGrid(seat, immersive, inCart = removing)
-                // The band is the category speaking for itself: its colour, its
-                // name and what it costs. Without a category there is nothing
-                // for it to say, and a price with no name beside it belongs
-                // nowhere on this card.
-                if (bandName != null) {
-                    SeatLayerConfirmCategoryBand(
-                        name = bandName,
-                        color = categoryColor,
-                        price = shownPrice,
-                        currency = shownCurrency,
-                        immersive = immersive,
-                    )
-                }
+                SeatLayerSeatCardHead(
+                    place = pickerSeatPlace(
+                        seat,
+                        scope.state.snapshot,
+                        scope.strings,
+                        inCart = removing,
+                    ),
+                    spoken = identity,
+                    color = categoryColor,
+                    category = categoryName,
+                    // Ticket types with a price each say it themselves.
+                    price = shownPrice?.takeIf { tiers.size < 2 }
+                        ?.let { scope.moneyFormatter.format(it, shownCurrency) },
+                )
                 if (!immersive && realPhoto && thumbnail != null) {
+                    if (photoUp) Spacer(Modifier.height(PART_GAP))
                     SeatLayerConfirmPhotoSlot(
                         thumbnail = thumbnail,
                         missed = photoMissed,
@@ -306,21 +323,27 @@ internal fun SeatLayerConfirmCardBody(
                         onShow3D = open3D.takeIf { hasVenue3D && !busy },
                     )
                 }
-                // The notes are BANDS, and they sit directly under the category
-                // band: below the tier chooser they read as a footnote to the
-                // price list rather than as facts about the seat. So the body
-                // owns no padding of its own — the bands reach both edges and
-                // the tier chooser carries the card's gutter itself.
+                // The notes are BANDS, and they sit directly under the seat's
+                // name: below the ticket types they would read as a footnote to
+                // the prices. They reach both edges, so the body owns no padding
+                // and the ticket types carry the card's gutter themselves.
                 if (bodyContent) {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        SeatLayerSeatNotes(notes, compact = immersive)
-                        SeatLayerSuiteNotes(suiteNotes, compact = immersive)
+                    Column(
+                        Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        if (notes.isNotEmpty() || suiteNotes.isNotEmpty()) {
+                            Spacer(Modifier.height(PART_GAP))
+                        }
+                        SeatLayerSeatNotes(notes, compact = immersive || wide)
+                        SeatLayerSuiteNotes(suiteNotes, compact = immersive || wide)
                         if (tierContent) {
                             Column(
                                 Modifier.padding(
                                     start = GUTTER,
                                     end = GUTTER,
-                                    top = if (notes.isEmpty()) 8.dp else 10.dp,
+                                    top = PART_GAP,
                                 ),
                             ) {
                                 if (tiers.size > 1) {
@@ -347,69 +370,29 @@ internal fun SeatLayerConfirmCardBody(
                         Modifier.padding(horizontal = GUTTER),
                     )
                 }
-                if (inspectRow) {
+                if (onPassport != null) {
                     SeatLayerInspectionRow(
                         onPassport = onPassport,
                         onViewFromSeat = openSeatView.takeIf { hasSeatView && !busy },
-                        modifier = Modifier.padding(
-                            start = GUTTER,
-                            end = GUTTER,
-                            top = if (bodyContent) {
-                                SeatLayerSizeTokens.CONFIRM_IMMERSIVE_INSPECT_GAP.dp
-                            } else {
-                                (
-                                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BODY_TOP +
-                                        SeatLayerSizeTokens.CONFIRM_IMMERSIVE_INSPECT_GAP
-                                    ).dp
-                            },
-                        ),
+                        modifier = Modifier.padding(start = GUTTER, end = GUTTER, top = PART_GAP),
                     )
                 }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            start = GUTTER,
-                            end = GUTTER,
-                            top = when {
-                                immersive && (bodyContent || inspectRow) ->
-                                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_ACTION_GAP.dp
-                                immersive -> SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BODY_TOP.dp
-                                bodyContent -> 10.dp
-                                else -> 8.dp
-                            },
-                            bottom = if (immersive) {
-                                SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BODY_BOTTOM.dp
-                            } else {
-                                GUTTER
-                            },
-                        )
-                        // The row is a HEIGHT rather than a minimum because the
-                        // primary paints its sweep behind the label; it grows
-                        // with the buyer's type setting up to the card's clamp
-                        // rather than clipping the word it exists to offer.
-                        .height(
-                            pickerScaledExtent(
-                                SeatLayerSizeTokens.CONFIRM_ACTION_HEIGHT,
-                                SeatLayerTypeTokens.SCALE_CLAMP_CARD,
-                            ),
-                        ),
-                ) {
-                    SeatLayerConfirmActions(
-                        primaryLabel = primaryLabel,
-                        cancelLabel = scope.strings.cancel,
-                        destructive = removing,
-                        answered = answered,
-                        sweep = sweep,
-                        invite = !engaged && !answered,
-                        enabled = !answered,
-                        onCancel = onCancelAction,
-                        onPrimary = onPrimaryAction,
-                        show3DSquare = show3DSquare,
-                        on3D = open3D.takeIf { show3DSquare && !busy },
-                        primaryFocus = primaryFocus,
-                    )
-                }
+                SeatLayerConfirmActions(
+                    primaryLabel = primaryLabel,
+                    primaryLabels = if (removing) listOf(answer) else listOf(answer, scope.strings.added),
+                    cancelLabel = scope.strings.cancel,
+                    destructive = removing,
+                    answered = answered,
+                    sweep = sweep,
+                    invite = !engaged && !answered,
+                    enabled = !answered,
+                    onCancel = onCancelAction,
+                    onPrimary = onPrimaryAction,
+                    modifier = Modifier.padding(GUTTER),
+                    look = venueLook ?: seatLook,
+                    extra = seatLook.takeIf { venueLook != null },
+                    primaryFocus = primaryFocus,
+                )
             }
         }
     }
@@ -419,8 +402,8 @@ internal fun SeatLayerConfirmCardBody(
 /** The card's own gutter: the boxes inside it stand this far from its edge. */
 private val GUTTER: Dp = 10.dp
 
-/** How far the card's hairline is pulled from the divider toward the ink. */
-private const val EDGE_TOWARD_INK = 0.3f
+/** The gap over each part under the seat's name. */
+private val PART_GAP: Dp = SeatLayerSizeTokens.CONFIRM_HEAD_GAP_BELOW.dp
 
 /** This seat in the ticket type chosen on the card, at that type's price. */
 private fun SeatLayerPickerSelectedSeat.soldAs(
@@ -431,3 +414,15 @@ private fun SeatLayerPickerSelectedSeat.soldAs(
     } else {
         copy(tierId = tier.id, price = tier.price, currency = tier.currency ?: currency)
     }
+
+/**
+ * The card's own type: it grows with the reader's text size as far as the card
+ * has room, and its letters stand as close as the font draws them, so a whole
+ * place more often stays on one line.
+ */
+@Composable
+private fun PickerCardType(content: @Composable () -> Unit) {
+    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_CARD) {
+        ProvideTextStyle(TextStyle(letterSpacing = 0.sp), content)
+    }
+}

@@ -1,10 +1,8 @@
 package io.seatlayer.android.compose
 
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -12,7 +10,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -54,17 +51,11 @@ internal fun SeatLayerSpotlightGlass(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val density = LocalDensity.current
-    val flat = seatLayerReducedTransparency()
-    // A host that wants a flat wash over the whole map names its own colour;
-    // otherwise the veil is the design source's own, deepened where the buyer
-    // has asked for legibility over depth.
-    val veil = scope.styles.scrimColor ?: Color.Black.copy(
-        alpha = if (flat) {
-            SeatLayerOpacityTokens.CONFIRM_SCRIM_FLAT
-        } else {
-            SeatLayerOpacityTokens.CONFIRM_SCRIM
-        },
-    )
+    // A host that wants a flat wash over the whole map names its own colour.
+    // The map is a web view that nothing here can blur, so the veil takes the
+    // strength the design source gives a veil that stands alone.
+    val veil = scope.styles.scrimColor
+        ?: Color.Black.copy(alpha = SeatLayerOpacityTokens.CONFIRM_SCRIM_FLAT)
     // Read only while drawing: a point every camera frame redraws the glass
     // and recomposes nothing.
     val focusPoint = scope.stateHolder.focusPoint.collectAsState()
@@ -118,25 +109,4 @@ internal fun seatLayerSpotlightCentre(
     }
     val point = seat.screenPoint ?: return null
     return Offset(point.x.toFloat(), point.y.toFloat() + anchorDy)
-}
-
-/**
- * Whether the buyer has asked for legibility over depth.
- *
- * There is no direct reading of "reduce transparency" on this platform, so the
- * high-contrast text setting stands in for it, exactly as the reference does.
- * Legibility is a setting, not a taste.
- */
-@Composable
-internal fun seatLayerReducedTransparency(): Boolean {
-    val context = LocalContext.current
-    return remember(context) {
-        runCatching {
-            Settings.Secure.getInt(
-                context.contentResolver,
-                "high_text_contrast_enabled",
-                0,
-            ) == 1
-        }.getOrDefault(false)
-    }
 }

@@ -7,6 +7,7 @@ import io.seatlayer.android.buyerMessage
 import kotlin.math.ceil
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 /*
  * What a refused action says to the buyer, in the buyer's language.
@@ -118,6 +119,44 @@ private val NO_CONNECTION = Regex(
 /** Whether [message] is a web view's own word for a request that got no answer. */
 internal fun pickerReachedNoServer(message: String): Boolean =
     NO_CONNECTION.containsMatchIn(message)
+
+/** Codes a page gives a failure that has no name of its own. */
+private val UNNAMED_FAULTS = setOf("command_failed", "internal_error", "picker_error")
+
+/** What kept a press from its answer. */
+internal enum class PickerFailureKind {
+    /** Nothing answered: the device or the line is down, or time ran out. */
+    Connection,
+
+    /** The server answered with a fault of its own (5xx). */
+    ServerFault,
+
+    /** The server said no, or anything the other two do not cover. */
+    Refusal,
+}
+
+/** Which kind of failure [error] is. */
+internal fun pickerFailureKind(error: SeatLayerException): PickerFailureKind {
+    // These have words of their own, which the first two kinds would not say.
+    if (error.buyerMessage != null || error.code == SeatLayerPickerErrorCodes.LINE_WAITING) {
+        return PickerFailureKind.Refusal
+    }
+    if (error.code == "sl_timeout" || error.code == "host_timeout") {
+        return PickerFailureKind.Connection
+    }
+    val details = (error as? SeatLayerException.Bridge)?.details
+        ?: return PickerFailureKind.Refusal
+    val status = ((details.metadata as? JsonObject)?.get("status") as? JsonPrimitive)?.intOrNull
+    val unnamed = error.code in UNNAMED_FAULTS || details.message.startsWith("request_failed")
+    return when {
+        status == null && pickerReachedNoServer(details.message) -> PickerFailureKind.Connection
+        status != null && status >= SERVER_FAULT && unnamed -> PickerFailureKind.ServerFault
+        else -> PickerFailureKind.Refusal
+    }
+}
+
+/** Whether [command] secures seats: a hold, or the step to checkout. */
+internal fun pickerSecuresSeats(command: String?): Boolean = command in HOLD_COMMANDS
 
 /** The label prefix of a standing place, which has no name a buyer reads. */
 private const val STANDING_PLACE = "__sl_ga__"

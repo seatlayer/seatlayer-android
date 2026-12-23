@@ -127,7 +127,7 @@ SeatLayerPicker(
         chrome = SeatLayerPickerChromeOptions(
             showHeader = true,
             showPriceRail = true,
-            showFloorStrip = true,
+            showFloorSelector = true,
             showAccessibilityControl = true,
             showTicketPanel = true,
         ),
@@ -173,9 +173,22 @@ runtime fails clearly instead of showing controls that cannot work.
 `showOverviewControl`, `showZoomControls`, `showColorblindControl`,
 `showViewModeControl`, `showAccessibilityControl`, `showTicketPanel`,
 `showConfirmCard`, `showVenue3DChrome`, `showSeatViewChrome`, `showHoldPill`,
-and `showAttribution`. These are the names every SeatLayer buyer SDK uses.
-Hiding a stock surface does not disable the underlying controller capability
-for a custom host. Attribution is still a product/legal obligation when the
+`showAttribution` and `showFloorStripOnPhone`. All but the last are the names
+every SeatLayer buyer SDK uses. Hiding a stock surface does not disable the
+underlying controller capability for a custom host.
+
+A venue with two or more levels has one control for them. A phone has the level
+button in the map's lower corner, and a wide layout the strip in its side panel:
+
+| Option | Phone | Wide layout |
+| --- | --- | --- |
+| Defaults | level button | strip in the side panel |
+| `showFloorStripOnPhone = true` | strip on the map | strip in the side panel |
+| `showFloorStrip = false` | level button | level button on the map |
+| `showFloorSelector = false` | strip on the map | strip in the side panel |
+
+Your own `floorStrip` builder is drawn on every width, and the level button stays
+on the map with it. Attribution is still a product/legal obligation when the
 accepted branding state requires it; the built-in layouts treat the accepted
 branding state as authoritative and ignore `showAttribution`.
 

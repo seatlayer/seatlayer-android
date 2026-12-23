@@ -562,6 +562,9 @@ private fun evidenceMapState(
     )
 }
 
+/** The seat the card asks about, with three ticket types. */
+internal fun evidenceCardSeat(): SeatLayerPickerSelectedSeat = evidenceSeat()
+
 private fun evidenceSeat(): SeatLayerPickerSelectedSeat = SeatLayerPickerSelectedSeat(
     id = "seat-a12",
     label = "A-12",

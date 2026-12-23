@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
-// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
+// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
+// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
+// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
 
 package io.seatlayer.android.compose
 
@@ -35,7 +35,7 @@ internal object SeatLayerPickerLocaleDataE {
             "addMinutes" to "+{count} min", "addSeat" to "Pridėti vietą",
             "addTickets" to "Pridėti bilietų", "added" to "Pridėta",
             "addingEllipsis" to "Pridedama…", "adjustSelection" to "Koreguoti vietų pasirinkimą",
-            "allFloors" to "Visi aukštai", "allPrices" to "Visos kainos",
+            "allFloors" to "Visi lygiai", "allPrices" to "Visos kainos",
             "allSetTitle" to "Viskas paruošta", "anyTicketType" to "Bet koks bilieto tipas",
             "anyVenueZone" to "Bet kuri zona", "backOnline" to "Vėl prisijungta",
             "backToMap" to "Atgal į planą", "backToSeatMap" to "Atgal į vietų planą",
@@ -158,7 +158,7 @@ internal object SeatLayerPickerLocaleDataE {
             "addMinutes" to "+{count} min", "addSeat" to "Pievienot vietu",
             "addTickets" to "Pievienot biļetes", "added" to "Pievienots",
             "addingEllipsis" to "Pievienojam…", "adjustSelection" to "Pielāgot vietu izvēli",
-            "allFloors" to "Visi stāvi", "allPrices" to "Visas cenas",
+            "allFloors" to "Visi līmeņi", "allPrices" to "Visas cenas",
             "allSetTitle" to "Viss ir gatavs", "anyTicketType" to "Jebkurš biļetes veids",
             "anyVenueZone" to "Jebkura zona", "backOnline" to "Atkal tiešsaistē",
             "backToMap" to "Atpakaļ uz plānu", "backToSeatMap" to "Atpakaļ uz vietu plānu",
@@ -279,7 +279,7 @@ internal object SeatLayerPickerLocaleDataE {
             "activeFilters.other" to "{count} penapis", "addMinutes" to "+{count} minit",
             "addSeat" to "Tambah tempat duduk", "addTickets" to "Tambah tiket",
             "added" to "Ditambah", "addingEllipsis" to "Menambah…",
-            "adjustSelection" to "Ubah pilihan tempat duduk", "allFloors" to "Semua tingkat",
+            "adjustSelection" to "Ubah pilihan tempat duduk", "allFloors" to "Semua aras",
             "allPrices" to "Semua harga", "allSetTitle" to "Semua sudah siap",
             "anyTicketType" to "Mana-mana jenis tiket", "anyVenueZone" to "Mana-mana zon",
             "backOnline" to "Kembali dalam talian", "backToMap" to "Kembali ke pelan",
@@ -395,7 +395,7 @@ internal object SeatLayerPickerLocaleDataE {
             "addMinutes" to "+{count} min", "addSeat" to "Plaats toevoegen",
             "addTickets" to "Tickets toevoegen", "added" to "Toegevoegd",
             "addingEllipsis" to "Toevoegen…", "adjustSelection" to "Plaatskeuze aanpassen",
-            "allFloors" to "Alle verdiepingen", "allPrices" to "Alle prijzen",
+            "allFloors" to "Alle niveaus", "allPrices" to "Alle prijzen",
             "allSetTitle" to "Je bent klaar", "anyTicketType" to "Elk tickettype",
             "anyVenueZone" to "Elke zone in de zaal", "backOnline" to "Weer online",
             "backToMap" to "Terug naar plattegrond", "backToSeatMap" to "Terug naar zaalplattegrond",
@@ -518,7 +518,7 @@ internal object SeatLayerPickerLocaleDataE {
             "addMinutes" to "+{count} min", "addSeat" to "Legg til plass",
             "addTickets" to "Legg til billetter", "added" to "Lagt til",
             "addingEllipsis" to "Legger til…", "adjustSelection" to "Juster plassvalget",
-            "allFloors" to "Alle etasjer", "allPrices" to "Alle priser",
+            "allFloors" to "Alle nivåer", "allPrices" to "Alle priser",
             "allSetTitle" to "Da er alt klart", "anyTicketType" to "Hvilken som helst billettype",
             "anyVenueZone" to "Hvilken som helst sone", "backOnline" to "Tilkoblet igjen",
             "backToMap" to "Tilbake til kartet", "backToSeatMap" to "Tilbake til setekartet",
@@ -641,7 +641,7 @@ internal object SeatLayerPickerLocaleDataE {
             "addMinutes" to "+{count} min", "addSeat" to "Dodaj miejsce",
             "addTickets" to "Dodaj bilety", "added" to "Dodano",
             "addingEllipsis" to "Dodawanie…", "adjustSelection" to "Dostosuj wybór miejsc",
-            "allFloors" to "Wszystkie piętra", "allPrices" to "Wszystkie ceny",
+            "allFloors" to "Wszystkie poziomy", "allPrices" to "Wszystkie ceny",
             "allSetTitle" to "Wszystko gotowe", "anyTicketType" to "Dowolny rodzaj biletu",
             "anyVenueZone" to "Dowolna strefa obiektu", "backOnline" to "Znów online",
             "backToMap" to "Wróć do planu", "backToSeatMap" to "Wróć do planu miejsc",

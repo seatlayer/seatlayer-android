@@ -146,6 +146,7 @@ public fun SeatLayerPickerToastLayer(
     }
 
     PickerPageMessages(queue)
+    PickerPressMessages(queue)
 
     val toast = queue.current ?: return
     var rise by remember(queue.generation) { mutableFloatStateOf(if (reducedMotion) 1f else 0f) }
@@ -232,7 +233,7 @@ public fun SeatLayerPickerToastCard(
     val border = when (toast.tone) {
         SeatLayerPickerToastTone.Neutral -> theme.divider
         SeatLayerPickerToastTone.Error -> theme.error
-        SeatLayerPickerToastTone.Warning -> theme.accent
+        SeatLayerPickerToastTone.Warning -> theme.warning
         SeatLayerPickerToastTone.Success -> theme.success
     }
     val spoken = listOfNotNull(toast.message, toast.actionLabel).joinToString(separator = ", ")

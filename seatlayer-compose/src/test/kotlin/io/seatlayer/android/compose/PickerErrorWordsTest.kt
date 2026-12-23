@@ -230,6 +230,56 @@ class PickerErrorWordsTest {
         assertFalse(lost.retires)
     }
 
+    @Test
+    fun `a press is told apart by what kept it from its answer`() {
+        fun kind(code: String, details: String? = null, message: String = "raw server words") =
+            pickerFailureKind(refusal(code, details, message))
+
+        assertEquals(
+            PickerFailureKind.Connection,
+            pickerFailureKind(SeatLayerException.Timeout("picker.continue", 45_000)),
+        )
+        assertEquals(PickerFailureKind.Connection, kind("picker_error", message = "Failed to fetch"))
+        assertEquals(PickerFailureKind.ServerFault, kind("command_failed", """{"status":500}"""))
+        assertEquals(
+            PickerFailureKind.ServerFault,
+            kind("unknown_code", """{"status":502}""", "request_failed: 502"),
+        )
+        // Each of these has a sentence of its own.
+        assertEquals(PickerFailureKind.Refusal, kind("conflict", """{"status":409}"""))
+        assertEquals(PickerFailureKind.Refusal, kind("maintenance_mode", """{"status":503}"""))
+        assertEquals(
+            PickerFailureKind.Refusal,
+            kind("command_failed", """{"status":500,"buyerMessage":"Please call us."}"""),
+        )
+    }
+
+    @Test
+    fun `a server's fault speaks of checkout only where seats were to be held`() {
+        val fault = refusal("command_failed", """{"status":500}""")
+        assertEquals(
+            strings.couldNotReachCheckout,
+            pickerPressWords(fault, "picker.continue", strings),
+        )
+        assertEquals(
+            strings.checkConnection,
+            pickerPressWords(fault, "picker.removeCartLine", strings),
+        )
+        assertNull(pickerPressWords(refusal("sold_out"), "picker.continue", strings))
+    }
+
+    @Test
+    fun `a press waits until its answer and is counted once`() {
+        val presses = PickerPresses()
+        val first = presses.begin()
+        val second = presses.begin()
+        first()
+        first()
+        assertTrue(presses.waiting)
+        second()
+        assertFalse(presses.waiting)
+    }
+
     @Suppress("LongParameterList")
     private fun say(
         code: String,

@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
-// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
+// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
+// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
+// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
 
 package io.seatlayer.android.compose
 
@@ -35,7 +35,7 @@ internal object SeatLayerPickerLocaleDataA {
             "addMinutes" to "+{count} دقيقة", "addSeat" to "إضافة مقعد",
             "addTickets" to "إضافة تذاكر", "added" to "أُضيف",
             "addingEllipsis" to "جارٍ الإضافة…", "adjustSelection" to "تعديل اختيار المقاعد",
-            "allFloors" to "جميع الطوابق", "allPrices" to "جميع الأسعار",
+            "allFloors" to "جميع المستويات", "allPrices" to "جميع الأسعار",
             "allSetTitle" to "كل شيء جاهز", "anyTicketType" to "أي نوع تذكرة",
             "anyVenueZone" to "أي منطقة في المكان", "backOnline" to "عاد الاتصال",
             "backToMap" to "العودة إلى الخريطة", "backToSeatMap" to "العودة إلى خريطة المقاعد",
@@ -158,7 +158,7 @@ internal object SeatLayerPickerLocaleDataA {
             "addMinutes" to "+{count} хв", "addSeat" to "Дадаць месца",
             "addTickets" to "Дадаць білеты", "added" to "Дададзена",
             "addingEllipsis" to "Дадаём…", "adjustSelection" to "Змяніць выбар месцаў",
-            "allFloors" to "Усе паверхі", "allPrices" to "Усе цэны",
+            "allFloors" to "Усе ўзроўні", "allPrices" to "Усе цэны",
             "allSetTitle" to "Усё гатова", "anyTicketType" to "Любы тып білета",
             "anyVenueZone" to "Любая зона пляцоўкі", "backOnline" to "Зноў у сетцы",
             "backToMap" to "Назад да схемы", "backToSeatMap" to "Назад да схемы месцаў",
@@ -281,7 +281,7 @@ internal object SeatLayerPickerLocaleDataA {
             "addMinutes" to "+{count} мин", "addSeat" to "Добави място",
             "addTickets" to "Добави билети", "added" to "Добавено",
             "addingEllipsis" to "Добавяне…", "adjustSelection" to "Промени избора на места",
-            "allFloors" to "Всички етажи", "allPrices" to "Всички цени",
+            "allFloors" to "Всички нива", "allPrices" to "Всички цени",
             "allSetTitle" to "Всичко е готово", "anyTicketType" to "Всякакъв вид билет",
             "anyVenueZone" to "Всякаква зона на обекта", "backOnline" to "Отново онлайн",
             "backToMap" to "Назад към плана", "backToSeatMap" to "Назад към плана на местата",
@@ -404,7 +404,7 @@ internal object SeatLayerPickerLocaleDataA {
             "addMinutes" to "+{count} min", "addSeat" to "Afegeix seient",
             "addTickets" to "Afegeix entrades", "added" to "Afegit",
             "addingEllipsis" to "Afegint…", "adjustSelection" to "Ajusta la selecció de seients",
-            "allFloors" to "Totes les plantes", "allPrices" to "Tots els preus",
+            "allFloors" to "Tots els nivells", "allPrices" to "Tots els preus",
             "allSetTitle" to "Ja ho tens tot a punt", "anyTicketType" to "Qualsevol tipus d'entrada",
             "anyVenueZone" to "Qualsevol zona del recinte", "backOnline" to "Tornes a estar en línia",
             "backToMap" to "Torna al mapa", "backToSeatMap" to "Torna al mapa de seients",
@@ -527,7 +527,7 @@ internal object SeatLayerPickerLocaleDataA {
             "addMinutes" to "+{count} min", "addSeat" to "Přidat místo",
             "addTickets" to "Přidat vstupenky", "added" to "Přidáno",
             "addingEllipsis" to "Přidávání…", "adjustSelection" to "Upravit výběr míst",
-            "allFloors" to "Všechna patra", "allPrices" to "Všechny ceny",
+            "allFloors" to "Všechny úrovně", "allPrices" to "Všechny ceny",
             "allSetTitle" to "Vše je připraveno", "anyTicketType" to "Jakýkoli typ vstupenky",
             "anyVenueZone" to "Jakákoli zóna areálu", "backOnline" to "Opět online",
             "backToMap" to "Zpět na plán", "backToSeatMap" to "Zpět na plán míst",
@@ -650,7 +650,7 @@ internal object SeatLayerPickerLocaleDataA {
             "addMinutes" to "+{count} mun", "addSeat" to "Ychwanegu sedd",
             "addTickets" to "Ychwanegu tocynnau", "added" to "Wedi'i ychwanegu",
             "addingEllipsis" to "Yn ychwanegu…", "adjustSelection" to "Addasu'r dewis seddi",
-            "allFloors" to "Pob llawr", "allPrices" to "Pob pris",
+            "allFloors" to "Pob lefel", "allPrices" to "Pob pris",
             "allSetTitle" to "Rwyt ti'n barod", "anyTicketType" to "Unrhyw fath o docyn",
             "anyVenueZone" to "Unrhyw barth yn y lleoliad", "backOnline" to "Ar-lein eto",
             "backToMap" to "Yn ôl i'r map", "backToSeatMap" to "Yn ôl i'r map seddi",

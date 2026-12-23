@@ -124,7 +124,7 @@ class SeatLayerPickerDesignTokensTest {
 
     @Test
     fun everyDesignTokenReachedAGeneratedConstant() {
-        assertEquals(225, group("size").size)
+        assertEquals(238, group("size").size)
         assertEquals(262, group("strings").size)
         assertEquals(11, group("opacity").size)
         // Retired with the staged accessibility "Apply" button; a stale copy of

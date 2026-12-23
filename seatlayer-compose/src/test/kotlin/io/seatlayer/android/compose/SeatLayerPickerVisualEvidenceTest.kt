@@ -51,8 +51,9 @@ public class SeatLayerPickerVisualEvidenceTest {
     @Test
     public fun sectionFocusFloorsAndStepOut() {
         render(PickerEvidenceScenario.SectionFocus)
-        composeRule.onNodeWithText("Lower").assertIsDisplayed()
-        composeRule.onNodeWithText("Upper").assertIsDisplayed()
+        // One small button names the level; the others wait in its list.
+        composeRule.onNodeWithContentDescription("Floor, Lower").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Upper").assertCountEquals(0)
         // The phone has no separate back-to-venue disc: the whole-venue disc at
         // the foot of the map's own column releases a framed section with the
         // same press that fits the chart.
@@ -90,9 +91,9 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun expandedCartWithHold() {
         render(PickerEvidenceScenario.Cart)
         // One card per ticket: the card names the section and the line under it
-        // carries the row, the seat and the type.
+        // carries the row and the seat.
         composeRule.onAllNodesWithText("Section 102").assertCountEquals(3)
-        listOf("A · 12", "A · 13", "A · 14")
+        listOf("Seat\u00a012", "Seat\u00a013", "Seat\u00a014")
             .forEach { composeRule.onNodeWithText(it, substring = true).assertIsDisplayed() }
         // A live hold moves the ladder on from "Hold seats & checkout".
         composeRule.onNodeWithText("Continue to checkout").assertIsDisplayed()

@@ -8,10 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,13 +21,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
@@ -87,68 +92,102 @@ internal fun TierChoices(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CONFIRM_TIER_GAP.dp),
     ) {
         tiers.forEach { tier ->
-            val selected = tier.id == selectedTierId
-            val guidance = tier.buyerMessage?.takeIf(String::isNotBlank)
-                ?: scope.strings.tierCompanionGuidance.takeIf {
-                    tier.restriction == "companion"
-                }
-            val tierCurrency = tier.currency ?: currency
-            val price = scope.moneyFormatter.format(tier.price, tierCurrency)
-            Surface(
-                onClick = { onTierSelected(tier.id) },
+            TierRow(
+                tier = tier,
+                price = scope.moneyFormatter.format(tier.price, tier.currency ?: currency),
+                selected = tier.id == selectedTierId,
                 enabled = enabled,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics {
-                        role = Role.RadioButton
-                        this.selected = selected
-                    },
-                shape = RoundedCornerShape(scope.styles.buttonRadius),
-                color = if (selected) {
-                    scope.theme.accent.copy(alpha = 0.1f)
-                } else {
-                    Color.Transparent
-                },
-                contentColor = scope.theme.text,
-                border = BorderStroke(
-                    if (selected) 1.5.dp else 1.dp,
-                    if (selected) scope.theme.accent else scope.theme.divider,
-                ),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Surface(
-                        modifier = Modifier.size(20.dp),
-                        shape = androidx.compose.foundation.shape.CircleShape,
-                        color = Color.Transparent,
-                        border = BorderStroke(
-                            if (selected) 6.dp else 1.5.dp,
-                            if (selected) scope.theme.accent else scope.theme.mutedText,
-                        ),
-                    ) { }
-                    Spacer(Modifier.size(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(tier.name, fontWeight = FontWeight.ExtraBold)
-                        guidance?.let {
-                            Text(
-                                it,
-                                color = scope.theme.mutedText,
-                                fontSize = 11.sp,
-                                lineHeight = 14.sp,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.size(8.dp))
-                    Text(price, fontWeight = FontWeight.ExtraBold)
-                }
-            }
+                onSelected = { onTierSelected(tier.id) },
+            )
         }
     }
 }
+
+/**
+ * One ticket type and its price. The chosen one wears the accent on its edge, in
+ * a rail at its start and in a tint, so it is told apart by more than a colour.
+ */
+@Composable
+private fun TierRow(
+    tier: SeatLayerPickerCategoryTier,
+    price: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onSelected: () -> Unit,
+) {
+    val scope = LocalSeatLayerPickerScope.current
+    val theme = scope.theme
+    val guidance = tier.buyerMessage?.takeIf(String::isNotBlank)
+        ?: scope.strings.tierCompanionGuidance.takeIf { tier.restriction == "companion" }
+    Surface(
+        onClick = onSelected,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            },
+        shape = RoundedCornerShape(scope.styles.buttonRadius),
+        color = if (selected) {
+            pickerWash(theme.accent, CHOSEN_WASH, theme.surface)
+        } else {
+            pickerWash(theme.background, ROW_WASH, theme.surface)
+        },
+        contentColor = theme.text,
+        border = BorderStroke(1.dp, if (selected) theme.accent else theme.divider),
+    ) {
+        Row(
+            modifier = Modifier
+                .drawBehind {
+                    if (!selected) return@drawBehind
+                    val rail = RAIL_WIDTH.toPx()
+                    val start = if (layoutDirection == LayoutDirection.Rtl) size.width - rail else 0f
+                    drawRect(theme.accent, Offset(start, 0f), Size(rail, size.height))
+                }
+                .heightIn(min = SeatLayerSizeTokens.CONFIRM_TIER_HEIGHT.dp)
+                .padding(horizontal = ROW_PAD_X, vertical = ROW_PAD_Y),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                SeatLayerPickerText(
+                    tier.name,
+                    color = theme.text,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.W800,
+                    style = LocalTextStyle.current.copy(lineHeight = 1.3.em),
+                )
+                guidance?.let {
+                    SeatLayerPickerText(
+                        it,
+                        // Once it is chosen its condition is what the buyer agrees
+                        // to, so it takes the full ink.
+                        color = if (selected) theme.text else theme.mutedText,
+                        fontSize = 10.5.sp,
+                        style = LocalTextStyle.current.copy(lineHeight = 1.3.em),
+                    )
+                }
+            }
+            Spacer(Modifier.width(ROW_PAD_X))
+            SeatLayerPickerText(
+                price,
+                color = theme.text,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.W800,
+                maxLines = 1,
+                softWrap = false,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = TABULAR_FIGURES),
+            )
+        }
+    }
+}
+
+private const val CHOSEN_WASH = 0.13f
+private const val ROW_WASH = 0.72f
+private val RAIL_WIDTH = 3.dp
+private val ROW_PAD_X = 10.dp
+private val ROW_PAD_Y = 7.dp

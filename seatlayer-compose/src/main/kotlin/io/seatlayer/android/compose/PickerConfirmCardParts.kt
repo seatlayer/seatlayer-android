@@ -1,28 +1,11 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
@@ -53,24 +36,27 @@ internal fun seatLayerCardCells(
         inCart,
     )
 
-/** One labelled cell of the identity grid. */
+/** One fact of a seat's identity: the word for it, and its value. */
 internal data class SeatLayerIdentityCell(
     val eyebrow: String,
     val value: String,
-    val longSection: Boolean = false,
-)
+) {
+    /** Whether the chart named the fact but left it empty. */
+    val isEmpty: Boolean get() = value.isBlank() || value == EMPTY_CELL
 
-/** The em dash a cell prints where the chart named the fact but left it empty. */
+    /** "Row D". */
+    fun words(): String = "$eyebrow $value"
+}
+
+/** The em dash a cell holds where the chart named the fact but left it empty. */
 private const val EMPTY_CELL = "—"
 
 /**
- * The cells the identity grid shows for [seat], in reading order.
+ * The facts that name [seat], in reading order.
  *
- * The cell SET is chosen first — a section cell only where the seat names one,
- * a row cell only where it has one, the place always — and only then is a
- * present-but-empty value printed as an em dash. Choosing the set from the
- * values instead is how a seat with a blank row label lost its row column and
- * shifted the other two under the buyer's eye.
+ * The section only where the seat names one, the row only where it has one, the
+ * place always. A fact the chart names and leaves empty holds an em dash, and
+ * whoever writes the facts out leaves it away.
  *
  * A table booked as one takes [seatLayerTableIdentityCells] after the section
  * in place of the row and the place; [inCart] is passed on to it.
@@ -92,7 +78,6 @@ internal fun seatLayerIdentityCells(
         cells += SeatLayerIdentityCell(
             eyebrow = strings.sectionWord,
             value = section.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
-            longSection = section.length > SeatLayerSizeTokens.CONFIRM_SECTION_SHORT_MAX,
         )
     }
     val table = seatLayerTableIdentityCells(seat, strings, inCart)
@@ -174,7 +159,9 @@ internal fun seatLayerRowWord(
 internal fun seatLayerPlaceWord(
     seat: SeatLayerPickerSelectedSeat,
     strings: SeatLayerPickerStrings,
-): String = if (seat.objectType == "booth") strings.placeWord else strings.seatWord
+): String = pickerWordInSentence(
+    if (seat.objectType == "booth") strings.placeWord else strings.seatWord,
+)
 
 /**
  * A row label with the section's own name taken off the front.
@@ -231,205 +218,15 @@ private fun namesSection(head: String, section: String, code: String?): Boolean 
 
 private val ROW_PREFIX_SEPARATORS = charArrayOf('-', '–', '—', '_', ' ', '.', '/')
 
-/**
- * Where the seat is, as labelled cells rather than one long sentence.
- *
- * Section, row and seat each get their own cell with a small eyebrow over the
- * value, so a buyer checking a row letter reads one word instead of parsing a
- * whole identity. The cells are EQUAL and centred: a section such as `209` is
- * as short as the row letter beside it, and giving it the widest track made a
- * line of three facts read as a misaligned grid. Only a long section name drops
- * to the small wrapping type, because at identity-confirmation time a clipped
- * name is a name the buyer cannot check the map against.
- *
- * A screen reader hears the sentence rather than the cells: the grid is one
- * node carrying the identity the rest of the picker reads out.
- */
-@Composable
-internal fun SeatLayerConfirmIdentityGrid(
-    seat: SeatLayerPickerSelectedSeat,
-    immersive: Boolean = false,
-    modifier: Modifier = Modifier,
-    inCart: Boolean = false,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val cells = seatLayerCardCells(seat, scope.state.snapshot, scope.strings, inCart)
-    Column(modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .heightIn(min = SeatLayerSizeTokens.CONFIRM_IDENTITY_HEIGHT.dp)
-                .clearAndSetSemantics { },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            cells.forEachIndexed { index, cell ->
-                if (index > 0) {
-                    Box(
-                        Modifier
-                            .width(Dp.Hairline)
-                            .fillMaxHeight()
-                            .background(scope.theme.divider),
-                    )
-                }
-                SeatLayerIdentityCellView(cell, immersive, Modifier.weight(1f))
-            }
-        }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(Dp.Hairline)
-                .background(scope.theme.divider),
-        )
-    }
-}
-
-/** The sentence the grid is read out as. */
+/** The sentence a screen reader names the card with. */
 internal fun seatLayerIdentitySentence(
     cells: List<SeatLayerIdentityCell>,
     strings: SeatLayerPickerStrings,
 ): String = strings.seatIdentity(
-    cells.map { cell ->
-        if (cell.eyebrow == strings.sectionWord) cell.value else "${cell.eyebrow} ${cell.value}"
+    cells.filterNot(SeatLayerIdentityCell::isEmpty).map { cell ->
+        if (cell.eyebrow == strings.sectionWord) cell.value else cell.words()
     },
 )
-
-@Composable
-private fun SeatLayerIdentityCellView(
-    cell: SeatLayerIdentityCell,
-    immersive: Boolean,
-    modifier: Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val eyebrowSize = SeatLayerSizeTokens.CONFIRM_IDENTITY_KEY_FONT_SIZE
-    val valueSize = when {
-        cell.longSection && immersive -> SeatLayerSizeTokens.CONFIRM_IMMERSIVE_SECTION_FONT_SIZE
-        cell.longSection -> SeatLayerSizeTokens.CONFIRM_IDENTITY_LONG_SECTION_FONT_SIZE
-        immersive -> SeatLayerSizeTokens.CONFIRM_IMMERSIVE_VALUE_FONT_SIZE
-        else -> SeatLayerSizeTokens.CONFIRM_IDENTITY_VALUE_FONT_SIZE
-    }
-    Column(
-        modifier = modifier.padding(
-            start = if (immersive) SeatLayerSizeTokens.CONFIRM_IMMERSIVE_CELL_SIDE.dp else 6.dp,
-            end = if (immersive) SeatLayerSizeTokens.CONFIRM_IMMERSIVE_CELL_SIDE.dp else 6.dp,
-            top = if (immersive) SeatLayerSizeTokens.CONFIRM_IMMERSIVE_CELL_TOP.dp else 8.dp,
-            bottom = if (immersive) {
-                SeatLayerSizeTokens.CONFIRM_IMMERSIVE_CELL_BOTTOM.dp
-            } else {
-                7.dp
-            },
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SeatLayerPickerText(
-            cell.eyebrow.uppercase(),
-            color = scope.theme.mutedText,
-            fontSize = eyebrowSize.sp,
-            fontWeight = FontWeight.W800,
-            maxLines = 1,
-            style = androidx.compose.material3.LocalTextStyle.current.copy(
-                letterSpacing = (eyebrowSize * 0.1f).sp,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        Spacer(Modifier.height(2.dp))
-        SeatLayerPickerText(
-            cell.value,
-            color = scope.theme.text,
-            fontSize = valueSize.sp,
-            fontWeight = FontWeight.W800,
-            // Only a LONG section name is worth a second line, and only it
-            // gives up the big type to get one.
-            maxLines = if (cell.longSection) 2 else 1,
-            softWrap = cell.longSection,
-            style = androidx.compose.material3.LocalTextStyle.current.copy(
-                textAlign = TextAlign.Center,
-            ),
-        )
-    }
-}
-
-/**
- * The category, in the category's own colour, and what it costs.
- *
- * The map is already painted in these colours, so the band is the one place on
- * the card where naming the category earns its line: the buyer matches the
- * colour to the seat they just tapped. It is the colour ITSELF, full bleed — a
- * tint under a small disc said the colour twice and loudly enough neither time.
- * The words take the ink chosen per colour, so a pale category keeps its name.
- *
- * [name] is the category's, or what a whole suite is called in its place. The
- * band prints it and the price and NOTHING else. A remaining count beside
- * them said nothing a buyer choosing one seat could act on, and it pushed the
- * price into the card's edge.
- */
-@Composable
-internal fun SeatLayerConfirmCategoryBand(
-    name: String,
-    color: Color,
-    price: Double?,
-    currency: String,
-    immersive: Boolean = false,
-    modifier: Modifier = Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val ink = seatLayerPickerConfirmBandInk(color)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(color)
-            .heightIn(min = SeatLayerSizeTokens.CONFIRM_BAND_HEIGHT.dp)
-            .padding(
-                start = if (immersive) {
-                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BAND_PAD_X.dp
-                } else {
-                    SeatLayerSizeTokens.CONFIRM_BAND_PAD_LEADING.dp
-                },
-                end = if (immersive) {
-                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BAND_PAD_X.dp
-                } else {
-                    SeatLayerSizeTokens.CONFIRM_BAND_PAD_TRAILING.dp
-                },
-                top = if (immersive) {
-                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BAND_PAD_Y.dp
-                } else {
-                    SeatLayerSizeTokens.CONFIRM_BAND_PAD_TOP.dp
-                },
-                bottom = if (immersive) {
-                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BAND_PAD_Y.dp
-                } else {
-                    SeatLayerSizeTokens.CONFIRM_BAND_PAD_BOTTOM.dp
-                },
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The name takes the room and gives way first; the price is the fact
-        // the buyer came for and never truncates.
-        SeatLayerPickerText(
-            name,
-            modifier = Modifier.weight(1f),
-            color = ink,
-            fontSize = SeatLayerSizeTokens.CONFIRM_BAND_NAME_FONT_SIZE.sp,
-            fontWeight = FontWeight.W800,
-            maxLines = 1,
-        )
-        if (price != null) {
-            Spacer(Modifier.width(8.dp))
-            SeatLayerPickerText(
-                scope.moneyFormatter.format(price, currency),
-                color = ink,
-                fontSize = if (immersive) {
-                    SeatLayerSizeTokens.CONFIRM_IMMERSIVE_BAND_PRICE_FONT_SIZE.sp
-                } else {
-                    SeatLayerSizeTokens.CONFIRM_BAND_PRICE_FONT_SIZE.sp
-                },
-                fontWeight = FontWeight.W800,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-    }
-}
 
 /**
  * The one thing a lone tier has to say.

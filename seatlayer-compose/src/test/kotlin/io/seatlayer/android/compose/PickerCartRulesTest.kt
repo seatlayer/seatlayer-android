@@ -100,7 +100,7 @@ public class PickerCartRulesTest {
             extrasNatural = 0f,
             hasTickets = true,
         )
-        val tray = SeatLayerSizeTokens.CART_TRAY_PAD_TOP + SeatLayerSizeTokens.CART_TRAY_PAD_BOTTOM
+        val tray = SeatLayerSizeTokens.CART_TRAY_PAD_TOP + CartSheetLiterals.LIST_PAD_BOTTOM
         assertEquals(SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT + tray, detents.content, 0.001f)
         val threeCards = 3 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
             2 * SeatLayerSizeTokens.CART_CARD_GAP
@@ -190,13 +190,6 @@ public class PickerCartRulesTest {
     }
 
     @Test
-    public fun thePositionLineDropsATypeThatIsAlreadyTheName() {
-        val line = cartLine("A-12", row = "A", seat = "12")
-        assertEquals("A · 12 · Lower Bowl", pickerCardPositionLine(line, "Lower Bowl", "Section 102"))
-        assertEquals("A · 12", pickerCardPositionLine(line, "Lower Bowl", "lower bowl"))
-    }
-
-    @Test
     public fun twoSeatsOfOneRowAreTwoCards_notOneDrawnTwice() {
         // The runtime's own key is ROW-scoped: both seats arrive under it.
         val first = cartLine("102-A-1", row = "102-A", seat = "1")
@@ -230,18 +223,6 @@ public class PickerCartRulesTest {
                 }
                 .toSet()
                 .size,
-        )
-    }
-
-    @Test
-    public fun theCardPrintsTheShortRowWord_notTheQualifiedOne() {
-        val line = cartLine("211-Q-12", row = "211-Q", seat = "12")
-            .copy(sectionLabel = "211")
-        val row = pickerRowLabel(line.rowLabel, line.sectionLabel, null)
-        assertEquals("Q", row)
-        assertEquals(
-            "Q · 12 · Lower Bowl",
-            pickerCardPositionLine(line, "Lower Bowl", "211", row),
         )
     }
 

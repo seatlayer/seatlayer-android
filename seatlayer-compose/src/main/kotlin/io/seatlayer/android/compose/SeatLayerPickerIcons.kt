@@ -28,6 +28,9 @@ internal enum class SeatLayerPickerGlyph {
     Move,
     Recentre,
     ChevronUp,
+    Bin,
+    Levels,
+    Unfold,
 }
 
 /** Small dependency-free glyphs shared by the picker chrome. */
@@ -196,6 +199,53 @@ internal fun SeatLayerPickerIcon(
             SeatLayerPickerGlyph.ChevronUp -> {
                 drawLine(color, point(0.22f, 0.65f), point(0.5f, 0.37f), strokeWidth)
                 drawLine(color, point(0.5f, 0.37f), point(0.78f, 0.65f), strokeWidth)
+            }
+            SeatLayerPickerGlyph.Bin -> {
+                val path = Path().apply {
+                    moveTo(size.width * 0.14f, size.height * 0.26f)
+                    lineTo(size.width * 0.86f, size.height * 0.26f)
+                    moveTo(size.width * 0.36f, size.height * 0.26f)
+                    lineTo(size.width * 0.40f, size.height * 0.12f)
+                    lineTo(size.width * 0.60f, size.height * 0.12f)
+                    lineTo(size.width * 0.64f, size.height * 0.26f)
+                    moveTo(size.width * 0.23f, size.height * 0.26f)
+                    lineTo(size.width * 0.28f, size.height * 0.88f)
+                    lineTo(size.width * 0.72f, size.height * 0.88f)
+                    lineTo(size.width * 0.77f, size.height * 0.26f)
+                    moveTo(size.width * 0.42f, size.height * 0.44f)
+                    lineTo(size.width * 0.42f, size.height * 0.70f)
+                    moveTo(size.width * 0.58f, size.height * 0.44f)
+                    lineTo(size.width * 0.58f, size.height * 0.70f)
+                }
+                drawPath(path, color, style = stroke)
+            }
+            SeatLayerPickerGlyph.Levels -> {
+                // The top level whole, and the edge of the two under it.
+                val path = Path().apply {
+                    moveTo(size.width * 0.5f, size.height * 0.12f)
+                    lineTo(size.width * 0.9f, size.height * 0.34f)
+                    lineTo(size.width * 0.5f, size.height * 0.56f)
+                    lineTo(size.width * 0.1f, size.height * 0.34f)
+                    close()
+                    moveTo(size.width * 0.1f, size.height * 0.52f)
+                    lineTo(size.width * 0.5f, size.height * 0.74f)
+                    lineTo(size.width * 0.9f, size.height * 0.52f)
+                    moveTo(size.width * 0.1f, size.height * 0.69f)
+                    lineTo(size.width * 0.5f, size.height * 0.91f)
+                    lineTo(size.width * 0.9f, size.height * 0.69f)
+                }
+                drawPath(path, color, style = stroke)
+            }
+            SeatLayerPickerGlyph.Unfold -> {
+                val path = Path().apply {
+                    moveTo(size.width * 0.3f, size.height * 0.36f)
+                    lineTo(size.width * 0.5f, size.height * 0.16f)
+                    lineTo(size.width * 0.7f, size.height * 0.36f)
+                    moveTo(size.width * 0.3f, size.height * 0.64f)
+                    lineTo(size.width * 0.5f, size.height * 0.84f)
+                    lineTo(size.width * 0.7f, size.height * 0.64f)
+                }
+                drawPath(path, color, style = stroke)
             }
         }
     }
