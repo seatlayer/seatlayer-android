@@ -1,6 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
+
+**The map: 1.2.1 to 1.7.9**
+
+Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.9/`.
+
+- **The 3D view looks closer to the real place.** Open-air venues have a lower
+  sun and shade, tall stands have a roof you see from below, grass is mown in
+  bands, and courts, ice and tracks have their own surface. A chart with a brand
+  colour, a logo or a name shows them on the boards. The colourblind-safe
+  colours reach the stands in 3D too.
+- **A venue whose levels lie around one another opens on all of them.** It
+  opened on its lowest level. Levels drawn one above the other still open on the
+  lowest.
+- **An area that is not for sale** reads "SOLD OUT" on the map, and a free
+  standing place reads "Free".
+- **A busy hold tries again by itself,** for up to 30 seconds. The seats stay in
+  the cart.
+- **Exact totals.** 19.99 + 12.50 is 32.49, never 32.489999999999995.
+- **A Season opens on its packages:** one card for each, with its dates and its
+  lowest price. One press opens its seats.
+- **A run shows its dates above the map,** each with "Available", "Selling fast"
+  or "Sold out". With a date open, one tap on a free seat puts it in the cart
+  for that date.
+- **Runs and Seasons follow other buyers live.** A seat someone else takes turns
+  grey in about half a second, not up to 5 seconds, on up to 8 dates. Their hold
+  clocks count on SeatLayer's time, so a phone with a wrong clock shows the
+  right time left.
 
 **Added**
 
@@ -57,6 +84,9 @@
   answer. They were also called for one the server refused. `onSeatSelected` gets
   the seat in the ticket type the buyer chose, with that type's price.
 
+**Deprecated names stay one more release.** The 0.4.0 forwarders still work in
+0.6.0 and are removed in 0.7.0.
+
 **Fixed**
 
 - **The ticket type chosen on the seat card is the one that is bought.** The
@@ -95,7 +125,7 @@ Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.2.1/`. 1.2.1
 changes Season and run pages only.
 
 **Deprecated names stay one more release.** The 0.4.0 forwarders still work in
-0.5.0 and are removed in 0.6.0.
+0.5.0. They are removed in 0.7.0, one release later than planned.
 
 **A table booked as one**
 
@@ -288,7 +318,7 @@ Wire names are unchanged.
   [changelog](https://docs.seatlayer.io/changelog/).
 
 **Renamed.** The old names are kept as `@Deprecated` forwarders, which
-0.5.0 keeps too; they are removed in 0.6.0. See
+0.5.0 and 0.6.0 keep too; they are removed in 0.7.0. See
 [the 0.3.x migration guide](docs/migration-0.4.md) for the full table.
 `SeatLayerPickerOptions.enableVenue3D` becomes `enable3D`; `holdTtlMillis: Int?`
 becomes `holdTtl: Duration?`; all sixteen `SeatLayerPickerChromeOptions` flags
