@@ -1,21 +1,19 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -33,6 +31,9 @@ import androidx.compose.ui.unit.max
 @Stable
 internal class PickerSceneFoot {
     var height: Dp by mutableStateOf(0.dp)
+
+    /** What the picker itself takes of the scene's upper end corner. */
+    var top: Dp by mutableStateOf(0.dp)
 }
 
 /** Null outside the ready-made picker, where nothing asks for the height. */
@@ -62,21 +63,33 @@ internal fun pickerNoticeInset(
 /**
  * The wide layout's seat card.
  *
- * On the map it stands in the middle over a wash. In the 3D venue the seat is
- * the picture, so the card rests at the foot of the scene, as on the phone.
+ * On the map it stands beside its seat and the map keeps its colours: the seat is
+ * right there to see. Without a point for the seat it stands in the middle, over a
+ * wash. In the 3D venue the seat is the picture, so the card rests at the foot of
+ * the scene, as on the phone.
  */
 @Composable
 internal fun BoxScope.WideSeatCard(builders: SeatLayerPickerBuilders) {
     val scope = LocalSeatLayerPickerScope.current
     if (!scope.options.chrome.showConfirmCard || scope.state.seatView != null) return
     val venue3D = scope.state.snapshot?.map?.isVenue3D == true
+    val seat = scope.state.presentation.candidateSeat
 
-    // The scene's card names its seat to the page. Back on the map nothing else
-    // would take that name away again.
+    // Naming the seat to the page marks it among the others, and has the page say
+    // where it stands on every camera frame. The scene's card names its own; back
+    // on the map nothing else would take that name away again.
     var named by remember(scope.stateHolder) { mutableStateOf(false) }
-    LaunchedEffect(venue3D, scope.stateHolder) {
-        if (!venue3D && named) runCatching { scope.controller.forgetSelectionFocus() }
-        named = venue3D
+    LaunchedEffect(seat?.id, venue3D, scope.stateHolder) {
+        val id = seat?.id
+        if (venue3D) {
+            named = true
+        } else if (id != null) {
+            named = true
+            runCatching { scope.controller.setSelectionFocus(id) }
+        } else if (named) {
+            named = false
+            runCatching { scope.controller.forgetSelectionFocus() }
+        }
     }
 
     if (venue3D) {
@@ -99,16 +112,20 @@ internal fun BoxScope.WideSeatCard(builders: SeatLayerPickerBuilders) {
         }
         return
     }
-    if (scope.state.presentation.candidateSeat == null) return
-    Box(
-        modifier = Modifier.fillMaxSize().background(scope.confirmScrim()),
-        contentAlignment = Alignment.Center,
+    if (seat == null) return
+    val focusPoint = scope.stateHolder.focusPoint.collectAsState()
+    val placed = remember(seat, focusPoint) {
+        derivedStateOf { seatLayerSpotlightCentre(seat, 0f, focusPoint.value) != null }
+    }
+    PickerBesideSeat(
+        seat = { seatLayerSpotlightCentre(seat, 0f, focusPoint.value) },
+        modifier = if (placed.value) Modifier else Modifier.background(scope.confirmScrim()),
     ) {
-        SeatLayerPickerPart(
-            SeatLayerPickerPart.SeatConfirmation,
-            builders[SeatLayerPickerPart.SeatConfirmation],
-        ) {
-            SeatLayerPickerSeatConfirmation(Modifier.width(WIDE_CARD_WIDTH.dp))
+        PickerMapChromeRegion {
+            SeatLayerPickerPart(
+                SeatLayerPickerPart.SeatConfirmation,
+                builders[SeatLayerPickerPart.SeatConfirmation],
+            ) { SeatLayerPickerSeatConfirmation() }
         }
     }
 }
@@ -116,5 +133,3 @@ internal fun BoxScope.WideSeatCard(builders: SeatLayerPickerBuilders) {
 /** The card inside the scene is narrower than the room a wide map would give it. */
 internal fun Modifier.pickerSceneCardWidth(): Modifier =
     widthIn(max = SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH.dp)
-
-private const val WIDE_CARD_WIDTH = 420f
