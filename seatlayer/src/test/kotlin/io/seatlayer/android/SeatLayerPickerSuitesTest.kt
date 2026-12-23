@@ -191,7 +191,8 @@ class SeatLayerPickerSuitesTest {
             selected.revised(22, "selection" to JsonObject(mapOf("seats" to JsonArray(seats)))),
         )
 
-        assertTrue(page.controller.confirmPending(null))
+        // Nor does a type the seat names, and none of its seats offers, stop it.
+        assertTrue(page.controller.confirmPending("adult-early"))
 
         assertTrue(page.commands.isEmpty())
         assertNull(page.presentation.candidateSeat)
