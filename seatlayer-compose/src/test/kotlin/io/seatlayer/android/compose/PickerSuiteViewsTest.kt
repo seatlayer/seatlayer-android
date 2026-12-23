@@ -1,18 +1,23 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
@@ -21,6 +26,7 @@ import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerState
 import io.seatlayer.android.SeatLayerPickerThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +102,22 @@ public class PickerSuiteViewsTest {
         text(COUNT).assertCountEquals(1)
         text(strings.ticketCount(13)).assertCountEquals(0)
         text("A · 12,  Suite 4").assertCountEquals(1)
+    }
+
+    @Test
+    public fun aLongCountWrapsAndLeavesTheTotalItsPlace() {
+        val long = "2 suites · 24 guests, 3 tickets, 4 places on the standing floor"
+        show(scope(SeatLayerPickerPresentationState(cartCountText = long))) {
+            Box(Modifier.width(320.dp)) {
+                PickerTotalLine(collapsed = false, onOpenCart = {})
+            }
+        }
+
+        val count = text(long)[0].getUnclippedBoundsInRoot()
+        val total = text("USD 3078.00")[0].getUnclippedBoundsInRoot()
+        assertTrue("$count runs into $total", count.right <= total.left)
+        assertTrue("$total leaves the line", total.right <= 320.dp)
+        assertTrue("$count is on one line", count.bottom - count.top > total.bottom - total.top)
     }
 
     @Test
