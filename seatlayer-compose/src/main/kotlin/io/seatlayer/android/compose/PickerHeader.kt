@@ -54,6 +54,7 @@ public fun SeatLayerPickerHeader(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val event = scope.state.snapshot?.event
+    val lineSpeaks = pickerLineSpeaks()
     val brandLabel = scope.state.snapshot?.branding?.brandName?.trim()?.takeIf(String::isNotEmpty)
     val title = if (scope.options.hideEventDetails) {
         brandLabel ?: scope.strings.chooseSeats
@@ -66,7 +67,10 @@ public fun SeatLayerPickerHeader(
         closeLabel = scope.strings.close,
         onClose = onClose,
         modifier = modifier,
-        salesClosedLabel = if (event?.salesClosed == true) scope.strings.salesClosedPill else null,
+        // Before a sale opens its page says closed too: the waiting line says when.
+        salesClosedLabel = scope.strings.salesClosedPill.takeIf {
+            event?.salesClosed == true && !lineSpeaks
+        },
         style = style ?: scope.styles[SeatLayerPickerPart.Header],
         holdContent = holdContent,
     )

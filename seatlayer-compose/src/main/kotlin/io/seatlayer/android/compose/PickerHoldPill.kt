@@ -56,20 +56,33 @@ internal val LocalSeatLayerPickerClock: ProvidableCompositionLocal<() -> Long> =
  * promise the server did not make. The pill is drawn for as long as a live hold
  * exists, whoever owns it — a host that draws its own clock turns this one off
  * with `showHoldPill`.
+ *
+ * On an event with a waiting line the same pill counts the buyer's turn, until
+ * seats are held: then the hold's clock counts, so there are never two.
  */
 @Composable
 public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    val hold = scope.state.snapshot?.hold ?: return
-    val expiresAt = hold.expiresAt ?: return
-    if (!hold.active) return
-    PickerHoldClock(expiresAt = expiresAt, strings = scope.strings, modifier = modifier)
+    val hold = scope.state.snapshot?.hold
+    if (hold?.active == true) {
+        val expiresAt = hold.expiresAt ?: return
+        PickerHoldClock(expiresAt = expiresAt, strings = scope.strings, modifier = modifier)
+        return
+    }
+    val turn = pickerLinePart { it?.turn } ?: return
+    PickerHoldClock(
+        expiresAt = turn.endsAt,
+        strings = scope.strings,
+        modifier = modifier,
+        words = turn.words,
+    )
 }
 
 /**
  * The clock's drawing for a hold that runs out at [expiresAt], shared by the
  * event picker and the Season and run pickers. Colours come from the picker
- * theme in scope.
+ * theme in scope. [words] stand before the clock where it counts something else
+ * than a hold.
  */
 @Composable
 @Suppress("LongMethod")
@@ -77,6 +90,7 @@ internal fun PickerHoldClock(
     expiresAt: Double,
     strings: SeatLayerPickerStrings,
     modifier: Modifier = Modifier,
+    words: String? = null,
 ) {
     val reducedMotion = pickerReducedMotion()
     val now = LocalSeatLayerPickerClock.current
@@ -127,7 +141,8 @@ internal fun PickerHoldClock(
             .sizeIn(minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
             .semantics {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = announcement ?: strings.timeRemaining
+                contentDescription = listOfNotNull(words, announcement ?: strings.timeRemaining)
+                    .joinToString(separator = ", ")
             },
         shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = ground,
@@ -148,7 +163,11 @@ internal fun PickerHoldClock(
             )
             Spacer(Modifier.width(HoldPillLiterals.DOT_GAP.dp))
             Text(
-                text = strings.heldFor(seatLayerHoldClock(remaining)),
+                text = if (words == null) {
+                    strings.heldFor(seatLayerHoldClock(remaining))
+                } else {
+                    "$words ${seatLayerHoldClock(remaining)}"
+                },
                 fontSize = SeatLayerTypeTokens.PILL_SIZE.sp,
                 fontWeight = FontWeight(SeatLayerTypeTokens.PILL_WEIGHT),
                 maxLines = 1,

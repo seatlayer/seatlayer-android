@@ -159,6 +159,14 @@ final class io.seatlayer.android.compose.CheckoutCtaLiterals {
     descriptor: F
   public static final float SPINNER_GAP = 8.0f;
     descriptor: F
+  public static final float LINE_FILL_ALPHA = 0.3f;
+    descriptor: F
+  public static final float LINE_HEIGHT = 17.0f;
+    descriptor: F
+  public static final float LINE_PAD_X = 12.0f;
+    descriptor: F
+  public static final float LINE_PAD_Y = 4.0f;
+    descriptor: F
 }
 public final class io.seatlayer.android.compose.ComposableSingletons$PickerAdaptiveLayoutKt {
   public static final io.seatlayer.android.compose.ComposableSingletons$PickerAdaptiveLayoutKt INSTANCE;
@@ -217,7 +225,7 @@ public final class io.seatlayer.android.compose.ComposableSingletons$PickerCartS
     descriptor: Lio/seatlayer/android/compose/ComposableSingletons$PickerCartSheetFootKt;
   public io.seatlayer.android.compose.ComposableSingletons$PickerCartSheetFootKt();
     descriptor: ()V
-  public final kotlin.jvm.functions.Function3<kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$2110614523$seatlayer_compose();
+  public final kotlin.jvm.functions.Function3<kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-1117899689$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function3;
 }
 public final class io.seatlayer.android.compose.ComposableSingletons$PickerCartSheetKt {
@@ -677,8 +685,8 @@ public final class io.seatlayer.android.compose.PickerCartCardsKt {
     descriptor: (Landroidx/compose/runtime/Composer;I)V
 }
 public final class io.seatlayer.android.compose.PickerCartSheetFootKt {
-  public static final void SeatLayerPickerSheetFoot(boolean, androidx.compose.ui.Modifier, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function3<? super kotlin.jvm.functions.Function0<kotlin.Unit>, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
-    descriptor: (ZLandroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+  public static final void SeatLayerPickerSheetFoot(boolean, androidx.compose.ui.Modifier, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, boolean, kotlin.jvm.functions.Function3<? super kotlin.jvm.functions.Function0<kotlin.Unit>, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+    descriptor: (ZLandroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
   public static final void PickerTotalLine(boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final java.lang.String pickerCartSeatLine(java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>);
@@ -699,8 +707,8 @@ public final class io.seatlayer.android.compose.PickerCheckoutCtaKt {
     descriptor: (Ljava/lang/String;ZZLandroidx/compose/runtime/Composer;I)Lio/seatlayer/android/compose/SeatLayerPickerCheckoutCtaState;
   public static final void SeatLayerBookButton(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
-  public static final void SeatLayerPickerCtaButton(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerCheckoutCtaState, io.seatlayer.android.compose.SeatLayerPickerPartStyle, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, int);
-    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerCheckoutCtaState;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+  public static final void SeatLayerPickerCtaButton(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerCheckoutCtaState, io.seatlayer.android.compose.SeatLayerPickerPartStyle, io.seatlayer.android.SeatLayerWaitingLineButton, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerCheckoutCtaState;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;Lio/seatlayer/android/SeatLayerWaitingLineButton;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerPickerCheckoutBar(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;Landroidx/compose/runtime/Composer;II)V
 }
@@ -899,8 +907,8 @@ public final class io.seatlayer.android.compose.PickerHoldPillKt {
     descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
   public static final void SeatLayerPickerHoldCountdown(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-  public static final void PickerHoldClock(double, io.seatlayer.android.compose.SeatLayerPickerStrings, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
-    descriptor: (DLio/seatlayer/android/compose/SeatLayerPickerStrings;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final void PickerHoldClock(double, io.seatlayer.android.compose.SeatLayerPickerStrings, androidx.compose.ui.Modifier, java.lang.String, androidx.compose.runtime.Composer, int, int);
+    descriptor: (DLio/seatlayer/android/compose/SeatLayerPickerStrings;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
   public static final long seatLayerNormalizeEpochMillis(double);
     descriptor: (D)J
   public static final long seatLayerHoldSecondsLeft(long, long);
@@ -1239,6 +1247,8 @@ public final class io.seatlayer.android.compose.PickerToastKt {
     descriptor: (Landroidx/compose/runtime/Composer;I)Lio/seatlayer/android/compose/SeatLayerPickerToastQueue;
   public static final void SeatLayerPickerToastLayer-DzVHIIc(androidx.compose.ui.Modifier, float, boolean, io.seatlayer.android.compose.SeatLayerPickerToastQueue, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;FZLio/seatlayer/android/compose/SeatLayerPickerToastQueue;Landroidx/compose/runtime/Composer;II)V
+  public static final io.seatlayer.android.compose.SeatLayerPickerToast pickerNoticeToast(io.seatlayer.android.SeatLayerPickerNotice);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerNotice;)Lio/seatlayer/android/compose/SeatLayerPickerToast;
   public static final void SeatLayerPickerToastCard(io.seatlayer.android.compose.SeatLayerPickerToast, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerToast;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerPickerUndoNotice(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
@@ -1261,6 +1271,20 @@ public final class io.seatlayer.android.compose.PickerVenue3DChromeKt {
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerPickerLimitedViewControl(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+public final class io.seatlayer.android.compose.PickerWaitingLineKt {
+  public static final <T> T pickerLinePart(kotlin.jvm.functions.Function1<? super io.seatlayer.android.SeatLayerWaitingLine, ? extends T>, androidx.compose.runtime.Composer, int);
+    descriptor: (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Ljava/lang/Object;
+  public static final boolean pickerLineSpeaks(androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/runtime/Composer;I)Z
+  public static final boolean pickerProvenEmpty(androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/runtime/Composer;I)Z
+  public static final io.seatlayer.android.compose.SeatLayerPickerCheckoutCtaState pickerLineCtaState(io.seatlayer.android.SeatLayerWaitingLineButton, boolean, boolean, boolean);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineButton;ZZZ)Lio/seatlayer/android/compose/SeatLayerPickerCheckoutCtaState;
+  public static final void SeatLayerPickerLineNote(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final void PickerStatementCard(java.lang.String, java.lang.String, androidx.compose.ui.Modifier, java.lang.String, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.SeatLayerAppShellPickersKt$WhenMappings {
   public static final int[] $EnumSwitchMapping$0;

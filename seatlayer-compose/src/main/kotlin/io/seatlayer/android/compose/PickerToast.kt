@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
+import io.seatlayer.android.SeatLayerPickerNotice
+import io.seatlayer.android.SeatLayerPickerNoticeTone
 import io.seatlayer.android.SeatLayerPickerProjections
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import kotlinx.coroutines.delay
@@ -140,6 +143,8 @@ public fun SeatLayerPickerToastLayer(
         )
     }
 
+    PickerPageMessages(queue)
+
     val toast = queue.current ?: return
     var rise by remember(queue.generation) { mutableFloatStateOf(if (reducedMotion) 1f else 0f) }
     LaunchedEffect(queue.generation) {
@@ -178,6 +183,34 @@ public fun SeatLayerPickerToastLayer(
         )
     }
 }
+
+/** The page's own messages, and a tap past the ticket limit, which selected nothing. */
+@Composable
+private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
+    val scope = LocalSeatLayerPickerScope.current
+    val strings by rememberUpdatedState(scope.strings)
+    LaunchedEffect(scope.stateHolder, queue) {
+        scope.stateHolder.notices.collect { queue.show(pickerNoticeToast(it)) }
+    }
+    LaunchedEffect(scope.stateHolder, queue) {
+        scope.stateHolder.selectionLimits.collect { limit ->
+            val words = pickerTicketLimitWords(strings, limit) ?: return@collect
+            // A second tap is answered for the full time again, in the same place.
+            queue.dismiss()
+            queue.show(SeatLayerPickerToast(words, SeatLayerPickerToastTone.Warning))
+        }
+    }
+}
+
+internal fun pickerNoticeToast(notice: SeatLayerPickerNotice): SeatLayerPickerToast =
+    SeatLayerPickerToast(
+        message = notice.message,
+        tone = when (notice.tone) {
+            SeatLayerPickerNoticeTone.Success -> SeatLayerPickerToastTone.Success
+            SeatLayerPickerNoticeTone.Warning -> SeatLayerPickerToastTone.Warning
+            else -> SeatLayerPickerToastTone.Neutral
+        },
+    )
 
 /** The card itself. A toast is a sentence, so it wraps. */
 @Composable

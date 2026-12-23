@@ -54,6 +54,7 @@ internal fun SeatLayerPickerSheetFoot(
     collapsed: Boolean = true,
     onOpenCart: () -> Unit = {},
     onOpenFinder: () -> Unit = {},
+    lineNote: Boolean = true,
     checkoutBar: @Composable (onFindBestSeats: () -> Unit) -> Unit = { find ->
         SeatLayerBookButton(onFindBestSeats = find)
     },
@@ -85,6 +86,11 @@ internal fun SeatLayerPickerSheetFoot(
                     bottom = SeatLayerSizeTokens.FOOT_PAD_BOTTOM.dp,
                 ),
         ) {
+            if (lineNote) {
+                SeatLayerPickerLineNote(
+                    Modifier.padding(bottom = SeatLayerSizeTokens.FOOT_TOTAL_GAP.dp),
+                )
+            }
             SeatLayerHoldLapseNotice()
             SeatLayerPickerActionError()
             PickerTotalLine(collapsed = collapsed, onOpenCart = onOpenCart)
