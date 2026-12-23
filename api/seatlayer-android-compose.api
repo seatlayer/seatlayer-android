@@ -802,6 +802,40 @@ public final class io.seatlayer.android.compose.PickerDockBarKt {
   public static final void SeatLayerDockBar(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;Landroidx/compose/runtime/Composer;II)V
 }
+public final class io.seatlayer.android.compose.PickerErrorWords {
+  public static final int $stable;
+    descriptor: I
+  public io.seatlayer.android.compose.PickerErrorWords(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+  public io.seatlayer.android.compose.PickerErrorWords(java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final java.lang.String getMessage();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getDetail();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component2();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.compose.PickerErrorWords copy(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public static io.seatlayer.android.compose.PickerErrorWords copy$default(io.seatlayer.android.compose.PickerErrorWords, java.lang.String, java.lang.String, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/PickerErrorWords;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.compose.PickerErrorWordsKt {
+  public static final io.seatlayer.android.compose.PickerErrorWords pickerErrorWords(io.seatlayer.android.SeatLayerException, io.seatlayer.android.compose.SeatLayerPickerStrings, io.seatlayer.android.SeatLayerPickerActionFailure);
+    descriptor: (Lio/seatlayer/android/SeatLayerException;Lio/seatlayer/android/compose/SeatLayerPickerStrings;Lio/seatlayer/android/SeatLayerPickerActionFailure;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public static io.seatlayer.android.compose.PickerErrorWords pickerErrorWords$default(io.seatlayer.android.SeatLayerException, io.seatlayer.android.compose.SeatLayerPickerStrings, io.seatlayer.android.SeatLayerPickerActionFailure, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerException;Lio/seatlayer/android/compose/SeatLayerPickerStrings;Lio/seatlayer/android/SeatLayerPickerActionFailure;ILjava/lang/Object;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public static final java.lang.String pickerTicketLimitWords(io.seatlayer.android.compose.SeatLayerPickerStrings, int);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;I)Ljava/lang/String;
+}
 public final class io.seatlayer.android.compose.PickerFlightAnchorsKt {
   public static final androidx.compose.runtime.ProvidableCompositionLocal<io.seatlayer.android.compose.SeatLayerPickerFlightState> getLocalSeatLayerPickerFlight();
     descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
@@ -893,6 +927,8 @@ public final class io.seatlayer.android.compose.PickerHoldPromptsKt {
     descriptor: (D)J
   public static final void SeatLayerPickerExtendHoldPrompt(androidx.compose.ui.Modifier, kotlin.jvm.functions.Function1<? super io.seatlayer.android.compose.SeatLayerHoldExtendAnswer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+  public static final io.seatlayer.android.compose.SeatLayerHoldExtendAnswer pickerExtendRefusal(io.seatlayer.android.compose.SeatLayerPickerStrings, io.seatlayer.android.SeatLayerException);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;Lio/seatlayer/android/SeatLayerException;)Lio/seatlayer/android/compose/SeatLayerHoldExtendAnswer;
   public static final boolean resolvedExtendHoldPrompt(io.seatlayer.android.compose.SeatLayerPickerOptions, boolean);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerOptions;Z)Z
 }
@@ -989,6 +1025,22 @@ public final class io.seatlayer.android.compose.PickerPromptsKt {
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerPickerTablePrompt(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+final class io.seatlayer.android.compose.PickerRefusal {
+  public io.seatlayer.android.compose.PickerRefusal(io.seatlayer.android.SeatLayerException, io.seatlayer.android.SeatLayerPickerActionFailure);
+    descriptor: (Lio/seatlayer/android/SeatLayerException;Lio/seatlayer/android/SeatLayerPickerActionFailure;)V
+  public final io.seatlayer.android.compose.PickerErrorWords codeWords(io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public final io.seatlayer.android.compose.PickerErrorWords connectionWords(io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public final io.seatlayer.android.compose.PickerErrorWords reasonWords(io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public final io.seatlayer.android.compose.PickerErrorWords actionWords(io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public final io.seatlayer.android.compose.PickerErrorWords seatWords(io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Lio/seatlayer/android/compose/PickerErrorWords;
+  public final io.seatlayer.android.compose.PickerErrorWords nobodysWords(io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Lio/seatlayer/android/compose/PickerErrorWords;
 }
 public final class io.seatlayer.android.compose.PickerSeatIconsKt {
   public static final float SEATLAYER_SEAT_ICON_VIEW_BOX = 20.0f;
@@ -1692,6 +1744,8 @@ public final class io.seatlayer.android.compose.SeatLayerPickerAccessTelling {
 }
 public final class io.seatlayer.android.compose.SeatLayerPickerActionsKt {
   public static final java.lang.Object performAction(io.seatlayer.android.compose.SeatLayerPickerScope, kotlin.jvm.functions.Function1<? super kotlin.coroutines.Continuation<? super kotlin.Unit>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public static final java.lang.Object performAnswered(io.seatlayer.android.compose.SeatLayerPickerScope, kotlin.jvm.functions.Function1<? super kotlin.coroutines.Continuation<? super java.lang.Boolean>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static final java.lang.Object performActionResult(io.seatlayer.android.compose.SeatLayerPickerScope, kotlin.jvm.functions.Function1<? super kotlin.coroutines.Continuation<? super kotlin.Unit>, ? extends java.lang.Object>, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -125,7 +125,7 @@ private fun SeatLayerPickerAccessibilityFiltersContent(
             // card is cancelled first, so the sheet never comes up over a
             // question the buyer can neither read nor answer.
             coroutineScope.launch {
-                scope.performAction { controller.cancelPending() }
+                scope.performAnswered { controller.cancelPending() }
                 expanded = true
             }
         },

@@ -131,7 +131,11 @@ public fun SeatLayerPickerToastLayer(
             SeatLayerPickerToast(
                 message = scope.strings.seatRemoved,
                 actionLabel = scope.strings.undo,
-                onAction = { coroutineScope.launch { scope.controller.undoLastRemoval() } },
+                onAction = {
+                    coroutineScope.launch {
+                        scope.performAnswered { scope.controller.undoLastRemoval() }
+                    }
+                },
             ),
         )
     }
@@ -291,7 +295,11 @@ public fun SeatLayerPickerUndoNotice(modifier: Modifier = Modifier) {
         toast = SeatLayerPickerToast(
             message = scope.strings.seatRemoved,
             actionLabel = scope.strings.undo,
-            onAction = { coroutineScope.launch { scope.controller.undoLastRemoval() } },
+            onAction = {
+                coroutineScope.launch {
+                    scope.performAnswered { scope.controller.undoLastRemoval() }
+                }
+            },
         ),
         modifier = modifier,
     )

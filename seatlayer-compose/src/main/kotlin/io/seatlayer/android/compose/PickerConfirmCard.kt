@@ -161,7 +161,7 @@ internal fun SeatLayerConfirmCardBody(
                 // the seat stays.
                 scope.controller.dismissSeatRemoval()
             } else {
-                scope.controller.cancelPending()
+                scope.performAnswered { scope.controller.cancelPending() }
             }
         }
         Unit

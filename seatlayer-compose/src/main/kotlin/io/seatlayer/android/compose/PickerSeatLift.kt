@@ -174,7 +174,7 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
                 // A way out of the question, not an answer to it.
                 scope.controller.dismissSeatRemoval()
             } else {
-                scope.controller.cancelPending()
+                scope.performAnswered { scope.controller.cancelPending() }
             }
         }
         Unit
@@ -233,7 +233,7 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
                     scope.controller.setCartLanding(SeatLayerPickerCartLanding.Flying)
                     flightState.launch(seat.buyerFacingLabel, seatCategoryColor)
                 }
-                scope.controller.confirmPending(seat.tierId)
+                scope.performAnswered { scope.controller.confirmPending(seat.tierId) }
                 scope.callbacks.onSeatSelected(seat)
             }
         }

@@ -17,10 +17,14 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.BridgeErrorDetails
 import io.seatlayer.android.SeatLayerException
+import io.seatlayer.android.SeatLayerPickerActionFailure
 import io.seatlayer.android.SeatLayerPickerErrorCodes
 import io.seatlayer.android.SeatLayerPickerHold
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -305,16 +309,55 @@ public class SeatLayerPickerStatesTest {
     }
 
     @Test
-    public fun anOrdinaryFailureStillSaysWhatTheRuntimeSaid() {
+    public fun anOrdinaryFailureIsSaidInTheBuyersWordsAndNeverItsOwn() {
+        val strings = SeatLayerPickerStrings.localized("en")
         show(
             pickerAccessScope(
                 presentation = SeatLayerPickerPresentationState(
-                    lastActionError = SeatLayerException.Transport("The connection dropped."),
+                    lastActionError = SeatLayerException.Transport("socket closed: E_77"),
                 ),
             ),
         ) { SeatLayerPickerActionError() }
 
-        composeRule.onNodeWithText("The connection dropped.").assertExists()
+        composeRule.onNodeWithText(strings.checkConnection).assertExists()
+        composeRule.onAllNodesWithText("socket closed", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    public fun aSentenceThePageWroteForTheBuyerIsSaidAsItIs() {
+        val strings = SeatLayerPickerStrings.localized("en")
+        show(
+            pickerAccessScope(
+                presentation = SeatLayerPickerPresentationState(
+                    lastActionError = bridgeError(
+                        SeatLayerPickerErrorCodes.HOLD_ALREADY_ACTIVE,
+                        "a hold is already active",
+                        buildJsonObject { put("buyerMessage", "You already hold four seats.") },
+                    ),
+                ),
+            ),
+        ) { SeatLayerPickerActionError() }
+
+        composeRule.onNodeWithText("You already hold four seats.").assertExists()
+        composeRule.onAllNodesWithText(strings.holdAlreadyHeldTitle).assertCountEquals(0)
+    }
+
+    @Test
+    public fun aRefusedRemovalNamesTheTicketThatStayed() {
+        val strings = SeatLayerPickerStrings.localized("en")
+        show(
+            pickerAccessScope(
+                presentation = SeatLayerPickerPresentationState(
+                    lastActionError = bridgeError("conflict", "409"),
+                    lastActionFailure = SeatLayerPickerActionFailure(
+                        command = "picker.removeCartLine",
+                        label = "A-1",
+                    ),
+                ),
+            ),
+        ) { SeatLayerPickerActionError() }
+
+        composeRule.onNodeWithText(strings.couldNotRemoveLabel("A-1")).assertExists()
     }
 
     @Test
@@ -342,14 +385,18 @@ public class SeatLayerPickerStatesTest {
     private fun nowPlusSeconds(seconds: Long): Double =
         (System.currentTimeMillis() + seconds * 1_000L).toDouble()
 
-    private fun bridgeError(code: String, message: String): SeatLayerException.Bridge =
+    private fun bridgeError(
+        code: String,
+        message: String,
+        details: JsonObject? = null,
+    ): SeatLayerException.Bridge =
         SeatLayerException.Bridge(
             BridgeErrorDetails(
                 code = code,
                 message = message,
                 retryable = false,
                 conflicts = emptyList(),
-                metadata = null,
+                metadata = details,
             ),
         )
 

@@ -135,7 +135,8 @@ public class SeatLayerPickerVisualEvidenceTest {
     @Test
     public fun panoramaUnavailableIsActionable() {
         render(PickerEvidenceScenario.PanoramaUnavailable)
-        composeRule.onNodeWithText("Seat view is unavailable for this seat.").assertIsDisplayed()
+        // The error's own text is for the host, never for the buyer.
+        composeRule.onNodeWithText("Check your connection and try again.").assertIsDisplayed()
         composeRule.onNodeWithText("Dismiss").assertIsDisplayed()
     }
 

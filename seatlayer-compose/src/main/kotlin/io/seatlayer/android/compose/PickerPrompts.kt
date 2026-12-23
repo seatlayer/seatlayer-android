@@ -107,7 +107,9 @@ public fun SeatLayerPickerTablePrompt(modifier: Modifier = Modifier) {
     val coroutineScope = rememberCoroutineScope()
     Dialog(
         onDismissRequest = {
-            coroutineScope.launch { scope.controller.cancelPendingTable() }
+            coroutineScope.launch {
+                scope.performAnswered { scope.controller.cancelPendingTable() }
+            }
         },
     ) {
         TableDialog(prompt.seat, modifier)
@@ -158,7 +160,9 @@ private fun TableDialog(
         Spacer(Modifier.height(16.dp))
         PromptActions(
             onCancel = {
-                coroutineScope.launch { scope.controller.cancelPendingTable() }
+                coroutineScope.launch {
+                    scope.performAnswered { scope.controller.cancelPendingTable() }
+                }
             },
             onConfirm = {
                 coroutineScope.launch {

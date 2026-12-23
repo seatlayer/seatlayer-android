@@ -164,7 +164,7 @@ public fun SeatLayerCartCard(
         if (removing) return
         scope.controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
         coroutineScope.launch {
-            val removed = scope.controller.removeWithUndo(line)
+            val removed = scope.performAnswered { scope.controller.removeWithUndo(line) }
             // The host is told which seat left, and only where the runtime
             // named one: a line with no seat behind it — a best-available
             // result, a resumed hold — has no seat to hand over.
