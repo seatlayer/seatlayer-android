@@ -234,6 +234,10 @@
 - **The buttons under the question for a table's guests or a standing area**
   stand one over the other at a large text size, where a long word broke in the
   middle.
+- **Places without a number are no longer called "free entry"** in 17 languages,
+  where the words said that the tickets cost nothing. In Italian they read "Posti
+  non numerati" (`generalAdmission`).
+- **Hungarian speaks to the buyer formally,** in the picker as on the map.
 - **Level names are whole in the list of levels.** A long one was cut. The list
   also keeps the text size you give the picker.
 - **A pale or a very dark brand colour** still shows which ticket type is chosen,

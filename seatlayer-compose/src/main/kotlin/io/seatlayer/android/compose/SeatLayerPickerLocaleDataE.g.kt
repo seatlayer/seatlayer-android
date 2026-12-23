@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
-// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
 // components.md       SHA-256: 3295ca83c1e2850519bdd9228e1f8860e320629f0f9918458877acc4bff04553
 // picker-spec.md      SHA-256: a2227c2e0a8eac01bff987f73dd1f930eea269adac1b3fd1ba41fe878904885d
 
@@ -61,7 +61,7 @@ internal object SeatLayerPickerLocaleDataE {
             "findingBestSeats" to "Ieškome geriausių vietų…", "fitVenue" to "Rodyti visą renginio vietą",
             "fitWholeVenue" to "Rodyti visą renginio vietą", "flat2dMap" to "Plokščias 2D planas",
             "floorWord" to "Aukštas", "fromPrice" to "Nuo {price}",
-            "generalAdmission" to "Laisvas įėjimas", "guestChoiceClosed" to "Vietų pasirinkimas šiuo metu neatidarytas.",
+            "generalAdmission" to "Nenumeruotos vietos", "guestChoiceClosed" to "Vietų pasirinkimas šiuo metu neatidarytas.",
             "guestsOnly" to "Šis renginys skirtas pakviestiems svečiams.", "guestsWord" to "Svečiai",
             "hideLimitedView" to "Slėpti vietas su ribotu matomumu", "holdAlreadyHeldBody" to "Pereikite prie apmokėjimo, kad jas išlaikytumėte.",
             "holdAlreadyHeldTitle" to "Jūsų vietos jau rezervuotos", "holdAndCheckout" to "Rezervuoti vietas ir mokėti",
@@ -184,7 +184,7 @@ internal object SeatLayerPickerLocaleDataE {
             "findingBestSeats" to "Meklējam labākās vietas…", "fitVenue" to "Rādīt visu norises vietu",
             "fitWholeVenue" to "Rādīt visu norises vietu", "flat2dMap" to "Plakans 2D plāns",
             "floorWord" to "Stāvs", "fromPrice" to "No {price}",
-            "generalAdmission" to "Brīva ieeja", "guestChoiceClosed" to "Vietu izvēle pašlaik nav atvērta.",
+            "generalAdmission" to "Nenumurētas vietas", "guestChoiceClosed" to "Vietu izvēle pašlaik nav atvērta.",
             "guestsOnly" to "Šis pasākums ir paredzēts ielūgtajiem viesiem.", "guestsWord" to "Viesi",
             "hideLimitedView" to "Paslēpt vietas ar ierobežotu skatu", "holdAlreadyHeldBody" to "Turpiniet uz maksājumu, lai tās paturētu.",
             "holdAlreadyHeldTitle" to "Jūsu vietas jau ir rezervētas", "holdAndCheckout" to "Rezervēt vietas un maksāt",
@@ -421,7 +421,7 @@ internal object SeatLayerPickerLocaleDataE {
             "findingBestSeats" to "De beste plaatsen worden gezocht…", "fitVenue" to "Hele locatie tonen",
             "fitWholeVenue" to "Hele locatie tonen", "flat2dMap" to "Platte 2D-plattegrond",
             "floorWord" to "Verdieping", "fromPrice" to "Vanaf {price}",
-            "generalAdmission" to "Vrije plaatsen", "guestChoiceClosed" to "Plaatsen kiezen is nu niet mogelijk.",
+            "generalAdmission" to "Ongenummerde plaatsen", "guestChoiceClosed" to "Plaatsen kiezen is nu niet mogelijk.",
             "guestsOnly" to "Dit evenement is voor genodigden.", "guestsWord" to "Gasten",
             "hideLimitedView" to "Plaatsen met beperkt zicht verbergen", "holdAlreadyHeldBody" to "Ga door naar afrekenen om ze te houden.",
             "holdAlreadyHeldTitle" to "Je plaatsen zijn al gereserveerd", "holdAndCheckout" to "Plaatsen vastleggen & afrekenen",
@@ -667,7 +667,7 @@ internal object SeatLayerPickerLocaleDataE {
             "findingBestSeats" to "Szukamy najlepszych miejsc…", "fitVenue" to "Pokaż cały obiekt",
             "fitWholeVenue" to "Pokaż cały obiekt", "flat2dMap" to "Płaski plan 2D",
             "floorWord" to "Piętro", "fromPrice" to "Od {price}",
-            "generalAdmission" to "Wstęp wolny", "guestChoiceClosed" to "Wybór miejsc nie jest teraz otwarty.",
+            "generalAdmission" to "Miejsca nienumerowane", "guestChoiceClosed" to "Wybór miejsc nie jest teraz otwarty.",
             "guestsOnly" to "To wydarzenie jest dla zaproszonych gości.", "guestsWord" to "Goście",
             "hideLimitedView" to "Ukryj miejsca z ograniczoną widocznością", "holdAlreadyHeldBody" to "Przejdź do płatności, aby je zatrzymać.",
             "holdAlreadyHeldTitle" to "Twoje miejsca są już zarezerwowane", "holdAndCheckout" to "Zarezerwuj miejsca i zapłać",

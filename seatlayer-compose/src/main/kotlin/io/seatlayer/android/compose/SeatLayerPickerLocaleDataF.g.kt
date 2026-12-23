@@ -5,7 +5,7 @@
 // Regenerate: node tool/generate-picker-locales.mjs
 //
 // tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
-// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
 // components.md       SHA-256: 3295ca83c1e2850519bdd9228e1f8860e320629f0f9918458877acc4bff04553
 // picker-spec.md      SHA-256: a2227c2e0a8eac01bff987f73dd1f930eea269adac1b3fd1ba41fe878904885d
 
@@ -430,7 +430,7 @@ internal object SeatLayerPickerLocaleDataF {
             "findingBestSeats" to "Hľadáme najlepšie miesta…", "fitVenue" to "Zobraziť celé miesto konania",
             "fitWholeVenue" to "Zobraziť celé miesto konania", "flat2dMap" to "Plochý 2D plán",
             "floorWord" to "Poschodie", "fromPrice" to "Od {price}",
-            "generalAdmission" to "Voľný vstup", "guestChoiceClosed" to "Výber miest teraz nie je otvorený.",
+            "generalAdmission" to "Nečíslované miesta", "guestChoiceClosed" to "Výber miest teraz nie je otvorený.",
             "guestsOnly" to "Toto podujatie je pre pozvaných hostí.", "guestsWord" to "Hostia",
             "hideLimitedView" to "Skryť miesta s obmedzeným výhľadom", "holdAlreadyHeldBody" to "Pokračujte k platbe, aby ste o ne neprišli.",
             "holdAlreadyHeldTitle" to "Vaše miesta už držíme", "holdAndCheckout" to "Rezervovať miesta a zaplatiť",
@@ -553,7 +553,7 @@ internal object SeatLayerPickerLocaleDataF {
             "findingBestSeats" to "Iščemo najboljše sedeže…", "fitVenue" to "Prikaži celotno prizorišče",
             "fitWholeVenue" to "Prikaži celotno prizorišče", "flat2dMap" to "Ploski 2D-načrt",
             "floorWord" to "Nadstropje", "fromPrice" to "Od {price}",
-            "generalAdmission" to "Prost vstop", "guestChoiceClosed" to "Izbira sedežev trenutno ni odprta.",
+            "generalAdmission" to "Neoštevilčena mesta", "guestChoiceClosed" to "Izbira sedežev trenutno ni odprta.",
             "guestsOnly" to "Ta dogodek je za povabljene goste.", "guestsWord" to "Gostje",
             "hideLimitedView" to "Skrij sedeže z omejenim pogledom", "holdAlreadyHeldBody" to "Nadaljujte na plačilo, da jih obdržite.",
             "holdAlreadyHeldTitle" to "Vaši sedeži so že rezervirani", "holdAndCheckout" to "Rezerviraj sedeže in plačaj",
@@ -676,7 +676,7 @@ internal object SeatLayerPickerLocaleDataF {
             "findingBestSeats" to "Тражимо најбоља места…", "fitVenue" to "Прикажи цело место одржавања",
             "fitWholeVenue" to "Прикажи цело место одржавања", "flat2dMap" to "Равни 2D план",
             "floorWord" to "Спрат", "fromPrice" to "Од {price}",
-            "generalAdmission" to "Слободан улаз", "guestChoiceClosed" to "Избор места тренутно није отворен.",
+            "generalAdmission" to "Ненумерисана места", "guestChoiceClosed" to "Избор места тренутно није отворен.",
             "guestsOnly" to "Овај догађај је за позване госте.", "guestsWord" to "Гости",
             "hideLimitedView" to "Сакриј места са ограниченим погледом", "holdAlreadyHeldBody" to "Наставите на плаћање да бисте их задржали.",
             "holdAlreadyHeldTitle" to "Ваша места су већ резервисана", "holdAndCheckout" to "Резервиши места и плати",
