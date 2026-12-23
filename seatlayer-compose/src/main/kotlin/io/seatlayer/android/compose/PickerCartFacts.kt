@@ -199,6 +199,7 @@ internal fun pickerCartLineStyle(size: Float, weight: Int, line: Float): TextSty
         fontWeight = FontWeight(weight),
         fontFamily = LocalSeatLayerPickerScope.current.theme.fontFamily,
         lineHeight = line.sp,
+        letterSpacing = 0.sp,
         lineHeightStyle = PICKER_WHOLE_LINES,
         fontFeatureSettings = TABULAR_FIGURES,
     )

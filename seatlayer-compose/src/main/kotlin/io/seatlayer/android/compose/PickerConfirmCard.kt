@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,8 +27,10 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
@@ -254,7 +257,7 @@ internal fun SeatLayerConfirmCardBody(
         onClick = open3D.takeIf { !busy },
     ).takeIf { hasVenue3D && !photoUp && !immersive }
 
-    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_CARD) {
+    PickerCardType {
         Surface(
             // The largest width goes first: after fillMaxWidth it has no effect.
             modifier = modifier
@@ -411,3 +414,15 @@ private fun SeatLayerPickerSelectedSeat.soldAs(
     } else {
         copy(tierId = tier.id, price = tier.price, currency = tier.currency ?: currency)
     }
+
+/**
+ * The card's own type: it grows with the reader's text size as far as the card
+ * has room, and its letters stand as close as the font draws them, so a whole
+ * place more often stays on one line.
+ */
+@Composable
+private fun PickerCardType(content: @Composable () -> Unit) {
+    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_CARD) {
+        ProvideTextStyle(TextStyle(letterSpacing = 0.sp), content)
+    }
+}
