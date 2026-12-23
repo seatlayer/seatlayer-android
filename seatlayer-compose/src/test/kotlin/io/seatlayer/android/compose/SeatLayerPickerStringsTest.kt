@@ -7,8 +7,8 @@ import org.junit.Test
 
 class SeatLayerPickerStringsTest {
     @Test
-    fun `ships the locked thirty seven locale catalogue`() {
-        assertEquals(37, SeatLayerPickerStrings.supportedLanguageTags.size)
+    fun `ships the locked forty three locale catalogue`() {
+        assertEquals(43, SeatLayerPickerStrings.supportedLanguageTags.size)
         assertTrue("ar" in SeatLayerPickerStrings.supportedLanguageTags)
         assertTrue("zh-Hans" in SeatLayerPickerStrings.supportedLanguageTags)
         assertTrue("zh-Hant" in SeatLayerPickerStrings.supportedLanguageTags)
@@ -20,6 +20,41 @@ class SeatLayerPickerStringsTest {
         assertEquals("zh-Hans", SeatLayerPickerStrings.localized("zh-CN").languageTag)
         assertEquals("pt", SeatLayerPickerStrings.localized("pt-BR").languageTag)
         assertEquals("en", SeatLayerPickerStrings.localized("xx-ZZ").languageTag)
+    }
+
+    @Test
+    fun `the six newest languages are reachable by their tag`() {
+        listOf("hi", "id", "ko", "ms", "th", "vi").forEach { tag ->
+            val strings = SeatLayerPickerStrings.localized(tag)
+            assertEquals(tag, strings.languageTag)
+            assertTrue(tag, strings.checkConnection != SeatLayerPickerStrings().checkConnection)
+        }
+    }
+
+    @Test
+    fun `no translation leaves a placeholder on screen`() {
+        SeatLayerPickerStrings.supportedLanguageTags.forEach { tag ->
+            val strings = SeatLayerPickerStrings.localized(tag)
+            listOf(
+                strings.maxTicketsForOrder(4),
+                strings.couldNotFindSeatsTogether(4),
+                strings.couldNotRemoveLabel("A-1"),
+                strings.labelNoLongerAvailable("A-1"),
+                strings.labelsNoLongerAvailable("A-1, A-2"),
+                strings.maintenancePaused(1),
+                strings.maintenancePaused(5),
+                strings.accessNeedWithCount("Wheelchair", 4),
+            ).forEach { words ->
+                assertTrue("$tag: $words", "{" !in words && "}" !in words)
+            }
+        }
+    }
+
+    @Test
+    fun `a language with one plural form uses it for one as well`() {
+        val strings = SeatLayerPickerStrings.localized("ko")
+
+        assertEquals(strings.ticketCount(2).replace("2", "1"), strings.ticketCount(1))
     }
 
     @Test

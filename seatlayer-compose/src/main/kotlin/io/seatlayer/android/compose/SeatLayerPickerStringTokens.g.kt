@@ -4,8 +4,8 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: c6fe268b57766faff997aec1db52ec6428d05098078954bbc098cc8aaa013f7e
-// locale_strings.json SHA-256: 340645082f4280ce445375fc1675601b78665cb8b0fadb3622bdc8d69561215f
+// tokens.json         SHA-256: 39e755f5b676362a0ef427fff129c2f777c5572839c5c19ea552610e09248a06
+// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 14973d09b01073d8e7700c46c809f8ae5efeac03f0619fdd118d9a0030e18d2b
 
@@ -71,6 +71,7 @@ internal object SeatLayerStringTokens {
     internal const val CLOSEST_GROUP_CHOSEN_INSTANTLY: String = "Closest available group, chosen instantly."
     internal const val COLLAPSE_CART: String = "Collapse ticket panel"
     internal const val COLORBLIND_SAFE: String = "Colourblind-friendly colours"
+    internal const val COMPANION_PAIR_REQUIRED: String = "Select the adjacent wheelchair place with each companion ticket."
     internal const val COMPANION_SEATS_NOTE: String = "Companion places beside them stay selectable"
     internal const val CONFIRM_OR_CANCEL_SEAT: String = "Confirm or cancel this seat"
     internal const val CONFIRM_TABLE: String = "Confirm table"
@@ -80,10 +81,13 @@ internal object SeatLayerStringTokens {
     internal const val CONTINUE_WITH_TOTAL: String = "Continue · {money}"
     internal const val CONTINUE_WORD: String = "Continue"
     internal const val COULD_NOT_ADD_MORE_TIME: String = "Couldn't add more time — please head to checkout now."
+    internal const val COULD_NOT_FIND_SEATS_TOGETHER: String = "We couldn’t find {count} seats together. Try fewer seats or another ticket type."
+    internal const val COULD_NOT_REMOVE_LABEL: String = "Couldn’t remove {label}. Your hold is unchanged."
     internal const val DISPLAY_OPTIONS: String = "Display options"
     internal const val EMPTY_TRAY_HINT: String = "Tap a seat on the map, or let us pick the best available for you."
     internal const val EMPTY_WHEELCHAIR_SPACE: String = "Empty wheelchair space"
     internal const val ERROR_MESSAGE: String = "The seat map could not be loaded."
+    internal const val EVENT_UNAVAILABLE: String = "Tickets can’t be booked here right now."
     internal const val EXPAND_CART: String = "Open ticket panel"
     internal const val FEWER_GUESTS: String = "Fewer guests"
     internal const val FEWER_TICKETS: String = "Fewer tickets"
@@ -99,6 +103,8 @@ internal object SeatLayerStringTokens {
     internal const val FLAT2D_MAP: String = "Flat 2D map"
     internal const val FROM_PRICE: String = "From {price}"
     internal const val GENERAL_ADMISSION: String = "General admission"
+    internal const val GUEST_CHOICE_CLOSED: String = "Seat choice isn’t open right now."
+    internal const val GUESTS_ONLY: String = "This event is for invited guests."
     internal const val GUESTS_WORD: String = "Guests"
     internal const val HELD_FOR: String = "{clock}"
     internal const val HIDE_LIMITED_VIEW: String = "Hide limited-view seats"
@@ -121,9 +127,16 @@ internal object SeatLayerStringTokens {
     internal const val HOLD_SECONDS_LEFT_ONE: String = "{count} second left"
     internal const val HOLD_SECONDS_LEFT_OTHER: String = "{count} seconds left"
     internal const val INTERACTIVE3D_VENUE_VIEW: String = "Interactive 3D venue view"
+    internal const val LABEL_NO_LONGER_AVAILABLE: String = "{labels} is no longer available. Choose another seat."
+    internal const val LABELS_NO_LONGER_AVAILABLE: String = "{labels} are no longer available. Choose another group."
     internal const val LOADING: String = "Loading seat map…"
+    internal const val MAINTENANCE_PAUSED_ONE: String = "Booking is paused for maintenance. Please try again in about {count} minute."
+    internal const val MAINTENANCE_PAUSED_OTHER: String = "Booking is paused for maintenance. Please try again in about {count} minutes."
+    internal const val MAINTENANCE_PAUSED_SHORTLY: String = "Booking is paused for a few minutes for maintenance. Please try again shortly."
     internal const val MAP_DID_NOT_LOAD: String = "The seat map didn't load"
     internal const val MAP_VIEW: String = "Map"
+    internal const val MAX_ONE_TICKET_FOR_ORDER: String = "You can select up to 1 ticket for this order."
+    internal const val MAX_TICKETS_FOR_ORDER: String = "You can select up to {count} tickets for this order."
     internal const val MORE_COUNT: String = "+{count} more"
     internal const val MORE_GUESTS: String = "More guests"
     internal const val MORE_TICKETS: String = "More tickets"
@@ -174,10 +187,13 @@ internal object SeatLayerStringTokens {
     internal const val SALES_CLOSED_CTA: String = "Sales closed"
     internal const val SALES_CLOSED_PILL: String = "Sales are closed"
     internal const val SALES_CLOSED_TOAST: String = "Sales are closed for this event."
+    internal const val SAVED_SEATS_NOT_RESTORED: String = "Your earlier seats could not be restored. Please choose again."
+    internal const val SEAT_HELD_FOR_RENEWAL: String = "One of these seats is kept for a season ticket holder who can still renew it. Choose another seat."
     internal const val SEAT_IDENTITY: String = "{parts}"
     internal const val SEAT_JUST_TAKEN_BY_ANOTHER: String = "Seat {label} was just taken by another buyer."
     internal const val SEAT_NUMBER_IDENTITY: String = "Seat {seat}"
     internal const val SEAT_REMOVED: String = "Ticket removed"
+    internal const val SEAT_UNAVAILABLE: String = "This seat isn’t available."
     internal const val SEAT_WORD: String = "Seat"
     internal const val SEATS_FREE: String = "{count} seats"
     internal const val SEATS_FREE_ONE: String = "{count} seat"
@@ -187,6 +203,7 @@ internal object SeatLayerStringTokens {
     internal const val SEATS_LEFT: String = "{count} left"
     internal const val SEATS_LEFT_IN_SECTION_ONE: String = "{count} seat left"
     internal const val SEATS_LEFT_IN_SECTION_OTHER: String = "{count} seats left"
+    internal const val SEATS_NO_LONGER_AVAILABLE_TRY_ANOTHER: String = "Those seats are no longer available. Try another quantity or ticket type."
     internal const val SEATS_NOT_RECOVERED: String = "{n} could not be recovered"
     internal const val SEATS_SECURED_OPENING_CHECKOUT: String = "Seats secured. Opening checkout…"
     internal const val SECTION_WORD: String = "Section"
@@ -210,8 +227,11 @@ internal object SeatLayerStringTokens {
     internal const val TICKET_COUNT: String = "{count} tickets"
     internal const val TICKET_COUNT_ONE: String = "{count} ticket"
     internal const val TICKET_COUNT_OTHER: String = "{count} tickets"
+    internal const val TICKET_OPTION_NOT_APPLICABLE: String = "That ticket choice is not available for the selected seat."
     internal const val TICKET_TYPE: String = "Ticket type"
+    internal const val TICKET_TYPE_SOLD_OUT: String = "That ticket type is sold out. Try another ticket type."
     internal const val TIER_COMPANION_GUIDANCE: String = "Requires the adjacent wheelchair place."
+    internal const val TOO_MANY_ATTEMPTS: String = "Too many attempts. Wait a moment and try again."
     internal const val UNDO: String = "Undo"
     internal const val UPDATE_TABLE: String = "Update table"
     internal const val VENUE3D: String = "3D"

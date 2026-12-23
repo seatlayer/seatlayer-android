@@ -231,7 +231,7 @@ SeatLayerPicker(
 )
 ```
 
-The source-locked catalogue contains 37 locale dictionaries. Resolution tries
+The source-locked catalogue contains 43 locale dictionaries. Resolution tries
 the exact BCP-47 tag, then the base language, then English. App overrides win.
 Supplemental Android-only copy that is absent from a locale dictionary falls
 back to its typed English value.

@@ -136,7 +136,7 @@ The default tree includes adaptive compact/wide layouts, native header and
 price rail, floors and sections, accessibility filters, seat confirmation,
 GA/table quantities, a ticket sheet of one card per ticket, best available,
 checkout, 3D/seat-view controls, hold-lapse recovery, light/dark branding,
-37 locale dictionaries, lifecycle reconciliation, and Android predictive back.
+43 locale dictionaries, lifecycle reconciliation, and Android predictive back.
 
 That is the complete buyer flow: live inventory, category and accessibility
 filters, venue and floor navigation, Adult/Child and other ticket types,

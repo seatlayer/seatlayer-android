@@ -1,12 +1,13 @@
 # Design source
 
 The four files beside this one are the SeatLayer buyer picker's shared design
-source, copied verbatim from the reference SDK. They are not edited here.
+source, copied from the reference SDK. Their text is not edited here; what this
+SDK does not draw yet can be missing.
 
 | File | What it is |
 | --- | --- |
 | `tokens.json` | every colour, size, radius, elevation, opacity, type role, duration, spring, curve, haptic cue and English string the native chrome draws |
-| `locale_strings.json` | the runtime's own wording for those strings, in 37 locales |
+| `locale_strings.json` | the runtime's own wording for those strings, in 43 locales |
 | `components.md` | the name every SDK gives each part, so the four agree |
 | `picker-spec.md` | what each part does, and what deliberately does not exist |
 | `source-lock.json` | the SHA-256 of the four files above, so a silent edit cannot pass |

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Emits the typed picker string surface and the 37-locale catalogue.
+// Emits the typed picker string surface and the locale catalogue.
 //
 //   node tool/generate-picker-locales.mjs            # write
 //   node tool/generate-picker-locales.mjs --check    # fail if stale
@@ -27,8 +27,24 @@ import {
 
 const OUT_DIR = 'seatlayer-compose/src/main/kotlin/io/seatlayer/android/compose';
 const LOCALE_FILE_PREFIX = 'SeatLayerPickerLocaleData';
-const LOCALE_GROUPS = 3;
+const LOCALE_GROUPS = 8;
 const LINE_LIMIT = 800;
+
+/**
+ * The most fields the string class can carry. Every field is a constructor
+ * parameter, the JVM allows 255 of them, and Kotlin's default-argument
+ * constructor spends some on its receiver, its marker and one bit mask per 32
+ * fields.
+ */
+const FIELD_LIMIT = 245;
+
+/**
+ * Locale strings that name a placeholder differently from the token table, as
+ * `locale placeholder -> token placeholder`.
+ */
+const LOCALE_PLACEHOLDERS = Object.freeze({
+  accessNeedWithCount: { '{first}': '{need}', '{second}': '{count}' },
+});
 
 /** Fields the chrome calls with arguments, and the token placeholder each fills. */
 const SIGNATURES = Object.freeze({
@@ -52,6 +68,11 @@ const SIGNATURES = Object.freeze({
   seatsHeldForNeedMoreTime: [['time', 'String', '{time}']],
   seatJustTakenByAnother: [['label', 'String', '{label}']],
   chooseMinMaxGuests: [['minimum', 'Int', '{min}'], ['maximum', 'Int', '{max}']],
+  couldNotFindSeatsTogether: [['count', 'Int', '{count}']],
+  couldNotRemoveLabel: [['label', 'String', '{label}']],
+  labelNoLongerAvailable: [['label', 'String', '{labels}']],
+  labelsNoLongerAvailable: [['labels', 'String', '{labels}']],
+  maxTicketsForOrder: [['count', 'Int', '{count}']],
   placesAvailable: [['count', 'Int', '{count}']],
   venueMap: [['venue', 'String', '{venue}']],
   seatIdentity: [['parts', 'List<String>', '{parts}']],
@@ -148,6 +169,13 @@ function plan(strings) {
       throw new Error(`plural ${base} lost one of its halves.`);
     }
   }
+  // `languageTag` and `accessNeeds` are fields too.
+  if (fields.length + 2 > FIELD_LIMIT) {
+    throw new Error(
+      `the string class would carry ${fields.length + 2} fields, over the ${FIELD_LIMIT} a ` +
+        'constructor can take.',
+    );
+  }
   for (const [wire, token] of Object.entries(ACCESS_NEEDS)) {
     if (!Object.hasOwn(strings, token)) throw new Error(`tokens.json has no strings.${token}.`);
     if (wire.length === 0) throw new Error('an accommodation wire key must not be empty.');
@@ -170,6 +198,48 @@ function functionSource(name, parameters, plural) {
     })
     .join('');
   return `    public fun ${name}(${signature}): String = ${pattern}${replacements}`;
+}
+
+/** The string field a locale key fills: `x.one` is `xOne`, `x.other` is `xOther`. */
+function fieldFor(key) {
+  if (key.endsWith('.one')) return `${key.slice(0, -'.one'.length)}One`;
+  if (key.endsWith('.other')) return `${key.slice(0, -'.other'.length)}Other`;
+  return key;
+}
+
+/** @param {string} value */
+const placeholders = (value) => [...new Set(value.match(/\{\w+\}/g) ?? [])].sort().join(' ');
+
+/**
+ * The locale dictionaries cut down to what the string class reads, with every
+ * placeholder under the name its function replaces. The shared table also
+ * carries strings other SDKs draw and plural forms this one does not choose
+ * between.
+ *
+ * @param {ReturnType<typeof loadDesign>} design
+ * @param {ReturnType<typeof plan>} planned
+ */
+function readableLocales(design, planned) {
+  const { strings } = design.tokens;
+  const names = new Set(planned.fields.map((field) => field.name));
+  const reads = (key) =>
+    names.has(fieldFor(key)) || key.startsWith('accessNeeds.') || key === 'continueWord';
+  return Object.fromEntries(
+    Object.entries(design.locales.strings).map(([tag, dictionary]) => [
+      tag,
+      Object.fromEntries(
+        Object.entries(dictionary).filter(([key]) => reads(key)).map(([key, value]) => {
+          const renamed = Object.entries(LOCALE_PLACEHOLDERS[key] ?? {})
+            .reduce((text, [from, to]) => text.replaceAll(from, to), value);
+          const token = strings[fieldFor(key)];
+          if (token !== undefined && placeholders(token) !== placeholders(renamed)) {
+            throw new Error(`locale string ${tag}.${key} does not fill ${placeholders(token)}.`);
+          }
+          return [key, renamed];
+        }),
+      ),
+    ]),
+  );
 }
 
 /** @param {ReturnType<typeof loadDesign>} design */
@@ -245,14 +315,15 @@ function renderStrings(design, planned) {
   const localized = [];
   for (const key of [...localeKeys].sort()) {
     if (key.startsWith('accessNeeds.')) continue;
-    const field = key.endsWith('.one')
-      ? `${key.slice(0, -'.one'.length)}One`
-      : key.endsWith('.other')
-        ? `${key.slice(0, -'.other'.length)}Other`
-        : key;
+    const field = fieldFor(key);
     if (!names.has(field)) continue;
     localized.push(field);
-    lines.push(`                ${field} = text(${kotlinString(key)}, defaults.${field}),`);
+    // A language with one plural form says `x.other` for one as well.
+    const other = `${key.slice(0, -'.one'.length)}.other`;
+    const fallback = key.endsWith('.one') && localeKeys.has(other)
+      ? `text(${kotlinString(other)}, defaults.${field})`
+      : `defaults.${field}`;
+    lines.push(`                ${field} = text(${kotlinString(key)}, ${fallback}),`);
   }
   if (names.has('continueWithTotal')) {
     lines.push('                continueWithTotal = text("continueWord", defaults.continueWord)');
@@ -285,9 +356,11 @@ function renderStrings(design, planned) {
   return { source: lines.join('\n'), localized };
 }
 
-/** @param {ReturnType<typeof loadDesign>} design */
-function renderLocales(design) {
-  const locales = design.locales.strings;
+/**
+ * @param {ReturnType<typeof loadDesign>} design
+ * @param {ReturnType<typeof readableLocales>} locales
+ */
+function renderLocales(design, locales) {
   const header = generatedHeader({
     generator: 'generate-picker-locales.mjs',
     sha256: sourceDigests(design, sha256),
@@ -341,7 +414,7 @@ function main() {
   const strings = renderStrings(design, planned);
   const files = {
     'SeatLayerPickerStrings.g.kt': strings.source,
-    ...renderLocales(design),
+    ...renderLocales(design, readableLocales(design, planned)),
   };
   const stale = [];
   for (const [name, contents] of Object.entries(files)) {
