@@ -64,6 +64,17 @@
   the type it came with.
 - **The wide layout's seat card answers.** On tablets "Add seat" and "Remove
   seat" did nothing.
+- **A seat tapped in the 3D venue opens its card on tablets too.** Nothing
+  opened there before. On phones the scene's own buttons lay over the card and
+  took the presses meant for "Cancel" and "Add seat". The scene is no longer
+  dimmed around the card.
+- **Messages are shown in the 3D venue and in the view from a seat,** above the
+  controls at the foot of it. The ticket limit, a message from the page and the
+  way to undo a removal were said only on the flat map.
+- **The system's back gesture keeps the seat when a Remove card is open.** It
+  gave the seat back.
+- On tablets a screen reader reaches the seat card. It was hidden with the map
+  behind it.
 
 ## 0.5.0
 
