@@ -30,6 +30,11 @@ public data class SeatLayerPickerEventDetails(
     val locale: String?,
     val posterUrl: String?,
     val salesClosed: Boolean,
+    /**
+     * The date and time in the event's own time zone and the picker's language,
+     * as the page writes it; null on a page that does not send it.
+     */
+    val startsAtLabel: String? = null,
 )
 
 public data class SeatLayerPickerBranding(
