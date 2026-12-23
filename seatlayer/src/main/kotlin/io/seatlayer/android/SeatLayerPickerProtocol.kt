@@ -203,6 +203,7 @@ internal data class SeatLayerPickerBridgeProfile(
                     "category-availability-v1",
                     "seat-screen-point-v1",
                     SEAT_FOCUS_POINT_CAPABILITY,
+                    WHOLE_SUITES_CAPABILITY,
                 ),
                 config = config,
             )

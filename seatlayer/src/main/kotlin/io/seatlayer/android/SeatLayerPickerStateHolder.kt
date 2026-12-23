@@ -151,9 +151,10 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptSnapshot(value: JsonElement?): SeatLayerPickerSnapshot? =
         decodeSeatLayerPickerSnapshot(value)?.takeIf(::acceptSnapshot)
 
-    internal fun acceptSnapshot(candidate: SeatLayerPickerSnapshot): Boolean =
+    internal fun acceptSnapshot(reported: SeatLayerPickerSnapshot): Boolean =
         synchronized(lock) {
-            if (candidate.event.key != configuration.event) return@synchronized false
+            if (reported.event.key != configuration.event) return@synchronized false
+            val candidate = reported.spokenWith(controller::supportsCapability)
             val currentState = mutableState.value
             val current = currentState.snapshot
             if (
@@ -429,10 +430,9 @@ public class SeatLayerPickerStateHolder(
                 }
             }
         }
-        val present = snapshot.selection
-            .map(SeatLayerPickerProjections::seatIdentity)
-            .toSet()
-        answeredSeatIdentities.retainAll(present)
+        val answered = snapshot.selection.answeredIdentities(answeredSeatIdentities)
+        answeredSeatIdentities.clear()
+        answeredSeatIdentities += answered
 
         // A hold the session arrives with was answered before this screen
         // existed — a resumed hold, or one the host passed in. Its seats count
@@ -453,7 +453,7 @@ public class SeatLayerPickerStateHolder(
             null
         }
         val unanswered = if (mayPrompt && behavior.confirmSelection) {
-            snapshot.selection.asReversed().firstOrNull { seat ->
+            snapshot.selection.seatToAskAbout { seat ->
                 !seat.isVariableTable &&
                     seat.mayBeAskedAbout(ownHold) &&
                     SeatLayerPickerProjections.seatIdentity(seat) !in answeredSeatIdentities
@@ -495,6 +495,11 @@ public class SeatLayerPickerStateHolder(
                 current.cartExpanded
             } else {
                 !behavior.panelInitiallyCollapsed
+            },
+            cartCountText = if (unanswered != null && removalCandidate == null) {
+                current.cartCountText.takeIf { sameSession }
+            } else {
+                snapshot.cartCountText
             },
         )
     }
