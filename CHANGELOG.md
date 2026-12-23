@@ -84,6 +84,54 @@
 
 **Changed**
 
+- **A calmer seat card.** One compact card: "Stalls D · Row D · Seat 6" after
+  the category's dot, the price at the end, the category small under it, and one
+  row with a square to close it, "See it in 3D" and "Add seat". The three
+  labelled cells and the band in the category's colour are gone. The close
+  button shows a cross and is still called Cancel for a screen reader. A long
+  section name wraps and keeps the row and the seat together on a line of their
+  own. Ticket types each say their own price, so the first line leaves it to
+  them. The card that asks to remove a seat shows a bin on its button. Where the
+  answers do not fit in one row, at a very large text size, they stack.
+- **The veil over the map behind the seat card is lighter,** and stays clear in
+  a circle around the seat. Your own `scrim` colour is used as before.
+- **The tablet's seat card stands beside its seat** and never covers it. It
+  stood in the middle of the map, over a veil. The map keeps its colours now,
+  and its buttons step aside while the card asks.
+- **For your own styles:** the seat card is up to 330 dp wide (was 310) and up
+  to 372 beside its seat on a tablet, and a ticket type is at least 44 dp tall
+  (was 38). The side panel of the wide layout is 360 dp wide
+  (`SeatLayerPickerStyles.panelWidth`, was 310). Every slot and size you set
+  yourself works as before.
+- **Cart lines that say the whole place.** The first line is the category's dot
+  and the section's name, which wraps where it is long. Under it stand
+  "Row D · Seat 6", the price and the ×, so the seat number is never cut. The
+  line read "D · 6 · Stalls" and was cut on a narrow phone. A table, a whole
+  suite and a standing area take the same two lines. A ticket type the buyer
+  chose ends the line. A card is at least 58 dp tall (was 52).
+- **Lighter buttons on the map.** The round buttons, the price chips' rail, the
+  accessibility stepper and Map | 3D stand on white, or on a raised dark in the
+  dark look, with a soft shadow and almost no outline. The buttons are 40 dp
+  across (were 36), and a button with nothing to do is faded as a whole and
+  keeps its place: "Zoom in" left a gap there. Where the phone asks for more
+  contrast the outline is there, in the text colour. The button for the whole
+  venue shows the corners of a frame.
+- **One small level button on a phone.** A venue with levels has a button in the
+  map's lower corner with the name of the level, and a press opens the list,
+  with "All levels" first where the page can show them at once. The strip across
+  the top of the map is gone, so the venue has that room. A tablet keeps the
+  strip in its side panel, and your own `floorStrip` builder is drawn as before.
+  **To keep the strip on a phone** set `showFloorStripOnPhone = true` in
+  `SeatLayerPickerChromeOptions`; `floorStripFor(phone)` says what is drawn.
+  `SeatLayerPickerFloorSelector` in your own layout is this button too, and it
+  takes the `FloorSelector` style.
+- **The picker keeps your light or dark look in 3D.** The price chips' rail
+  turned dark in the 3D venue. It now stays as it is over the map, as the header
+  and the cart do, and only the scene's own controls are dark glass. Map | 3D
+  stays in its corner there, so one press goes back to the map; the ready-made
+  picker had it on the flat map only.
+- **"All levels"** names the view of all levels at once, in all 43 languages, as
+  on the web. It read "All floors" (`allFloors`).
 - **A refused action is said in the buyer's own words.** The red line in the
   cart says what happened to the seats, the limit, the access or the connection,
   in the picker's language, for example "D-12 is no longer available. Choose
@@ -122,6 +170,8 @@
 
 **Fixed**
 
+- **The tickets in the tablet's side panel** stand in line with the rest of the
+  panel, with a small gap under the best-seats card. They touched that card.
 - **The ticket type chosen on the seat card is the one that is bought.** The
   card showed the price of the chosen type, and the seat went into the cart with
   the type it came with.
