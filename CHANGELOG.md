@@ -128,8 +128,10 @@
 - **The picker keeps your light or dark look in 3D.** The price chips' rail
   turned dark in the 3D venue. It now stays as it is over the map, as the header
   and the cart do, and only the scene's own controls are dark glass. Map | 3D
-  stays in its corner there, so one press goes back to the map; the ready-made
-  picker had it on the flat map only.
+  is there too, in the upper corner, so one press goes back to the map; the
+  ready-made picker had it on the flat map only.
+- **Very large text fits where it was cut:** the letter in the header's mark,
+  the words on Map | 3D and "Powered by SeatLayer".
 - **"All levels"** names the view of all levels at once, in all 43 languages, as
   on the web. It read "All floors" (`allFloors`).
 - **A refused action is said in the buyer's own words.** The red line in the

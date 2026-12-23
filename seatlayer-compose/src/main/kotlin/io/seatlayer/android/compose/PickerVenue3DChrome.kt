@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,7 +81,10 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = LocalPickerSceneFoot.current?.top ?: 0.dp)
-                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
+                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp)
+                    // Its touch target is wider than its glass: the glass ends in
+                    // line with the control over it.
+                    .offset(x = MODE_CHIP_OVERHANG),
                 showsLabel = false,
             ) {
                 scope.controller.set3DNavigationMode(if (panning) "orbit" else "pan")
@@ -283,10 +287,14 @@ public fun SeatLayerPicker3DNavigationControl(modifier: Modifier = Modifier) {
 
 @Composable
 private fun PickerSegments(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.padding(SEGMENT_INSET).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
-    ) { content() }
+    // The segments keep their height, so their words stop growing where they
+    // still fit in it.
+    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_RAIL) {
+        Row(
+            modifier = Modifier.padding(SEGMENT_INSET).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
+        ) { content() }
+    }
 }
 
 @Composable
@@ -416,5 +424,6 @@ private fun PickerRoundAction(
     }
 }
 
+private val MODE_CHIP_OVERHANG = 4.dp
 private val SEGMENT_INSET = 4.dp
 private val SEGMENT_GAP = 2.dp
