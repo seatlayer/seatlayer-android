@@ -1,0 +1,119 @@
+package io.seatlayer.android.compose
+
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.seatlayer.android.SeatLayerPickerCartLanding
+import io.seatlayer.android.SeatLayerPickerCartLine
+import io.seatlayer.android.SeatLayerPickerSnapshot
+
+/** What the foot says about the cart: the same words on the phone and in the panel. */
+internal data class PickerCartSummary(
+    /** "2 tickets", "1 suite · 8 guests" or "No seats selected". */
+    val count: String,
+    /** The total, or nothing where there is none to state. */
+    val total: String,
+    /** The names of the seats, or null on an empty cart. */
+    val seats: String?,
+    /** Whether [count] is a phrase that may take a second line. */
+    val wraps: Boolean,
+) {
+    /** What a screen reader says. */
+    val spoken: String get() = if (total.isEmpty()) count else "$count, $total"
+}
+
+/** Reads what the buyer has agreed to; a seat whose card is still asking is left out. */
+@Composable
+internal fun pickerCartSummary(): PickerCartSummary {
+    val scope = LocalSeatLayerPickerScope.current
+    val snapshot = scope.state.snapshot
+    val confirmed = scope.state.presentation.confirmedCart(snapshot)
+    val totals = confirmed.totals
+    val count = totals.quantity
+    if (count == 0) {
+        return PickerCartSummary(scope.strings.noSeatsSelected, total = "", seats = null, wraps = true)
+    }
+    // The page's own count, where it has a whole suite to count: a phrase, not
+    // a number of tickets, so it may take a second line.
+    val counted = scope.state.presentation.cartCountText
+    val total = when {
+        totals.hasMixedCurrencies -> ""
+        // The lines of a suite carry parts of its price. Until the page has said
+        // the whole of it, no total is true.
+        confirmed.items.any { pickerSuiteBehind(it, snapshot)?.untold == true } -> ""
+        else -> scope.moneyFormatter.format(
+            totals.total,
+            totals.currency ?: snapshot?.currency.orEmpty(),
+        )
+    }
+    return PickerCartSummary(
+        count = counted ?: scope.strings.ticketCount(count),
+        total = total,
+        seats = pickerCartSeatLine(confirmed.items, snapshot),
+        wraps = counted != null,
+    )
+}
+
+/**
+ * Every confirmed line's own label, said the way a buyer reads a seat, and a
+ * whole suite's name once for all of its seats.
+ */
+internal fun pickerCartSeatLine(
+    items: List<SeatLayerPickerCartLine>,
+    snapshot: SeatLayerPickerSnapshot? = null,
+): String? = pickerSuitesAsOne(items)
+    .map { line ->
+        pickerSuiteBehind(line, snapshot)?.name
+            ?: (line.displayLabel ?: line.label).replace("-", " · ")
+    }
+    .takeIf(List<String>::isNotEmpty)
+    ?.joinToString(separator = ",  ")
+
+/**
+ * The count and the total swelling once, when the ticket lands.
+ *
+ * Not on the press: the chip is still in the air then, and a total that has
+ * already moved makes the flight look like a replay. The swell waits for the
+ * landing the flight itself reports, and is skipped outright where the device
+ * has asked for no animation.
+ */
+@Composable
+internal fun pickerLandingSwell(token: String): Float {
+    val scope = LocalSeatLayerPickerScope.current
+    val reducedMotion = pickerReducedMotion()
+    val landing = scope.state.presentation.cartLanding
+    var value by remember { mutableFloatStateOf(0f) }
+    var armed by remember { mutableStateOf(false) }
+    var last by remember { mutableStateOf(token) }
+    LaunchedEffect(token) {
+        if (token != last) {
+            last = token
+            if (!reducedMotion) armed = true
+        }
+    }
+    LaunchedEffect(armed, landing) {
+        if (!armed || landing == SeatLayerPickerCartLanding.Flying) return@LaunchedEffect
+        armed = false
+        animate(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = SeatLayerMotionTokens.BUMP),
+        ) { fraction, _ ->
+            value = pickerSwellCurve(fraction)
+        }
+        value = 0f
+    }
+    return value
+}
+
+/** Out to full at the peak, then back: a swell, not a step. */
+internal fun pickerSwellCurve(fraction: Float): Float {
+    val peak = CartSheetLiterals.SWELL_PEAK
+    return if (fraction <= peak) fraction / peak else (1f - fraction) / (1f - peak)
+}

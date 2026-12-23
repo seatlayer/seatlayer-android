@@ -53,7 +53,7 @@ public class PickerCartSheetTest {
         // The foot: the summary and the one action.
         composeRule.onNodeWithText("3 tickets").assertIsDisplayed()
         composeRule.onNodeWithText("Continue to checkout").assertIsDisplayed()
-        // The cards wait behind the handle: laid out so the sheet knows how
+        // The cards wait behind the circle: laid out so the sheet knows how
         // tall it would open to, and clipped away until the buyer opens it.
         composeRule.onAllNodesWithText("Section 102")[0].assertIsNotDisplayed()
     }

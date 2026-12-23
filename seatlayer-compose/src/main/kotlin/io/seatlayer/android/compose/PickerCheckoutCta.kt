@@ -3,6 +3,7 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalTextStyle
@@ -321,11 +323,8 @@ public fun SeatLayerBookButton(
 }
 
 /**
- * The drawn button. Disabled is a designed state, never a platform grey.
- *
- * With [line] the words are the waiting line's. They are the only thing that
- * says why the button waits, so they wrap and are never cut, and how far the
- * buyer has come is painted on the button's own ground.
+ * The checkout button: as wide as its place, or in the phone's cart row as wide
+ * as its words.
  */
 @Composable
 internal fun SeatLayerPickerCtaButton(
@@ -333,6 +332,33 @@ internal fun SeatLayerPickerCtaButton(
     state: SeatLayerPickerCheckoutCtaState,
     style: SeatLayerPickerPartStyle,
     line: SeatLayerWaitingLineButton? = null,
+    onPress: () -> Unit,
+) {
+    if (!LocalPickerCartBarRow.current) {
+        PickerCtaButtonFace(modifier, state, style, line, fit = null, onPress = onPress)
+        return
+    }
+    BoxWithConstraints {
+        val fit = rememberPickerCartBarFit(maxWidth, state.label, waits = line != null)
+        PickerCtaButtonFace(modifier, state, style, line, fit = fit, onPress = onPress)
+    }
+}
+
+/**
+ * The drawn button. Disabled is a designed state, never a platform grey.
+ *
+ * With [line] the words are the waiting line's. They are the only thing that
+ * says why the button waits, so they wrap and are never cut, and how far the
+ * buyer has come is painted on the button's own ground.
+ */
+@Composable
+@Suppress("LongParameterList", "CyclomaticComplexMethod")
+private fun PickerCtaButtonFace(
+    modifier: Modifier,
+    state: SeatLayerPickerCheckoutCtaState,
+    style: SeatLayerPickerPartStyle,
+    line: SeatLayerWaitingLineButton?,
+    fit: PickerCartBarFit?,
     onPress: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
@@ -350,14 +376,29 @@ internal fun SeatLayerPickerCtaButton(
         else -> theme.text.copy(alpha = CheckoutCtaLiterals.DISABLED_INK_ALPHA)
     }
     val height = SeatLayerSizeTokens.CHECKOUT_BUTTON_HEIGHT.dp
-    val shape = RoundedCornerShape(style.cornerRadius ?: scope.styles.buttonRadius)
+    // The row's button is lower than the design's own radius was drawn for. A
+    // radius of the app's own is kept.
+    val radius = style.cornerRadius ?: scope.styles.buttonRadius.let {
+        if (fit != null && it == SeatLayerRadiusTokens.BUTTON.dp) {
+            SeatLayerSizeTokens.CART_BAR_BUTTON_RADIUS.dp
+        } else {
+            it
+        }
+    }
+    val shape = RoundedCornerShape(radius)
     // A plain clickable rather than a clickable Surface: Material's own button
     // pads itself to 48 whatever the style says, and the foot's button is
     // exactly `size.checkoutButtonHeight`.
     Surface(
         modifier = modifier
-            .fillMaxWidth()
-            .then(if (line == null) Modifier.height(height) else Modifier.heightIn(min = height))
+            .then(if (fit == null) Modifier.fillMaxWidth() else Modifier.width(fit.buttonWidth))
+            .then(
+                if (line == null && fit == null) {
+                    Modifier.height(height)
+                } else {
+                    Modifier.heightIn(min = height)
+                },
+            )
             .clickable(enabled = state.enabled, onClick = onPress)
             .semantics { role = Role.Button },
         shape = shape,
@@ -373,6 +414,16 @@ internal fun SeatLayerPickerCtaButton(
             modifier = if (fill == null) Modifier else Modifier.pickerLineFill(fill, theme.accent),
             contentAlignment = Alignment.Center,
         ) {
+            if (fit != null) {
+                Text(
+                    text = state.label,
+                    modifier = Modifier
+                        .padding(vertical = SeatLayerSizeTokens.CART_BAR_BUTTON_PAD_Y.dp)
+                        .widthIn(max = fit.textWidth),
+                    style = fit.style,
+                )
+                return@Box
+            }
             if (line != null) {
                 PickerLineWords(state.label)
                 return@Box
@@ -450,7 +501,7 @@ public fun SeatLayerPickerCheckoutBar(
         contentColor = resolvedStyle.contentColor ?: scope.theme.text,
     ) {
         // The panel has its own place for the waiting line's note.
-        SeatLayerPickerSheetFoot(showHairline = false, lineNote = false)
+        PickerPanelFoot()
     }
 }
 
