@@ -4,15 +4,22 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
-// components.md       SHA-256: eed86c7ff5a472bab3850b7292cc6e72e1f385d3990ff17a7fac9b7ad8b7f566
-// picker-spec.md      SHA-256: c333e6d99f7bd4395f73f437b776b182474e7d37778c1d17892c91bf227abe34
+// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
+// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
+// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
+// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
 
 package io.seatlayer.android.compose
 
 internal object SeatLayerSizeTokens {
+    internal const val ACCESS_GROUP_HEADING_TRACKING: Float = 0.1f
     internal const val ACCESS_NOTE_ICON_SIZE: Float = 15.0f
+    internal const val ACCESS_POPOVER_GAP: Float = 8.0f
+    internal const val ACCESS_POPOVER_MARGIN: Float = 12.0f
+    internal const val ACCESS_POPOVER_PAD_BOTTOM: Float = 10.0f
+    internal const val ACCESS_POPOVER_PAD_TOP: Float = 14.0f
+    internal const val ACCESS_POPOVER_PAD_X: Float = 14.0f
+    internal const val ACCESS_POPOVER_WIDTH: Float = 320.0f
     internal const val ACCESS_ROW_GAP: Float = 10.0f
     internal const val ACCESS_ROW_ICON_CELL: Float = 20.0f
     internal const val ACCESS_ROW_ICON_SIZE: Float = 17.0f
@@ -23,6 +30,7 @@ internal object SeatLayerSizeTokens {
     internal const val ACCESS_ROW_SWITCH_GAP: Float = 12.0f
     internal const val ACCESS_SHEET_MAX_HEIGHT_FRACTION: Float = 0.72f
     internal const val ACCESS_SHEET_MIN_HEIGHT: Float = 240.0f
+    internal const val ACCESS_SHEET_TITLE_FONT_SIZE: Float = 17.0f
     internal const val ACCESS_STEP_FONT_SIZE: Float = 11.0f
     internal const val ACCESS_STEP_GAP: Float = 5.0f
     internal const val ACCESS_STEP_HEIGHT: Float = 30.0f
@@ -34,6 +42,22 @@ internal object SeatLayerSizeTokens {
     internal const val ATTRIBUTION_HEIGHT: Float = 18.0f
     internal const val BEST_SEATS_SELECT_HEIGHT: Float = 34.0f
     internal const val BEST_SEATS_STEPPER_WIDTH: Float = 112.0f
+    internal const val CART_BAR_BUTTON_LEAST_FONT_SIZE: Float = 11.5f
+    internal const val CART_BAR_BUTTON_LINE_HEIGHT: Float = 1.1f
+    internal const val CART_BAR_BUTTON_MAX_SHARE: Float = 0.46f
+    internal const val CART_BAR_BUTTON_MIN_WIDTH: Float = 112.0f
+    internal const val CART_BAR_BUTTON_PAD_X: Float = 14.0f
+    internal const val CART_BAR_BUTTON_PAD_Y: Float = 6.0f
+    internal const val CART_BAR_BUTTON_RADIUS: Float = 7.7f
+    internal const val CART_BAR_BUTTON_SECOND_FONT_SIZE: Float = 12.5f
+    internal const val CART_BAR_CHEVRON: Float = 16.0f
+    internal const val CART_BAR_DISC: Float = 28.0f
+    internal const val CART_BAR_GAP: Float = 10.0f
+    internal const val CART_BAR_LINE_HEIGHT: Float = 18.0f
+    internal const val CART_BAR_PAD_X: Float = 12.0f
+    internal const val CART_BAR_PAD_Y: Float = 10.0f
+    internal const val CART_BAR_TOTAL_GAP: Float = 7.0f
+    internal const val CART_BAR_UNDER_GAP: Float = 8.0f
     internal const val CART_CARD_GAP: Float = 6.0f
     internal const val CART_CARD_MIN_HEIGHT: Float = 52.0f
     internal const val CART_CARD_RADIUS: Float = 12.0f
@@ -98,6 +122,16 @@ internal object SeatLayerSizeTokens {
     internal const val CONFIRM_SIGHT_PAD_X: Float = 8.0f
     internal const val CONFIRM_SIGHT_PAD_Y: Float = 3.0f
     internal const val CONFIRM_TIER_HEIGHT: Float = 38.0f
+    internal const val CONNECTION_STATUS_HEIGHT: Float = 36.0f
+    internal const val CONNECTION_STATUS_LINE_FONT: Float = 12.5f
+    internal const val CONNECTION_STATUS_PAD_END: Float = 14.0f
+    internal const val CONNECTION_STATUS_PAD_START: Float = 12.0f
+    internal const val CONNECTION_STATUS_RISE: Float = 4.0f
+    internal const val CONNECTION_STATUS_SIGN: Float = 16.0f
+    internal const val CONNECTION_STATUS_SIGN_GAP: Float = 8.0f
+    internal const val CONNECTION_STATUS_SWITCH_GAP: Float = 8.0f
+    internal const val CONNECTION_STATUS_TITLE_FONT: Float = 13.0f
+    internal const val CONNECTION_STATUS_TWO_LINE_HEIGHT: Float = 52.0f
     internal const val DOCK_BACK_CHEVRON_SIZE: Float = 18.0f
     internal const val DOCK_BACK_FONT_SIZE: Float = 12.5f
     internal const val DOCK_BACK_HEIGHT: Float = 36.0f
@@ -113,6 +147,9 @@ internal object SeatLayerSizeTokens {
     internal const val DOCK_TRAILING_INSET: Float = 8.0f
     internal const val EMPTY_TRAY_MAX_HEIGHT: Float = 380.0f
     internal const val EMPTY_TRAY_MAX_HEIGHT_FRACTION: Float = 0.64f
+    internal const val EXPLAINER_TOAST_FONT_SIZE: Float = 13.5f
+    internal const val EXPLAINER_TOAST_PADDING_X: Float = 14.0f
+    internal const val EXPLAINER_TOAST_PADDING_Y: Float = 12.0f
     internal const val FIND_PILL_HEIGHT: Float = 48.0f
     internal const val FLOOR_CHIP_FONT_SIZE: Float = 10.5f
     internal const val FLOOR_CHIP_HEIGHT: Float = 28.0f
@@ -120,7 +157,7 @@ internal object SeatLayerSizeTokens {
     internal const val FLOOR_INFO_SIZE: Float = 26.0f
     internal const val FLOOR_RAIL_GAP: Float = 1.0f
     internal const val FLOOR_RAIL_PADDING: Float = 3.0f
-    internal const val FOOT_PAD_BOTTOM: Float = 2.0f
+    internal const val FOOT_MIN_INSET: Float = 10.0f
     internal const val FOOT_PAD_TOP: Float = 4.0f
     internal const val FOOT_PAD_X: Float = 16.0f
     internal const val FOOT_TOTAL_GAP: Float = 8.0f
@@ -134,6 +171,10 @@ internal object SeatLayerSizeTokens {
     internal const val IMMERSIVE_CAPTION_BLUR: Float = 8.0f
     internal const val IMMERSIVE_CAPTION_FONT_SIZE: Float = 11.5f
     internal const val IMMERSIVE_GLASS_BLUR: Float = 6.0f
+    internal const val IMMERSIVE_MODE_ICON_SIZE: Float = 18.0f
+    internal const val IMMERSIVE_MODE_PAIR_PADDING: Float = 3.0f
+    internal const val IMMERSIVE_MODE_SEGMENT_HEIGHT: Float = 28.0f
+    internal const val IMMERSIVE_MODE_SEGMENT_PADDING_X: Float = 10.0f
     internal const val IMMERSIVE_NAV_CHIP_FONT_SIZE: Float = 12.5f
     internal const val IMMERSIVE_NAV_CHIP_HEIGHT: Float = 32.0f
     internal const val IMMERSIVE_NAV_CHIP_PADDING_X: Float = 12.0f
@@ -163,15 +204,12 @@ internal object SeatLayerSizeTokens {
     internal const val SHEET_GRABBER_HEIGHT: Float = 4.0f
     internal const val SHEET_GRABBER_INSET: Float = 4.0f
     internal const val SHEET_GRABBER_WIDTH: Float = 35.0f
-    internal const val SHEET_HANDLE_HEIGHT: Float = 44.0f
-    internal const val SHEET_HANDLE_OVERHANG: Float = 22.0f
-    internal const val SHEET_HANDLE_WIDTH: Float = 44.0f
-    internal const val SHEET_HEAD_HEIGHT: Float = 16.0f
     internal const val SHEET_MAX_HEIGHT: Float = 480.0f
     internal const val SHEET_MAX_HEIGHT_FRACTION: Float = 0.72f
     internal const val SHEET_OPEN_HEAD_HEIGHT: Float = 36.0f
     internal const val SHEET_TOGGLE_OPEN_SIZE: Float = 28.0f
     internal const val SHEET_TOGGLE_SIZE: Float = 44.0f
+    internal const val TABLET_SHORTEST_SIDE: Float = 600.0f
     internal const val TEST_CHIP_DOT_SIZE: Float = 7.0f
     internal const val TEST_CHIP_FONT_SIZE: Float = 11.0f
     internal const val TEST_CHIP_HEIGHT: Float = 26.0f
@@ -182,5 +220,21 @@ internal object SeatLayerSizeTokens {
     internal const val VIEW_MODE_CONTROL_HEIGHT: Float = 36.0f
     internal const val VIEW_MODE_LABEL_FONT_SIZE: Float = 9.5f
     internal const val WIDE_BREAKPOINT: Float = 840.0f
+    internal const val WIDE_PANEL_GAP: Float = 8.0f
+    internal const val WIDE_PANEL_HEADING_FONT_SIZE: Float = 11.0f
+    internal const val WIDE_PANEL_HEADING_PAD_BOTTOM: Float = 4.0f
+    internal const val WIDE_PANEL_HEADING_PAD_TOP: Float = 14.0f
+    internal const val WIDE_PANEL_PAD_X: Float = 16.0f
+    internal const val WIDE_PANEL_PLACEHOLDER_BAR_GAP: Float = 12.0f
+    internal const val WIDE_PANEL_PLACEHOLDER_BAR_HEIGHT: Float = 12.0f
+    internal const val WIDE_PANEL_PLACEHOLDER_BUTTON_HEIGHT: Float = 46.0f
+    internal const val WIDE_PANEL_SEATS_HEADING_PAD_TOP: Float = 16.0f
+    internal const val WIDE_PANEL_WIDTH: Float = 360.0f
+    internal const val WIDE_PRICE_DOT_GAP: Float = 8.0f
+    internal const val WIDE_PRICE_DOT_SIZE: Float = 10.0f
+    internal const val WIDE_PRICE_FONT_SIZE: Float = 13.0f
+    internal const val WIDE_PRICE_LIST_MAX_HEIGHT: Float = 220.0f
+    internal const val WIDE_PRICE_ROW_HEIGHT: Float = 40.0f
+    internal const val WIDE_PRICE_ROW_PAD_X: Float = 8.0f
     internal const val ZOOM_COLUMN_GAP: Float = 6.0f
 }

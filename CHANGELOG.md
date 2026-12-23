@@ -20,6 +20,42 @@
   `SeatLayerPickerSnapshot.line`, and the Compose part
   `SeatLayerPickerLineNote`. During a countdown only `waitingLine` changes
   every second.
+- **The connection is said on the map,** with a page that names
+  `connection-state-v1`: "You’re offline" three seconds after the line goes,
+  "Updating…" while it comes back, and "Back online" for a moment once the
+  seats were read again. With seats held it adds "Your seats are still held."
+  until the clock reaches 0:00. It stands on the map's top line, goes under it
+  where its words do not fit, and takes no touches.
+- **Your app needs `ACCESS_NETWORK_STATE`** in its manifest for "You’re
+  offline". Without it the web view never learns that the phone went offline,
+  and the map only says "Updating…". The sample app now asks for it.
+- **Opening without a connection** shows "You’re offline" with a sign, "Check
+  your connection and try again." and "Try again". The picker also tries again
+  by itself after 10 and 20 seconds, then every 30, while the app is in front.
+  The run and Season pickers do the same. The `SeatLayerException.Transport`
+  your app gets has an `IOException` as its cause.
+- **For your own layout:** `connection` (`SeatLayerConnectionState`) on
+  `SeatLayerPickerController`, `SeatLayerRunController` and
+  `SeatLayerSeasonController`, `connectionShown` and `supportsConnectionState`
+  on `SeatLayerPickerController`, `SeatLayerPickerMapState.connection`, and the
+  Compose part `SeatLayerPickerConnectionStatus`. On a run or a Season the page
+  draws its own status over its map.
+- **Your own prices are shown.** `SeatLayerPickerOptions(pricing = ...)` had no
+  effect. With a page that names `host-pricing-v1` its prices now stand in place
+  of the chart's on the price rail, the seat card, the cart and the checkout
+  handoff, and its `formatter` writes every amount. New is
+  `SeatLayerPickerPricing.objects`: prices of single seats and tables by label,
+  with `SeatLayerSeatPricing(60.0)` or `SeatLayerSeatPricing.tiers(...)`. A
+  seat's own price wins over its category's. They are for display only: you
+  charge from your server.
+- **`SeatLayerPickerController.setPricing(...)`** changes these prices while the
+  picker is open, without loading the page again; null gives the chart's own
+  back. `supportsHostPricing` says whether the page takes them.
+- **`SeatLayerPickerController.markBooked(holdId)`,** with a page that names
+  `hold-mark-booked-v1`: call it after your server has booked. The map shows the
+  seats booked, the clock stops, the hold is never released, and "You're all
+  set" opens at once. It answers false, and changes nothing, for another hold or
+  no hold. `supportsMarkBooked` says whether the page has it.
 - **Whole suites,** with a page that names `whole-suites-v1`. An event can sell
   a section as one suite, all its seats to one buyer. One tap opens one card for
   the suite, with its guests, its price, where its seats are and what comes with
@@ -38,6 +74,13 @@
   reports it.
 - **Six more languages:** Hindi, Indonesian, Korean, Malay, Thai and
   Vietnamese.
+- **More of the picker is translated.** The standing-area and table cards, the
+  accessibility sheet and its button, the floor button and the crosses that
+  put a message away said English words in every language. They now speak the
+  picker's language, and counts read "1 place" and "3 places". The new words are
+  on `SeatLayerPickerStrings`, for example `offline` or `ticketPrices`; change
+  them with `overrides` of `localized`, or with
+  `copy(more = more.copy(offline = "…"))`.
 
 **Changed**
 
@@ -56,6 +99,26 @@
 - `onSeatSelected` and `onSeatRemoved` are called only when the picker took the
   answer. They were also called for one the server refused. `onSeatSelected` gets
   the seat in the ticket type the buyer chose, with that type's price.
+- **`onBooked` and "You're all set" (behaviour change)** come only when the page
+  says that the hold is booked, with a page that names `hold-mark-booked-v1`. It
+  does so after your server has booked and you call `markBooked`. They also came
+  when the hold left the map for another reason, and the buyer read that their
+  tickets were confirmed with nothing booked. A hold is told once. Take a sale
+  from your own server, never from `onBooked`.
+- **The phone's cart is one row.** The count, the total and the names of the
+  seats stand at the start and the checkout button at the end, in place of two
+  lines over a button as wide as the screen, so the map gets more room. The
+  circle at the start opens and closes the list, and so do the words; the arrow
+  over the sheet's edge is gone. With very large text the button goes under the
+  words. Every style slot works as before, and a checkout button of your own
+  that fills its width stands under the words. After a sale has closed the row
+  says so, without a button that can do nothing.
+- **While the connection is down** a hold clock that reaches 0:00 stays at 0:00
+  in grey until the server has said what became of the seats, on the event, run
+  and Season pickers.
+- **A slow opening** says "The seat map is taking longer to load. Please wait…"
+  from 8 seconds. A page whose server failed no longer sends the buyer to check
+  their connection.
 
 **Fixed**
 
@@ -64,6 +127,26 @@
   the type it came with.
 - **The wide layout's seat card answers.** On tablets "Add seat" and "Remove
   seat" did nothing.
+- **A seat tapped in the 3D venue opens its card on tablets too.** Nothing
+  opened there before. On phones the scene's own buttons lay over the card and
+  took the presses meant for "Cancel" and "Add seat". The scene is no longer
+  dimmed around the card.
+- **Messages are shown in the 3D venue and in the view from a seat,** above the
+  controls at the foot of it. The ticket limit, a message from the page and the
+  way to undo a removal were said only on the flat map.
+- **The system's back gesture keeps the seat when a Remove card is open.** It
+  gave the seat back.
+- On tablets a screen reader reaches the seat card. It was hidden with the map
+  behind it.
+- **On tablets the side panel's parts stand clear of its edges.** The best-seats
+  form, the floors and the cards touched them. "Ticket prices" and "Your seats"
+  say what each part is.
+- **Map | 3D and the accessibility button are drawn once on tablets,** on the
+  map with the other controls. They were in the side panel too. An app that
+  hides or replaces the map's controls keeps them in the panel.
+- "Powered by SeatLayer" no longer touches the bottom edge.
+- After a whole suite was removed the message says its name, beside "Undo". It
+  said that one ticket was removed.
 
 ## 0.5.0
 

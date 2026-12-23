@@ -160,13 +160,13 @@ runtime fails clearly instead of showing controls that cannot work.
 | `haptics` | Enables semantic Android haptic cues |
 | `languages` | Advertises the host's preferred language sequence to the runtime |
 | `eventName` | The event's name, where the host would rather say it than the chart |
-| `showBookedOverlay` | Whether a hold that leaves without expiring raises the booked overlay |
+| `showBookedOverlay` | Whether a hold that is booked raises the booked overlay |
 | `showDockBar` | The section dock bar. Unset is off on every width |
 | `showExtendHoldPrompt` | The card offering more time on a hold. Unset is off on a phone |
 | `seatCardGlass` | Whether the seat card is drawn on glass over the map |
 | `persistColorblindPreference` | Whether a colourblind choice outlives the session on this device |
 | `manageSystemOverlays` | Whether the picker takes over the status and navigation bars |
-| `pricing` | Host price overrides per category and tier, and the money formatter |
+| `pricing` | Your own prices per category, tier and single seat, and the money formatter. The prices need `host-pricing-v1`; a changed value is sent to the open page |
 
 `SeatLayerPickerChromeOptions` independently controls `showHeader`,
 `showPriceRail`, `showFloorSelector`, `showFloorStrip`, `showMapControls`,
@@ -327,7 +327,8 @@ Standalone public controls outside the builder catalogue include
 `SeatLayerPickerFitControl`, `SeatLayerPickerOverviewControl`,
 `SeatLayerPickerStepOutControl`, `SeatLayerPickerViewModeControl`,
 `SeatLayerPicker3DNavigationControl`, `SeatLayerPickerColorblindControl`,
-`SeatLayerPickerLimitedViewControl`, `SeatLayerPickerLineNote`, and
+`SeatLayerPickerLimitedViewControl`, `SeatLayerPickerConnectionStatus`,
+`SeatLayerPickerLineNote`, and
 `SeatLayerPickerUndoNotice`. Lifecycle,
 Back, haptic, test-mode, and attribution components are public as well.
 
@@ -499,6 +500,25 @@ contract does not.
 - A tap past the ticket limit selects nothing and says the limit in a toast.
   `stateHolder.selectionLimits` reports it to a layout of your own.
 
+### When the connection goes
+
+- With `connection-state-v1`, the map says "You’re offline", "Updating…" and
+  "Back online". Your app needs `ACCESS_NETWORK_STATE` in its manifest: without
+  it the web view never learns that the phone went offline.
+- `controller.connection` is the page's line to the server and
+  `controller.connectionShown` what the picker says about it; both are a
+  `StateFlow`. In a layout of your own, put `SeatLayerPickerConnectionStatus`
+  over your map. It takes no touches.
+- A hold clock that reaches 0:00 meanwhile stays there in grey. The server says
+  what became of the hold once the line is back.
+- A page that could not be reached at all shows "You’re offline" and "Try
+  again", and is opened again after 10 and 20 seconds, then every 30, while the
+  app is in front. Your `onError` gets a `SeatLayerException.Transport` whose
+  `cause` is an `IOException`. An error part of your own takes the place of all
+  of this.
+- `SeatLayerRunController` and `SeatLayerSeasonController` have `connection` too.
+  Their pages say it on their own map.
+
 ### An event with a waiting line
 
 - With `waiting-line-v1`, a big on-sale lets buyers hold seats only in their
@@ -634,7 +654,8 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets` |
 | Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
-| Checkout and ownership | `checkout`, `handoffCheckout`, `rejectCheckoutHandoff`, `bookedHandoff`, `dismissBookedOverlay`, `setResumeAfterCheckout` |
+| Host prices | `setPricing` |
+| Checkout and ownership | `checkout`, `handoffCheckout`, `rejectCheckoutHandoff`, `markBooked`, `bookedHandoff`, `dismissBookedOverlay`, `setResumeAfterCheckout` |
 | Native presentation | `confirmPending`, `confirmPendingTable`, `cancelPending`, `cancelPendingTable`, `setCartSheetExpanded`, `setCartSheetDetent`, `setCartLanding`, `openSeatCard`, `closeSeatCard`, `liftSeat`, `restoreSeatLift`, `seatAwaitingRemoval`, `dismissSeatRemoval`, `dismissError`, `dismissRemovalUndo`, `dismissHoldLapse`, `emitHaptic` |
 | Exit | `back`, `close`, `destroy` |
 
@@ -643,8 +664,8 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsSeatViewClose`, `supportsNativeSeatViewChrome`, `supportsFloorStack`,
 `supportsViewportInsets`, `supportsHoldSelection`, `supportsAccessNeeds`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
-`supportsSeatViewThumbnail`, `supportsWaitingLine`, and
-`supportsAvailabilityRefresh` combine the
+`supportsSeatViewThumbnail`, `supportsWaitingLine`, `supportsHostPricing`,
+`supportsMarkBooked`, and `supportsAvailabilityRefresh` combine the
 required capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.

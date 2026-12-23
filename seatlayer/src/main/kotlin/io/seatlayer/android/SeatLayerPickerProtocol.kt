@@ -73,13 +73,17 @@ internal data class SeatLayerPickerBridgeProfile(
     fun initPayload(
         configuration: SeatLayerConfiguration,
         bundle: BundleInfo? = null,
+        pricing: SeatLayerHostPricing? = null,
     ): JsonObject {
         val fields = configuration.initPayload().toMutableMap()
         fields["protocol"] = protocolRange.toJson()
 
         val mergedConfig = (
             (fields["config"] as? JsonObject).orEmpty() + config
-        )
+        ).toMutableMap()
+        if (bundle?.supportsCapability(HOST_PRICING_CAPABILITY) == true) {
+            pricing?.toBridge()?.let { mergedConfig["pricing"] = it }
+        }
         val chrome = (fields["chrome"] as? JsonObject).orEmpty().toMutableMap().apply {
             put("owner", JsonPrimitive("native"))
             put("seatTooltip", JsonPrimitive(false))

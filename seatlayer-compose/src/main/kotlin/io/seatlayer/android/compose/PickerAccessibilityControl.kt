@@ -113,7 +113,13 @@ internal fun AccessibilityLauncher(
             )
             Spacer(Modifier.size(SeatLayerSizeTokens.ACCESS_ROW_GAP.dp))
             Text(
-                accessibilityControlLabel(scope, activeCount),
+                if (activeCount > 0) {
+                    scope.strings.activeFilters(activeCount)
+                } else {
+                    accessibilityControlName(scope)
+                },
+                modifier = Modifier.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp),
+                fontSize = SeatLayerTypeTokens.BOOK_BUTTON_SIZE.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -142,8 +148,8 @@ private fun accessibilityControlName(scope: SeatLayerPickerScope): String =
  * the map IS filtered.
  */
 private fun accessibilityControlLabel(scope: SeatLayerPickerScope, activeCount: Int): String {
-    val name = accessibilityControlName(scope)
-    return if (activeCount > 0) "$name · $activeCount" else name
+    if (activeCount > 0) return scope.strings.accessibilityFiltersActive(activeCount)
+    return accessibilityControlName(scope)
 }
 
 private val ACCESS_BADGE_PADDING_X: Dp = 5.dp

@@ -42,7 +42,7 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun overviewTestModeCompactLight() {
         render(PickerEvidenceScenario.Overview)
         composeRule.onNodeWithText("Fixture Arena").assertIsDisplayed()
-        composeRule.onNodeWithText("TEST MODE").assertIsDisplayed()
+        composeRule.onNodeWithText("Test mode").assertIsDisplayed()
         // The zoom-to-fit control is retired from the built-in layouts; the
         // whole-venue control does the same job without going stale.
         composeRule.onAllNodesWithContentDescription("Fit to screen").assertCountEquals(0)
@@ -72,7 +72,7 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun generalAdmissionQuantityAndTiers() {
         render(PickerEvidenceScenario.GeneralAdmission)
         composeRule.onNodeWithText("Standing floor").assertIsDisplayed()
-        composeRule.onNodeWithText("Quantity").assertIsDisplayed()
+        composeRule.onNodeWithText("Choose tickets").assertIsDisplayed()
     }
 
     @Test
@@ -103,7 +103,7 @@ public class SeatLayerPickerVisualEvidenceTest {
         render(PickerEvidenceScenario.Recovery)
         // The lapse is stated as what happened to the seats, and the offer to
         // take them back is counted on what the refresh still calls free.
-        composeRule.onNodeWithText("Your seats were released.").assertIsDisplayed()
+        composeRule.onNodeWithText("Your seats were released").assertIsDisplayed()
         composeRule.onNodeWithText("Select it again").assertIsDisplayed()
         composeRule.onNodeWithText("Undo").assertIsDisplayed()
     }
@@ -137,7 +137,7 @@ public class SeatLayerPickerVisualEvidenceTest {
         render(PickerEvidenceScenario.PanoramaUnavailable)
         // The error's own text is for the host, never for the buyer.
         composeRule.onNodeWithText("Check your connection and try again.").assertIsDisplayed()
-        composeRule.onNodeWithText("Dismiss").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Dismiss error").assertIsDisplayed()
     }
 
     @Test
@@ -150,7 +150,7 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun failureRetryState() {
         render(PickerEvidenceScenario.Error)
         composeRule.onNodeWithText("Choose your seats").assertIsDisplayed()
-        composeRule.onNodeWithText("The seat map didn't load").assertIsDisplayed()
+        composeRule.onNodeWithText("The seat map didn’t load").assertIsDisplayed()
         composeRule.onNodeWithText("Check your connection and try again.").assertIsDisplayed()
         composeRule.onNodeWithText("Try again").assertIsDisplayed()
     }
@@ -205,7 +205,7 @@ public class SeatLayerPickerVisualEvidenceTest {
             options = SeatLayerPickerOptions(layout = SeatLayerPickerLayoutMode.Compact),
         )
         composeRule.onNodeWithText("Fixture Arena").assertIsDisplayed()
-        composeRule.onNodeWithText("TEST MODE").assertIsDisplayed()
+        composeRule.onNodeWithText("Test mode").assertIsDisplayed()
     }
 
     @Test

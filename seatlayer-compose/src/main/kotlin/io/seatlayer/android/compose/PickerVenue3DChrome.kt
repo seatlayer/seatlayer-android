@@ -89,9 +89,16 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
             }
         }
 
-        Column(
+        // The ready-made picker's seat card rests where these stand. They are
+        // drawn after it, so they leave: they would take the presses on its
+        // answers even where nobody sees them.
+        val cardUp = LocalPickerSceneFoot.current != null &&
+            scope.options.chrome.showConfirmCard &&
+            scope.state.presentation.candidateSeat != null
+        if (!cardUp) Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .pickerSceneFoot()
                 .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp),

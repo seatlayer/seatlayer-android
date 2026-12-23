@@ -64,6 +64,15 @@ Both artifacts ship on the same release train.
   picker. Without them `SeatLayerView` or the picker stops with a transport error that asks for a WebView update.
 - `android:enableOnBackInvokedCallback="true"` on picker activities when
   targeting Android 15 or lower and predictive-back animation is required
+- `ACCESS_NETWORK_STATE` in your app's manifest, so that the map can say "You’re offline":
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+```
+
+Without it the map's web view never learns that the phone went offline, and the
+picker says "Updating…" where it should say "You’re offline". The SDK asks for
+`INTERNET` itself and leaves this one to your app.
 
 ## Install
 
@@ -305,6 +314,28 @@ SeatLayerPickerScope(
 }
 ```
 
+**Your own prices.** Show the prices your backend charges on the price rail, the
+seat card and the cart, by category and by single seat:
+
+```kotlin
+options = SeatLayerPickerOptions(
+    pricing = SeatLayerPickerPricing(
+        categories = mapOf(
+            "stalls" to SeatLayerCategoryPricing(base = 45.0, tiers = mapOf("child" to 20.0)),
+        ),
+        objects = mapOf(
+            "A-12" to SeatLayerSeatPricing(60.0),
+            "A-13" to SeatLayerSeatPricing.tiers(mapOf("adult" to 60.0, "child" to 30.0)),
+        ),
+    ),
+)
+```
+
+A seat's own price wins over its category's, and what you leave out keeps the
+chart's price. `controller.setPricing(...)` changes the prices while the picker
+is open, and null gives the chart's own back. They are for display only: charge
+from your server.
+
 See the [native picker reference](docs/native-picker.md) for the full component
 catalogue, builder context, per-part styling, localization fallback, the
 mandatory test-mode label, headless state guarantees, and custom View setup.
@@ -526,6 +557,17 @@ handoff releases picker-owned inventory, while closing afterwards never
 releases the host-owned hold. If the host checkout callback throws, only that
 exact handoff is rejected and ownership returns safely.
 
+**After your server has booked,** say so to the picker:
+
+```kotlin
+controller.markBooked(handoff.holdId)
+```
+
+The map shows the seats booked, the clock stops and "You're all set" opens. It
+answers false, and changes nothing, for another hold or no hold. `onBooked` comes
+after this call, once for each hold. Take a sale from your own server, never from
+`onBooked`.
+
 **A big on-sale with a waiting line** needs no code in the ready-made picker:
 the button counts down to the opening, says how many are ahead and joins again
 after a turn went by, and the header counts the buyer's turn. In a layout of
@@ -545,6 +587,12 @@ one of its seats. Removing any one of its lines gives back the whole suite.
 On an event that sells whole suites, the handoff keeps one line per seat, each
 with its part of the price and the `suite` it belongs to (`id`, `name`,
 `seats`): group the lines by `suiteId` to show the order as the picker does.
+
+**A lost connection** is said on the map ("You’re offline", "Updating…", "Back
+online"), once your app has [`ACCESS_NETWORK_STATE`](#requirements). In a layout
+of your own, collect `controller.connectionShown` or draw
+`SeatLayerPickerConnectionStatus`. `controller.connection` is the state the page
+reports, on the event, run and Season controllers.
 
 **A refused action** is told to the buyer in the picker's language. Your
 `onError` gets the raw error with its code. In an error UI of your own, show
@@ -632,7 +680,8 @@ part.
 
 The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
-colorblind and limited-view actions, `SeatLayerPickerLineNote` (what an event's
+colorblind and limited-view actions, `SeatLayerPickerConnectionStatus` (what the map
+says about the connection), `SeatLayerPickerLineNote` (what an event's
 waiting line says above the cart), plus `SeatLayerPickerUndoNotice`. The detailed
 [native-picker guide](docs/native-picker.md) documents the options, builders,
 headless commands, lifecycle duties, and capability matrix.

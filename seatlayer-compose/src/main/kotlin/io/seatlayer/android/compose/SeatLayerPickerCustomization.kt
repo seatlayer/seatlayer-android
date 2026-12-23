@@ -149,23 +149,6 @@ public data class SeatLayerPickerChromeOptions(
     val fit: Boolean get() = false
 }
 
-/** A price override for one category. */
-@Immutable
-public data class SeatLayerCategoryPricing(
-    /** Price when the category has no tiers. */
-    val base: Double? = null,
-    /** Price per tier id. */
-    val tiers: Map<String, Double> = emptyMap(),
-)
-
-/** Host-supplied pricing and money formatting. */
-@Immutable
-public data class SeatLayerPickerPricing(
-    val categories: Map<String, SeatLayerCategoryPricing> = emptyMap(),
-    /** How every amount in the native chrome is rendered. */
-    val formatter: SeatLayerMoneyFormatter? = null,
-)
-
 @Immutable
 public data class SeatLayerPickerOptions(
     val layout: SeatLayerPickerLayoutMode = SeatLayerPickerLayoutMode.Adaptive,
@@ -192,7 +175,7 @@ public data class SeatLayerPickerOptions(
     val languages: List<String> = emptyList(),
     /** The event's name, where the host would rather say it than the chart. */
     val eventName: String? = null,
-    /** Whether a hold that leaves without expiring raises the booked overlay. */
+    /** Whether a hold that is booked raises the booked overlay. */
     val showBookedOverlay: Boolean = true,
     /**
      * The dock bar naming the focused section. Null is off on every width: the
@@ -232,6 +215,7 @@ public data class SeatLayerPickerOptions(
         refreshOnResume = refreshOnResume,
         announceHoldLapse = announceHoldLapse,
         languages = languages,
+        pricing = pricing?.forPage(),
     )
 }
 
@@ -287,7 +271,11 @@ public data class SeatLayerPickerCallbacks(
     val onChartLoad: (SeatLayerChartLoad) -> Unit = {},
     val onSelectionValidityChanged: (SelectionValidity?) -> Unit = {},
     val onHoldExpired: () -> Unit = {},
-    /** A hold the host took to checkout that left without expiring: a sale. */
+    /**
+     * The hold the host took to checkout is booked. Comes once per hold, after
+     * `SeatLayerPickerController.markBooked`. Take a sale from your own server,
+     * never from here.
+     */
     val onBooked: (SeatLayerPickerCheckoutHandoff) -> Unit = {},
     val onAccessExpired: () -> Unit = {},
     val onAccessUnavailable: (String?) -> Unit = {},

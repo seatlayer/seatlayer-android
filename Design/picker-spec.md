@@ -96,6 +96,17 @@ compact composition unless a row says otherwise; the wide composition moves the
 cart into a side pane and the Map/3D control into the corner-control stack, and
 otherwise reuses the same components.
 
+**The wide panel** stands at the end edge. From the top: `strings.ticketPrices`
+over the prices, the floors, the sections, `strings.yourSeats` over the
+best-seats form or the cart, and the foot (§3.9). A heading is
+`size.widePanelHeadingFontSize` at w700 in `color.*.mutedText`,
+`size.widePanelHeadingPadTop` under what is above it
+(`size.widePanelSeatsHeadingPadTop` for the seats) and exposed as a heading.
+Every part stands `size.widePanelPadX` clear of the panel's edges, with
+`size.widePanelGap` between two of them. Map | 3D and the accessibility button
+are on the map alone; the panel draws them only where the map's own controls are
+hidden or replaced.
+
 ### 2.2 The compact column
 
 ```
@@ -470,6 +481,67 @@ amber as the floor allows rather than driving to maximum contrast.
 drawn** — not merely whenever the scene is up.
 
 **Snapshot.** `event.mode`.
+
+### 3.4.2 Connection status
+
+**Name** `SeatLayerPickerConnectionStatus`
+
+Drawn only when the page names the capability `connection-state-v1`. The page
+reports its line with the event `connection.changed {state}` and the snapshot's
+`map.connection`: `live`, `reconnecting`, `polling` or `offline`. A value the
+SDK does not know is ignored. An older page draws nothing new.
+
+**What it says, and when.**
+
+| Page reports | Shown |
+| --- | --- |
+| `offline` for `3 s` | `strings.offline`; with a hold the server confirmed and time left on its clock, a second line `strings.stillHeld` until `0:00` |
+| `reconnecting` after an outage that was shown | `strings.updating` |
+| `reconnecting` for `10 s`, nothing shown before | `strings.updating`; when the line returns it goes without `Back online` |
+| `live` or `polling` after an outage that was shown | `strings.updating` until the next snapshot (the seats read again), then `strings.backOnline` for `2.5 s` |
+| `offline` again while still out | `strings.offline` at once |
+
+A new page (reload) forgets what the old one said.
+
+**Anatomy.** `size.connectionStatusHeight` high with one line,
+`size.connectionStatusTwoLineHeight` with two; title
+`size.connectionStatusTitleFont` w600 in `color.*.text`, the second line
+`size.connectionStatusLineFont` w400 in `color.*.mutedText`. `radius.pill`, or
+`radius.connectionStatusTwoLines` with two lines. Ground `color.*.background`
+(dark: `color.*.surface`), a 1 px `color.*.divider` line and the map buttons'
+shadow. Padding `size.connectionStatusPadStart` / `…PadEnd`. A sign of
+`size.connectionStatusSign` (growing with the text to the `type.scaleClamp.sheet`
+clamp), then `size.connectionStatusSignGap`. The three signs differ in shape
+and colour: a crossed-out wifi sign in `color.*.connectionLost`, a ring in the
+muted text colour, a tick in `color.*.connectionBack`. A club's accent never
+colours them.
+
+**Placement.** The map's top line at the start side, after the test chip where
+the chip stands on that line, as wide as its words up to the Map / 3D switch
+less `size.connectionStatusSwitchGap`. When the words do not fit there on one
+line each (large text, a narrow phone), or the way back to the venue stands at
+the start of the line, it goes under everything on the map's top edge and takes
+the map's whole width between the insets. On a wide map it is at most 360 wide.
+
+**Motion.** Arrives over `motion.duration.connectionIn`, rising
+`size.connectionStatusRise` and fading; the words change in place over
+`motion.duration.connectionWords`; the ring turns once per
+`motion.durationOutsideBudget.connectionRing`. Reduced motion: the ring stands
+still and every change is a fade of `motion.duration.crossfade`.
+
+**Touch and reading.** It takes no touches: the map under it still pans.
+`strings.offline` (with `strings.stillHeld`) and `strings.backOnline` are
+announced once; `strings.updating` is not announced.
+
+**Opening.** The loading view's line becomes `strings.loadingTakingLonger`
+after 8 s. A page that did not load because nothing answered (no network) shows
+its own panel: the crossed-out wifi sign in a 56 circle, `strings.offline`,
+`strings.checkConnection` and `strings.retry`; while the app is in front it
+tries again by itself after 10 s, 20 s, then every 30 s. A page whose server
+answered with a fault shows `strings.mapDidNotLoad` and `strings.retry`
+without the connection line. A page that only answered too slowly keeps the
+panel as before. An app's own error builder still takes the place of all of
+them, the access panel included.
 
 ### 3.5 Map corner controls
 
@@ -1280,10 +1352,10 @@ not play, the flight chip is not created at all — so no landing is begun and
 nothing waits on one — and the card departs on the press without waiting.
 
 The **flight target** is measured *before* the count reflows: on a phone that is
-the foot's total line, aimed 24 points above the foot of the screen.
+the words of the cart's row, or the wide panel's foot.
 
-**While the card is up, the rest of the phone stands down.** The sheet's handle
-disc is not drawn at all — it was sitting half under the card's scrim, and the
+**While the card is up, the rest of the phone stands down.** The circle in
+the cart's row is not drawn, its place is kept and the row fades (§3.9): the
 card is the only question on the screen until it is answered. The map's control
 column fades to opacity 0 and goes inert (§3.5). The footer's count and total
 **exclude the candidate**: a tapped seat is in the runtime's `selection` — and
@@ -1631,12 +1703,12 @@ Full entry: `components.md` › HoverCard.
 **Name** `SeatLayerCartSheet` · **slots** `sheetStyle`, `continueButtonStyle`
 · **file** `lib/src/picker/picker_cart_sheet.dart`
 
-**THE COLLAPSED SHEET IS THE FOOTER BLOCK, AND NOTHING ELSE** (owner call
-2026-09-06): the total line, the call to action and the by-line, in one set of
-rules shared with the wide panel. **The cards wait behind the handle.** A list
-that unrolled itself every time a seat was added read as a panel the buyer had
-not opened, so the collapsed cart region has height zero (`_collapsedCart = 0`)
-and every add leaves the sheet exactly as it was.
+**THE COLLAPSED SHEET IS ONE ROW, AND NOTHING ELSE**: a circle that opens the
+list, what the cart holds and what it comes to, and the checkout button at the
+end. The buyer's news stands over the row and the by-line under it. **The cards
+wait behind the circle.** A list that unrolled itself every time a seat was
+added read as a panel the buyer had not opened, so the collapsed cart region has
+height zero and every add leaves the sheet exactly as it was.
 
 It used to be a bespoke one-liner — `From €25 · Find seats` with nothing
 picked, `2 tickets · Continue €60` once seats existed — with its own markup,
@@ -1651,76 +1723,73 @@ cards in the collapsed sheet either.
 **One surface.** Ground `color.*.background` — the PANEL's ground, not the
 card's, or the cart cards inside have nothing to sit on. A hairline on the top
 edge and **nothing above it**: an upward shadow read as a grey band over the
-map, a few points of nothing between the venue and the handle. `radius.sheet`.
+map, a few points of nothing between the venue and the row. `radius.sheet`.
 `elevation.sheet` stays available through `sheetStyle` and is 0 by default.
 
-**The handle is a disc, not a pill** (web 0.84.0). `size.sheetHandleWidth` ×
-`size.sheetHandleHeight` — 44 × 44 — a circle filled with
-`color.*.background`, lifted by its own shadow (black at 20 per cent, blur 10,
-offset 0 / 2) and carrying a 16-point chevron in `color.*.mutedText`. It
-straddles the sheet's own top edge the way a drawer handle sits on a drawer:
-`size.sheetHandleOverhang` (22) above the edge, `size.sheetHeadHeight` (16)
-inside it, half over the map. **No hairline and no band under it** — an arrow
-between two lines read as a band, not a handle. The chevron points **up when
-the sheet is collapsed and down when it is open**, rotating over
-`motion.duration.chevron` on `motion.curve.easeEnter`, so the state and the
-control that changes it are one thing. The disc keeps its own size whatever
-strip the head lends it, and it is **not drawn at all while a confirm card is
-up** (§3.8.4).
+**The row.** 12 of padding at each side and 10 over it, 10 between its parts,
+and at least 44 high.
 
-A port that draws the disc outside its parent's own box must make the parent
-take the overhang into its height, or the upper half is neither painted nor
-pressable.
+- **The circle** stands at the start: 28 across, pressed over 44, on
+  `color.*.background` with a hairline of `color.*.divider` and a 16-point
+  chevron in `color.*.text`. The chevron points **up when the list is shut and
+  down when it is open**, so the state and the control that changes it are one
+  thing.
+- **The words.** `strings.ticketCount` at 13.5 / w600 and the total at
+  14.5 / w800 in tabular figures, 7 apart on one line. Under them the names of
+  the seats at 12.5 in `color.*.mutedText`, one line, ellipsized: each cart
+  line's label with `-` replaced by ` · `, joined by a comma and two spaces —
+  `204 · Q · 7,  204 · U · 13`. "2 tickets" alone tells a buyer they have bought
+  something and not what. Where the count and the total do not fit on one line
+  the total takes the names' line. A total is never cut: a longer one is drawn
+  smaller. An empty cart says `strings.noSeatsSelected`.
+- **The button** stands at the end and is as wide as its words, at least 112 and
+  at most 46 per cent of the row, on one line or two balanced ones. Its corner is
+  7.7 unless the app sets a radius of its own. The words that stay on it
+  (`findBestSeatsCta`, `holdAndCheckout`, `continueToCheckout`) are all measured:
+  where one of them needs more than that, as with very large text, the button
+  goes under the words at full width, in every state. Other words, such as a
+  waiting line's, try 14, 12.5 and 11.5 before they take a third line.
+- **An app's own button** stands at the end of the row where it takes no more
+  than that share of it, and under the words where it is wider.
+- **While a seat card is asking** the circle is not drawn and its place is kept,
+  the row is drawn at 58 per cent, and nothing in it can be pressed (§3.8.4).
+- **After the sale has closed**, with no seat held, the words are
+  `strings.salesClosed` and there is no button.
 
-**Collapsed height is the height of the foot** — head, foot and the bottom safe
-inset. Never a fixed peek: a surface clipped to a *different* height than the
-content it holds cuts the bottom off its own buttons, which is exactly what a
+**Collapsed height is the height of the foot** and the bottom safe inset. Never
+a fixed peek: a surface clipped to a *different* height than the content it holds cuts the bottom off its own buttons, which is exactly what a
 50 px clip under a 58 px head did on the web. Below the collapsed height there
 is nowhere to shrink, so an over-drag translates the whole surface off the
 bottom edge instead and the spring puts it back.
 
-**The total line** is the whole summary while the sheet is shut.
+**Pressing the words opens and closes the list** as the circle does. They are a
+live region, and the count and total swell once on `motion.duration.bump` when
+they change — but only when the flying chip lands (§3.8.4), never on the press.
 
-- `strings.noSeatsSelected` on an empty cart; `strings.ticketCount` at
-  `type.footTotalLabel` (13 / w600) with the total on the trailing edge at
-  `type.footTotalAmount` (17 / w700) in tabular figures once there is one.
-- **While collapsed and non-empty, a second, muted line under it names the
-  seats**: each cart line's label with `-` replaced by ` · `, joined by a comma
-  and two spaces — `204 · Q · 7,  204 · U · 13` — at 12 / w600 in
-  `color.*.mutedText`, one line, ellipsized, 3 points under the total row, with
-  an unfold glyph at 16 on the trailing edge. "2 tickets" alone told a buyer
-  they had bought something and not what, and the handle above was the only way
-  to find out. The glyph is a hint, not the sheet's toggle — the handle stays
-  the cart's one named control.
-- **Tapping that line opens the sheet**, so the cards are one press from the
-  summary that named them. Open, the line is not pressable and the seat list is
-  not drawn: the cards are saying it better.
-- It is a live region, and the count and total swell once on
-  `motion.duration.bump` when they change — but only when the flying chip
-  lands (§3.8.4), never on the press.
+**The wide panel's foot** says the same in two lines over a button as wide as the
+panel: the count at `type.footTotalLabel` with the total on the trailing edge at
+`type.footTotalAmount`, and the names of the seats at 12 / w600 under them.
 
 **There is no `From <min>` anywhere.** It stated a price and offered nothing to
 do about it, on the one line a buyer reads to find out what they are about to
 pay. `fromAmount` / `fromPriceText` and every path that carried them are gone.
 
-**The foot** is the lapse notice, the hold-ending cue, the inline action error,
-the total line, `size.footTotalGap` (8), the BookButton and the centred
-attribution, inside `size.footPadX` (16) / `size.footPadTop` (4) /
-`size.footPadBottom` (2). It carries a hairline on its top edge **only when the
-sheet is open and there are tickets above it** — the collapsed sheet has
-nothing above the foot but the panel's own top edge, and a second hairline a
-few points under the first read as two lines for one edge. It is **not
-restyled on a phone at all**; the only narrow-only difference left is the WORD
-on the button (§3.10.3).
+**The foot** is the lapse notice, the inline action error, the row and the
+centred attribution, 4 under the row and `size.footMinInset` (10) over the
+sheet's bottom edge. The wide panel's foot has the same order inside `size.footPadX`
+(16) / `size.footPadTop` (4) / `size.footMinInset`. The phone's foot carries a
+hairline on its top edge **only when the sheet is open and there are tickets
+above it** — the collapsed sheet has nothing above the foot but its own top edge,
+and a second hairline a few points under the first read as two lines for one
+edge.
 
 **Accessibility.** There is exactly ONE named toggle for the sheet, in both
-states: the handle, with a button role, the expanded state, its own tap action
+states: the circle, with a button role, the expanded state, its own tap action
 and `strings.expandCart` / `strings.collapseCart`. Never two — two controls
-over one action read as two different things to press. The seat line's tap is
-an affordance on the live region, not a second named control.
+over one action read as two different things to press. The words' tap is an
+affordance on the live region, not a second named control.
 
-**Gestures.** The whole handle band is the tap target and the sheet's own drag
-runs under it. A drag up past a small threshold opens; a drag down past it
+**Gestures.** The sheet's own drag runs under the whole row. A drag up past a small threshold opens; a drag down past it
 collapses; a press with almost no movement toggles. A tap on the map collapses
 an open sheet, and so does a tap on a cart card (§3.10.2).
 
@@ -1745,7 +1814,7 @@ Content-height, growing ticket by ticket, capped at:
 | open with tickets | the lesser of `size.sheetMaxHeightFraction` of the height and `size.sheetMaxHeight`, plus the safe inset |
 | open with an empty cart | the lesser of `size.emptyTrayMaxHeightFraction` and `size.emptyTrayMaxHeight`, plus the safe inset |
 | a native-only full detent | `size.sheetFullHeightFraction` |
-| collapsed | the head and the foot, plus the safe inset |
+| collapsed | the foot, plus the safe inset |
 
 Opening reveals the cart itself and adds the closed-sales statement and, on an
 empty cart, the best-seats form. The open cart region is capped at
@@ -1760,8 +1829,8 @@ The extras stay LAID OUT while the sheet is shut — offstage, not unmounted —
 the sheet always knows how tall it would open to and opens straight to it rather
 than springing to a guess and correcting.
 
-**The sheet never opens itself.** Only the buyer opens it — the handle, a
-swipe, the collapsed seat line (§3.9), or the empty cart's `Find best seats`.
+**The sheet never opens itself.** Only the buyer opens it — the circle, a
+swipe, the row's words (§3.9), or the empty cart's `Find best seats`.
 It collapses again when the buyer taps the map. A cart card framing its own
 seat (§3.10.2) leaves the sheet where the buyer put it.
 
@@ -1855,16 +1924,17 @@ for a line the selection cannot name, and `picker.frameSeat` for the card tap.
 
 #### 3.10.3 Foot
 
-Order: the lapse notice if there is one, the hold-ending cue, the inline action
-error, the total line, the checkout button, then the attribution. The whole
+Order: the lapse notice if there is one, the inline action error, the row (in the
+wide panel the total line and the button), then the attribution. The whole
 foot is drawn in both sheet states, and it carries a hairline above it **only
 while the sheet is open with tickets in it** (§3.9).
 
 **Checkout button** — `SeatLayerBookButton`, slot `primaryButtonStyle` (the
-sheet merges its own `continueButtonStyle` over it). Full width inside the
-foot's gutters, height `size.checkoutButtonHeight`, corner `radius.button`,
-`type.bookButton`, accent ground with `color.*.onAccent`. It carries **its own
-label only**; the total is on the line above it. Disabled is a designed state,
+sheet merges its own `continueButtonStyle` over it). In the phone's row as wide
+as its words (§3.9), in the wide panel full width inside the foot's gutters.
+Height `size.checkoutButtonHeight`, corner `radius.button`, `type.bookButton`,
+accent ground with `color.*.onAccent`. It carries **its own label only**; the
+total is beside it or on the line above it. Disabled is a designed state,
 not a Material grey: a surface-toned ground, muted ink, an inset hairline.
 
 Label ladder, in priority order. No seats held and a `line.button` from a waiting
@@ -1885,8 +1955,8 @@ line (§3.13.15) → its words, before anything below. Otherwise:
    `strings.findBestSeatsCta`, and a press opens the sheet on the best-seats
    form. The wide foot's `Select seats` is a disabled label telling a buyer to
    use the map beside it, which is fair on a width that shows both at once; on
-   a phone the foot IS the sheet, so a full-width disabled button would be the
-   largest thing on screen saying no. Gated exactly as the tray's own card is —
+   a phone the foot IS the sheet, so a disabled button would be the largest thing
+   on it saying no. Gated exactly as the tray's own card is —
    best-available enabled, not read-only, no existing hold — because a door
    into an empty room is worse than none.
 8. a hold exists and more are pending → `strings.secureMoreAndCheckout`
@@ -2103,7 +2173,8 @@ Fills the map area on `color.*.background`. It draws the **venue silhouette**,
 not a spinner: three concentric seating shells around a stage, in the accent at
 low opacity, breathing slowly under a diagonal sweep, with a thin indeterminate
 progress strip at the top of the map. The sentence
-`strings.loading` is announced but not drawn.
+`strings.loading` is announced but not drawn. After 8 s
+`strings.loadingTakingLonger` stands under the drawing and is announced.
 
 Reveal sequence, once the runtime has framed the map: the loading surface fades
 out over `motion.duration.exit`-scale time, a sweep passes over the shells for
@@ -2125,6 +2196,8 @@ the SDK logs and sends nothing.
 a title `strings.mapDidNotLoad`, a line `strings.checkConnection`, and an action
 `strings.retry` at `radius.button` on the accent. Retry fully remounts the
 picker rather than patching a half-built one.
+A page that nothing answered shows the offline panel instead, and one whose
+server failed leaves out `strings.checkConnection` (§3.4.2, Opening).
 
 #### 3.13.3 Access
 
@@ -2206,6 +2279,11 @@ gone**, even when the snapshot in hand still describes a live one: it was read
 before the reconciliation that ended it, and a clock still running over released
 seats is the one thing that can leave a buyer reassured right up to a failed
 checkout.
+
+While the connection status says `strings.offline` or `strings.updating`, a
+clock that reaches `0:00` stays at `0:00` in the muted text colour on a muted
+wash, without the expiring accent: the hold's end is the server's to say, and
+it is asked once the line is back (§3.4.2).
 
 #### 3.13.7 Hold expired, and hold lapsed
 
@@ -2344,6 +2422,13 @@ a round accent badge that pops and draws a check; `strings.allSetTitle`; a
 subtitle of the ticket count plus `strings.confirmedAndOnWay`; a scrolling list
 of the seats as pills; and a way back, `strings.backToMap`, at `radius.pill`,
 focused on the next frame. The copy rises in sequence behind the badge.
+
+It is never shown on the hand-off: a buyer on the way to pay has not paid. With
+the capability `hold-mark-booked-v1` it appears when the page answers
+`picker.markBooked` with `booked` or `already_booked`, and a hold that leaves the
+snapshot for any other reason is not a sale. Without the capability it appears
+when the handed-off hold leaves the snapshot and no `hold.expired` came first. A
+hold is told once, by the overlay and by `onBooked`.
 
 #### 3.13.11 General-admission prompt
 
@@ -2927,6 +3012,9 @@ from the wrong one.
 | `checkout-handoff-v1`, `checkout-handoff-reject-v1` | the hold crossing to the host, and giving it back |
 | `cart-line-remove-v1` | removing a cart line the selection cannot name |
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
+| `host-pricing-v1` | the host's own prices by category, ticket type and single seat, in `init.config.pricing` and `picker.setPricing`; a seat's own price wins, and what is left out keeps the chart's price |
+| `hold-mark-booked-v1` | `picker.markBooked`: the host's server has booked the hold (§3.13.10) |
+| `connection-state-v1` | the page's line to the server: `connection.changed`, `map.connection` (§3.4.2) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
 
 A capability the runtime does not advertise is a feature that is **not offered**,

@@ -95,6 +95,7 @@ internal class SeatLayerPickerSession(
                 stateHolder.bridgeProfile.initPayload(
                     configuration = stateHolder.configuration,
                     bundle = bundle,
+                    pricing = stateHolder.hostPricing,
                 ),
             )
         } catch (error: SeatLayerException) {
@@ -128,6 +129,7 @@ internal class SeatLayerPickerSession(
             FOCUS_POINT_EVENT -> stateHolder.acceptFocusPoint(payload)
             WAITING_LINE_EVENT -> stateHolder.acceptWaitingLine(payload)
             NOTICE_EVENT -> stateHolder.acceptNotice(payload)
+            CONNECTION_EVENT -> stateHolder.acceptConnection(payload)
             SELECTION_LIMIT_EVENT -> stateHolder.acceptSelectionLimit(payload)
             "selection.unavailable" ->
                 stateHolder.acceptSelectedObjectsUnavailable(payload)

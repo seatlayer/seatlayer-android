@@ -139,14 +139,14 @@ public class SeatLayerPickerAccessibilityEvidenceTest {
             .assertHeightIsAtLeast(48.dp)
 
         composeRule.onNodeWithText("Fixture Arena").assertIsDisplayed()
-        composeRule.onNodeWithText("TEST MODE").assertIsDisplayed()
+        composeRule.onNodeWithText("Test mode").assertIsDisplayed()
 
         // The sheet is opened LAST: it covers the map, so everything drawn on
         // the map has to be read before the sheet is asked for.
         //
         // The control names how many filters are on: a screen reader that says
         // only "accessibility" over a filtered map has hidden the filtering.
-        composeRule.onNodeWithContentDescription("Accessibility and colour options · 2")
+        composeRule.onNodeWithContentDescription("2 accessibility filters active")
             .performClick()
         composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()

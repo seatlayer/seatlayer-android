@@ -28,12 +28,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -51,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.liveRegion
@@ -65,6 +69,7 @@ import io.seatlayer.android.SeatLayerPickerHoldLapse
 import io.seatlayer.android.SeatLayerPickerRecovery
 import io.seatlayer.android.SeatLayerPickerPhase
 import io.seatlayer.android.buyerMessage
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -140,17 +145,7 @@ public fun SeatLayerHoldLapseNotice(modifier: Modifier = Modifier) {
                     )
                 }
             } else {
-                TextButton(
-                    onClick = scope.controller::dismissHoldLapse,
-                    modifier = Modifier.heightIn(min = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp),
-                ) {
-                    Text(
-                        scope.strings.dismiss,
-                        color = scope.theme.mutedText,
-                        fontSize = LAPSE_BODY_SIZE.sp,
-                        fontFamily = scope.theme.fontFamily,
-                    )
-                }
+                PickerDismissCross(scope.theme.mutedText, scope.controller::dismissHoldLapse)
             }
         }
     }
@@ -296,17 +291,31 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
                         ) { Text(scope.strings.releaseAndChangeSeats) }
                     }
                 }
-                TextButton(
-                    onClick = scope.controller::dismissError,
-                    modifier = Modifier.sizeIn(minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp),
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = scope.theme.onAccent,
-                    ),
-                ) { Text(scope.strings.dismiss) }
+                PickerDismissCross(scope.theme.onAccent, scope.controller::dismissError)
             }
         }
     }
 }
+
+/** The cross that puts a message away, named for a screen reader. */
+@Composable
+private fun PickerDismissCross(tint: Color, onDismiss: () -> Unit) {
+    val name = LocalSeatLayerPickerScope.current.strings.dismissError
+    IconButton(
+        onClick = onDismiss,
+        modifier = Modifier
+            .size(SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
+            .semantics { contentDescription = name },
+    ) {
+        SeatLayerPickerIcon(
+            SeatLayerPickerGlyph.Close,
+            tint,
+            Modifier.size(DISMISS_GLYPH_SIZE.dp).clearAndSetSemantics { },
+        )
+    }
+}
+
+private const val DISMISS_GLYPH_SIZE: Float = 18f
 
 /** The most room the bar's words take before they scroll, less in the side panel. */
 @Composable
@@ -333,6 +342,11 @@ private const val ERROR_PAD_Y: Float = 10f
 @Composable
 public fun SeatLayerPickerLoadingView(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(LOADING_SLOW_AFTER_MILLIS)
+        slow = true
+    }
     // A buyer-facing state owns the screen and grows with the platform text
     // setting to the state ceiling: past it the layout breaks, and a clipped
     // sentence is worse than a slightly smaller one.
@@ -342,7 +356,12 @@ public fun SeatLayerPickerLoadingView(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .background(scope.theme.background)
                 .clearAndSetSemantics {
-                    contentDescription = scope.strings.loading
+                    contentDescription = if (slow) {
+                        scope.strings.loadingTakingLonger
+                    } else {
+                        scope.strings.loading
+                    }
+                    if (slow) liveRegion = LiveRegionMode.Polite
                     progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
                 },
             contentAlignment = Alignment.Center,
@@ -355,13 +374,35 @@ public fun SeatLayerPickerLoadingView(modifier: Modifier = Modifier) {
                 color = scope.theme.accent,
                 trackColor = scope.theme.accent.copy(alpha = 0.12f),
             )
-            VenueLoadingSilhouette(
-                color = scope.theme.accent,
-                modifier = Modifier
-                    .fillMaxWidth(0.78f)
-                    .widthIn(max = 420.dp)
-                    .aspectRatio(10f / 7f),
-            )
+            // The words stand under the drawing without moving it.
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.weight(1f))
+                VenueLoadingSilhouette(
+                    color = scope.theme.accent,
+                    modifier = Modifier
+                        .fillMaxWidth(0.78f)
+                        .widthIn(max = 420.dp)
+                        .aspectRatio(10f / 7f),
+                )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                    if (slow) {
+                        Text(
+                            scope.strings.loadingTakingLonger,
+                            modifier = Modifier
+                                .padding(horizontal = ERROR_VIEW_GUTTER.dp)
+                                .padding(top = ERROR_VIEW_ACTION_GAP.dp)
+                                .widthIn(max = 280.dp),
+                            color = scope.theme.text,
+                            fontSize = LAPSE_TITLE_SIZE.sp,
+                            fontFamily = scope.theme.fontFamily,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -432,6 +473,8 @@ public fun SeatLayerPickerErrorView(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     PickerMapErrorView(
+        error = (scope.state.phase as? SeatLayerPickerPhase.Failed)?.error,
+        tries = pickerOfflineTriesOf(scope.stateHolder),
         onRetry = onRetry,
         strings = scope.strings,
         buttonRadius = scope.styles.buttonRadius,
@@ -445,16 +488,23 @@ public fun SeatLayerPickerErrorView(
  */
 @Composable
 internal fun PickerMapErrorView(
+    error: SeatLayerException?,
+    tries: PickerOfflineTries,
     onRetry: () -> Unit,
     strings: SeatLayerPickerStrings,
     buttonRadius: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
 ) {
     val theme = LocalSeatLayerPickerTheme.current
+    val failure = pickerPageFailure(error)
     // A buyer-facing state owns the screen and grows with the platform text
     // setting to the state ceiling: past it the layout breaks, and a clipped
     // sentence is worse than a slightly smaller one.
     SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_STATE) {
+        if (failure == PickerPageFailure.Unreached) {
+            PickerOfflinePanel(tries, onRetry, strings, buttonRadius, modifier)
+            return@SeatLayerPickerTypeClamp
+        }
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -473,13 +523,16 @@ internal fun PickerMapErrorView(
                     color = theme.text,
                     fontFamily = theme.fontFamily,
                 )
-                Spacer(Modifier.height(ERROR_VIEW_GAP.dp))
-                Text(
-                    text = strings.checkConnection,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.mutedText,
-                    fontFamily = theme.fontFamily,
-                )
+                // A server that failed is not the buyer's connection.
+                if (failure != PickerPageFailure.Server) {
+                    Spacer(Modifier.height(ERROR_VIEW_GAP.dp))
+                    Text(
+                        text = strings.checkConnection,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = theme.mutedText,
+                        fontFamily = theme.fontFamily,
+                    )
+                }
                 Spacer(Modifier.height(ERROR_VIEW_ACTION_GAP.dp))
                 Button(
                     onClick = onRetry,
@@ -500,6 +553,9 @@ internal fun PickerMapErrorView(
 }
 
 private const val ERROR_VIEW_GUTTER: Float = 28f
+
+/** How long the map may take before the view says that it takes longer. */
+private const val LOADING_SLOW_AFTER_MILLIS: Long = 8_000L
 private const val ERROR_VIEW_GAP: Float = 8f
 private const val ERROR_VIEW_ACTION_GAP: Float = 20f
 

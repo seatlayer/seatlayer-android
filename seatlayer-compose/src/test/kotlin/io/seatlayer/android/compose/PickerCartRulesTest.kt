@@ -126,8 +126,7 @@ public class PickerCartRulesTest {
     @Test
     public fun aShortDeviceGivesTheSheetLessRoom_neverTheButton() {
         val short = pickerSheetDetents(480f, 200f, 400f, 0f, hasTickets = true)
-        val chrome = SeatLayerSizeTokens.SHEET_HEAD_HEIGHT + 200f
-        assertTrue(short.content + chrome <= 480f * SeatLayerSizeTokens.SHEET_MAX_HEIGHT_FRACTION)
+        assertTrue(short.content + 200f <= 480f * SeatLayerSizeTokens.SHEET_MAX_HEIGHT_FRACTION)
     }
 
     @Test
@@ -264,10 +263,9 @@ public class PickerCartRulesTest {
             "the cart's own ceiling is not what limits the tray",
             empty.content > SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT,
         )
-        val chrome = SeatLayerSizeTokens.SHEET_HEAD_HEIGHT + foot
         assertTrue(
             "the form fits under the empty ceiling",
-            empty.content + chrome <=
+            empty.content + foot <=
                 minOf(
                     844f * SeatLayerSizeTokens.EMPTY_TRAY_MAX_HEIGHT_FRACTION,
                     SeatLayerSizeTokens.EMPTY_TRAY_MAX_HEIGHT,

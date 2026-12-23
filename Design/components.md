@@ -111,7 +111,7 @@ PriceLegend band                           size.topRailHeight
 │  ConfirmCard / Venue3D chrome / status overlay          │
 │  (no DockBar on any width by default — host opt-in)     │
 └─────────────────────────────────────────────────────────┘
-CartSheet (collapsed)     handle + foot + safe inset
+CartSheet (collapsed)     the cart's row + safe inset
 ```
 
 The prices keep a band of their own between the header and the map: floated on
@@ -404,7 +404,7 @@ override** `style:`
   accent; and only THEN does the map's lift pull back. A map moving under a
   chip still in flight read as two motions fighting. Under reduced motion no
   chip is created, so nothing waits on a landing.
-- **While the card is up** the sheet's handle disc is not drawn, the map's
+- **While the card is up** the circle in the cart's row is not drawn, the map's
   control column fades to opacity 0 and goes inert, the footer's count and
   total EXCLUDE the candidate (`confirmedCartLines`), and the footer's call to
   action stays a **disabled button with the label it already had** — not a
@@ -502,47 +502,50 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
   edge and a shadow of `0 -8 26 -20`. Radius `radius.sheet`; `elevation.sheet`
   is available through `sheetStyle` and is 0 by default, because the shadow is
   drawn.
-  - **Handle** a `size.sheetHandleWidth` × `size.sheetHandleHeight`
-    (44 × 44) **disc**, not a pill: filled with `color.*.background`, lifted by
-    its own shadow (black at 20 per cent, blur 10, offset 0 / 2), carrying a
-    16-point chevron in `color.*.mutedText`, straddling the sheet's own top
-    edge — `size.sheetHandleOverhang` (22) above it, `size.sheetHeadHeight`
-    (16) inside. **No hairline and no band under it.** The chevron points up
-    when collapsed and down when open, rotating over
-    `motion.duration.chevron`. The whole band is the tap target and the
-    sheet's drag runs under it. **Not drawn while a confirm card is up.** It is
-    the cart's ONE named toggle in both states: `strings.expandCart` /
+  - **Row** a circle, the words and the checkout button on one line, in 12 of
+    side padding and 10 over it. The circle is 28 across and pressed over 44; its
+    chevron points up when the list is shut and down when it is open. It is the
+    cart's ONE named toggle in both states: `strings.expandCart` /
     `strings.collapseCart`, with the expanded state and its own tap action.
-  - **Collapsed** the FOOTER BLOCK ONLY — head, foot, safe inset. No cards rest
-    in the collapsed sheet: a list that unrolled itself on every add read as a
-    panel the buyer had not opened. Never a fixed peek either: a surface
-    clipped to a different height than the content it holds cuts the bottom off
-    its own buttons.
+    **Not drawn while a confirm card is up**, with its place kept and the row at
+    58 per cent. The sheet's drag runs under the whole row.
+  - **Words** `strings.noSeatsSelected` on an empty cart, else
+    `strings.ticketCount` (13.5 / w600) and the total (14.5 / w800, tabular
+    figures) on one line, over the names of the seats (12.5,
+    `color.*.mutedText`, one line, ellipsized) — each line label with `-`
+    replaced by ` · `, joined by a comma and two spaces
+    (`204 · Q · 7,  204 · U · 13`). Where the count and the total do not fit on
+    one line the total takes the names' line. **Pressing the words opens and
+    closes the list.** A live region; the count and total swell over
+    `motion.duration.bump` with the ink lerping to the accent, never past the
+    words' own room, fired **when the flying chip lands**, never on the press.
+    There is no `From <min>` anywhere: it stated a price and offered nothing to
+    do about it.
+  - **Button** as wide as its words, 112 at least and 46 per cent of the row at
+    most, on one line or two balanced ones. Where its words need more, as with
+    very large text, it goes under the others at full width. An app's own button
+    that is wider than that stands there too.
+  - **Collapsed** THE ROW ONLY, with the news over it and the by-line under it.
+    No cards rest in the collapsed sheet: a list that unrolled itself on every
+    add read as a panel the buyer had not opened. Never a fixed peek either: a
+    surface clipped to a different height than the content it holds cuts the
+    bottom off its own buttons.
   - **Cart region** the CartList in `size.cartTrayPadX` gutters, **height zero
     while collapsed**; opened, it shows up to `size.cartPeekMaxHeight` (189) —
     three cards and a sliver of the fourth — scrolling inside its own box, and
     also carries the closed-sales statement and, on an empty cart, the
     best-seats form. The extras stay laid out offstage while shut, so the sheet
     opens straight to its height.
-  - **Foot** the lapse notice, the hold-ending cue, the inline action error,
-    the total line, `size.footTotalGap` (8), the BookButton and the centred
-    attribution, in `size.footPadX` (16) / `size.footPadTop` (4) /
-    `size.footPadBottom` (2). A hairline above it **only when the sheet is open
-    with tickets** — collapsed, the panel's own top edge is the only edge
-    there is. Not restyled on a phone at all — one block on both widths. The
-    attribution is absent entirely on a white-labelled account.
-  - **Total line** `strings.noSeatsSelected` on an empty cart, else
-    `strings.ticketCount` at `type.footTotalLabel` (13 / w600) with the total
-    at `type.footTotalAmount` (17 / w700) in tabular figures on the trailing
-    edge. **Collapsed and non-empty it grows a second, muted line** naming the
-    seats — each line label with `-` replaced by ` · `, joined by a comma and
-    two spaces (`204 · Q · 7,  204 · U · 13`), 12 / w600 in
-    `color.*.mutedText`, one line, ellipsized, with an unfold glyph at 16 —
-    and **tapping that line opens the sheet**. A live region; the count and
-    total swell 1 → 1.3 → 1 over `motion.duration.bump` with the ink lerping to
-    the accent, fired **when the flying chip lands**, never on the press.
-    There is no `From <min>` anywhere: it stated a price and offered nothing
-    to do about it.
+  - **Foot** the lapse notice, the inline action error, the row and the centred
+    attribution, `size.footMinInset` (10) over the bottom edge. A hairline above
+    it **only when the sheet is open with tickets** — collapsed, the sheet's own
+    top edge is the only edge there is. The attribution is absent entirely on a
+    white-labelled account.
+  - **The wide panel's foot** the same news over the count at
+    `type.footTotalLabel` (13 / w600) with the total at `type.footTotalAmount`
+    (17 / w700) on the trailing edge, the names of the seats at 12 / w600 under
+    them, `size.footTotalGap` (8) and a button as wide as the panel, in
+    `size.footPadX` (16) / `size.footPadTop` (4) / `size.footMinInset`.
 - **Rules** the sheet never opens itself; any map tap while expanded collapses
   it, and so does a tap on a cart card. Count and total exclude a seat a
   confirm card is still asking about.
@@ -689,6 +692,7 @@ specification. Names, slots and files:
 | `SeatLayerPickerLoadingView` / `…ErrorView` / `…EmptyView` | — | §3.13.1–2 |
 | `SeatLayerPickerAccessPanel` | — | §3.13.3 |
 | `SeatLayerPickerSalesClosedStatement` / `…SalesClosedPill` | — | §3.13.4; neither while a waiting line speaks (§3.13.15) |
+| `SeatLayerPickerConnectionStatus` | — | §3.4.2 — `You’re offline`, `Updating…`, `Back online` on the map's top line after the test chip; only with the page's `connection-state-v1`; takes no touches |
 | `SeatLayerPickerLineNote` | — | §3.13.15 — the waiting line's box above the cart, on the statement's card; only with the page's `waiting-line-v1` |
 | `SeatLayerPickerSoldOutOverlay` | — | §3.13.5 |
 | `SeatLayerPickerExtendHoldPrompt` | one named `+5 min` step, once per hold, dismissable; **phone: off by default**, host opt-in via `SeatLayerPickerChromeOptions(showExtendHoldPrompt: true)`; wide keeps it | §3.13.8 |

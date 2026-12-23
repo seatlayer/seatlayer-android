@@ -87,7 +87,7 @@ public class PickerSuiteViewsTest {
         show(scope) {
             Column {
                 SeatLayerPickerCartList()
-                PickerTotalLine(collapsed = true, onOpenCart = {})
+                PickerTotalLine()
             }
         }
 
@@ -109,7 +109,7 @@ public class PickerSuiteViewsTest {
         val long = "2 suites · 24 guests, 3 tickets, 4 places on the standing floor"
         show(scope(SeatLayerPickerPresentationState(cartCountText = long))) {
             Box(Modifier.width(320.dp)) {
-                PickerTotalLine(collapsed = false, onOpenCart = {})
+                PickerTotalLine()
             }
         }
 
@@ -138,7 +138,7 @@ public class PickerSuiteViewsTest {
         show(scope) {
             Column {
                 SeatLayerPickerCartList()
-                PickerTotalLine(collapsed = true, onOpenCart = {})
+                PickerTotalLine()
             }
         }
 
@@ -152,7 +152,7 @@ public class PickerSuiteViewsTest {
         show(scope(SeatLayerPickerPresentationState(), told = false)) {
             Column {
                 SeatLayerPickerCartList()
-                PickerTotalLine(collapsed = false, onOpenCart = {})
+                PickerTotalLine()
             }
         }
 

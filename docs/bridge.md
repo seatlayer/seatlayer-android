@@ -107,6 +107,9 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `seat-view-thumbnail-v1` | the seat-view thumbnail and sightline metadata on a seat |
 | `accessibility-focus-v1` | `focusAccessibilityFilter` and `focusNextAccessibleSection` |
 | `section-access-counts-v1` | per-section accessible counts |
+| `connection-state-v1` | the page's line to the server: `connection.changed` and `snapshot.map.connection` |
+| `host-pricing-v1` | the host's own prices: `init.config.pricing` and `picker.setPricing` |
+| `hold-mark-booked-v1` | `picker.markBooked`: the host's server has booked the hold |
 | `waiting-line-v1` | the waiting line of a big on-sale: `snapshot.line`, `picker.line`, `picker.notice` and `picker.joinLine` |
 | `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
 
@@ -143,6 +146,16 @@ simply does not ask the map for the extra move.
 `waiting-line-v1`. It takes nothing and answers `{ joined }`. It is sent once for
 each press and never again by itself.
 
+`picker.setPricing` (`setPricing`), with `host-pricing-v1`, takes
+`{ pricing: { prices, objects } }`, or `{ pricing: null }` for the chart's own
+prices. `prices` is by category key and `objects` by seat or table label; a price
+is a number, or `{ base, tiers }` with prices by ticket type. The same value goes
+into `init.config.pricing` when the page starts.
+
+`picker.markBooked` (`markBooked`), with `hold-mark-booked-v1`, takes
+`{ holdId }`, or nothing for the hold that was handed to checkout. It answers
+`booked`, `already_booked`, `no_hold` or `different_hold`.
+
 ## Picker events
 
 | Event | What it carries |
@@ -154,6 +167,7 @@ each press and never again by itself.
 | `picker.line` | what the waiting line says now, once a second during a countdown, with `waiting-line-v1` |
 | `picker.notice` | `{ message, tone }`: a short message for the buyer, with `waiting-line-v1` |
 | `selection.limit` | `{ maxSelection }`: a tap went past the ticket limit and selected nothing |
+| `connection.changed` | `{ state }`: `live`, `reconnecting`, `polling` or `offline`, on each change, with `connection-state-v1`; run and Season pages send it too |
 | `picker.focusPoint` | `{ seatId, x, y }`: where the seat `picker.setSelectionFocus` names is on screen, with `seat-focus-point-v1` |
 
 `seat.retap` is read only when the runtime advertises it. Without it, a tap on
@@ -164,6 +178,12 @@ raises no removal question of its own.
 `turn` are texts in the page's language, ready to print; a part that is null has
 nothing to say. `SeatLayerPickerStateHolder.waitingLine` holds the newest one,
 from the event or from a snapshot.
+
+`connection.changed` carries no snapshot. A state this SDK does not know is
+ignored. `SeatLayerPickerController.connection` holds the newest one, and
+`connectionShown` is what the picker says about it: "You’re offline" after three
+seconds, "Updating…" while it comes back, and "Back online" once a snapshot
+showed that the seats were read again.
 
 `picker.focusPoint` comes once when the focus is set, then on every camera
 frame while it stands, in the space of `selection[].screenPoint`. It is read

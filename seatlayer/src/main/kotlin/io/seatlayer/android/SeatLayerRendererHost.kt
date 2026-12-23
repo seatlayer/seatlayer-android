@@ -28,7 +28,7 @@ internal class SeatLayerRendererHost(
     private val parent: ViewGroup,
     private val requireHostedAdapter: Boolean,
     private val onMessage: (String) -> Unit,
-    private val onTransportFailure: (String) -> Unit,
+    private val onTransportFailure: (message: String, cause: Throwable?) -> Unit,
     private val pageUrl: String = SEATLAYER_MOBILE_PAGE_URL,
 ) : BridgeChannel {
     init {
@@ -94,7 +94,7 @@ internal class SeatLayerRendererHost(
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 if (!destroyed && url != pageUrl) {
                     view.stopLoading()
-                    onTransportFailure("Blocked unexpected SeatLayer navigation.")
+                    onTransportFailure("Blocked unexpected SeatLayer navigation.", null)
                 }
             }
 
@@ -106,6 +106,7 @@ internal class SeatLayerRendererHost(
                 if (request.isForMainFrame) {
                     onTransportFailure(
                         "SeatLayer page load failed: ${error.description}",
+                        pageLoadCause(error.errorCode, error.description?.toString()),
                     )
                 }
             }
@@ -114,7 +115,7 @@ internal class SeatLayerRendererHost(
                 view: WebView,
                 detail: RenderProcessGoneDetail,
             ): Boolean {
-                onTransportFailure("The Android WebView renderer exited.")
+                onTransportFailure("The Android WebView renderer exited.", null)
                 parent.removeView(view)
                 view.destroy()
                 destroyed = true

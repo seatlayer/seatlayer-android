@@ -45,6 +45,7 @@ import io.seatlayer.android.SeatLayerPickerNotice
 import io.seatlayer.android.SeatLayerPickerNoticeTone
 import io.seatlayer.android.SeatLayerPickerProjections
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
+import io.seatlayer.android.SeatLayerPickerRemovalUndo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -128,11 +129,12 @@ public fun SeatLayerPickerToastLayer(
     // Per ticket: `lineKey` is row-scoped, so removing the second seat of a
     // row it already named would not restart the sentence.
     val undoneTicket = undo?.line?.let(SeatLayerPickerProjections::ticketIdentity)
+    val removed = undo?.let { pickerRemovedWords(it) }.orEmpty()
     LaunchedEffect(canUndo, undoneTicket) {
         if (!canUndo) return@LaunchedEffect
         queue.show(
             SeatLayerPickerToast(
-                message = scope.strings.seatRemoved,
+                message = removed,
                 actionLabel = scope.strings.undo,
                 onAction = {
                     coroutineScope.launch {
@@ -182,6 +184,13 @@ public fun SeatLayerPickerToastLayer(
                 },
         )
     }
+}
+
+/** What the way back is offered for: a ticket, or a whole suite by its name. */
+@Composable
+private fun pickerRemovedWords(undo: SeatLayerPickerRemovalUndo): String {
+    val scope = LocalSeatLayerPickerScope.current
+    return pickerSuiteBehind(undo.line, scope.state.snapshot)?.name ?: scope.strings.seatRemoved
 }
 
 /** The page's own messages, and a tap past the ticket limit, which selected nothing. */
@@ -326,7 +335,7 @@ public fun SeatLayerPickerUndoNotice(modifier: Modifier = Modifier) {
     }
     SeatLayerPickerToastCard(
         toast = SeatLayerPickerToast(
-            message = scope.strings.seatRemoved,
+            message = pickerRemovedWords(undo),
             actionLabel = scope.strings.undo,
             onAction = {
                 coroutineScope.launch {

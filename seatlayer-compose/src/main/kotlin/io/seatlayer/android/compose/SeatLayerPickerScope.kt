@@ -5,7 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.seatlayer.android.SeatLayerConfiguration
@@ -60,7 +62,8 @@ public fun rememberSeatLayerPickerStateHolder(
     options: SeatLayerPickerOptions = SeatLayerPickerOptions(),
 ): SeatLayerPickerStateHolder {
     val behavior = options.behavior()
-    return remember(configuration, behavior) {
+    // Other prices are told to the page in place, without a new picker.
+    return remember(configuration, behavior.copy(pricing = null)) {
         SeatLayerPickerStateHolder(
             configuration = configuration,
             behavior = behavior,
@@ -111,9 +114,20 @@ public fun SeatLayerPickerScope(
                 strings = strings,
                 options = options,
                 styles = styles,
-                moneyFormatter = moneyFormatter,
+                moneyFormatter = options.pricing?.formatter ?: moneyFormatter,
                 callbacks = callbacks,
             )
+        }
+
+        val pricing = options.pricing?.forPage()
+        var pagePricing by remember(stateHolder) {
+            mutableStateOf(stateHolder.behavior.pricing)
+        }
+        LaunchedEffect(stateHolder, state.isReady, pricing) {
+            if (state.isReady && pricing != pagePricing) {
+                pagePricing = pricing
+                scope.performAction { stateHolder.controller.setPricing(pricing) }
+            }
         }
 
         LaunchedEffect(
