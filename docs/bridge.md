@@ -152,7 +152,7 @@ each press and never again by itself.
 | `seat.retap` | the buyer tapped a seat already in the cart; raises that seat's removal question |
 | `telemetry.chartLoad` | a typed chart-load trace, with `chart-load-trace-v1` |
 | `picker.line` | what the waiting line says now, once a second during a countdown, with `waiting-line-v1` |
-| `picker.notice` | `{ text, tone }`: a short message for the buyer, with `waiting-line-v1` |
+| `picker.notice` | `{ message, tone }`: a short message for the buyer, with `waiting-line-v1` |
 | `selection.limit` | `{ maxSelection }`: a tap went past the ticket limit and selected nothing |
 | `picker.focusPoint` | `{ seatId, x, y }`: where the seat `picker.setSelectionFocus` names is on screen, with `seat-focus-point-v1` |
 
