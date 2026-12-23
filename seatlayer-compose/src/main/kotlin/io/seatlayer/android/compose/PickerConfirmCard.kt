@@ -53,6 +53,9 @@ import kotlinx.coroutines.launch
  * same identity, same price; only the primary answer changes, and Cancel keeps
  * the seat rather than dropping it. Two surfaces for one gesture would be a
  * second thing to learn for no gain.
+ *
+ * On an event that sells whole suites, a seat of one stands for all of it: the
+ * card names the suite, says its one price and offers no ticket type.
  */
 @Composable
 public fun SeatLayerConfirmCard(
@@ -108,23 +111,29 @@ internal fun SeatLayerConfirmCardBody(
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.ConfirmCard]
     val coroutineScope = rememberCoroutineScope()
     val removing = intent == SeatLayerPickerCardIntent.Remove
+    val suite = pickerSuiteBehind(seat, scope.state.snapshot)
+    val tiers = if (suite == null) seat.tiers else emptyList()
     var selectedTierId by remember(
         seat.id,
         seat.label,
         seat.tierId,
-        seat.tiers.map(SeatLayerPickerCategoryTier::id),
+        tiers.map(SeatLayerPickerCategoryTier::id),
     ) {
         mutableStateOf(
-            seat.tierId?.takeIf { id -> seat.tiers.any { it.id == id } }
-                ?: seat.tiers.firstOrNull()?.id,
+            seat.tierId?.takeIf { id -> tiers.any { it.id == id } }
+                ?: tiers.firstOrNull()?.id,
         )
     }
-    val selectedTier = seat.tiers.firstOrNull { it.id == selectedTierId }
-    val shownPrice = selectedTier?.price ?: seat.price
-    val shownCurrency = selectedTier?.currency ?: seat.currency
+    val selectedTier = tiers.firstOrNull { it.id == selectedTierId }
+    // The seat's own price is only a part of its suite's.
+    val shownPrice = if (suite == null) selectedTier?.price ?: seat.price else suite.told?.price
+    val shownCurrency = suite?.told?.currency ?: selectedTier?.currency ?: seat.currency
     val category = scope.state.snapshot?.categories?.firstOrNull { it.key == seat.categoryKey }
     val categoryColor = parseColor(category?.color.orEmpty()) ?: scope.theme.accent
-    val notes = remember(seat) { seat.seatNotes() }
+    val bandName = suite?.told?.kindText ?: category?.label
+    // What the organizer said about one seat of a suite is not about the suite.
+    val notes = remember(seat) { if (seat.suite == null) seat.seatNotes() else emptyList() }
+    val suiteNotes = suite?.notes.orEmpty()
     val hasSeatView = scope.options.enableSeatView && scope.controller.supportsSeatView
     val hasVenue3D = scope.options.enable3D && scope.controller.supportsVenue3D
     // The photograph, the sight line and the disclosure are read only where
@@ -148,8 +157,9 @@ internal fun SeatLayerConfirmCardBody(
     var engaged by remember(seat.id) { mutableStateOf(false) }
 
     val primaryLabel = when {
-        removing -> scope.strings.removeSeat
+        removing -> suite?.told?.removeText ?: scope.strings.removeSeat
         answered -> scope.strings.added
+        suite != null -> suite.told?.addText ?: scope.strings.select
         seat.objectType == "seat" || seat.objectType == null -> scope.strings.addSeat
         else -> scope.strings.select
     }
@@ -174,26 +184,21 @@ internal fun SeatLayerConfirmCardBody(
     // — rather than as six unlabelled cells, and that sentence IS the card's
     // name to assistive technology.
     val identity = seatLayerIdentitySentence(
-        seatLayerIdentityCells(
-            seat,
-            scope.strings,
-            pickerSectionCode(scope.state.snapshot, seat.sectionLabel),
-            inCart = removing,
-        ),
+        seatLayerCardCells(seat, scope.state.snapshot, scope.strings, inCart = removing),
         scope.strings,
     )
     val spokenName = listOfNotNull(
         identity,
-        category?.label,
-        scope.moneyFormatter.format(shownPrice, shownCurrency),
+        bandName,
+        shownPrice?.let { scope.moneyFormatter.format(it, shownCurrency) },
     ).joinToString(separator = " \u00b7 ")
 
-    val loneTierNote = seat.tiers.singleOrNull()?.let { tier ->
+    val loneTierNote = tiers.singleOrNull()?.let { tier ->
         tier.buyerMessage?.takeIf(String::isNotBlank)
             ?: scope.strings.tierCompanionGuidance.takeIf { tier.restriction == "companion" }
     }
-    val tierContent = seat.tiers.size > 1 || loneTierNote != null
-    val bodyContent = notes.isNotEmpty() || tierContent
+    val tierContent = tiers.size > 1 || loneTierNote != null
+    val bodyContent = notes.isNotEmpty() || suiteNotes.isNotEmpty() || tierContent
     // Inside the scene the passport and the view from the seat are ONE row of
     // compact chips; the 3D square is never drawn there, because the buyer is
     // already in the scene it opens.
@@ -274,9 +279,9 @@ internal fun SeatLayerConfirmCardBody(
                 // name and what it costs. Without a category there is nothing
                 // for it to say, and a price with no name beside it belongs
                 // nowhere on this card.
-                if (category != null) {
+                if (bandName != null) {
                     SeatLayerConfirmCategoryBand(
-                        category = category,
+                        name = bandName,
                         color = categoryColor,
                         price = shownPrice,
                         currency = shownCurrency,
@@ -301,6 +306,7 @@ internal fun SeatLayerConfirmCardBody(
                 if (bodyContent) {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         SeatLayerSeatNotes(notes, compact = immersive)
+                        SeatLayerSuiteNotes(suiteNotes, compact = immersive)
                         if (tierContent) {
                             Column(
                                 Modifier.padding(
@@ -309,7 +315,7 @@ internal fun SeatLayerConfirmCardBody(
                                     top = if (notes.isEmpty()) 8.dp else 10.dp,
                                 ),
                             ) {
-                                if (seat.tiers.size > 1) {
+                                if (tiers.size > 1) {
                                     SeatLayerPickerTierChoices(
                                         seat = seat,
                                         selectedTierId = selectedTierId,

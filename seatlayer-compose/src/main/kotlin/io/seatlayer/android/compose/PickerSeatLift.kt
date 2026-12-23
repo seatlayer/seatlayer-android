@@ -231,7 +231,10 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
                 // begun and nothing is left waiting on a beat that never plays.
                 if (animate) {
                     scope.controller.setCartLanding(SeatLayerPickerCartLanding.Flying)
-                    flightState.launch(seat.buyerFacingLabel, seatCategoryColor)
+                    flightState.launch(
+                        seat.suite?.name ?: seat.buyerFacingLabel,
+                        seatCategoryColor,
+                    )
                 }
                 scope.performAnswered { scope.controller.confirmPending(seat.tierId) }
                 scope.callbacks.onSeatSelected(seat)

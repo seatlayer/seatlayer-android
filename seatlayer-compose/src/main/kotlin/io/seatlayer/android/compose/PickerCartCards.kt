@@ -69,6 +69,8 @@ import kotlinx.coroutines.launch
  * pixels and cost the sheet its coherence, and a row a buyer cannot act on
  * directly is not a shorter list. The open sheet caps the list at three cards
  * and a sliver, and scrolls.
+ *
+ * A whole suite is one card however many seats it has, at its own price.
  */
 @Composable
 public fun SeatLayerPickerCartList(
@@ -88,15 +90,20 @@ public fun SeatLayerPickerCartList(
         // row-scoped, so both seats of row 102-A arrive under one `row_…`
         // string and a list keyed on it draws line 0 twice — the buyer's
         // second seat simply is not on the screen.
-        confirmed.items.forEachIndexed { index, line ->
-            key(SeatLayerPickerProjections.cartLineKey(line, index)) {
+        pickerSuitesAsOne(confirmed.items).forEachIndexed { index, line ->
+            key(line.suiteId ?: SeatLayerPickerProjections.cartLineKey(line, index)) {
                 SeatLayerCartCard(line)
             }
         }
     }
 }
 
-/** One ticket, resolved from the cart line and the seat behind it. */
+/**
+ * One ticket, resolved from the cart line and the seat behind it.
+ *
+ * A [line] of a whole suite draws the suite: its name, its guests, where they
+ * sit and its price. Removing it gives back every seat of the suite.
+ */
 @Composable
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 public fun SeatLayerCartCard(
@@ -110,21 +117,35 @@ public fun SeatLayerCartCard(
     val reducedMotion = pickerReducedMotion()
     val seat = pickerSeatBehind(line, snapshot?.selection.orEmpty())
     val category = snapshot?.categories?.firstOrNull { it.key == line.categoryKey }
-    val name = line.sectionLabel ?: category?.label ?: (line.displayLabel ?: line.label)
+    val suite = pickerSuiteBehind(line, snapshot)
+    val name = suite?.name
+        ?: line.sectionLabel ?: category?.label ?: (line.displayLabel ?: line.label)
     // The line's own section first, the joined seat's second — and only then
     // the ticket type, which is a name and never a place to strip a row with.
     val section = line.sectionLabel ?: seat?.sectionLabel
     val row = pickerRowLabel(line.rowLabel, section, pickerSectionCode(snapshot, section))
-    val position = pickerCardPositionLine(line, category?.label, name, row)
-    val amount = scope.moneyFormatter.format(line.total, line.currency)
+    val position = suite?.summary(scope.strings)
+        ?: pickerCardPositionLine(line, category?.label, name, row)
+    val place = suite?.told?.placeText
+    // A line of a suite carries a part of the price, so until the page has said
+    // the whole of it the card says none.
+    val amount = when {
+        suite == null -> scope.moneyFormatter.format(line.total, line.currency)
+        suite.told == null -> ""
+        else -> scope.moneyFormatter.format(suite.told.price, suite.told.currency)
+    }
     val held = snapshot?.hold?.owner == "host"
     val removable = !scope.options.readOnly
     val undo = scope.state.presentation.removalUndo
     val identity = SeatLayerPickerProjections.ticketIdentity(line)
     val removing = undo != null &&
-        SeatLayerPickerProjections.sameTicket(undo.line, line) &&
+        (
+            SeatLayerPickerProjections.sameTicket(undo.line, line) ||
+                suite != null && undo.line.suiteId == suite.id
+            ) &&
         undo.phase == SeatLayerPickerRemovalPhase.AwaitingRemove
-    val notes = seat?.let {
+    // What the organizer said about one seat of a suite is not about the suite.
+    val notes = seat?.takeIf { suite == null }?.let {
         seatLayerPickerSeatNotes(it.accessibility, it.wheelchairSpaceType, it.commercial)
     }.orEmpty()
     val ground = if (held) {
@@ -137,15 +158,21 @@ public fun SeatLayerCartCard(
     } else {
         theme.divider
     }
-    val spoken = pickerCardSpokenLabel(
-        strings = scope.strings,
-        line = line,
-        categoryLabel = category?.label,
-        name = name,
-        rowLabel = row,
-        amount = amount,
-        notes = notes,
-    )
+    val spoken = if (suite != null) {
+        listOfNotNull(name, position, place, amount)
+            .filter(String::isNotEmpty)
+            .joinToString(separator = ", ")
+    } else {
+        pickerCardSpokenLabel(
+            strings = scope.strings,
+            line = line,
+            categoryLabel = category?.label,
+            name = name,
+            rowLabel = row,
+            amount = amount,
+            notes = notes,
+        )
+    }
 
     // Swipe travel is kept in pixels: it is compared against the card's own
     // measured width and moved by the finger, both of which arrive in pixels.
@@ -268,7 +295,12 @@ public fun SeatLayerCartCard(
                     color = parseColor(category?.color.orEmpty()) ?: theme.accent,
                 )
                 Spacer(Modifier.width(CartCardLiterals.MARK_GAP.dp))
-                Column(Modifier.weight(1f)) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        // A third line keeps the air that two lines have.
+                        .padding(vertical = if (place == null) 0.dp else CartCardLiterals.PAD_TOP.dp),
+                ) {
                     Text(
                         text = name,
                         color = theme.text,
@@ -277,9 +309,9 @@ public fun SeatLayerCartCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (position.isNotEmpty()) {
+                    listOfNotNull(position, place).filter(String::isNotEmpty).forEach { words ->
                         Text(
-                            text = position,
+                            text = words,
                             color = theme.mutedText,
                             fontSize = SeatLayerTypeTokens.CART_CARD_POSITION_SIZE.sp,
                             fontWeight = FontWeight(
@@ -300,7 +332,7 @@ public fun SeatLayerCartCard(
                     maxLines = 1,
                     softWrap = false,
                 )
-                if (pickerCanOpenSeatView(seat)) {
+                if (suite == null && pickerCanOpenSeatView(seat)) {
                     PickerCardAction(
                         glyph = SeatLayerPickerGlyph.Eye,
                         label = scope.strings.viewFromHere,
@@ -318,11 +350,15 @@ public fun SeatLayerCartCard(
                         glyph = SeatLayerPickerGlyph.Close,
                         // Named down to the seat: three cards in one section
                         // all reading "Remove seat" is three identical buttons.
-                        label = listOfNotNull(
-                            scope.strings.removeSeat,
-                            name,
-                            line.seatNumber ?: line.displayLabel ?: line.label,
-                        ).joinToString(separator = " "),
+                        label = if (suite != null) {
+                            "${suite.told?.removeText ?: scope.strings.removeSeat} $name"
+                        } else {
+                            listOfNotNull(
+                                scope.strings.removeSeat,
+                                name,
+                                line.seatNumber ?: line.displayLabel ?: line.label,
+                            ).joinToString(separator = " ")
+                        },
                         enabled = !removing,
                         onClick = ::remove,
                     )

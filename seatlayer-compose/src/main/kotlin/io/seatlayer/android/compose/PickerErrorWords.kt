@@ -127,9 +127,10 @@ internal fun pickerErrorWords(
     error: SeatLayerException,
     strings: SeatLayerPickerStrings,
     failure: SeatLayerPickerActionFailure? = null,
+    suiteNames: Map<String, String> = emptyMap(),
 ): PickerErrorWords {
     error.buyerMessage?.let { return PickerErrorWords(it) }
-    val refusal = PickerRefusal(error, failure)
+    val refusal = PickerRefusal(error, failure, suiteNames)
     return refusal.codeWords(strings)
         ?: refusal.connectionWords(strings)
         ?: refusal.reasonWords(strings)
@@ -142,6 +143,7 @@ internal fun pickerErrorWords(
 private class PickerRefusal(
     private val error: SeatLayerException,
     private val failure: SeatLayerPickerActionFailure?,
+    private val suiteNames: Map<String, String>,
 ) {
     private val bridge = error as? SeatLayerException.Bridge
     private val details = bridge?.details?.metadata as? JsonObject
@@ -259,11 +261,14 @@ private class PickerRefusal(
 
     /**
      * The seats themselves. A standing place has no name of its own to lose,
-     * and its area may well have more: only seats are named.
+     * and its area may well have more: only seats are named. A seat of a whole
+     * suite is said as the suite, once.
      */
     fun seatWords(strings: SeatLayerPickerStrings): PickerErrorWords? {
         val named = bridge?.details?.conflicts.orEmpty()
             .mapNotNull { it.label?.takeIf(String::isNotEmpty) }
+            .map { suiteNames[it] ?: it }
+            .distinct()
             .take(NAMED_SEATS)
             .filterNot { it.startsWith(STANDING_PLACE) }
         val words = when {

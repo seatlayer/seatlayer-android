@@ -208,7 +208,14 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
         ?.let { it.active && it.owner == "host" } == true
     val code = (error as? SeatLayerException.Bridge)?.code
     val coroutineScope = rememberCoroutineScope()
-    val words = pickerErrorWords(error, scope.strings, scope.state.presentation.lastActionFailure)
+    // Read as the refusal comes: a later snapshot may have let the seats go.
+    val suiteNames = remember(error) { pickerSuiteNames(scope.state.snapshot) }
+    val words = pickerErrorWords(
+        error,
+        scope.strings,
+        scope.state.presentation.lastActionFailure,
+        suiteNames,
+    )
     var title: String = words.message
     var detail: String? = words.detail
     var release: (() -> Unit)? = null

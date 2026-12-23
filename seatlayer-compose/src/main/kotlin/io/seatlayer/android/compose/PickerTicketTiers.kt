@@ -38,7 +38,8 @@ public fun SeatLayerPickerTierSelector(
     modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    if (seat.tiers.size < 2) return
+    // A whole suite is sold as one, whatever its seats would offer on their own.
+    if (seat.tiers.size < 2 || seat.suite != null) return
     val coroutineScope = rememberCoroutineScope()
     var selectedTierId by remember(seat.id, seat.tierId) {
         mutableStateOf(seat.tierId ?: seat.tiers.first().id)
