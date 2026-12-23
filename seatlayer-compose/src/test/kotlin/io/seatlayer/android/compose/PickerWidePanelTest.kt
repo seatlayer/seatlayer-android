@@ -56,19 +56,17 @@ public class PickerWidePanelTest {
         assertTrue(bounds(strings.venue3D).left >= PANEL_START)
         val accessibility = composeRule.onNodeWithContentDescription(strings.accessibility)
             .getUnclippedBoundsInRoot()
-        val inset = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp
-        assertTrue("$accessibility", accessibility.left >= PANEL_START + inset)
-        assertTrue("$accessibility", accessibility.right <= SCREEN - inset)
+        assertTrue("$accessibility", accessibility.left >= PANEL_START + INSET)
+        assertTrue("$accessibility", accessibility.right <= SCREEN - INSET)
     }
 
     @Test
     public fun thePanelsPartsStandClearOfItsEdges() {
         show(SeatLayerPickerOptions())
 
-        val inset = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp
         listOf(strings.ticketPrices, strings.yourSeats, strings.findSeatsTogether).forEach { words ->
             val bounds = bounds(words)
-            assertTrue("$words at $bounds", bounds.left >= PANEL_START + inset)
+            assertTrue("$words at $bounds", bounds.left >= PANEL_START + INSET)
         }
     }
 
@@ -77,9 +75,7 @@ public class PickerWidePanelTest {
         show(SeatLayerPickerOptions())
 
         val line = bounds(strings.poweredBy)
-        val clear = 768.dp - line.bottom
-        // Half a point of rounding to whole pixels.
-        assertTrue("$line", clear >= SeatLayerSizeTokens.FOOT_MIN_INSET.dp - 0.5.dp)
+        assertTrue("$line", 768.dp - line.bottom >= SeatLayerSizeTokens.FOOT_MIN_INSET.dp - ROUNDING)
     }
 
     @Test
@@ -119,6 +115,9 @@ public class PickerWidePanelTest {
     }
 
     private companion object {
+        /** Bounds are whole pixels, which are not whole points. */
+        val ROUNDING = 0.5.dp
+        val INSET = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp - ROUNDING
         val SCREEN = 1024.dp
         val PANEL_START = SCREEN - SeatLayerPickerStyles().panelWidth
     }

@@ -146,7 +146,7 @@ public class SeatLayerPickerAccessibilityEvidenceTest {
         //
         // The control names how many filters are on: a screen reader that says
         // only "accessibility" over a filtered map has hidden the filtering.
-        composeRule.onNodeWithContentDescription("Accessibility and colour options · 2")
+        composeRule.onNodeWithContentDescription("2 accessibility filters active")
             .performClick()
         composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()
