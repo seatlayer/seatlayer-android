@@ -21,10 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -266,7 +264,7 @@ public fun SeatLayerBookButton(
     val scope = LocalSeatLayerPickerScope.current
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.CheckoutBar]
     val coroutineScope = rememberCoroutineScope()
-    var securing by remember { mutableStateOf(false) }
+    val presses = LocalPickerPresses.current ?: remember { PickerPresses() }
     // A door into an empty room is worse than none: the finder is only offered
     // where the form behind it would actually be drawn.
     val canOfferFind = onFindBestSeats != null &&
@@ -295,7 +293,7 @@ public fun SeatLayerBookButton(
     }
     val cta = rememberCheckoutCtaState(
         label = scope.strings.holdAndCheckout,
-        securing = securing,
+        securing = presses.securing,
         canOfferFind = canOfferFind,
     )
     SeatLayerPickerCtaButton(
@@ -307,17 +305,7 @@ public fun SeatLayerBookButton(
                 onFindBestSeats?.invoke()
                 return@SeatLayerPickerCtaButton
             }
-            coroutineScope.launch {
-                securing = true
-                try {
-                    scope.performAction {
-                        scope.controller.handoffCheckout(scope.callbacks.onCheckout)
-                    }
-                    scope.callbacks.onContinue()
-                } finally {
-                    securing = false
-                }
-            }
+            coroutineScope.launch { presses.checkout(scope) }
         },
     )
 }

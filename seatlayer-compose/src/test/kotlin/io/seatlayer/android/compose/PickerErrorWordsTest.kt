@@ -230,6 +230,18 @@ class PickerErrorWordsTest {
         assertFalse(lost.retires)
     }
 
+    @Test
+    fun `a press waits until its answer and is counted once`() {
+        val presses = PickerPresses()
+        val first = presses.begin()
+        val second = presses.begin()
+        first()
+        first()
+        assertTrue(presses.waiting)
+        second()
+        assertFalse(presses.waiting)
+    }
+
     @Suppress("LongParameterList")
     private fun say(
         code: String,

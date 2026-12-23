@@ -134,6 +134,10 @@
   the words on Map | 3D and "Powered by SeatLayer".
 - **"All levels"** names the view of all levels at once, in all 43 languages, as
   on the web. It read "All floors" (`allFloors`).
+- **A hold or a search for seats that takes long says so.** After ten seconds
+  without an answer the small message by the button reads "This is taking longer
+  than usual. Please wait…". Nothing is sent again, and the command's own time
+  limit is as before.
 - **A refused action is said in the buyer's own words.** The red line in the
   cart says what happened to the seats, the limit, the access or the connection,
   in the picker's language, for example "D-12 is no longer available. Choose

@@ -58,6 +58,7 @@ private fun GeneralAdmissionDialog(
     var quantity by remember(area.id, maximum) { mutableIntStateOf(1) }
     var tier by remember(area.id) { mutableStateOf(area.tiers.firstOrNull()) }
     val coroutineScope = rememberCoroutineScope()
+    val presses = LocalPickerPresses.current
     PromptSurface(modifier) {
         Text(
             area.label ?: scope.strings.generalAdmission,
@@ -97,13 +98,15 @@ private fun GeneralAdmissionDialog(
             onCancel = scope.stateHolder::dismissGeneralAdmissionCandidate,
             onConfirm = {
                 coroutineScope.launch {
-                    scope.performAction {
-                        scope.controller.setGeneralAdmissionQuantity(
-                            areaId = area.id,
-                            quantity = quantity,
-                            tierId = tier?.id,
-                            ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
-                        )
+                    presses.waitingFor {
+                        scope.performAction {
+                            scope.controller.setGeneralAdmissionQuantity(
+                                areaId = area.id,
+                                quantity = quantity,
+                                tierId = tier?.id,
+                                ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
+                            )
+                        }
                     }
                 }
             },
@@ -145,6 +148,7 @@ private fun TableDialog(
         mutableStateOf(seat.tiers.firstOrNull { it.id == seat.tierId } ?: seat.tiers.firstOrNull())
     }
     val coroutineScope = rememberCoroutineScope()
+    val presses = LocalPickerPresses.current
     PromptSurface(modifier) {
         Text(
             seat.buyerFacingLabel,
@@ -191,16 +195,18 @@ private fun TableDialog(
             },
             onConfirm = {
                 coroutineScope.launch {
-                    scope.performAction {
-                        if (tier?.id != seat.tierId) {
-                            scope.controller.setSeatTier(seat.id, tier?.id)
+                    presses.waitingFor {
+                        scope.performAction {
+                            if (tier?.id != seat.tierId) {
+                                scope.controller.setSeatTier(seat.id, tier?.id)
+                            }
+                            scope.controller.setTableQuantity(
+                                label = seat.label,
+                                quantity = quantity,
+                                ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
+                            )
+                            scope.controller.confirmPendingTable()
                         }
-                        scope.controller.setTableQuantity(
-                            label = seat.label,
-                            quantity = quantity,
-                            ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
-                        )
-                        scope.controller.confirmPendingTable()
                     }
                 }
             },

@@ -146,6 +146,7 @@ public fun SeatLayerPickerToastLayer(
     }
 
     PickerPageMessages(queue)
+    PickerPressMessages(queue)
 
     val toast = queue.current ?: return
     var rise by remember(queue.generation) { mutableFloatStateOf(if (reducedMotion) 1f else 0f) }
