@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
-// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
+// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
+// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
+// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
 
 package io.seatlayer.android.compose
 
@@ -33,7 +33,7 @@ internal object SeatLayerPickerLocaleDataH {
             "activeFilters.other" to "{count} 項篩選", "addMinutes" to "+{count} 分鐘",
             "addSeat" to "新增座位", "addTickets" to "新增門票",
             "added" to "已新增", "addingEllipsis" to "正在新增…",
-            "adjustSelection" to "調整選位", "allFloors" to "所有樓層",
+            "adjustSelection" to "調整選位", "allFloors" to "所有層級",
             "allPrices" to "所有價格", "allSetTitle" to "一切就緒",
             "anyTicketType" to "任何票種", "anyVenueZone" to "任何場館區域",
             "backOnline" to "已重新連線", "backToMap" to "返回座位圖",

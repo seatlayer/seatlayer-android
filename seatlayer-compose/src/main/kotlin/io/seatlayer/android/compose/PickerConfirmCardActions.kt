@@ -8,17 +8,14 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,37 +35,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /*
  * The two answers, and the choreography of pressing one.
- *
- * The row is two boxes inside the card's gutter rather than a bar fused to its
- * bottom edge: a corner-to-corner fill reads as the card's frame instead of as
- * a thing to press. They are not equally likely answers, so they are not
- * equally wide.
  */
-
-/** Just over a third of the row to leave; the rest to accept. */
-internal const val SEATLAYER_CONFIRM_CANCEL_SHARE: Float = 0.34f
-
-/** The daylight between the boxes of the decision row. */
-private val ACTION_GAP: Dp = 8.dp
-
-/** The leading square that carries the way into the scene. */
-private val SQUARE_SIZE: Dp = 44.dp
 
 /** How far the invitation halo reaches beyond the button's own edge. */
 private val INVITE_HALO: Dp = 6.dp
+
+/** The mark before the primary answer's word, and the gap after it. */
+private val PRIMARY_MARK: Dp = 16.dp
+private val PRIMARY_MARK_GAP: Dp = 7.dp
 
 private val EASE_ENTER = CubicBezierEasing(
     SeatLayerCurveTokens.EASE_ENTER_X1,
@@ -78,7 +60,7 @@ private val EASE_ENTER = CubicBezierEasing(
 )
 
 /**
- * Cancel, the primary answer, and the optional way into the scene.
+ * Closing the card, the ways to look at the seat first, and the primary answer.
  *
  * [sweep] runs 0 → 1 while the press is being acknowledged; the primary fills
  * with its own ink from the leading edge under a mark that draws itself, and
@@ -88,6 +70,7 @@ private val EASE_ENTER = CubicBezierEasing(
 @Composable
 internal fun SeatLayerConfirmActions(
     primaryLabel: String,
+    primaryLabels: List<String>,
     cancelLabel: String,
     destructive: Boolean,
     answered: Boolean,
@@ -97,74 +80,31 @@ internal fun SeatLayerConfirmActions(
     onCancel: () -> Unit,
     onPrimary: () -> Unit,
     modifier: Modifier = Modifier,
-    show3DSquare: Boolean = false,
-    on3D: (() -> Unit)? = null,
+    look: SeatLayerCardLook? = null,
+    extra: SeatLayerCardLook? = null,
     primaryFocus: FocusRequester? = null,
 ) {
-    val scope = LocalSeatLayerPickerScope.current
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val rowWidth = maxWidth
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ACTION_GAP),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (show3DSquare && on3D != null) {
-                SeatLayerSee3DSquare(enabled = enabled, onClick = on3D)
-            }
-            // The square and its gap come out of what the primary had, never
-            // out of Cancel: leaving is the same size of decision either way.
-            SeatLayerCancelButton(
-                label = cancelLabel,
-                enabled = enabled,
-                onClick = onCancel,
-                modifier = Modifier.width(rowWidth * SEATLAYER_CONFIRM_CANCEL_SHARE),
-            )
-            SeatLayerPrimaryAnswerButton(
-                label = primaryLabel,
-                destructive = destructive,
-                answered = answered,
-                sweep = sweep,
-                invite = invite,
-                enabled = enabled,
-                onClick = onPrimary,
-                focusRequester = primaryFocus,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        // The row's own height comes from the tallest box; both boxes fill it.
-        Spacer(Modifier.fillMaxHeight())
-    }
-}
-
-@Composable
-private fun SeatLayerCancelButton(
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val style = scope.styles[SeatLayerPickerPart.ConfirmCard]
-    Surface(
-        onClick = onClick,
+    SeatLayerCardAnswers(
+        cancelLabel = cancelLabel,
         enabled = enabled,
-        modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(SeatLayerRadiusTokens.BUTTON.dp),
-        color = Color.Transparent,
-        contentColor = scope.theme.mutedText,
-        border = BorderStroke(Dp.Hairline, scope.theme.divider),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            SeatLayerPickerText(
-                label,
-                color = scope.theme.mutedText,
-                fontSize = SeatLayerTypeTokens.CONFIRM_ACTION_SIZE.sp,
-                fontWeight = FontWeight(SeatLayerTypeTokens.CONFIRM_ACTION_WEIGHT),
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
+        onCancel = onCancel,
+        primaryLabels = primaryLabels,
+        modifier = modifier,
+        look = look,
+        extra = extra,
+    ) { box, wordScale ->
+        SeatLayerPrimaryAnswerButton(
+            label = primaryLabel,
+            destructive = destructive,
+            answered = answered,
+            sweep = sweep,
+            invite = invite,
+            enabled = enabled,
+            onClick = onPrimary,
+            focusRequester = primaryFocus,
+            wordScale = wordScale,
+            modifier = box,
+        )
     }
 }
 
@@ -178,6 +118,7 @@ private fun SeatLayerPrimaryAnswerButton(
     enabled: Boolean,
     onClick: () -> Unit,
     focusRequester: FocusRequester?,
+    wordScale: Float,
     modifier: Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
@@ -190,7 +131,6 @@ private fun SeatLayerPrimaryAnswerButton(
     val breathe = if (invite && animate) rememberInviteBreathe() else 0f
     Box(
         modifier = modifier
-            .fillMaxHeight()
             .drawBehind {
                 if (breathe <= 0f) return@drawBehind
                 val reach = INVITE_HALO.toPx() * breathe
@@ -237,22 +177,28 @@ private fun SeatLayerPrimaryAnswerButton(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    if (sweep > 0f) {
+                    val mark = Modifier.size(
+                        PRIMARY_MARK * LocalDensity.current.fontScale.coerceAtLeast(1f) * wordScale,
+                    )
+                    if (destructive) {
+                        SeatLayerPickerIcon(SeatLayerPickerGlyph.Bin, ink, mark)
+                    } else {
+                        // Whole at rest; a press writes it again.
                         SeatLayerAnswerMark(
-                            cross = destructive,
-                            progress = sweep,
+                            progress = if (answered) sweep else 1f,
                             color = ink,
-                            modifier = Modifier.size(15.dp),
+                            modifier = mark,
                         )
-                        Spacer(Modifier.width(6.dp))
                     }
+                    Spacer(Modifier.width(PRIMARY_MARK_GAP))
                     SeatLayerPickerText(
                         label,
                         color = ink,
-                        fontSize = SeatLayerTypeTokens.CONFIRM_ACTION_SIZE.sp,
-                        fontWeight = FontWeight(SeatLayerTypeTokens.CONFIRM_ACTION_WEIGHT),
                         maxLines = 1,
                         softWrap = false,
+                        style = pickerCardActionStyle(
+                            SeatLayerSizeTokens.CONFIRM_PRIMARY_FONT_SIZE * wordScale,
+                        ),
                     )
                 }
             }
@@ -260,77 +206,32 @@ private fun SeatLayerPrimaryAnswerButton(
     }
 }
 
-/** A tick, or a cross for a remove — drawn as far as [progress] has reached. */
+/** A tick, drawn as far as [progress] has reached. */
 @Composable
 internal fun SeatLayerAnswerMark(
-    cross: Boolean,
     progress: Float,
     color: Color,
     modifier: Modifier = Modifier,
 ) {
     androidx.compose.foundation.Canvas(modifier.clearAndSetSemantics { }) {
-        drawAnswerMark(cross, progress.coerceIn(0f, 1f), color)
+        drawAnswerMark(progress.coerceIn(0f, 1f), color)
     }
 }
 
-private fun DrawScope.drawAnswerMark(cross: Boolean, progress: Float, color: Color) {
-    val stroke = Stroke(
-        width = size.minDimension * 0.12f,
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round,
-    )
+private fun DrawScope.drawAnswerMark(progress: Float, color: Color) {
+    val width = size.minDimension * 0.12f
     fun point(x: Float, y: Float) = Offset(size.width * x, size.height * y)
     fun between(from: Offset, to: Offset, t: Float) =
         Offset(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)
-    // Each mark is two legs; the first is drawn over the first 40 % of the
-    // sweep and the second over the rest, so the shape appears to be written.
+    // Two legs: the first is drawn over the first 40 % of the sweep and the
+    // second over the rest, so the tick appears to be written.
     val first = (progress / 0.4f).coerceIn(0f, 1f)
     val second = ((progress - 0.4f) / 0.6f).coerceIn(0f, 1f)
-    if (cross) {
-        val a = point(0.24f, 0.24f)
-        val b = point(0.76f, 0.76f)
-        val c = point(0.76f, 0.24f)
-        val d = point(0.24f, 0.76f)
-        drawLine(color, a, between(a, b, first), stroke.width, stroke.cap)
-        if (second > 0f) drawLine(color, c, between(c, d, second), stroke.width, stroke.cap)
-        return
-    }
     val a = point(0.18f, 0.52f)
     val b = point(0.4f, 0.74f)
     val c = point(0.82f, 0.26f)
-    drawLine(color, a, between(a, b, first), stroke.width, stroke.cap)
-    if (second > 0f) drawLine(color, b, between(b, c, second), stroke.width, stroke.cap)
-}
-
-/** The 44 × 44 way into the scene, drawn only where no photograph took it. */
-@Composable
-internal fun SeatLayerSee3DSquare(
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .size(SQUARE_SIZE)
-            .semantics { contentDescription = scope.strings.seeItIn3D },
-        shape = RoundedCornerShape(SeatLayerRadiusTokens.BUTTON.dp),
-        color = pickerWash(scope.theme.accent, 0.12f, scope.theme.surface),
-        contentColor = scope.theme.text,
-        border = BorderStroke(Dp.Hairline, scope.theme.divider),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            SeatLayerPickerText(
-                scope.strings.venue3D,
-                color = scope.theme.text,
-                fontSize = SeatLayerSizeTokens.CONFIRM3D_SQUARE_FONT_SIZE.sp,
-                fontWeight = FontWeight.W800,
-                maxLines = 1,
-            )
-        }
-    }
+    if (first > 0f) drawLine(color, a, between(a, b, first), width, StrokeCap.Round)
+    if (second > 0f) drawLine(color, b, between(b, c, second), width, StrokeCap.Round)
 }
 
 /** The halo's ~2 % breath, restarting for as long as the invitation stands. */

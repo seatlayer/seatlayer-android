@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857
-// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
-// components.md       SHA-256: 7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe
-// picker-spec.md      SHA-256: 7b8c4dc916e98e960d81ec96e95f99719016ee7ceea85cda051904c6ec4d1a0c
+// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
+// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
+// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
+// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
 
 package io.seatlayer.android.compose
 
@@ -35,7 +35,7 @@ internal object SeatLayerPickerLocaleDataG {
             "addMinutes" to "+{count} min", "addSeat" to "Lägg till plats",
             "addTickets" to "Lägg till biljetter", "added" to "Tillagd",
             "addingEllipsis" to "Lägger till…", "adjustSelection" to "Justera platsvalet",
-            "allFloors" to "Alla våningar", "allPrices" to "Alla priser",
+            "allFloors" to "Alla nivåer", "allPrices" to "Alla priser",
             "allSetTitle" to "Allt är klart", "anyTicketType" to "Vilken biljettyp som helst",
             "anyVenueZone" to "Vilken zon som helst", "backOnline" to "Online igen",
             "backToMap" to "Tillbaka till kartan", "backToSeatMap" to "Tillbaka till platskartan",
@@ -395,7 +395,7 @@ internal object SeatLayerPickerLocaleDataG {
             "addMinutes" to "+{count} хв", "addSeat" to "Додати місце",
             "addTickets" to "Додати квитки", "added" to "Додано",
             "addingEllipsis" to "Додаємо…", "adjustSelection" to "Змінити вибір місць",
-            "allFloors" to "Усі поверхи", "allPrices" to "Усі ціни",
+            "allFloors" to "Усі рівні", "allPrices" to "Усі ціни",
             "allSetTitle" to "Усе готово", "anyTicketType" to "Будь-який тип квитка",
             "anyVenueZone" to "Будь-яка зона майданчика", "backOnline" to "Знову в мережі",
             "backToMap" to "Назад до схеми", "backToSeatMap" to "Назад до схеми місць",
@@ -630,7 +630,7 @@ internal object SeatLayerPickerLocaleDataG {
             "activeFilters.other" to "{count} 项筛选", "addMinutes" to "+{count} 分钟",
             "addSeat" to "添加座位", "addTickets" to "添加门票",
             "added" to "已添加", "addingEllipsis" to "正在添加…",
-            "adjustSelection" to "调整选座", "allFloors" to "所有楼层",
+            "adjustSelection" to "调整选座", "allFloors" to "所有层级",
             "allPrices" to "所有价格", "allSetTitle" to "一切就绪",
             "anyTicketType" to "任意票种", "anyVenueZone" to "任意场馆区域",
             "backOnline" to "已重新连接", "backToMap" to "返回座位图",

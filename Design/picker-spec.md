@@ -71,6 +71,17 @@ the target that receives the press is never below the floor. Where ink and
 target differ, the larger target is centred on the ink and must not steal
 presses from a neighbour.
 
+On a phone the close ring, the price chips, the halves of Map | 3D and the
+map's discs are laid out smaller than the floor and keep that size and place.
+`PickerTapArea` (`lib/src/picker/picker_tap_area.dart`) gives each the square
+of 44 around it: the picker's root takes a press that lands on no control,
+inside that square, for the control. The square moves off a neighbour where it
+has room on its other side, and between two close controls the nearer takes
+the press. It never takes a press from a control, from anything drawn over the
+control that answers a tap or covers it, or for a control that does nothing. A
+press given to a control on the map still puts the map in the arena and marks
+it as chrome's, so the map is turned down as it is for a press on the control.
+
 **1.8 Both themes, always.** `color.light` and `color.dark` are complete ground
 sets. A mode owns only the ground roles; the accent, the accent ink, the font
 and the host radius are the organizer's brand and are identical in both modes.
@@ -78,34 +89,102 @@ Three surfaces deliberately ignore the resolved mode and are always dark: the 3D
 scene chrome (`color.dark.immersive*`), the seat card's photo-strip pills, and
 the seat-view caption — each floats over imagery that can be any colour.
 
+**The picker keeps its look around the 3D scene.** The header, the price band,
+the cart sheet with its button, the map's buttons and the Map | 3D control are
+drawn in the resolved mode while the scene is up, exactly as over the flat map,
+and the system bars stay with them. Only what is written straight on the scene
+is dark glass: the scene's own controls and captions (§3.14), the test chip, the
+connection status, the toasts and the notices.
+
 ---
 
 ## 2. Layout and breakpoints
 
 ### 2.1 Two compositions, keyed off the container
 
-Measure the **picker's own container width**, never the device or window:
+Measure the **picker's own container width**, and take the wide composition
+only on a tablet:
 
 | Composition | Rule |
 | --- | --- |
-| compact (phone) | container width below `size.phoneBreakpoint` |
-| wide | container width at or above `size.wideBreakpoint` |
+| compact (phone) | container width below `size.phoneBreakpoint`, or any phone |
+| wide | container width at or above `size.wideBreakpoint`, on a device whose shortest side is `size.tabletShortestSide` or more |
 
-Between the two the compact composition holds. Everything in §3 describes the
+Between the two the compact composition holds.
+
+**A phone is a phone however it is held.** Turned sideways a phone is 844 to
+932 wide but only 390 to 430 tall. That is past both breakpoints, but the side
+panel is built for a tablet's height: on a phone its column overflowed. So the
+device's shortest side decides, never its width alone. The same rule holds for
+`showSeatLayerPicker`'s adaptive presentation: the dialog is for a tablet 700
+or more wide, and a phone held either way opens full screen.
+
+**The sides are the picker's own to keep clear.** Held sideways, a phone's
+camera cutout or curved edge is a side inset (52 points on a Pixel 7). The
+picker keeps every part of itself inside the side insets, on its own ground,
+whether or not the host wraps it in a SafeArea; the top and bottom stay with
+the header and the cart, as before. Everything in §3 describes the
 compact composition unless a row says otherwise; the wide composition moves the
 cart into a side pane and the Map/3D control into the corner-control stack, and
 otherwise reuses the same components.
 
-**The wide panel** stands at the end edge. From the top: `strings.ticketPrices`
-over the prices, the floors, the sections, `strings.yourSeats` over the
-best-seats form or the cart, and the foot (§3.9). A heading is
-`size.widePanelHeadingFontSize` at w700 in `color.*.mutedText`,
-`size.widePanelHeadingPadTop` under what is above it
-(`size.widePanelSeatsHeadingPadTop` for the seats) and exposed as a heading.
-Every part stands `size.widePanelPadX` clear of the panel's edges, with
-`size.widePanelGap` between two of them. Map | 3D and the accessibility button
-are on the map alone; the panel draws them only where the map's own controls are
-hidden or replaced.
+**The wide composition.** The header spans the width; under it the map and a
+side panel `size.widePanelWidth` wide share a row. The panel stands at the end
+edge, on `color.*.surface`, with a `color.*.divider` hairline on its **start**
+edge — the edge that meets the map, so the hairline mirrors with the panel in a
+right-to-left locale.
+
+```
+Header   brand · name over "date · venue" · sales-closed pill · hold pill · close
+┌ map surface ──────────────────────────┐┌ panel ───────────────────────┐
+│ top-start  test chip                   ││ strings.ticketPrices heading │
+│ seat card / prompts / status overlays  ││ price list (named rows)      │
+│ bottom-start (empty by default)        ││ floor strip (multi-floor)    │
+│ bottom-end control column, top down:   ││ strings.yourSeats heading    │
+│              Venue (section framed)    ││ best-seats card              │
+│              Map | 3D · Rotate / Move  ││ cart list (scrolls)          │
+│              ♿ · + · −                 ││ action error                 │
+│                                        ││ summary line                 │
+│                                        ││ full-width checkout button   │
+└────────────────────────────────────────┘└──────────────────────────────┘
+```
+
+- **Panel headings.** `strings.ticketPrices` over the price legend, drawn only
+  while the chart has a for-sale category; `strings.yourSeats` over the
+  best-seats card and the cart, drawn in every phase but the first load.
+  `size.widePanelHeadingFontSize` at w700 in `color.*.mutedText`, padded
+  `size.widePanelPadX` at both sides, `size.widePanelHeadingPadTop` above
+  (`size.widePanelSeatsHeadingPadTop` above the seats heading) and
+  `size.widePanelHeadingPadBottom` below, start-aligned. **Drawn as given**: no
+  port upper-cases them in code, which breaks Turkish. Each is exposed to
+  assistive technology as a heading.
+- **The tickets keep the panel's padding**: the cart's cards stand
+  `size.widePanelPadX` from both edges, in line with the headings, the
+  best-seats card and the checkout button, and the first one stands
+  `size.cartCardGap` under the best-seats card, as the cards do among
+  themselves.
+- **The control column stands at the map's bottom end**, `size.mapAnchorInset`
+  from both edges, and grows upward: the way back joins its top, so nothing
+  below it moves.
+- **The prices are a list**, one row per for-sale category (§3.2, wide).
+- **The foot is the phone sheet's foot**: the summary line —
+  `strings.noSeatsSelected`, or `strings.ticketCount(n)` with the total at the
+  end — `size.footTotalGap` over one full-width button at
+  `size.checkoutButtonHeight`, padded `size.widePanelPadX` at the sides, 8
+  above and 12 below. The button follows the checkout button's label ladder
+  (§3.10) with
+  `strings.holdAndCheckout` as its label, and `strings.continueToCheckout` once
+  the seats are held. With an empty cart it reads `strings.findBestSeatsCta`
+  and is **off** — the best-seats card above it is the way to seats — but only
+  where that card can exist, the gate the phone's button uses
+  (`enableBestAvailable` and not `readOnly`); otherwise it reads
+  `strings.selectSeats`, off. The state comes from the ladder's own
+  find-best-seats flag, never from comparing label text.
+- **The credit closes the panel**, under the checkout button, end-aligned. The
+  bottom safe inset is taken once, under the credit, not between the button and
+  the credit.
+- **The header's second line** is `event.startsAtLabel` and `event.venue`,
+  joined by ` · ` (§3.1).
 
 ### 2.2 The compact column
 
@@ -115,15 +194,22 @@ Price rail band                            size.topRailHeight          (row)
 ┌ map surface (runtime web view) ─────────────────────────────────────────┐
 │  top-left anchor    test chip · 3D back pill                            │
 │  top-right anchor   Map | 3D control                                    │
-│  left-rail anchor   floor rail                                          │
-│  bottom-left        (empty on a phone by default)                       │
+│  left-rail anchor   floor rail (host opt-in)                            │
+│  bottom-left        level button (multi-floor)                          │
 │  bottom-right       ♿ control, then the zoom discs                      │
 │  bottom-centre      toast · hold-extend prompt                          │
 │  seat card / prompts / status overlays                                  │
 │  (no section dock on any width by default — host opt-in; see 3.6)       │
 └─────────────────────────────────────────────────────────────────────────┘
-Cart sheet (collapsed)          handle + foot + bottom safe area
+Cart sheet (collapsed)          the cart's row + bottom safe area
 ```
+
+**Corners follow the reading direction.** "left" and "right" in the diagram
+are the start and end edges: in a right-to-left locale the test chip, the
+floor rail and the section way-back stand on the right, and the control column,
+the Map | 3D control and the 3D Rotate / Move pair on the left, as the header and
+the price rail already mirror. The venue itself never mirrors: it is the
+runtime's drawing of a real place.
 
 The header, the price rail and the cart sheet are **rows of the same column**:
 the map surface begins and ends where they do. Everything else in the diagram is
@@ -195,7 +281,7 @@ additionally tell the runtime to stop accepting input at all
 (`picker.setInteractionEnabled`), so the map is quiet as well as unclaimed
 while a decision is open.
 
-**The second guard, on the runtime's side (2026-09-05).** The three rules
+**The second guard, on the runtime's side.** The three rules
 above are necessary and, on iOS 26, not sufficient: measured on the
 simulator, the platform view is told it lost 134 ms before the finger lifts
 and WKWebView is handed the touch regardless, so a tap on a corner disc still
@@ -246,8 +332,8 @@ gate them, and the reference file.
 
 ### 3.1 Header
 
-The header's hold pill is drawn for as long as a hold is live (owner call,
-2026-09-05): it is the picker's ONE clock. There is no hold clock anywhere on
+The header's hold pill is drawn for as long as a hold is live: it is the
+picker's ONE clock. There is no hold clock anywhere on
 the cart sheet, in either state, and no "display buffer" on it — the pill shows
 the full server hold. This deliberately departs from the web's
 `data-peek-clock` rule, under which the pill stepped aside while a peek bar
@@ -261,28 +347,45 @@ button read as clutter on the phone.
 header's own style slot, which defaults to `color.*.surface` with `color.*.text`
 on it; a ground and its ink are always resolved as a pair, never from two
 independent tokens (a host that darkens `background` for the map must not
-lose the event name) — with a hairline of `color.*.divider` under it. Left: the
+lose the event name) — with a hairline of `color.*.divider` under it. Start
+(the left in a left-to-right language, the right in Arabic or Hebrew): the
 brand mark, a square of `size.headerLogoSize` at `radius.headerLogo`, filled
 with the accent and carrying either the organizer's logo image (cover-fitted) or
-the first letter of the brand or event name in `color.*.onAccent`. Centre: the
-event name at `size.headerNameFontSize` w700, one line, ellipsized. Right, in
-order: the hold pill, the sales-closed pill, the close ring.
+the first letter of the brand or event name in `color.*.onAccent` (on a brand
+accent: the organizer's ink where it reads at 3:1, else white where white
+does, else `#1A1200`, the web picker's rule from runtime 1.0.1). Centre: the
+event name at `size.headerNameFontSize` w700, one line, ellipsized. End, in
+order: the hold pill, the sales-closed pill, the close ring. The row's padding
+is directional: 12 before the mark on a phone (16 / 12 / 4 / 12 start / top /
+end / bottom on the wide header), so the mark stands as far from its edge in
+Arabic as it does in English.
+
+**The wide header's second line.** Under the name (16, w800), one line at 12 in
+`color.*.mutedText`, ellipsized: `event.startsAtLabel`, then `event.venue`,
+joined by ` · ` — "Sat 15 Aug · 15:00 · Wrenmoor Park". Either part may be
+absent, and with neither there is no second line. **The date comes only from
+`event.startsAtLabel`**, which the runtime writes in the event's own time zone
+and the picker's language. `event.startsAt` is an instant: a port never formats
+it on the device, because the device's zone is not the venue's, and a buyer
+abroad would read a wrong hour, which is worse than none. The phone header
+stays one line and draws no date.
 
 The venue-and-date meta line is **not drawn** on a phone. The event name alone
 is the identity.
 
 **Close ring.** A circle of `size.headerCloseSize` at `radius.pill`, hairline
 `color.*.divider`, glyph in `color.*.mutedText`; the press target is expanded to
-`size.minimumHitTarget` centred on it. Copy `strings.close`.
+`size.minimumHitTarget` centred on it. Copy `strings.close`. The event's name is a heading of its own and Close its
+own button; merged, a screen reader read them as one button.
 
 **Hold pill.** Drawn for as long as a live hold exists, whoever owns it
-(owner call 2026-09-05: the clock is always in the header; a host that draws
+(the clock is always in the header; a host that draws
 its own clock turns it off with the `showHoldPill` option). A true pill (`radius.pill`), a
 dot and `m:ss` in `type.pill`, tabular figures, with a `size.minimumHitTarget`
 reach. Resting look is the accent mixed lightly into the surface with accent-
 toned ink; while expiring it inverts to the full accent with `color.*.onAccent`
 and its dot pulses. Copy `strings.heldFor`. It is never hidden while the hold
-lives — the countdown is said once, here (owner call, 2026-09-05).
+lives: the countdown is said once, here.
 
 **Sales-closed pill.** Same pill geometry, deliberately neutral — the text
 colour on a lightly text-tinted surface, never the accent. Copy
@@ -306,7 +409,8 @@ runs out. The first snapshot of a session fires none of them
 countdown updates politely, not assertively — it must not interrupt a screen
 reader every second; announce it on the minute and on the expiring transition.
 
-**Snapshot.** `event.name`, `event.venue`, `event.salesClosed`, `branding.logoUrl`,
+**Snapshot.** `event.name`, `event.venue`, `event.startsAtLabel` (optional
+string; absent until the runtime sends it), `event.salesClosed`, `branding.logoUrl`,
 `branding.brandName`, `hold.active`, `hold.expiresAt`, `hold.owner`.
 
 ### 3.2 Price rail, chips and All prices
@@ -321,8 +425,25 @@ through the gaps, and the last chip clipped under the Map/3D control. Inside it,
 one horizontally scrolling row of chips, indented by the rail's own 10 pt of
 horizontal margin (12 on wide).
 
-The band takes the **map chrome's** palette, so it darkens with the 3D scene,
-and it is not drawn at all while the immersive scene is up.
+**On the wide composition the prices are a list, not a rail.** The panel has
+the room to name every price, so under the `strings.ticketPrices` heading each
+for-sale category is a row: a disc of its colour at `size.widePriceDotSize`,
+`size.widePriceDotGap`, its name (`size.widePriceFontSize`, w600, one line,
+ellipsized, flexible), `size.widePriceDotGap`, and its price at the end
+(`size.widePriceFontSize`, w800, tabular figures; a spread is written as its
+floor with `+`, as on a chip). Rows are at least `size.widePriceRowHeight`
+tall, padded `size.widePriceRowPadX`, so the words line up with the headings at
+`size.widePanelPadX`. A row is the chip's toggle: pressed, the map shows only
+that category (with focus); pressed again, everything. The selected row takes
+the accent at 9 per cent behind it, at `radius.control`, and its words in the
+accent's readable ink. A sold-out price is struck through, its words in
+`color.*.mutedText`, its disc at `opacity.legendSoldOut`, and it stays a toggle.
+The list scrolls inside `size.widePriceListMaxHeight`, so a long one never
+pushes the buyer's seats out of the panel. The phone's grey "not available"
+key is not part of the list. Accessible name: the chip's (name — price, and
+`strings.soldOutTitle` when sold out), as a button with its selected state.
+
+The band keeps the picker's own palette and its place while the 3D scene is up.
 
 **Chips.** Height `size.legendChipHeight` of ink inside a
 `size.minimumHitTarget` reach, `radius.chip`, ground `color.*.background`,
@@ -382,13 +503,19 @@ way. It is deliberately **not a chip**: it filters nothing, so it wears no
 pill, no hairline and no press target, and it is not a toggle to assistive
 technology.
 
-**Sold out.** A sold-out category keeps its chip, disabled and struck through —
-removing it would silently rewrite the price ladder the buyer was reading.
-An **absent** availability figure means *unknown*, never zero, and is never
-struck.
+**Sold out.** A sold-out category keeps its chip, struck through, at
+`opacity.legendSoldOut`, its dot in `color.*.mutedText` (the grey the map paints
+on a seat nobody can take) — removing it would silently rewrite the price ladder
+the buyer was reading. It **stays a toggle**: a tap switches the filter on and
+off like any other chip, so a buyer who pinned it can switch it off from the
+chip they switched it on with. Selected, it takes the accent ground at full
+strength and keeps the strike. Its accessible name ends with
+`strings.soldOutTitle`. Only a runtime that advertises
+`category-availability-v1` reports `free`, and only there is `free: 0` sold out:
+an **absent** figure means *unknown*, never zero, and is never struck.
 
-**States.** idle / selected / sold out / disabled; empty (the band is not
-drawn); over the immersive scene (not drawn).
+**States.** idle / selected / sold out (struck, still a toggle) / selected and
+sold out; empty (the band is not drawn); over the 3D scene (as over the map).
 
 **Motion.** On first reveal the chips stagger in on `motion.duration.stagger`
 between children, each on `motion.curve.easeEnter`. Filtering does not re-animate
@@ -400,9 +527,10 @@ a single group named for ticket prices.
 
 **Snapshot.** `categories[]` (`key`, `label`, `color`, `priceMin`, `priceMax`,
 `available`, `notForSale`), `map.categoryFilter`, `event.currency`. Live free
-counts are the runtime's `category-availability-v1` reporting; a count of zero is
-treated as *not reported* rather than as sold out, because a figure the buyer
-cannot trust is worse than no figure.
+counts are the runtime's `category-availability-v1` reporting, sent per category
+only once it is counted (`free`); `available`, which reads zero before counts
+arrive, is never taken as sold out, because a figure the buyer cannot trust is
+worse than no figure.
 
 **Command.** `picker.setCategoryFilter { keys, focus }` — the first press
 filters and drills in, the second clears.
@@ -414,8 +542,8 @@ filters and drills in, the second clears.
 
 Built only where the event offers 3D **and** the device can render it.
 
-**Anatomy.** A segmented track at `radius.pill` on `color.*.surface` with a
-hairline and a soft shadow, height `size.viewModeControlHeight`, holding two
+**Anatomy.** A segmented track at `radius.pill` on the plate of the map's
+buttons (§3.5), height `size.viewModeControlHeight`, holding two
 segments of `size.viewModeButtonMinWidth` × `size.viewModeButtonHeight` at
 `size.viewModeLabelFontSize`, letter-spaced, in `color.*.mutedText`. The
 segments sit on a 3 pt bed **inside** the track's own line — the hairline is
@@ -473,7 +601,8 @@ The walk stops at the **first** candidate that clears, so the chip keeps as much
 amber as the floor allows rather than driving to maximum contrast.
 
 **Copy.** Sentence case `strings.testMode`; the accessible name keeps
-`strings.testModeLong`; the description is `strings.testModeExplained`.
+`strings.testModeLong`. The chip is a label: a tap on it does nothing.
+`strings.testModeExplained` is accepted and drawn nowhere.
 
 **Placement.** The map's top-left corner in both 2D and 3D, at
 `size.mapAnchorInset`. It steps down by the back pill's height plus
@@ -484,7 +613,9 @@ drawn** — not merely whenever the scene is up.
 
 ### 3.4.2 Connection status
 
-**Name** `SeatLayerPickerConnectionStatus`
+**Name** `SeatLayerPickerConnectionStatus` · **file**
+`lib/src/picker/picker_connection_status.dart`; the rules in
+`lib/src/picker/picker_connection.dart` (`SeatLayerConnectionWatch`).
 
 Drawn only when the page names the capability `connection-state-v1`. The page
 reports its line with the event `connection.changed {state}` and the snapshot's
@@ -516,12 +647,14 @@ and colour: a crossed-out wifi sign in `color.*.connectionLost`, a ring in the
 muted text colour, a tick in `color.*.connectionBack`. A club's accent never
 colours them.
 
-**Placement.** The map's top line at the start side, after the test chip where
-the chip stands on that line, as wide as its words up to the Map / 3D switch
-less `size.connectionStatusSwitchGap`. When the words do not fit there on one
-line each (large text, a narrow phone), or the way back to the venue stands at
-the start of the line, it goes under everything on the map's top edge and takes
-the map's whole width between the insets. On a wide map it is at most 360 wide.
+**Placement.** The map's top line at the start side, after the test chip (and
+on a phone after the back pill or the floor strip, wherever the chip stands),
+as wide as its words up to the Map / 3D switch less
+`size.connectionStatusSwitchGap`. When the words do not fit there on one line
+each (large text, a narrow phone), it goes under the chip and the switch and
+takes the map's whole width between the insets. On a wide map it is at most
+360 wide. When the levels share the phone's top line (sideways), it goes under
+that line.
 
 **Motion.** Arrives over `motion.duration.connectionIn`, rising
 `size.connectionStatusRise` and fading; the words change in place over
@@ -532,6 +665,17 @@ still and every change is a fade of `motion.duration.crossfade`.
 **Touch and reading.** It takes no touches: the map under it still pans.
 `strings.offline` (with `strings.stillHeld`) and `strings.backOnline` are
 announced once; `strings.updating` is not announced.
+
+**Messages by the button.** A press that got no answer (no network, a time
+limit, a request the browser could not send) is told in the small message,
+amber, as `strings.checkConnection`, not in the red line; the red line stays
+for refusals (a seat taken, sales closed). A server that answered a hold or the
+step to checkout with a fault (5xx) is told as `strings.couldNotReachCheckout`
+with `strings.retry`, which runs the app's checkout again; another press it
+failed is told as `strings.checkConnection`. From
+`seatLayerSlowPressAfter` (10 s) into a hold or a best-seats search without an
+answer the small message says `strings.takingLonger`. The hold commands' own
+time limit stays 45 s.
 
 **Opening.** The loading view's line becomes `strings.loadingTakingLonger`
 after 8 s. A page that did not load because nothing answered (no network) shows
@@ -554,7 +698,7 @@ inset `size.mapAnchorInset` from the map's edges, with `size.mapAnchorGap`
 between members. Regions do not receive presses; their children do. Nothing
 free-floats.
 
-**One column, bottom-right, on both compositions** (owner call, 2026-09-06).
+**One column, bottom-right, on both compositions.**
 The ♿ filter disc heads it; the zoom discs follow. It used to stand alone in
 the bottom-left region — one control facing a stack of them, in the corner the
 floor rail already owns — and read as something the layout had forgotten. Who
@@ -567,14 +711,14 @@ disc above `+`.
 |---|---|---|---|
 | ♿ | `strings.accessibility` / `strings.displayOptions` | opens the accessibility sheet (§4.10) | never |
 | `+` | `strings.zoomIn` | `picker.zoomIn` | `map.rung` is `seats`, or `map.canZoomIn` is false |
-| framed dot | `strings.fitWholeVenue` | `picker.overview` | never — it is always live |
+| the corners of a frame | `strings.fitWholeVenue` | `picker.overview` | never — it is always live |
 
 Every disc is `size.mapControlSize` across, the ♿ disc
 `size.accessibilityControlSize`, and the column's gap is
 `size.zoomColumnGap`; the head disc's stepper rides beside it at
 `size.accessStepGap` (§3.4.1).
 
-**There is no `−` disc on the phone** (owner call, 2026-09-06). It only ever
+**There is no `−` disc on the phone.** It only ever
 had a rung of its own while the buyer was already among the seats: at a
 section's own frame the one step back is the whole venue, and that is the disc
 below it. Two discs for one move reads as a puzzle, and a disc that only
@@ -590,45 +734,47 @@ dimming this disc on a stale "already at the venue" reading stranded a buyer
 with the venue unframed and nothing left to press. At the venue already, the
 press is a harmless no-op. **A port must never dim the escape hatch.**
 
-**`+` retires, and keeps its slot.** A `+` that cannot zoom in is the
-broken-map reading, so it goes inert once `map.rung` is `seats` or
-`map.canZoomIn` is false. It is drawn with its space maintained — Flutter's
-`Visibility(maintainSize: true, maintainState: true, maintainAnimation: true)`
-— because the column is anchored at its foot: a disc that left the tree
-altogether pulled the ♿ disc down under the thumb already reaching for it.
-Reserve the slot; do not reflow the column.
+**`+` stays and dims.** Once `map.rung` is `seats` or `map.canZoomIn` is false
+there is nothing more to step in to: the disc keeps its place and is drawn
+disabled, so the ♿ disc over it never moves.
 
-**A retired or disabled disc looks retired, and its ground never changes.**
-These controls dim in place rather than disappearing, which only works as an
-answer if the buyer can see that it is one. The glyph steps back to
-`color.*.mutedText` at 55 per cent, the ring to the chrome hairline at 60 per
-cent, and **the shadow is dropped** — it is no longer lifted off the map,
-because it is no longer a thing to press. The disc keeps its full ground in
-both themes: a wash over the whole disc read as a grey blot on the light map
-and vanished on the dark one. There is no opacity wash on a disabled disc.
+**On a short map the column flows; it never climbs over the chrome above it.**
+The column's ceiling is the foot of whatever stands on the map's top line on
+its side — the Map | 3D control, or the floor strip across the map's full
+width — plus `size.mapAnchorGap`. The test badge stands on the other side and
+does not count. A column that fits under the ceiling is drawn exactly as
+above. On a map too short for it, as on a phone held sideways, the discs that
+would climb past the ceiling flow into a second column on the start side, at
+full size and in the same order from the foot, so the whole-venue disc keeps
+the corner and the dimmed `+` keeps its slot. A map shorter than one disc
+(`size.mapControlSize`), as under an open cart sheet on a small phone at a
+large text size, draws no column at all rather than a sliver of one.
 
-**Ground — a disc's own, never the panel's.** Every floating control takes
-`color.*.chrome` with a `color.*.chromeLine` hairline, resolved from the **map
-chrome's** side rather than the picker panel's, so the controls darken with the
-immersive scene. Light `chrome` is `#d6dce6` carrying the darker edge; dark
-`chrome` is `#556278` carrying the pale one. The panel's `surface`/`divider`
-are the colours of a plate the map is drawn *beside*; over the venue they
-disappear into it, and a translucent dark surface on a dark map measured
-1.14:1 — a dark blob on dark.
+**A disabled disc looks disabled, and keeps its place.** These controls dim in
+place rather than disappearing, which only works as an answer if the buyer can
+see that it is one. The whole disc is drawn at `opacity.mapControlDisabled`
+(0.42), and **the shadow is dropped**: it is no longer lifted off the map,
+because it is no longer a thing to press.
 
-The two sides carry the boundary in different halves, which is why this is two
-tokens rather than a stronger opacity:
+**The plate.** Every control that floats on the map stands on one plate, a
+white one on a light map and a raised dark one on a dark map:
 
-| Side | What separates | Measured |
-|---|---|---|
-| Dark | the **fill** | 2.96:1 disc against the map |
-| Light | the **edge** | 3.72:1 against the disc, 3.17:1 against the map |
+| Part | Value |
+|---|---|
+| Ground | `color.*.chrome`: white on light, `#2B3550` on dark. Lighter than the map in both |
+| Edge | one point of `color.*.chromeLine`: 8 per cent of the ink on light, 14 per cent of a pale ink on dark. It is hardly there |
+| Shadow | `color.*.chromeShadow`, `size.mapControlShadowBlur` (14) wide and `size.mapControlShadowDrop` (4) down, and the same colour at half its strength 2 wide and 1 down, which draws the plate's edge on a map of its own colour |
+| Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent |
 
-White is already as far from a light map as a colour can get in that direction
-and is still only 1.17:1 from it, so on light the fill can never be the answer.
+The plate is the same over the flat map and over the 3D scene, and its colours
+are its own. The panel's `surface` and `divider` are the colours of a plate
+the map is drawn *beside*: a translucent dark surface on a dark map measured
+1.14:1, a dark blob on dark. The glyph names the control and reads at 7:1 or
+better on its plate in both themes. **Where the platform asks for more
+contrast**, the edge is drawn in `color.*.text`.
 
-This covers every floating control on the map, the accessibility control and
-the Map/3D track included — not only the corner discs.
+This covers every floating control on the map, the accessibility control, its
+stepper pill and the Map/3D track included, and not only the corner discs.
 
 **The column steps out of the way of a seat card.** While a card is up on the
 phone the whole control stack fades to opacity 0 over
@@ -637,8 +783,14 @@ beside the sheet asking about a seat reads as clutter, and none of them may be
 pressed while it asks. It fades — it is not unmounted — so nothing else on the
 map moves.
 
-**The wide composition** draws the same ♿ disc at the head, then `+` and `−`,
-and **no fit control of its own** (2026-09-06). It carried a plain fit-to-screen
+**The wide composition's column** stands at the map's bottom end and grows
+upward. Top to bottom: the way back to the venue
+while a section is framed, the Map | 3D control, the 3D Rotate / Move pair while
+the scene is up under the older gestures (§3.14), the same ♿ disc, then `+` and `−`. The way back joins the top
+and leaves again, so it never moves a control below it. The standalone
+colourblind toggle is **off by default on both widths** — the palette is a
+switch in the accessibility sheet — and `showColorblindControl: true` adds it
+last, under `−`. The column has **no fit control of its own**. It carried a plain fit-to-screen
 button until then; two ways to frame the same flat venue on one composition is
 one too many, and the one that went is the one a pinch already does. The
 immersive scene keeps its own Fit chip (§3.14), which frames a camera rather
@@ -647,8 +799,8 @@ than a map, and says `strings.fitWholeVenue` like the phone's disc.
 it back in a composition of its own.
 
 Back-to-overview is a different question and keeps its own condition: it renders
-only while a section is actually framed — top-left on the phone, in the column
-on the wide layout.
+only while a section is actually framed — top-left on the phone, at the head of
+the column on the wide layout.
 
 **Dock lift.** Only where a host has opted into a section dock. While one is
 mounted and neither a seat card nor the immersive scene is up, the three bottom
@@ -658,11 +810,14 @@ rest at `size.mapAnchorInset`.
 
 #### Accessibility control (head of the control column)
 
-A circle of `size.accessibilityControlSize` at `radius.pill`, taking the same
-`color.*.chrome` ground and `color.*.chromeLine` hairline as every other
-floating disc, ink `color.*.text`, glyph drawn at 21, with a soft shadow. With
-filters on, the ink turns to the accent and the disc carries a badge with the
-number of active provisions. The **same disc on both compositions**: it
+A circle of `size.accessibilityControlSize` (40) on the plate of every other
+floating disc (above). With filters on it is drawn as an active disc and
+carries a badge with the number of active provisions. Where a host draws the control as a labelled
+button instead (`compact: false`), the label reads `strings.activeFilters(n)`
+("1 filter", "2 filters") while any filter is on. The round disc's tooltip
+and accessible name with filters on is
+`strings.accessibilityFiltersActive(n)` ("1 accessibility filter active",
+"2 accessibility filters active"). The **same disc on both compositions**: it
 floats on the map either way, so the wide side does not get a labelled button
 of its own, and the wide panel no longer repeats the control under the
 best-seats card. The glyph is **drawn**, never an emoji: a
@@ -681,10 +836,50 @@ row list scrolls within it. (The web bounds its popover to the room above the
 ♿ button *inside the map*, for the mirror-image reason: a panel measured
 against the window opens straight through the ticket sheet below it.)
 
-Its sheet opens upward from the button and contains switch rows:
+**On the wide composition it is a popover, not a sheet.** The ♿ control in the
+wide column opens the same content — title, the two map switches, the
+provisions under `strings.showSeatsFor` — in a card beside itself, so the map
+it filters stays in view. The card is `size.accessPopoverWidth` wide (less where
+the screen is narrower), bounded in height exactly as the sheet is, on
+`color.*.surface` at `radius.sheet` and `elevation.sheet` with a
+`color.*.divider` hairline, padded `size.accessPopoverPadX` at the sides,
+`size.accessPopoverPadTop` above and `size.accessPopoverPadBottom` below. It
+stands on the control's **start** side, `size.accessPopoverGap` from it — away
+from the column, towards the map, so it mirrors in a right-to-left locale — its
+top level with the control's top; where that would run off the foot it is
+level with the control's bottom instead, and it is always held
+`size.accessPopoverMargin` inside the safe area. There is no scrim. It is modal:
+a tap outside, the system back gesture or Escape closes it with nothing (a tap
+outside never reaches the map), a pressed count closes it and starts the walk,
+exactly as on the sheet, and focus returns to the control. It is announced as
+a dialog (`SemanticsRole.dialog`, naming its route with
+`strings.accessibilityTitle`). It closes itself when the window changes size
+while it is open — a rotation or a split-screen resize moves the control, or
+takes the wide layout away — rather than pointing at where the control was. It fades
+in over `motion.duration.pop`, and appears at once under reduced motion. The
+phone keeps the bottom sheet.
 
-- one row per access need the chart actually authors, in the runtime's order,
-  each with its live free count — `strings.accessFreeCount`, or **`0`** with
+Its sheet opens upward from the button. Its title, `strings.accessibilityTitle`,
+is the picker's own type, never the host's: `size.accessSheetTitleFontSize`
+w800, line height 1.2, in `color.*.text` and the picker font. It contains
+switch rows:
+
+- **first**, under the title, the two switches that act on the MAP rather
+  than on seats: `strings.hideLimitedView`, only where some seat is restricted
+  or obstructed, and `strings.colorblindSafe`. Neither of them reserves a count
+  column.
+- then, **under a group heading** `strings.showSeatsFor`, drawn exactly as
+  given — the string is written in capitals by its translator (English
+  `SHOW SEATS FOR`), and no port upper-cases it in code, which breaks Turkish,
+  Greek and Lithuanian — 11 /
+  w700 in `color.*.mutedText`, letter-spaced `size.accessGroupHeadingTracking`
+  em (1.1 at 11), inset 8 with 18 above (0 when
+  no map switch is drawn) and 4 below — the provisions (next bullet). The
+  heading is what stops the two map switches from reading as two more
+  provisions; it is drawn only where at least one provision exists. (`strings.viewGroupTitle` is no
+  longer drawn by the sheet; it stays a public string.)
+- each provision row: one per access need the chart actually authors, in the
+  runtime's order, each with its live free count — `strings.accessFreeCount`, or **`0`** with
   the row disabled when the last space goes. A figure, not a sentence: the
   count column carries numbers on every other row, "Not available" needed a
   chip to hold it and made the sold-out row the loudest line on the sheet, and
@@ -698,14 +893,6 @@ Its sheet opens upward from the button and contains switch rows:
   answers. A wheelchair row carries the note `strings.companionSeatsNote` where
   the chart has companion places — **behind an ⓘ**, not on a second line of the
   row: see "one line per row" below.
-- then, **under a group heading** `strings.viewGroupTitle` — 11 / w700 in
-  `color.*.mutedText`, letter-spaced .6, inset 8 with 18 above and 4 below —
-  the two switches that act on the MAP rather than on seats:
-  `strings.hideLimitedView`, only where some seat is restricted or obstructed,
-  and `strings.colorblindSafe`. The heading is what stops those two from
-  reading as two more provisions at the bottom of the provision list; it is
-  drawn only where at least one of the two rows exists. Neither of them
-  reserves a count column.
 
 **Every row wears a drawing, and it is the drawing that row is about.** Each
 provision row takes its own glyph from the shared per-attribute set (§3.8.9) by
@@ -732,7 +919,7 @@ handle and its scrim are the only ways out, plus the count-as-jump below.
 **Opening the sheet clears a pending seat card.** Only one decision surface may
 hold the screen; the web picker clears them all before another goes up
 (`SeatPicker.clearDecisionSurfaces`). An unanswered confirm card is cancelled
-first — the seat given back and marked answered, exactly as an outside tap on
+first — the seat given back, exactly as an outside tap on
 the card does it — so the sheet never comes up over a dimmed question the buyer
 can neither read nor answer.
 
@@ -744,8 +931,8 @@ label now (`size.accessNoteIconSize`, muted, accent while open, inside a
 line is a line whether or not the buyer has asked for it. The ⓘ carries the
 sentence as its own accessible name, so it is spoken either way, and it is a
 separate node from the row's switch because the two do different things. The
-label itself is `maxLines: 1` and truncates: a translation that runs long
-shortens rather than wrapping.
+label itself is never cut: a name too long for its cell wraps and its row
+grows.
 
 **The line reads icon · name · ⓘ · count · switch**, and the ⓘ shares ONE cell
 with the label: it explains the words beside it, not the switch at the far end.
@@ -756,18 +943,19 @@ The names are the SHORT ones. The runtime's own taxonomy labels
 (`picker.access.*`) are written for a seat popup, where "Designated aisle /
 transfer seat" is the honest length; every place this SDK prints a provision is
 a single line in a narrow column. The English defaults in `design/tokens.json`
-have always been short, and the locale extractor takes the other thirty-six
-from `picker.accessShort.*` so they agree.
+have always been short, and the locale extractor takes every other locale
+from `picker.accessShort.*` so they agree. The wire key `cart` is the CART
+live-caption provision (its glyph is the CC mark), so its English name is
+"Live captions"; it is not a mobility vehicle.
 
-Row anatomy, leading to trailing, at **one fixed height of 50 for every row on
-the sheet** — a sheet whose rows breathe differently reads as three lists in a
-trench coat:
+Row anatomy, leading to trailing, at **a height of 50 for every row whose name
+fits**; a row whose name wraps grows, with 6 above and below the name:
 
 | Cell | Width | Contents |
 | --- | --- | --- |
 | icon | `size.accessRowIconCell` (20) | the attribute's own drawing at `size.accessRowIconSize`, in `color.*.mutedText` |
 | gap | `size.accessRowGap` (10) | — |
-| label + ⓘ | flexible | the short name at `size.accessRowLabelFontSize` / w600 in `color.*.text`, one line, ellipsized; then, only where the row has a note, the ⓘ in a 36-wide column |
+| label + ⓘ | flexible | the short name at `size.accessRowLabelFontSize` / w600 in `color.*.text`, wrapping (never cut); then, only where the row has a note, the ⓘ in a 36-wide column |
 | count | 68, trailing-aligned | `strings.accessFreeCount`, or `0`; wide enough for "999 free" |
 | gap | `size.accessRowSwitchGap` (12) | — |
 | switch | `size.accessSwitchWidth` × `size.accessSwitchHeight` | drawn, not the platform's |
@@ -869,10 +1057,9 @@ the web has no such sentence, because its popover never leaves the map — as ar
 
 #### Zoom column (bottom-right)
 
-A column of round controls of `size.mapControlSize` at `radius.pill`, gap
-`size.zoomColumnGap`, ground `color.*.chrome` with a `color.*.chromeLine`
-hairline. The glyphs are drawn at 20 — an arm of 11.33 and a stroke of 1.33,
-not 14 across at a stroke of 2.
+A column of round controls of `size.mapControlSize` (40), gap
+`size.zoomColumnGap` (6), on the plate described above. The glyphs are drawn at
+20 — an arm of 11.33 and a stroke of 1.33, not 14 across at a stroke of 2.
 
 The wide composition draws `+` and `−`. The phone draws `+` and the
 whole-venue disc and **no `−`** — see "The phone column is three discs" above.
@@ -985,14 +1172,66 @@ Prefer `dominantCategoryKey` over a copied colour when painting the dot: the key
 survives a colourblind-safe palette and a category recolour.
 **Commands** `picker.focusSection { id }`, `picker.overview`.
 
-### 3.7 Floor rail
+### 3.7 Level button and floor rail
+
+A venue with two or more floors has **one level selector**:
+
+| | Phone | Wide |
+| --- | --- | --- |
+| By default | the level button | the floor rail, in the side panel |
+| `showFloorStrip: true` | the floor rail, on the map | the floor rail, in the side panel |
+| `showFloorStrip: false` | the level button | the level button, on the map |
+| `showFloorSelector: false` | the floor rail, unless it is off as well | the floor rail, unless it is off as well |
+
+A host's own `builders.floorStrip` is drawn on every width, with the level
+button beside it. Neither is drawn in the immersive scene, whose own controls
+own the corner; with `showVenue3DChrome` off the level button stands there.
+A host that wants both places `SeatLayerPickerFloorSelector` itself.
+
+#### 3.7.1 Level button
+
+**Name** `SeatLayerPickerFloorSelector` · **slot** `floorStripStyle` ·
+**file** `lib/src/picker/picker_level_button.dart`
+
+One small button that says which level the map shows, and opens the list. The
+rail across the top of a phone's map took the line the venue needs, for a choice
+most buyers make once.
+
+**Place.** The map's bottom **start** corner, `size.mapAnchorInset` from its
+edges and on the middle of the disc at the foot of the control column opposite.
+It never reaches that column: a name too long for the room between ends in an
+ellipsis. It rides above a dock, and above the colour-blind toggle where a host
+puts that in the same corner. While a seat card is up it fades and is made inert
+with the other controls.
+
+**Anatomy.** The plate of every control that floats on the map (§3.5), a pill
+`size.levelButtonHeight` (36) tall that takes a tap over
+`size.minimumHitTarget`: a glyph of stacked layers at
+`size.levelButtonIconSize`, the name of the active level at
+`size.levelButtonFontSize` (13 / w600) in `color.*.text`, and a small up-and-down
+mark in `color.*.mutedText`. While every level is drawn the name is
+`strings.allFloors` ("All levels").
+
+**The list** opens over the button, away from the cart: the plate's ground,
+corner `size.levelListRadius` (14), at least `size.levelListMinWidth` wide, one
+row of `size.minimumHitTarget` for each level in the snapshot's own order.
+`strings.allFloors` comes first where the runtime offers it. The active level is
+in the accent with a check. A press on another level sends `picker.setFloor`
+once and closes the list. A press on the active one, or beside the list, closes
+it and sends nothing. While the list is open the whole map is a blocked region
+(§2.4).
+
+**Accessibility.** A button named `strings.floorWord` and the active level; each
+row says whether it is selected.
+
+#### 3.7.2 Floor rail
 
 **Name** `SeatLayerFloorStrip` · **slot** `floorStripStyle` · **file**
 `lib/src/picker/picker_floor_strip.dart`
 
-Drawn only on a multi-floor venue, and never in the immersive scene. It flows in
-the **left-rail** region, starting at the map's own top edge and stepping below
-the Map/3D control where that is drawn.
+Drawn only on a multi-floor venue, and never in the immersive scene. On a phone,
+where a host asks for it, it flows in the **left-rail** region, starting at the
+map's own top edge and stepping below the Map/3D control where that is drawn.
 
 **Anatomy.** A track at `radius.pill` on the surface at high opacity over a
 blur, hairline `color.*.divider`, padding `size.floorRailPadding`, gap
@@ -1007,12 +1246,18 @@ control that opens nothing is not drawn.
 `strings.allFloors` is the first chip where the runtime offers an all-floors
 view.
 
+**Touch area.** In the ready-made layout a chip takes a tap over
+`size.minimumHitTarget` of height: the room above and below the track (in the
+wide panel, above it) is the nearest chip's. Nothing drawn moves.
+
 **Capability.** `floor-stack-v1`. Without it the floor list is not offered.
 
 **Accessibility.** A group named for floors; each chip a toggle with a pressed
 state.
 
-**Snapshot.** the runtime's floor list and the active floor.
+**Snapshot.** the runtime's floor list and the active floor; on a chart with
+two or more levels, each `selection.seats[]` entry carries `floorId` and, when
+the level is named, `levelName` (runtime 1.0.0+).
 **Command** `picker.setFloor`.
 
 ### 3.8 Seat card
@@ -1021,7 +1266,8 @@ state.
 `confirmCardStyle`, `primaryButtonStyle`, `secondaryButtonStyle`, `pillStyle`,
 `scrimColor` · **files** `lib/src/picker/picker_confirm_card.dart`,
 `picker_confirm_card_parts.dart`, `picker_confirm_card_actions.dart`,
-`picker_confirm_card_placement.dart`
+`picker_confirm_card_placement.dart`, and for what the phone's and the wide
+layout's card share `picker_seat_card_face.dart`
 
 The card is the picker's one native *moment*: the map dims behind it, it springs
 in from the seat's side, and it asks one question.
@@ -1030,8 +1276,9 @@ in from the seat's side, and it asks one question.
 
 Width `size.confirmCardMaxWidth`, capped at the map width less
 `2 × size.confirmCardGutter`. Corner `radius.confirmCard`, elevation
-`elevation.confirmCard`, ground `color.*.surface`, hairline a mix of the divider
-toward the text so the card has an edge on both themes.
+`elevation.confirmCard`, ground `color.*.surface`, a hairline of
+`color.*.divider`, never a darker outline, over one soft deep shadow and one
+faint near one.
 
 Behind it, the map goes **behind glass with a hole in it**. The card rests over
 a map that is otherwise fully legible, so the moment of decision competed with
@@ -1040,24 +1287,31 @@ candidate's neighbours (opacity .16 outside the focused section, a six-seat-pitc
 disc on a section-less chart, neighbours keeping full ink and numbers), but
 nothing quieted the MAP.
 
-So while a seat card is up the map takes a black veil at
-`opacity.confirmScrim` behind a `size.confirmScrimBlur` blur, masked by a
-radial gradient that is fully clear to `size.confirmScrimClearRadius` around
-the tapped seat and reaches full strength at
-`size.confirmScrimFeatherRadius`. The hole is what makes this a spotlight
-rather than a curtain — the buyer is being asked about one seat and can still
-see it. The feather is what stops the hole reading as a drawn circle.
+So while a seat card is up the map is **softly blurred** at
+`size.confirmScrimBlur` under a light black veil at `opacity.confirmScrim`. Both
+are fully clear to `size.confirmScrimClearRadius` around the tapped seat and
+reach full strength at `size.confirmScrimFeatherRadius`. The hole is what makes
+this a spotlight rather than a curtain — the buyer is being asked about one seat
+and can still see it. The feather is what stops the hole reading as a drawn
+circle.
 
-Three rules bind it:
+A platform that cannot mask a blur with a gradient draws it in rings that do not
+overlap, each stronger than the one inside it. The blur grows and clears on a
+clock of its own, outside the card's fade: inside a fading layer it would find
+nothing behind it.
+
+**Where the platform cannot leave a round hole clear in a blur, the veil stands
+alone** at `opacity.confirmScrimFlat`. That is iOS: the map is a platform view,
+and a backdrop blur over one is clipped to rectangles there, so it would cut
+straight edges through the seats around the hole. A buyer who asked for more
+contrast gets the veil alone as well.
+
+Two rules bind it:
 
 - **Only with a seat to spotlight.** No anchor — a prompt about no one seat, or
   the immersive scene, where the seat IS the picture — means no glass.
 - **It never takes a pointer event.** A press over the glass reaches the map
   underneath and cancels the card, exactly as a press on bare map does.
-- **Reduced transparency drops the blur** and deepens the veil to
-  `opacity.confirmScrimFlat`, so the map still recedes without being smeared.
-  Legibility is a setting, not a taste. Flutter has no direct reading of it, so
-  high contrast stands in.
 
 `scrimColor` stays a style slot for a host that wants a flat wash over the
 whole map instead; its default is transparent. While the card is up, the rest of the chrome is *paused*: the
@@ -1115,9 +1369,17 @@ The card has **one home**. It is the bottom sheet the buyer already expects,
 `restInset` above the foot of whatever the picker's own chrome has left of the
 map, on every tap, for every seat — nothing about the tapped seat is read when
 it is placed. `topInset` and `bottomInset` are the bands that chrome stands on,
-so the sheet never slides under the dock or behind the floor rail; a card
-taller than the band it lives in keeps its top edge rather than climbing past
-`topInset`.
+so the sheet never slides under the dock or behind the floor rail. A press
+reaches only what lies inside the map, so a card that hung past its foot, as
+on a phone held sideways (145 to 170 points of map), was drawn where Add seat
+could not be pressed. A card that fits is unchanged. A card taller than the
+room between `topInset` and its resting place keeps that resting place and
+**rises over the chrome on the map's top line**, up to
+`size.confirmCardTopInset` under the map's own top edge. That chrome is idle
+while a card asks, and its buttons keep their size. Only a card taller than the
+whole map is **drawn scaled down** to fit between that edge and `restInset`
+above the foot. Held sideways at text 1.3, the card's buttons stay about 34
+points, where scaling under the top line's chrome drew them at 21.
 
 Keeping the seat and its card together is then the **map's** job, and it is
 done the way the web sheet does it — by a **pan**, never a zoom:
@@ -1186,6 +1448,28 @@ the hole as far above the seat as it used to sit below it. It follows the
 re-frames too: the 350/800 ms re-asks and every later revision each move the
 hole with the seat.
 
+**On a runtime with `seat-focus-point-v1` the page says where the seat is.**
+The sum above counts only the pans the lift made itself. The page also moves
+the map on its own — keeping the seat above the card after a resize or new
+insets, a glide still under way — and publishes no snapshot for those either,
+so the counted hole could stay where the seat had been or land rows above it.
+While a seat is focused (§3.8.1a) the runtime sends `picker.focusPoint
+{ seatId, x, y }`, in the same space as `screenPoint`: once when the focus is
+set, then on every camera frame, whoever moved the camera. The hole is cut at
+the newest point for the card's own seat, and the sum is not used.
+
+- Until the first point for that seat arrives, and on a runtime without the
+  capability, the hole is placed by the sum, as above.
+- A point for another seat is ignored. A point heard before the card opened is
+  never used, even for the same seat: the map may have moved since.
+- When the focus is cleared the last point is kept, so the glass fading out
+  with its card does not jump.
+- Only the glass redraws for a point. It is one small message a frame while the
+  camera moves (a lift is about 25 to 70), and nothing at rest.
+
+Dart files: the event and its store in `picker_selection_focus.dart`, heard in
+`picker_seat_answers.dart`; the glass in `picker_prompt_presentation.dart`.
+
 **Capability.** The seat's screen point requires `seat-screen-point-v1`
 (`selection[].screenPoint`). It no longer decides where the card goes — the
 sheet has one home either way — but it is what cuts the spotlight hole around
@@ -1194,59 +1478,44 @@ same card over flat glass, which is a correct state, not a degraded one.
 
 #### 3.8.3 Anatomy, 2D
 
-1. **Identity grid**, minimum height `size.confirmIdentityHeight`. Three
-   labelled cells — section, row, seat — of **equal width**, all centred,
-   divided by hairlines, with a hairline under the grid. Eyebrows are
-   `size.confirmIdentityKeyFontSize` at w800, letter-spaced a tenth of their
-   own size, uppercase, in `color.*.mutedText`; values are
-   `size.confirmIdentityValueFontSize` at w800 (the web's 850, rounded to the
-   nearest weight a platform can name) in `color.*.text`, one line, ellipsized.
-   **Only a section longer than `size.confirmSectionShortMax` characters**
-   drops to `size.confirmIdentityLongSectionFontSize` and may wrap to two
-   lines: a numbered section such as `209` reads as one line of equals with the
-   row and the seat, while a venue phrase such as `Upper Grand Circle` needs
-   the room. Where there is no section the grid becomes two equal centred
-   cells. The cell set is chosen first — section only where the seat names one,
-   row only where it has one, the place always — and a cell that is present but
-   empty prints an em dash. Copy: `strings.sectionWord`,
-   `strings.rowWord`, `strings.seatWord`, `strings.placeWord` — the row eyebrow
-   follows the object's own word (Row, Table, Booth). **Print the row with its
-   section prefix stripped**, or the card reads `Stalls D · Row Stalls D C`.
+1. **The seat, on one line.** The category's colour as a dot of
+   `size.confirmDot` with a thin ring, the seat in one sentence at
+   `size.confirmNameFontSize` w700 ("Stalls D · Row D · Seat 6"), and the price at
+   the trailing edge at `size.confirmPriceFontSize` w800 in tabular figures.
+   Padding `size.confirmHeadPadTop` × `size.confirmHeadPadX`, gap
+   `size.confirmHeadGap`, minimum height `size.confirmIdentityHeight`. No
+   labelled cells and no colour band.
+
+   **Nothing on it is ever cut.** Where the sentence does not fit, the section
+   keeps the first line and wraps as it needs, and "Row D · Seat 6" moves whole
+   to the next one, so the row and the seat are always read together. The price
+   gives up nothing.
+
+   The facts: the section where the seat names one, the row where it has one, the
+   place always. Copy: `strings.rowWord`, `strings.seatWord`,
+   `strings.placeWord` — the row's word follows the object's own (Row, Table,
+   Booth). A word the locale writes in capitals for a heading, such as "PLACE",
+   is drawn and spoken in its normal case. **Print the row with its section
+   prefix stripped**, or the card reads `Stalls D · Row Stalls D C`.
    **A table booked as one** (`objectType` table with a `bookingMode`) has no
-   row or seat: its cells after the section are `strings.guestsWord` with its
+   row or seat: its facts after the section are `strings.guestsWord` with its
    party size (`capacity` for a whole table, `minOccupancy`–`maxOccupancy`
    for a party table, "2–6") and `strings.tableWord` with its name (the row
    label, else the display label). The name is drawn with or without a
-   section; the spoken lines say the same cells. Both cards follow this.
-2. **Category band**, minimum height `size.confirmBandHeight`. Ground is the
-   **category colour itself, full bleed** — no dot, no tint, no leading rail:
-   a nine-point disc beside an eleven-per-cent wash said the colour twice and
-   loudly enough neither time, and this is the colour the legend and the map
-   already speak. Because the ground is authored, the ink is **chosen per
-   colour**: white wherever white clears a 3:1 contrast ratio against the
-   category colour, and `#0B0F19` otherwise, so a pale yellow or a light grey
-   category keeps its name. Those two candidates are fixed; the band never
-   manufactures a colour of its own.
+   section; the spoken line says the same facts. Both cards and the 3D
+   view's caption follow this.
 
-   It prints **two things and nothing else**, both in that ink: the category
-   name at `size.confirmBandNameFontSize` w800, which takes the room and is
-   the one that ellipsises; and the price at the trailing edge at
-   `size.confirmBandPriceFontSize` w800 in tabular figures, which never
-   truncates. Padding is `size.confirmBandPadTop` /
-   `…PadTrailing` / `…PadBottom` / `…PadLeading` (12 / 16 / 12 / 14 on a wide
-   card, 11 / 16 / 11 / 14 on a phone), so **the price keeps at least
-   `size.confirmBandPadTrailing` from the card's own trailing edge** — it was
-   sitting on it. Inside the 3D scene the band gives a few points back
-   (`size.confirmImmersiveBandPadY` × `…PadX`) and the price steps down to
-   `size.confirmImmersiveBandPriceFontSize`.
-
-   **There is no remaining count on the band.** "6,600 left" beside the name
-   said nothing a buyer choosing one seat could act on, and it pushed the
-   price into the card's edge. The **legend** carries the count, where a buyer
-   comparing categories is actually looking, and the dock carries the focused
-   section's. `strings.seatsLeft` therefore has no confirm-card caller;
-   `strings.onlyLeft` remains available to a host that wants a scarcity
-   telling of its own somewhere else.
+   **With ticket types on the card the line has no price.** Each type says its
+   own, and the same number twice reads as two prices.
+2. **The category**, small under the seat's name: `size.confirmMetaFontSize` w600
+   in `color.*.mutedText`, `size.confirmMetaGap` under it and in line with it.
+   It is the category's name and nothing else: **no remaining count**. "6,600
+   left" said nothing a buyer choosing one seat could act on. The **legend**
+   carries the count, where a buyer comparing categories is actually looking,
+   and the dock carries the focused section's. `strings.seatsLeft` therefore
+   has no confirm-card caller; `strings.onlyLeft` ("8 seats left") remains
+   available to a host that wants a scarcity telling of its own somewhere else.
+   Whatever follows these lines stands `size.confirmHeadGapBelow` under them.
 3. **Photo strip**, height `size.confirmPhotoHeight`, full-bleed inside the
    card's corner, drawn **only where the seat names an authored photograph**
    (`selection[].seatViewThumb`, capability `seat-view-thumbnail-v1`); a
@@ -1261,43 +1530,56 @@ same card over flat glass, which is a correct state, not a degraded one.
 4. **No photo, no strip.** Where the seat names no authored photograph the
    phone card draws **nothing** in this slot — no rail, no frame, no caption.
    A 44 pt bar holding one control was dead height on a card that already
-   covers a third of the phone, and the 3D way in moves into the decision row
+   covers a third of the phone, and the 3D way in stands in the answer row
    instead (item 7). The sight line rides the photograph or is not printed:
    off a photograph there is no plate for it to survive on.
-5. **Tier picker**, only where the seat has more than one tier. Legend
-   `strings.ticketType`; rows of `size.confirmTierHeight` at `radius.button`,
+5. **Tier picker**, only where the seat has more than one tier. Its legend,
+   `strings.ticketType`, is only spoken: rows with a name and a price say what
+   they are. Gap `size.confirmTierGap`; rows of `size.confirmTierHeight` at `radius.button`,
    name, note and price; the selected row takes an accent hairline, an accent
    tint and an accent rail. A single tier renders as a guidance line
    (`strings.tierCompanionGuidance` and its kin), never as a one-option choice.
    File `lib/src/picker/picker_ticket_tiers.dart`.
 6. **Seat notes** — everything the organizer has marked on this seat, as
-   full-bleed BANDS directly under the category band and above the tier
+   full-bleed BANDS directly under the seat's name and above the tier
    chooser. One row per attribute, in one fixed order, each with the shared
    drawing for that attribute. The whole of it is §3.8.9; two things belong
    here. They are bands, not plates: no radius, no border, no inset, a hairline
-   on each join, so the popup stays the stack of bands it already is rather
-   than growing four small cards inside itself. And they sit **above** the tier
+   on each join, so the card does not grow four small cards inside itself. And they sit **above** the tier
    chooser — below it they read as a footnote to the price list instead of as
    facts about the seat. Consequently the card's body owns no padding of its
    own; the tier chooser carries the gutter itself.
-7. **Actions**, height `size.confirmActionHeight`, each in its own rounded box
-   at `radius.button` inside the card's gutter — not a bar fused to the card's
-   bottom edge, which read as the frame rather than as things to press. Where
-   there is **no photograph and 3D is on offer**, the row opens with a 44 × 44
-   square before Cancel: a ghost button on the accent at 12 % over the surface
-   with a divider hairline, a cube glyph over `strings.venue3D` at
-   `size.confirm3dSquareFontSize` w800, accessible name `strings.seeItIn3D`.
-   It is absent with a photograph (the strip's pill wins) and inside the 3D
-   scene. Cancel then takes **34 % of the whole row** — the square and its gap
-   come out of what Add seat had — and carries a hairline and muted ink; Add
-   seat takes the rest, filled with the accent. Nothing in the row may wrap.
-   Copy: `strings.cancel`; `strings.addSeat` for a seat and `strings.select` for
-   a booth, table or general-admission unit. **No price on the button** — the
-   price is already in the band above.
+7. **Answers**, ONE row, height `size.confirmActionHeight`, each in its own box
+   at `radius.button`, `10` from the card's edges and `8` apart:
+   - **Close**, a square of `size.minimumHitTarget`: a cross at
+     `size.confirmActionIconSize` in muted ink on the divider at 44 %, with a
+     hairline. Its spoken name, and what a long press shows, stays
+     `strings.cancel`.
+   - **See it in 3D** (`strings.seeItIn3D`), where 3D is on offer and there is
+     **no photograph** (the strip's pill wins): a hairline box with a cube and its
+     words at `size.confirm3dFontSize` w700, padded `size.confirm3dPadX`, gap
+     `size.confirm3dGap`. Inside the 3D scene its place is taken by the view from
+     the seat (§3.8.8).
+   - **Add seat**, the accent, filling what the others leave: a tick and its word
+     at `size.confirmPrimaryFontSize` w700.
 
-`See it in 3D` as a **full-width action** at `radius.button` is the wide
-composition's form; the phone uses the strip pill, or the decision-row square
-where there is no strip.
+   No word in the row is cut. The middle button keeps its words while Add seat
+   still draws at full size beside them; then it is the glyph alone, with its
+   words as its spoken name, and Add seat's word may shrink to 70 %. Where even
+   that does not fit, the answers stack: Add seat on top at full width, the others
+   under it.
+   Copy: `strings.addSeat` for a seat and `strings.select` for a booth, table or
+   general-admission unit. **No price on the button** — it is in the line above.
+
+**The wide layout's card** (`SeatLayerPickerSeatConfirmation`) is the same card,
+up to `size.confirmCardWideMaxWidth` wide, with the notes in their compact form.
+Where the runtime can show the view from a seat it carries one more square, an
+eye named `strings.viewFromHere`. It stands **beside the seat it asks about**:
+centred over it, `size.confirmCardWideSeatGap` from the seat's centre, under it
+where the map has no room above, and kept `size.confirmCardTopInset` inside the
+map. It follows the seat as the phone's clear hole does. The map takes no wash
+then, because the card never covers its seat, and the control column fades out.
+Without a seat point it stands in the middle of the map over the wash.
 
 #### 3.8.4 Motion
 
@@ -1352,10 +1634,10 @@ not play, the flight chip is not created at all — so no landing is begun and
 nothing waits on one — and the card departs on the press without waiting.
 
 The **flight target** is measured *before* the count reflows: on a phone that is
-the words of the cart's row, or the wide panel's foot.
+the foot's total line, aimed 24 points above the foot of the screen.
 
-**While the card is up, the rest of the phone stands down.** The circle in
-the cart's row is not drawn, its place is kept and the row fades (§3.9): the
+**While the card is up, the rest of the phone stands down.** The sheet's handle
+disc is not drawn at all — it was sitting half under the card's scrim, and the
 card is the only question on the screen until it is answered. The map's control
 column fades to opacity 0 and goes inert (§3.5). The footer's count and total
 **exclude the candidate**: a tapped seat is in the runtime's `selection` — and
@@ -1383,13 +1665,13 @@ A runtime that speaks it now **keeps the seat selected** and reports the tap as
 the bridge event `seat.retap`, payload `{ seat: <one selection[] entry> }` — no
 `selection.changed` comes with it, and it is not coalesced. The chrome raises
 the SAME card over the seat in `SeatLayerConfirmCardMode.remove`: same box,
-same placement, same spotlight glass, same identity grid, band, photograph and
-inspection row. Only the primary answer changes.
+same placement, same spotlight glass, same lines, photograph and answer row. Only the primary answer changes.
 
 - **Primary** reads `strings.removeSeat` ("Remove seat", the runtime's own
   `picker.removeSeat`, so both pickers say it the same way in every locale). It
-  is painted in `color.*.error` rather than the accent, and it carries a cross
-  where the add card draws its tick — a tick is the wrong promise on a remove.
+  is painted in `color.*.error` rather than the accent, and it carries a bin
+  where the add card draws its tick — a tick is the wrong promise on a remove,
+  and a cross is the button beside it that closes the card.
   Pressing it takes the seat back out down the **same path the cart's ✕ uses**
   (`picker.removeCartLine`), and the seat is then answered for.
 - **Cancel keeps the seat.** So does the tap outside, the downward drag and the
@@ -1410,6 +1692,32 @@ question away with `dismissSeatRemoval()`; both live in
 `lib/src/picker/picker_seat_answers.dart` beside `seatAwaitingConfirmation`.
 The remove card focuses its seat exactly as the add card does (§3.8.1a) — the
 buyer has to find the seat they are being asked to give back too.
+
+#### 3.8.4b A seat that is given back and tapped again
+
+**An answer belongs to one time the seat is chosen.** It leaves with the seat:
+kept, it would put the next tap on the same seat in the cart with no card. So
+once `picker.removeCartLine` has answered, nothing about the seat is remembered
+as answered, and its next time in the selection is a **new question** with a
+card of its own — also for the very same seat, and also when the card on screen
+is the one that was just cancelled.
+
+The page merges the snapshots of one frame, so a removal and the tap after it
+can arrive as ONE snapshot that never shows the seat gone. The revision tells
+them apart. With `r` the revision in the reply to `picker.removeCartLine`:
+
+| The selection in hand | The seat is in it | What to do |
+| --- | --- | --- |
+| newer than `r` | yes | the buyer has tapped it again: ask at once |
+| any | no | nothing; ask when it comes back |
+| `r` itself, or a reply without a revision | yes | no card until the next snapshot; ask if the seat is still in that one |
+
+**A removal the page refuses answers nothing.** The card stays up, the error is
+shown as any action error is, and the seat stays out of the count and the total.
+
+A second tap of a double tap can overtake the snapshot of the first as a
+`seat.retap`. The add question outranks it, and the answer to the add question
+clears it, so a double tap never adds a seat by itself.
 
 #### 3.8.5 Gestures and haptics
 
@@ -1479,7 +1787,7 @@ nothing about the bearer is ever logged.
 **Drawing it.** While the bytes are in flight the strip is the neutral gradient.
 On arrival the image fills it (cover) over `motion.duration.crossfade`. On a
 miss the strip collapses away entirely over `motion.duration.thumbOut`
-(160 ms, height and opacity) and the 3D square appears in the decision row, so
+(160 ms, height and opacity) and the way into 3D appears in the answer row, so
 the way into the scene is still one tap away and the card is a row shorter. The
 reference is evicted so reopening the seat tries again. Under reduced motion
 both transitions are instant.
@@ -1528,14 +1836,26 @@ semantics and no focus stop.
 
 Inside the venue scene the card asks the same question, in its own dimensions.
 Width `size.confirmCardImmersiveMaxWidth`, resting inset
-`size.confirmCardImmersiveRestInset`, cells padded
-`size.confirmImmersiveCellTop` / `…CellSide` / `…CellBottom`, values at
-`size.confirmImmersiveValueFontSize` and a long section at
-`size.confirmImmersiveSectionFontSize`.
+`size.confirmCardImmersiveRestInset`; its lines are those of the 2D card.
+
+**Every question is asked in the scene**, on a phone and on a wide layout: the
+add card, the remove card, the standing-area prompt (§3.13.11) and the table
+prompt (§3.13.12). The scene gets **no wash** behind any of them, whatever `scrimColor`
+says. On the wide layout a seat in the scene gets this card at the foot of the
+map: the scene does not say where a seat is drawn, so a card in the middle could
+stand on the seat it asks about; a tap beside the card gives the seat back, and the control column
+fades out while the card is up, as on a phone. So does the seat deck at the foot
+of the scene, on both: the card rests in its place, and names the seat itself.
+The band reported to the page stays the deck's, so the scene doesn't move. Only the panorama hides the
+question, because it is the seat's own view; the question waits under it.
 
 **There is no photo strip.** The venue is already the picture, so the one view
-the buyer has not had is the one from the seat, and that — with the passport
-where a host can open it — is the card's **inspection row**: ONE line of
+the buyer has not had is the one from the seat. It takes the middle of the answer
+row, where the 2D card has `See it in 3D`: an eye and `strings.viewFromHere`,
+spoken as `strings.viewFromThisSeat`.
+
+Where a host can open the **passport** the two stand together instead, as the
+card's **inspection row** over the answers: ONE line of
 compact chips of `size.confirmInspectChipHeight`, gap 6, at `radius.button`,
 ground the accent at 12 % over the surface with a divider hairline, labels at
 `size.confirmInspectChipFontSize` w800 in `color.*.text`, each chip sharing the
@@ -1546,11 +1866,8 @@ row's width equally.
 | passport | `strings.passport` | `strings.passport` | a 7 pt accent dot before the word |
 | view from the seat | `strings.viewFromHere` | `strings.viewFromThisSeat` | none — the seat is named twice directly above it |
 
-The row is followed by the same Cancel / Add seat row as the 2D card, and the
-3D square (§3.8.3 item 7) is **never** drawn here. This is what makes the
-scene's card roughly a hundred points shorter than the stack of full-width
-44 pt bars it replaced, which used to cover the section the buyer had just
-flown into.
+`See it in 3D` (§3.8.3 item 7) is **never** drawn here. One or two short rows
+keep the card off the section the buyer has just flown into.
 
 **The web's `Save to compare` chip has no port.** Nothing in
 `seatlayer.picker.snapshot/1` carries a compare set, and a control that cannot
@@ -1613,7 +1930,7 @@ ink on a toned one.
 `size.noteIconSize` with `size.noteIconGap` beside it, title `type.noteTitle`,
 organizer line `type.noteBody`. The join between two rows is a hairline of
 `color.*.divider` at `opacity.noteHairline`; there is none above the first row,
-which sits flush against the category band. The **compact** form is the wide
+which stands under the seat's name. The **compact** form is the wide
 layout's tap card, which is narrower and floats over the map: leading inset
 `size.noteCompactPadLeading`, trailing `size.noteCompactPadX`, vertical
 `size.noteCompactPadY`, glyph `size.noteCompactIconSize`, and the type comes
@@ -1678,9 +1995,9 @@ without a hovering pointer is therefore not missing a feature; the seat card
 - **Two modes, one reused card.** The switch is the renderer's own
   `seatsPickable()` — the same test that decides whether a click picks a seat
   or zooms — so the card can never describe a seat the buyer cannot hit.
-- **The head is the seat card's head:** the labelled SECTION / ROW / SEAT cells
-  of §3.8.3, hairline-divided, so a hover reads as the first frame of the card
-  a click opens rather than a differently shaped restatement of it. A section
+- **The head is the seat card's head** (§3.8.3), so a hover reads as the first
+  frame of the card a click opens rather than a differently shaped restatement
+  of it. A section
   card's head is just the section name. Rows are category name and price only.
 - **A full-bleed category band**, edge to edge like a legend chip, its ink from
   `categoryBandInk()` — chosen by the FILL, not by strongest contrast. Under
@@ -1818,7 +2135,7 @@ Content-height, growing ticket by ticket, capped at:
 
 Opening reveals the cart itself and adds the closed-sales statement and, on an
 empty cart, the best-seats form. The open cart region is capped at
-`size.cartPeekMaxHeight` (189) — **three whole cards and a sliver of the
+`size.cartPeekMaxHeight` (207) — **three whole cards and a sliver of the
 fourth**: `size.cartTrayPadTop` + three `size.cartCardMinHeight` cards + their
 `size.cartCardGap` gaps + the next card's edge — and scrolls inside its own box.
 Ten tickets used to grow the sheet until it owned the phone. On a short device
@@ -1839,8 +2156,8 @@ seat (§3.10.2) leaves the sheet where the buyer put it.
 **Name** `SeatLayerCartList` / `SeatLayerCartCard` ·
 **file** `lib/src/picker/picker_cart_list.dart`
 
-ONE CARD PER TICKET, AND THE SAME CARD ON EVERY WIDTH (owner call 2026-09-06:
-"cards should be the same design as desktop"). The phone used to draw a second
+ONE CARD PER TICKET, AND THE SAME CARD ON EVERY WIDTH: the phone draws the same
+card design as desktop. The phone used to draw a second
 cart — a bordered plate of `44` pt hairline-divided lines, with consecutive
 seats folded into runs behind a `+N more`. It saved real pixels and it cost the
 sheet its coherence: a bordered list on its own surface between a band of
@@ -1848,28 +2165,46 @@ chrome and a shadowed foot reads as three blocks stacked in a panel rather than
 as one panel. **The run model, the fold and the `+N more` are gone**; the open
 sheet caps the list and scrolls instead.
 
-Each card is at least `size.cartCardMinHeight` (52) on `color.*.surface`, with
+Each card is at least `size.cartCardMinHeight` (58) on `color.*.surface`, with
 a hairline border, corner `size.cartCardRadius` (12) and padding
-`12 / 4 / 4 / 4` (leading / top / trailing / bottom) — the trailing side is
-tight because the two action boxes carry their own touch floor. Cards are
-separated by `size.cartCardGap` (6). Contents, on one baseline:
+`size.cartCardPadX` (12) by `size.cartCardPadY` (8). Cards are separated by
+`size.cartCardGap` (6). TWO LINES, the same two for a seat, a table, a suite
+and a standing area:
 
-- a 9 pt category dot with a hairline of the ink at 22 per cent, so a pale
-  category on the panel's own surface is still a disc you can find, then a
-  10 pt gap;
-- the **name** at 15 / w700 in `color.*.text` — the section, or the ticket type
-  where the chart has no sections — the only part that ellipsizes;
-- under it the **position line** at 13 / w600 in `color.*.mutedText` with
-  tabular figures: the row, the seat and the ticket type joined by ` · `
-  (`R · 6 · Lower Bowl`), one line, ellipsized. The type joins the line only
-  when it is not already the name of the card;
-- the amount at 15 / w800 in `color.*.text`, tabular, which never truncates;
-- the **eye**, then the **×**, drawn as 18-point glyphs in `color.*.text`
-  inside TIGHT `size.minimumHitTarget` boxes. Tight, not a minimum: the
-  platform's own icon button pads itself to 48, and four points per card is
-  what puts the fourth card past the open cap. The eye is drawn only where the
-  host allows it, the runtime advertises `seatView`, and the seat carries an
-  authored photograph.
+- **Line 1**: a 9 pt category dot with a hairline of the ink at 22 per cent, so
+  a pale category on the panel's own surface is still a disc you can find,
+  `size.cartCardMarkGap` (8), then the **name** at `type.cartCardName`
+  (15 / w700) in `color.*.text`: the section, or the ticket type where the
+  chart has no sections. The name has the line to itself and wraps; it is never
+  cut. The dot stands on its first line.
+- **Line 2**, `size.cartCardLineGap` (2) under it and in line with the name:
+  the **facts**, then the amount and the actions at the end. A fact is its word
+  at `type.cartCardPosition` (13 / w500) in `color.*.mutedText` and its value at
+  `type.cartCardValue` (13 / w700) in `color.*.text`, and ` · ` stands between
+  two: `Row D · Seat 6`. Tabular figures, `size.cartFactLineHeight` (18). Facts
+  that do not fit wrap between two facts, so a seat's number is never cut, and
+  the amount and the actions stay on the last line.
+
+| The line is | Line 1 | The facts |
+| --- | --- | --- |
+| a seat | its section | `Row D`, `Seat 6` |
+| a table booked as one | `Table T2` | `Guests 4`, the guests on the line |
+| a whole suite (§3.13.17) | its name | `guestsText`, `kindText`, and `placeText` on a line of its own |
+| a standing area | the area's name | the number of tickets |
+
+A ticket type the buyer had a choice of ends the facts (`Row D · Seat 6 ·
+Child`). The category's own name is not drawn: its colour leads the card. It is
+read out before the name, unless it is the name.
+
+- The amount at `type.cartCardAmount` (15 / w800) in `color.*.text`, tabular,
+  which never truncates.
+- The **eye**, then the **×**, drawn as `size.cartActionIconSize` (18) glyphs in
+  `color.*.mutedText` inside TIGHT `size.minimumHitTarget` boxes. The boxes
+  stand over the lines, in the card's bottom corner, with the glyph on the
+  middle of the last line: a touch target is taller than a line, and in the line
+  it would set the card's height. The eye is drawn only where the host allows
+  it, the runtime advertises `seatView`, and the seat carries an authored
+  photograph.
 
 **A press on the card's own face — not on the × and not on the eye — takes the
 buyer to the seat.** It sends `picker.frameSeat { seatId, fraction: 0.5 }`, so
@@ -2154,7 +2489,7 @@ Capability `accessibility-focus-v1` gates all three. An older runtime applies
 the filter and leaves the camera where it was, so every control below is
 withheld from it rather than degraded.
 
-**Booked ("You're all set").** Never shown on the hand-off: a buyer on the way
+**Booked ("You’re all set").** Never shown on the hand-off: a buyer on the way
 to pay has not paid. It appears only when the handed-off hold settles to
 booked — the hold vanishes from the snapshot with no `hold.expired` announced
 first — which is the web picker's `detectBooked` rule. The expiry is read off
@@ -2163,6 +2498,15 @@ wire (expiry, then snapshot) is the order the decision sees. A host hears the
 same moment once through `onBooked(handoff)`. Port note: RN / iOS / Android
 must gate their success screen the same way; showing it on hand-off was the
 bug a pilot host hit when a buyer backed out of checkout without paying.
+
+A host whose server has booked says so with `markBooked({holdId?})`
+(`picker.markBooked`, capability `hold-mark-booked-v1`). The runtime paints the
+bought seats booked, stops the clock, never releases that hold, and sends the
+snapshot without it, so the rule above reaches the same "booked" at once
+instead of on the next map read. Without `holdId` it means the hand-off hold
+only. It resolves true for `booked` and `already_booked`, false (nothing
+changed) for `no_hold`, `different_hold`, or a runtime without the capability,
+where nothing is sent. Allowed while read-only.
 
 Every state below is a **designed state**, not a set of disabled controls.
 
@@ -2173,8 +2517,11 @@ Fills the map area on `color.*.background`. It draws the **venue silhouette**,
 not a spinner: three concentric seating shells around a stage, in the accent at
 low opacity, breathing slowly under a diagonal sweep, with a thin indeterminate
 progress strip at the top of the map. The sentence
-`strings.loading` is announced but not drawn. After 8 s
-`strings.loadingTakingLonger` stands under the drawing and is announced.
+`strings.loading` is announced but not drawn.
+
+Where the map area is shorter than the silhouette and its line, as on a phone
+held sideways (145 to 170 points of map), the two scale down together to fit;
+they are never cut.
 
 Reveal sequence, once the runtime has framed the map: the loading surface fades
 out over `motion.duration.exit`-scale time, a sweep passes over the shells for
@@ -2182,6 +2529,21 @@ out over `motion.duration.exit`-scale time, a sweep passes over the shells for
 cart sheet rises last; the whole arrival is done by
 `motion.durationOutsideBudget.revealDelay`. Under reduced motion the loading
 surface is simply removed — no fade, no sweep, no stagger.
+
+**The wide panel while loading.** Until the first snapshot arrives, the wide
+panel keeps the shape it is about to have instead of standing empty: the
+`strings.ticketPrices` heading; three bars at 70, 55 and 62 per cent of the
+panel's inner width, `size.widePanelPlaceholderBarHeight` tall at
+`radius.pill`, `size.widePanelPlaceholderBarGap` apart, inset
+`size.widePanelPadX`; and at the foot a bar at 40 per cent over a block
+`size.widePanelPlaceholderButtonHeight` tall at `radius.peekButton`, the full
+inner width — where the summary and the button will stand. Every bar is
+`color.*.divider`. They breathe with the venue silhouette — opacity 55 to 100
+per cent over `motion.durationOutsideBudget.loadingBreath`, eased both ways —
+and stand still at full strength under reduced motion. They are hidden from
+assistive technology; the map's loading surface already announces the load.
+No "Your seats" heading, best-seats card, cart or checkout bar is drawn until
+the snapshot lands.
 
 The load itself: adopt a prewarmed runtime page only **after** the picker has
 been laid out, so the chart's first paint is at its final size; hold the loading
@@ -2196,8 +2558,13 @@ the SDK logs and sends nothing.
 a title `strings.mapDidNotLoad`, a line `strings.checkConnection`, and an action
 `strings.retry` at `radius.button` on the accent. Retry fully remounts the
 picker rather than patching a half-built one.
-A page that nothing answered shows the offline panel instead, and one whose
-server failed leaves out `strings.checkConnection` (§3.4.2, Opening).
+
+Between the title and that line stands the host's own sentence (`message`, else
+the page's sentence for the buyer, `details.buyerMessage`, else
+`strings.errorMessage`) only when it says something the title does not; the
+default `errorMessage` is the title's words, so by default there is none. **The
+error's own message is never drawn**: it is a developer's line in English
+("SeatLayer bridge error [code]: …"), and it reaches the app through `onError`.
 
 #### 3.13.3 Access
 
@@ -2352,7 +2719,7 @@ dismiss at `size.minimumHitTarget`. Due while the hold has under a minute left
 and the booked overlay is not up — and mounted only where the layout asks for
 it, which by default is the wide layout alone.
 
-**Decision (2026-09-04): not shown on the phone by default.** The phone picker
+**Not shown on the phone by default.** The phone picker
 gives the buyer ONE timer — the header's hold countdown
 (`SeatLayerPickerHoldCountdown`), which fills with the accent, breathes its
 status light, and counts the last minute out second by second to a screen
@@ -2423,13 +2790,6 @@ subtitle of the ticket count plus `strings.confirmedAndOnWay`; a scrolling list
 of the seats as pills; and a way back, `strings.backToMap`, at `radius.pill`,
 focused on the next frame. The copy rises in sequence behind the badge.
 
-It is never shown on the hand-off: a buyer on the way to pay has not paid. With
-the capability `hold-mark-booked-v1` it appears when the page answers
-`picker.markBooked` with `booked` or `already_booked`, and a hold that leaves the
-snapshot for any other reason is not a sale. Without the capability it appears
-when the handed-off hold leaves the snapshot and no `hold.expired` came first. A
-hold is told once, by the overlay and by `onBooked`.
-
 #### 3.13.11 General-admission prompt
 
 `SeatLayerPickerGeneralAdmissionPrompt` — `lib/src/picker/picker_prompts.dart`.
@@ -2452,7 +2812,7 @@ stepper, a range caption `strings.chooseMinMaxGuests`, and the action pair
 `strings.fewerGuests` / `strings.moreGuests`. Accessible name for the whole
 sheet: `strings.chooseTableGuests`. Capability `table-quantity-v1`.
 
-#### 3.13.13 Seats already in checkout (N1, owner decision 2026-09-05: option B)
+#### 3.13.13 Seats already in checkout
 
 The hold belongs to the host from the moment it is handed off, and the runtime
 refuses to grow or shrink it from the picker: `hold_owned_by_host` (a cart
@@ -2572,6 +2932,10 @@ the page's language, ready to print: they are not in the string table.
   change every second. The note is announced once, when it appears. The turn's
   pill reads its words and the time left, as the hold's does.
 
+Dart files: `lib/src/picker/picker_waiting_line.dart` (what the page says),
+`lib/src/picker/picker_line_note.dart`, `lib/src/picker/picker_page_messages.dart`
+(the page's message and the limit below).
+
 #### 3.13.16 The ticket limit on the map
 
 The page answers a tap past the order's limit with `evt selection.limit
@@ -2595,12 +2959,11 @@ carries `suite { id, name, seats }`, also in `evt seat.retap`, and each cart lin
 of it carries `suiteId`. The words arrive in the page's language.
 
 - **Seat card** (§3.8). One card for the suite, on the first of its new seats.
-  - Identity grid: two equal cells, `strings.sectionWord` with `name` and
-    `strings.guestsWord` with `guests`. A long name wraps to two lines, as a
-    long section does.
-  - Band: the category's colour, `kindText` in the place of the ticket type, and
-    `price`, the price of the whole suite. No ticket type to choose.
-  - Under the band `placeText`, then `includedText`, each on lines of its own in
+  - First line: `name`, then `guestsText` ("Suite 4 · 8 guests"; without the page's
+    words `strings.guestsWord` with `guests`), and `price`, the price of the whole
+    suite. Under it `kindText` in the place of the category. No ticket type to
+    choose.
+  - Under those lines `placeText`, then `includedText`, each on lines of its own in
     the style of a seat note without an icon, and left out when null. The seat's
     own notes are left out: they are about one seat.
   - The photograph and the 3D button are those of the seat the card stands on.
@@ -2612,10 +2975,9 @@ of it carries `suiteId`. The words arrive in the page's language.
     again is asked about again.
   - The chip that flies to the row (§3.8.4) carries `name`.
 - **Cart.** The lines of one `suiteId` are one card, where the first of them
-  stood: the category's dot, `name`, `guestsText · kindText`, `placeText` on a
-  line of its own when there is one, `price`. With that third line the words get
-  4 more above and below, so that the card has the air of its neighbours. It has
-  no eye and no notes. Its × says `removeText` and `name`, and sends one removal
+  stood, in the shape of every cart card (§3.10.2): the category's dot and
+  `name`, then `guestsText · kindText`, with `placeText` on a line of its own
+  when there is one, and `price`. It has no eye and no notes. Its × says `removeText` and `name`, and sends one removal
   for any one of its lines, by the way a single line is removed. A tap on the
   card does what a tap on a seat's does: the map frames the first seat of the
   suite (`picker.frameSeat`, §3.10.2).
@@ -2639,6 +3001,8 @@ of it carries `suiteId`. The words arrive in the page's language.
   remove card `strings.removeSeat`. A cart card has no price either, and says
   `strings.guestsWord` with the number.
 - **The handoff** keeps one line per seat, each with `suite` (`{ id, name, seats }`).
+
+Dart file: `lib/src/picker/picker_suites.dart`.
 
 ### 3.14 3D chrome
 
@@ -2674,9 +3038,40 @@ The stepper is disabled in venue mode.
 **Caption** — `size.immersiveCaptionFontSize` on the caption glass at
 `radius.chip`, naming the seat.
 
-**Nav mode** — `SeatLayerPicker3DNavigationModeButton`: a two-state control for
-orbit versus pan, `strings.orbitMode` / `strings.panMode`, with the drag hints
-`strings.rotateVenue` / `strings.moveVenue`.
+**Nav mode** — `SeatLayerPicker3DNavigationModeButton`: a **labelled pair** on
+the glass, top-end of the scene, on the phone and on wide — `strings.orbitMode`
+| `strings.panMode`, the selected half filled with
+`color.dark.immersiveModeSelected` at `radius.pill`. The pair is inset
+`size.immersiveModePairPadding`; each half is at least
+`size.immersiveModeSegmentHeight` tall (it grows with the text rather than
+clipping it at large text sizes) with
+`size.immersiveModeSegmentPaddingX` of padding and an
+`size.immersiveNavChipFontSize` w600 label, inside a reach at least
+`size.minimumHitTarget` wide and tall. While the picker is busy both halves
+are dimmed and say they are disabled to assistive technology. Pressing the unselected half switches the
+one-finger gesture; the drag hints `strings.rotateVenue` /
+`strings.moveVenue` are each half's accessible hint. An icon that flipped
+between two drawings never said which gesture a drag would make.
+
+**Only under the older gestures.** The pair is drawn only when the host boots
+the scene with `touchNavigation3D: 'classic'`. The runtime's default touch
+gestures (`'map'`, runtime 1.0.0) move the venue under a finger, turn it with
+a two-finger twist and tilt it with a two-finger drag, and never ask the drag
+mode what a finger does, so a Rotate / Move choice would change nothing. The
+pair is not drawn there, on the phone or on wide, as the web picker leaves it
+out on touch. Init config `enable3DCrowd: false` turns the standing crowd off.
+
+**Where the words do not fit, glyphs.** The pair is laid out in the room the
+scene's top row leaves it: the scene's width less `size.mapAnchorInset` at both
+ends, less the back pill and `size.mapAnchorGap` while the pill is up, and
+never less than two `size.minimumHitTarget` halves. Where the labelled pair
+(each half its words plus its padding, at least a touch target wide) measures
+wider than that room at the buyer's text size, each half draws its glyph
+instead — a 360° turn for `strings.orbitMode`, a four-way move for
+`strings.panMode` — at `size.immersiveModeIconSize`, the selected half still
+filled. The words stay: each half is named `strings.orbitMode` /
+`strings.panMode` to assistive technology and shows it as a tooltip on a long
+press. A pair with no bound at all (a host's own column) keeps its words.
 
 **Motion.** The chrome settles on `motion.duration.immersive`. The recentre
 control arrives with a single spin on `motion.curve.spring`.
@@ -2700,6 +3095,122 @@ caption glass at `radius.chip`.
 at `init` to suppress its own words. Consequently, a host that hides this strip
 **owns the disclosure itself** — turning the native strip off does not give the
 words back to the runtime.
+
+### 3.16 The Season page
+
+**Name** `SeatLayerSeasonPicker` · **show** `showSeatLayerSeasonPicker` ·
+**file** `lib/src/season/seat_layer_season_picker.dart`
+
+A Season (one package of dates, the same seat for every date) is drawn by the
+pinned `season.html` (contract `seatlayer-season-surface-v1`, capabilities
+`season-surface-v1` and `season-app-shell-v1`), booted with `appBar: true`: the
+package step, the dates, the map and the cart are the page's. The app draws only
+what stands around it. A page that lists `season-app-shell-v2` honours `appBar`
+and hides its own name row, hold clock and full-screen control (the row stays
+only to carry Sales closed or the offer to extend a hold); an older page ignores
+it and shows them.
+
+**Bar.** §3.1's header, the same layout and numbers: brand mark, name, the
+hold pill, the dismiss control. No new tokens.
+- Name: `season.status`'s `season.name` (every status once the Season is read)
+  when the page sends it, else the loading words `strings.chooseSeats`. Brand: its `branding` (`brandName`,
+  `logoUrl`, `accent`, the event's field names), else the seat glyph.
+- Hold pill: from `season.hold` / `season.holdChanged` to `null` or
+  `season.holdExpired`, counting the handoff's `expiresAt`.
+
+**Frame.** The same route frame as the event page: top and side safe areas on
+the page's own ground, the bottom one sent to the page with
+`season.setViewportInsets` (its cart docks over the home indicator, on the
+cart's own ground where the page honours `appBar`). The app adds no band.
+
+**Close.** The dismiss control and system Back send `season.requestClose`,
+every press: the page may ask the buyer to release or keep the seats, so the
+command has no deadline. `closed`, `released` and `booked` close the screen;
+`kept` closes it and reports the operation id; `stayed` (a second press while
+the question is up, which dismisses it) stays.
+
+**Could not load.** A Season the page cannot mount renders nothing and fails
+the handshake (`sys.error`, `sys.incompatible` or no answer in time). Under the
+bar stands the event picker's own failure view (`SeatLayerPickerErrorView`,
+§3.13.2: `strings.mapDidNotLoad`, `strings.checkConnection`, `strings.retry`),
+no new words or tokens. Retry boots a new page; the dismiss
+control closes at once (`closed`), as there is no page to ask. A page that
+could not load because nothing answered gets §3.4.2's offline panel instead,
+with its retries at 10 and 20 s, then every 30 s, while the app is in front;
+one whose server failed says `strings.mapDidNotLoad` without
+`strings.checkConnection`. A `failed`
+status after `ready` is the page's own (a hold it could not make) and stays on
+the page.
+
+**Connection.** The page (`connection-state-v1`) draws its own connection
+status on its map's top line, where §3.4.2 puts the event page's: only the page
+knows where that line and its Map/3D control are. The app does not send
+`init.config.connectionStatus`. It follows `connection.changed` for the bar:
+while the page says `offline` or `reconnecting`, a hold pill that reaches
+`0:00` stays at `0:00` in grey (§3.13.6) until the page says what became of the
+hold.
+
+**Follows the app.** The boot side goes in `init.config.theme`; a later flip is
+`season.setThemeMode`, in place. The app going to the background and coming back
+is `season.lifecycle`.
+
+**Checkout.** `season.continue` hands the hold to the app (once per operation
+id); the app's server books it, then `season.markBooked`. `season.status`
+`booked` for a hold the page made is `onBooked`.
+
+### 3.17 The run page
+
+**Name** `SeatLayerRunPicker` · **show** `showSeatLayerRunPicker` · **file**
+`lib/src/run/seat_layer_run_picker.dart`
+
+A run (a few performances sold to one buyer as one hold) is drawn by the pinned
+`group.html` (contract `seatlayer-group-surface`, capabilities
+`group-surface-v1` and `group-app-shell-v1`), booted with `header: false`,
+`appBar: true` and `checkout: handoff`: the map, the seat card and the cart are
+the page's. A page that says
+`group-app-shell-v2` honours `appBar` and hides its own name row, steps, hint
+line and key; the seat card is a bottom sheet on a phone. A 1.0.0 page ignores
+`appBar` and shows them.
+
+**Bar.** §3.1's header, as on the Season page (§3.16), no new tokens. Name:
+`group.ready`'s `performanceGroup.name`, else the loading words
+`strings.chooseSeats` until it arrives. Brand: `group.status`'s `branding` when
+a page sends it, else the run name's letter. Hold pill: `group.hold` /
+`group.holdChanged` to `null` or `group.holdExpired`; a resumed hold
+(`initialOperationId`) is read once with `group.getHeldOrder` at ready.
+
+**Frame.** §3.16's route frame. The page fits the web view (`group-app-shell-v2`),
+but the web view passes it no bottom safe area (`env(safe-area-inset-bottom)` is
+0 on iOS and Android). A page that lists `group.setViewportInsets` in its
+commands runs to the bottom edge: the picker sends it the bottom safe area
+(`{top: 0, right: 0, bottom, left: 0}`) after `group.ready` and again whenever
+it changes (rotation), and the page keeps its cart clear of the home indicator
+/ gesture bar on the cart's own ground (§4.6: one surface owns the bottom
+inset). For a page without the command, or one that refuses the inset, the app
+keeps the page above the bottom safe area, on `color.*.surface` (the cart's).
+
+**Close.** The dismiss control and system Back send `group.destroy`, once, and
+close when it answers: as on the event picker, seats not handed off are
+released, and a hold handed off or booked is kept. There is no question to the
+buyer.
+
+**One side.** The page boots on the app's side and stays on it, the bar and
+frame included: runtime 1.0.0's run page has no command to repaint in place,
+and a reload would take the buyer's seats. The app going to the background and
+coming back is `group.lifecycle`.
+
+**Could not load.** As §3.16: the failure view (§3.13.2) under the bar, or the
+offline panel for a page that could not load for want of a network; Retry
+boots a new page, the dismiss control closes at once.
+
+**Connection.** As §3.16: the page draws its status on its map's top line, with
+the run's own lines in it (securing, the answer missing, the reference to
+quote, and its Try again); the app keeps the hold pill at a grey `0:00` while
+the line is down.
+
+**Checkout.** `group.checkout` hands the hold to the app (once per operation
+id; it carries no price); the app's server prices and books it, then
+`group.markBooked`. `group.booked` is `onBooked`, once per operation.
 
 ---
 
@@ -2741,7 +3252,25 @@ height and nothing is subtracted.
 
 **4.3 String overrides.** Every buyer-facing string in `strings` is overridable,
 individually, without replacing the set. Counted strings need one/other forms
-(and the plural categories the platform's own locale rules require). Access-need
+(and the plural categories the platform's own locale rules require); the
+English defaults choose between their `…One` and `…Other` tokens by the same
+plural rule as every other locale, never by `count == 1`. The counted strings
+are `ticketCount`, `seatsFree`, `seatsLeftInSection`, `findBestSeats`,
+`reselectSeats`, `holdLapsedStillFree`, `holdLapsedSomeTaken`,
+`holdLapsedAllTaken`, `removeTickets`, `holdMinutesLeft`, `holdSecondsLeft`,
+`holdLapsedBody`, `seatsNotRecovered`, `accessibleSections`, `placesAvailable`,
+`activeFilters`, `accessibilityFiltersActive` and `onlyLeft`. Sentences only an app draws come from the runtime's app
+strings, with every category its locale's rule produces; a sentence a locale's
+source does not carry yet (today `backToSeatMap`) draws English there. `onlyLeft`
+is the same counted sentence as `seatsLeftInSection` ("8 seats left"), and
+`accessNeedWithCount` joins the need and its count with the locale's own pair
+separator ("Wheelchair · 2"; Japanese "・"). The
+shipped translations carry every form the runtime has (`zero`, `one`, `two`,
+`few`, `many`, `other`) and choose by the locale's CLDR category for the
+count, exactly as the runtime's `Intl.PluralRules` does; a form a dictionary
+lacks falls back to `other`. A port checks its rules against
+`test/fixtures/plural_categories.json`, the categories `Intl.PluralRules` gives
+every shipped locale for a fixed list of counts. Access-need
 names are overridable by need. The picker ships localized defaults; a host
 override always wins.
 
@@ -2805,10 +3334,10 @@ credentials off the device. Capability `hold-ownership-v1`, and
 These are designed but cannot be built until the runtime reports the data. Do
 not fake them, and do not design around their absence as if it were permanent.
 
-- **Previous-price and sold-out chips on the price rail.** The web rail strikes
-  a previous price and keeps a sold-out category's chip disabled. Natively this
-  needs a per-category previous price and a trustworthy free count that
-  distinguishes *zero* from *not reported*; today a zero is read as unknown.
+- **Previous prices on the price rail.** The web rail strikes a previous
+  price. Natively this needs a per-category previous price, which the snapshot
+  does not carry. (The sold-out half is built: `free`, under
+  `category-availability-v1`, separates *zero* from *not reported*; §3.2.)
 - **Held versus pending counts for `Secure more`.** `strings.secureMoreAndCheckout`
   needs how many of the buyer's tickets are already held and how many are still
   pending. Until the split is reported the label falls back to
@@ -2939,8 +3468,8 @@ of them portable:
   floored at `size.accessSheetMinHeight`, never taller than the screen — and
   the provision list **scrolls inside** that bound rather than the sheet
   growing;
-- **every row is one line at one fixed height (50)**, short name truncating
-  rather than wrapping, with any sentence it needs behind an ⓘ that opens
+- **every row is 50 high and grows only where its short name wraps**, with any
+  sentence it needs behind an ⓘ that opens
   *under* the row it belongs to;
 - **the whole line toggles**, so the target is the words and not the
   20-point switch at the end of it, and each row's count keeps its own
@@ -2948,8 +3477,8 @@ of them portable:
 - **a provision the venue has but has sold out of stays**, named, dimmed and
   reading `0` — removing it would claim the venue has no such seats, which is
   a different fact — and the two switches that recolour or filter the MAP sit
-  under their own `strings.viewGroupTitle` heading so they do not read as two
-  more provisions.
+  above the provisions, which have their own `strings.showSeatsFor` heading,
+  so the switches do not read as two more provisions.
 
 Unbounded and multi-line, the same list took the whole screen on a phone and
 put its first two rows — the wheelchair and companion filters, the two rows the
@@ -2991,7 +3520,7 @@ from the wrong one.
 
 ## 5. Capability index
 
-| Capability | What it unlocks |
+| Capability | What it enables |
 | --- | --- |
 | `native-chrome-contract-v1` | the runtime suppresses its own buyer chrome; native owns header, rail, dock, tray, prompts |
 | `viewport-insets-v1` | native reports the bands its chrome covers, so framing lands inside them |
@@ -3011,11 +3540,10 @@ from the wrong one.
 | `hold-ownership-v1`, `hold-selection-v1` | who owns a hold, and holding a named selection |
 | `checkout-handoff-v1`, `checkout-handoff-reject-v1` | the hold crossing to the host, and giving it back |
 | `cart-line-remove-v1` | removing a cart line the selection cannot name |
+| `host-pricing-v1` | the host's own category and tier prices (`pricing.categories`) and, from runtime 1.0.0, single-seat and table prices by label (`pricing.objects`: a number, or `{ tiers }`) on the rail, the seat card, the cart and the handoff, sent in `init.config.pricing` and changed live with `picker.setPricing`; a category the host leaves out keeps the chart's price, a seat listed in `objects` wins over its category, and an older runtime keeps the chart's prices for all |
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
-| `host-pricing-v1` | the host's own prices by category, ticket type and single seat, in `init.config.pricing` and `picker.setPricing`; a seat's own price wins, and what is left out keeps the chart's price |
-| `hold-mark-booked-v1` | `picker.markBooked`: the host's server has booked the hold (§3.13.10) |
-| `connection-state-v1` | the page's line to the server: `connection.changed`, `map.connection` (§3.4.2) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
+| `hold-mark-booked-v1` | `picker.markBooked { holdId? }`: the host's server booked the hold; the runtime settles it and the booked state follows (§3.13) |
 
 A capability the runtime does not advertise is a feature that is **not offered**,
 never a feature that fails.
@@ -3025,7 +3553,7 @@ snapshot reports; their presence in the `hello` **command table** is the whole
 contract, and a runtime answering `unsupported_command` for one of them anyway
 leaves nothing on screen for the buyer to read (runtime 0.80.2+):
 
-| Command | What it unlocks |
+| Command | What it enables |
 | --- | --- |
 | `picker.setSelectionFocus { seatId \| null }` | the seat a card is asking about is painted as the candidate — thick double ring, halo, neighbours paled (§3.8.2) |
 | `picker.setBlockedRegions { rects }` | the runtime's own tap guard under native chrome over the map (§2.4) |

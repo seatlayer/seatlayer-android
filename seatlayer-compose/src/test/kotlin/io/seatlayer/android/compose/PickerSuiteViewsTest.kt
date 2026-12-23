@@ -46,16 +46,14 @@ public class PickerSuiteViewsTest {
     public fun theSeatCardAsksAboutTheWholeSuite() {
         showCard(SeatLayerPickerCardIntent.Add)
 
-        text("12 guests").assertCountEquals(0)
-        text("Suite 4").assertCountEquals(1)
-        text(strings.guestsWord.uppercase()).assertCountEquals(1)
+        composeRule.onNodeWithContentDescription("Suite 4 · Guests 12").assertExists()
         text("Whole suite").assertCountEquals(1)
         text("USD 3000.00").assertCountEquals(1)
         text("Rows A–B, seats 1–6").assertCountEquals(1)
         text("Private bar and parking").assertCountEquals(1)
         text("Add suite").assertCountEquals(1)
         // Nothing of the one seat it stands on, and no ticket type to choose.
-        text(strings.rowWord.uppercase()).assertCountEquals(0)
+        text("${strings.rowWord}\u00a0", substring = true).assertCountEquals(0)
         text(strings.addSeat).assertCountEquals(0)
         text("USD 145.00").assertCountEquals(0)
         text(strings.accessNeed("aisle-seat")).assertCountEquals(0)
@@ -74,8 +72,7 @@ public class PickerSuiteViewsTest {
     public fun aSuiteThePageHasNotDescribedYetShowsNoPrice() {
         showCard(SeatLayerPickerCardIntent.Add, told = false)
 
-        text("Suite 4").assertCountEquals(1)
-        text("12").assertCountEquals(1)
+        composeRule.onNodeWithContentDescription("Suite 4 · Guests 12").assertExists()
         text("Premium").assertCountEquals(1)
         text("USD", substring = true).assertCountEquals(0)
         text(strings.addSeat).assertCountEquals(0)
@@ -92,7 +89,7 @@ public class PickerSuiteViewsTest {
         }
 
         text("Suite 4").assertCountEquals(1)
-        text("12 guests · Whole suite").assertCountEquals(1)
+        text("12 guests\u00a0· Whole suite").assertCountEquals(1)
         text("Rows A–B, seats 1–6").assertCountEquals(1)
         text("USD 3000.00").assertCountEquals(1)
         text("USD 250.00").assertCountEquals(0)
@@ -157,7 +154,7 @@ public class PickerSuiteViewsTest {
         }
 
         text("Suite 4").assertCountEquals(1)
-        text("${strings.guestsWord} 12").assertCountEquals(1)
+        text("Guests\u00a012").assertCountEquals(1)
         // The one ticket's price, and nothing that adds up parts of a suite.
         text("USD", substring = true).assertCountEquals(1)
         composeRule.onAllNodesWithContentDescription("${strings.removeSeat} Suite 4")

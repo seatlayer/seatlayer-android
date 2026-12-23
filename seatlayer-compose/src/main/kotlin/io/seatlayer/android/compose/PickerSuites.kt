@@ -110,7 +110,6 @@ internal fun pickerSuiteCells(
     SeatLayerIdentityCell(
         eyebrow = strings.sectionWord,
         value = suite.name,
-        longSection = suite.name.length > SeatLayerSizeTokens.CONFIRM_SECTION_SHORT_MAX,
     ),
     SeatLayerIdentityCell(eyebrow = strings.guestsWord, value = suite.guests.toString())
         .takeIf { suite.guests > 0 },

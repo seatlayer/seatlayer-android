@@ -41,16 +41,17 @@ internal fun pickerContrastRatio(first: Color, second: Color): Float {
 internal fun pickerWash(tint: Color, alpha: Float, ground: Color): Color =
     tint.copy(alpha = alpha).compositeOver(ground)
 
-/** The two ink candidates a category band may use, and nothing else. */
+/** The two inks words may take on a category's own colour, and nothing else. */
 internal val SEATLAYER_BAND_INK_LIGHT: Color = Color.White
 internal val SEATLAYER_BAND_INK_DARK: Color = Color(0xFF0B0F19)
 
 /**
- * The ink a full-bleed category band prints in.
+ * The ink of words printed on a category's own colour, as on the chip that flies
+ * to the cart.
  *
  * White wherever white clears 3:1 against the authored colour, and the dark ink
  * otherwise, so a pale yellow or a light grey category keeps its name. The two
- * candidates are fixed; the band never manufactures a colour of its own.
+ * candidates are fixed; no third colour is ever mixed.
  */
 internal fun seatLayerPickerConfirmBandInk(band: Color): Color =
     if (pickerContrastRatio(SEATLAYER_BAND_INK_LIGHT, band) >= 3f) {

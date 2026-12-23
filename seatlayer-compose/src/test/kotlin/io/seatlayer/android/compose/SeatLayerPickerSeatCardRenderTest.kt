@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -74,7 +75,7 @@ class SeatLayerPickerSeatCardRenderTest {
         card(SeatLayerPickerCardIntent.Remove)
 
         composeRule.onNodeWithText(strings.removeSeat).assertIsDisplayed()
-        composeRule.onNodeWithText(strings.cancel).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(strings.cancel).assertIsDisplayed()
         val actions = composeRule.onRoot().fetchSemanticsNode()
             .findValue(SemanticsActions.CustomActions).orEmpty()
         assertEquals(listOf(strings.removeSeat, strings.cancel), actions.map { it.label })
