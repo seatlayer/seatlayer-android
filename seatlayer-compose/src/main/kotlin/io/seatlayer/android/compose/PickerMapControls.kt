@@ -1,31 +1,15 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerMapState
@@ -158,10 +142,9 @@ private fun PickerCornerControls(
                         }
                     }
                     // `+` and the whole-venue disc, nothing between them. `+`
-                    // retires among the seats or at the zoom ceiling but KEEPS
-                    // ITS SLOT: the column is anchored at its foot, so a disc
-                    // that left the tree moved the ♿ disc out from under the
-                    // thumb already reaching for it.
+                    // fades among the seats or at the zoom ceiling and keeps its
+                    // place: the column is anchored at its foot, so a disc that
+                    // left would move the ♿ disc under a reaching thumb.
                     if (chrome.zoomControlsFor(phone = true)) {
                         SeatLayerPickerZoomInButton()
                     }
@@ -211,7 +194,7 @@ private fun PickerRailControls(
             SeatLayerPickerOverviewButton()
         }
         if (chrome.zoomControlsFor(phone = false)) {
-            SeatLayerPickerZoomInButton(keepsSlotWhenRetired = false)
+            SeatLayerPickerZoomInButton()
             SeatLayerPickerZoomOutButton()
         }
         if (
@@ -251,7 +234,7 @@ public fun SeatLayerPickerShowWholeVenueButton(modifier: Modifier = Modifier) {
     PickerMapControlDisc(
         modifier = modifier,
         label = scope.strings.fitWholeVenue,
-        glyph = SeatLayerPickerGlyph.Recentre,
+        glyph = SeatLayerPickerGlyph.Fit,
     ) {
         coroutineScope.launch { scope.performAction { scope.controller.overview() } }
     }
@@ -274,34 +257,26 @@ public fun SeatLayerPickerOverviewButton(modifier: Modifier = Modifier) {
 /**
  * One rung in.
  *
- * Retires among the seats or at the zoom ceiling — a disc that does nothing is
- * the broken-map reading — but by default it keeps its 36 dp slot rather than
- * leaving the tree, so the column above it never reflows under a reaching
- * thumb.
+ * Among the seats or at the zoom ceiling it has nothing to do: it fades and
+ * keeps its place, so the column above it never moves under a reaching thumb.
+ * [keepsSlotWhenRetired] stays for apps that already pass it; the button keeps
+ * its place either way.
  */
 @Composable
 public fun SeatLayerPickerZoomInButton(
     modifier: Modifier = Modifier,
-    keepsSlotWhenRetired: Boolean = true,
+    @Suppress("UNUSED_PARAMETER") keepsSlotWhenRetired: Boolean = true,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map
     val coroutineScope = rememberCoroutineScope()
-    val retired = map?.rung == "seats" || map?.canZoomIn == false
-    val hidden = retired && keepsSlotWhenRetired
-    Box(
-        modifier = modifier
-            .size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
-            .alpha(if (hidden) 0f else 1f)
-            .then(if (hidden) Modifier.clearAndSetSemantics { } else Modifier),
+    PickerMapControlDisc(
+        modifier = modifier,
+        label = scope.strings.zoomIn,
+        glyph = SeatLayerPickerGlyph.Plus,
+        enabled = map?.rung != "seats" && map?.canZoomIn != false,
     ) {
-        PickerMapControlDisc(
-            label = scope.strings.zoomIn,
-            glyph = SeatLayerPickerGlyph.Plus,
-            enabled = !retired,
-        ) {
-            coroutineScope.launch { scope.performAction { scope.controller.zoomIn() } }
-        }
+        coroutineScope.launch { scope.performAction { scope.controller.zoomIn() } }
     }
 }
 
@@ -339,114 +314,3 @@ internal val SeatLayerPickerMapState.canStepBack: Boolean
         focusedSectionId != null || focusedSection != null -> true
         else -> atVenueFit?.not() ?: canZoomOut
     }
-
-/**
- * The disc every map control is drawn as.
- *
- * The palette is the MAP's, not the panel's: these float on the venue. On dark
- * the disc separates by its FILL, on light by its EDGE — two tokens rather than
- * one stronger opacity, because white is already as far from a light map as a
- * colour can get and still barely tell itself apart from it.
- *
- * A retired disc keeps its ground in both themes; only the glyph and the ring
- * step back, and the shadow goes. A wash over the whole disc read as a grey
- * blot on the light map and vanished on the dark one.
- */
-@Composable
-internal fun PickerMapControlDisc(
-    label: String,
-    glyph: SeatLayerPickerGlyph,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    active: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val disc = pickerMapChromeDisc(scope.theme, scope.state.snapshot?.map?.isVenue3D == true)
-    val motion = tween<Color>(SeatLayerMotionTokens.POP)
-    val ground by animateColorAsState(
-        targetValue = if (active) {
-            scope.theme.accent.copy(alpha = PICKER_DISC_ACTIVE_GROUND).compositeOver(disc.ground)
-        } else {
-            disc.ground
-        },
-        animationSpec = motion,
-        label = "seatlayer-map-disc-ground",
-    )
-    val line by animateColorAsState(
-        targetValue = when {
-            active -> scope.theme.accent.copy(alpha = PICKER_DISC_ACTIVE_LINE)
-            !enabled -> disc.line.copy(alpha = disc.line.alpha * PICKER_DISC_RETIRED_LINE)
-            else -> disc.line
-        },
-        animationSpec = motion,
-        label = "seatlayer-map-disc-line",
-    )
-    val ink by animateColorAsState(
-        targetValue = when {
-            active -> scope.theme.accent
-            !enabled -> scope.theme.mutedText.copy(alpha = PICKER_DISC_RETIRED_INK)
-            else -> scope.theme.text
-        },
-        animationSpec = motion,
-        label = "seatlayer-map-disc-ink",
-    )
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
-            .semantics {
-                role = Role.Button
-                contentDescription = label
-            },
-        shape = CircleShape,
-        color = ground,
-        contentColor = ink,
-        border = BorderStroke(1.dp, line),
-        // The disc is lifted off the map only while it is a thing to press.
-        shadowElevation = if (enabled) PICKER_DISC_SHADOW else 0.dp,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            SeatLayerPickerIcon(
-                glyph = glyph,
-                color = ink,
-                modifier = Modifier
-                    .size(PICKER_DISC_GLYPH_SIZE)
-                    .clearAndSetSemantics { },
-            )
-        }
-    }
-}
-
-private const val PICKER_DISC_ACTIVE_GROUND = 0.13f
-private const val PICKER_DISC_ACTIVE_LINE = 0.52f
-private const val PICKER_DISC_RETIRED_LINE = 0.6f
-private const val PICKER_DISC_RETIRED_INK = 0.55f
-private val PICKER_DISC_SHADOW: Dp = 3.dp
-private val PICKER_DISC_GLYPH_SIZE: Dp = 20.dp
-
-/** The disc's own ground and edge, by the palette the map is drawn in. */
-internal data class PickerMapChromeDisc(val ground: Color, val line: Color)
-
-internal fun pickerMapChromeDisc(
-    theme: SeatLayerPickerTheme,
-    immersive: Boolean,
-): PickerMapChromeDisc {
-    // The immersive scene is dark whatever the picker's palette is: white
-    // chrome over a lit stage reads as a mistake in either theme.
-    val dark = immersive || theme.background.luminance() < PICKER_DARK_GROUND_LUMINANCE
-    return if (dark) {
-        PickerMapChromeDisc(
-            ground = Color(SeatLayerDarkTokens.CHROME),
-            line = Color(SeatLayerDarkTokens.CHROME_LINE),
-        )
-    } else {
-        PickerMapChromeDisc(
-            ground = Color(SeatLayerLightTokens.CHROME),
-            line = Color(SeatLayerLightTokens.CHROME_LINE),
-        )
-    }
-}
-
-private const val PICKER_DARK_GROUND_LUMINANCE = 0.35f

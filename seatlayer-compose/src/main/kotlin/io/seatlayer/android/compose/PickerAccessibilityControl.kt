@@ -276,6 +276,7 @@ private fun PickerAccessibleStepperPill(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val spoken = scope.strings.accessJumpNextSection
+    val plate = rememberPickerMapPlate()
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp),
@@ -291,9 +292,10 @@ private fun PickerAccessibleStepperPill(
                     contentDescription = if (label == null) spoken else "$label, $spoken"
                 },
             shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
-            color = scope.theme.surface,
+            color = plate.ground,
             contentColor = scope.theme.text,
-            border = BorderStroke(1.dp, scope.theme.divider),
+            border = BorderStroke(1.dp, plate.line),
+            shadowElevation = PICKER_PLATE_ELEVATION,
         ) {
             Row(
                 modifier = Modifier.padding(

@@ -104,14 +104,14 @@ public class SeatLayerPickerAccessibilityEvidenceTest {
         // a range no chip can hold.
         composeRule.onAllNodesWithContentDescription("Standard — USD 40+")
             .assertCountEquals(2)
-        // Among the seats `+` has retired: it is out of the reading order, but
-        // it KEEPS ITS SLOT, so the disc above it never moves out from under a
+        // Among the seats `+` has nothing to do: it fades and says so, and it
+        // KEEPS ITS SLOT, so the disc above it never moves out from under a
         // thumb already reaching for it.
-        composeRule.onAllNodesWithContentDescription("Zoom in").assertCountEquals(0)
-        composeRule.onNodeWithContentDescription("Zoom in", useUnmergedTree = true)
+        composeRule.onNodeWithContentDescription("Zoom in")
+            .assertIsNotEnabled()
             .assertWidthIsAtLeast(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
             .assertHeightIsAtLeast(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
-        // The map discs are the design source's own 36 dp, drawn on the map
+        // The map discs are the design source's own 40 dp, drawn on the map
         // rather than on a panel: a 48 dp disc column takes a fifth of a phone
         // map, and the corner it stands in is not a toolbar.
         //

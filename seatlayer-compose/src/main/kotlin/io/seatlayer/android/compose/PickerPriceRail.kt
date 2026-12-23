@@ -159,15 +159,15 @@ public fun SeatLayerPriceLegend(
         // A band of the map's own chrome palette with a hairline under it, not
         // a floating strip: it is a ROW of the same column as the map, and the
         // line is what says where the map begins.
-        val disc = pickerMapChromeDisc(scope.theme, scope.state.snapshot?.map?.isVenue3D == true)
+        val plate = pickerMapPlate(scope.theme)
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .background(disc.ground)
+                .background(plate.ground)
                 .drawBehind {
                     val stroke = 1.dp.toPx()
                     drawRect(
-                        color = disc.line,
+                        color = scope.theme.divider,
                         topLeft = Offset(0f, size.height - stroke),
                         size = Size(size.width, stroke),
                     )

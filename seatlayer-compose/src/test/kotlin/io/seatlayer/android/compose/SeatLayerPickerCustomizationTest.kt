@@ -45,9 +45,9 @@ class SeatLayerPickerCustomizationTest {
         // only sometimes had a step to take read as one that sometimes worked
         // — and the colourblind choice lives in the accessibility sheet.
         assertEquals(3, compactMapControlCount(SeatLayerPickerChromeOptions()))
-        assertEquals(120.dp, compactMapControlsRequiredHeight(3))
+        assertEquals(132.dp, compactMapControlsRequiredHeight(3))
         assertEquals(
-            36.dp,
+            40.dp,
             compactMapControlsRequiredHeight(
                 compactMapControlCount(
                     SeatLayerPickerChromeOptions(

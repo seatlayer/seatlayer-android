@@ -1,26 +1,16 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -37,59 +27,6 @@ import io.seatlayer.android.SEATLAYER_ALL_FLOORS
 import io.seatlayer.android.SeatLayerPickerFloorInfo
 import kotlinx.coroutines.launch
 
-@Composable
-public fun SeatLayerPickerFloorSelector(modifier: Modifier = Modifier) {
-    val scope = LocalSeatLayerPickerScope.current
-    val map = scope.state.snapshot?.map
-    val floors = map?.floors.orEmpty().pickerAuthoredFloors()
-    if (floors.size < 2) return
-    var expanded by remember { mutableStateOf(false) }
-    val label = if (map?.showsAllFloors == true) {
-        scope.strings.allFloors
-    } else {
-        floors.firstOrNull { it.id == map?.activeFloorId }?.name ?: scope.strings.floorWord
-    }
-    val coroutineScope = rememberCoroutineScope()
-    val offersAll = scope.controller.supportsFloorStack && map?.floorMode != null
-
-    Column(modifier) {
-        Button(
-            onClick = { expanded = true },
-            modifier = Modifier.sizeIn(
-                minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp,
-            ),
-        ) {
-            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (offersAll) {
-                DropdownMenuItem(
-                    text = { Text(scope.strings.allFloors) },
-                    onClick = {
-                        expanded = false
-                        coroutineScope.launch {
-                            scope.performAction {
-                                scope.controller.setFloor(SEATLAYER_ALL_FLOORS)
-                            }
-                        }
-                    },
-                )
-            }
-            floors.forEach { floor ->
-                DropdownMenuItem(
-                    text = { Text(pickerFloorLabel(floor, map?.floorLabelStyle)) },
-                    onClick = {
-                        expanded = false
-                        coroutineScope.launch {
-                            scope.performAction { scope.controller.setFloor(floor.id) }
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
 /**
  * Which floor of the building the buyer is looking at.
  *
@@ -98,7 +35,7 @@ public fun SeatLayerPickerFloorSelector(modifier: Modifier = Modifier) {
  * make: no floors, one floor, or a runtime that does not report floors, and the
  * strip is nothing at all.
  *
- * The "All floors" chip needs BOTH halves of the runtime's word — the
+ * The "All levels" chip needs BOTH halves of the runtime's word — the
  * `floor-stack-v1` capability, which says the runtime has modes, and a reported
  * `floorMode`, which says which one it is in. A chip drawn on one half alone
  * would send the `'all'` sentinel to a runtime with no such floor.
@@ -123,7 +60,6 @@ public fun SeatLayerFloorStrip(
     val showsAll = map.showsAllFloors
     val offersAll = map.floorMode != null && scope.controller.supportsFloorStack
     val busy = scope.state.presentation.actionInFlight
-    val disc = pickerMapChromeDisc(scope.theme, map.isVenue3D)
 
     fun choose(floorId: String) {
         coroutineScope.launch {
@@ -135,13 +71,7 @@ public fun SeatLayerFloorStrip(
         // One track, not a row of loose chips: the floors are one control with
         // a choice in it, and the pill around them is what says so. It scrolls
         // inside itself, so a venue with six levels never pushes the map about.
-        Surface(
-            shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
-            color = scope.theme.surface.copy(alpha = FLOOR_TRACK_ALPHA),
-            contentColor = scope.theme.text,
-            border = BorderStroke(1.dp, disc.line),
-            shadowElevation = FLOOR_TRACK_ELEVATION,
-        ) {
+        PickerMapPlateSurface {
             LazyRow(
                 modifier = Modifier.height(pickerFloorStripHeight(compact)),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -175,6 +105,18 @@ public fun SeatLayerFloorStrip(
             }
         }
     }
+}
+
+/**
+ * The level the map shows, as a small button that opens the list of them all.
+ *
+ * It draws nothing on a venue with fewer than two levels. The ready-made layout
+ * stands it in the map's lower start corner on a phone.
+ * `SeatLayerPickerStyles.parts[FloorSelector]` styles it.
+ */
+@Composable
+public fun SeatLayerPickerFloorSelector(modifier: Modifier = Modifier) {
+    PickerLevelSelector(modifier)
 }
 
 /** How tall the strip is, so a layout can report the band it covers. */
@@ -259,12 +201,10 @@ private fun PickerFloorChip(
     }
 }
 
-private const val FLOOR_TRACK_ALPHA = 0.92f
 private const val FLOOR_TRACKING = 0.05f
 private const val FLOOR_WIDE_GROWTH = 6f
 private const val FLOOR_WIDE_PADDING_GROWTH = 3f
 private const val FLOOR_WIDE_FONT_GROWTH = 1f
-private val FLOOR_TRACK_ELEVATION: Dp = 2.dp
 
 internal fun List<SeatLayerPickerFloorInfo>.pickerAuthoredFloors():
     List<SeatLayerPickerFloorInfo> = distinctBy(SeatLayerPickerFloorInfo::id)

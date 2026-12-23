@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -111,7 +110,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
                 }
             }
             if (
-                scope.options.chrome.showFloorStrip &&
+                pickerFloorStripWanted(scope.options.chrome, builders, phone = true) &&
                 snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
             ) {
                 PickerMapChromeRegion(
@@ -152,6 +151,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
         // moves under a thumb already reaching for one.
         val cardUp = scope.state.presentation.candidateSeat != null &&
             scope.options.chrome.showConfirmCard
+        if (scope.state.isReady && regularMap) {
+            PickerMapLevels(builders, phone = true, bottomBand = bottomPadding, cardUp = cardUp)
+        }
         if (scope.state.isReady && scope.options.chrome.showMapControls) {
             SeatLayerPickerPart(
                 SeatLayerPickerPart.MapControls,
@@ -257,6 +259,14 @@ internal fun Modifier.pickerSwallowTouches(swallow: Boolean): Modifier =
         }
     }
 
+/** Whether the ready-made layout draws the strip of levels. An app's own is drawn on every width. */
+internal fun pickerFloorStripWanted(
+    chrome: SeatLayerPickerChromeOptions,
+    builders: SeatLayerPickerBuilders,
+    phone: Boolean,
+): Boolean = chrome.floorStripFor(phone) ||
+    (chrome.showFloorStrip && builders[SeatLayerPickerPart.FloorStrip] != null)
+
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
     builders: SeatLayerPickerBuilders,
@@ -283,6 +293,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
         )
     }
     PickerConnectionStatusOnMap(line = topLine, maxWidth = CONNECTION_STATUS_WIDE_MAX.dp)
+    // The controls leave while a card asks, as on the phone: the card may stand
+    // where they are.
+    val cardUp = scope.state.presentation.candidateSeat != null &&
+        scope.options.chrome.showConfirmCard
+    if (scope.state.isReady) {
+        PickerMapLevels(builders, phone = false, bottomBand = 0.dp, cardUp = cardUp)
+    }
     if (scope.options.chrome.showMapControls && scope.state.isReady) {
         SeatLayerPickerPart(
             SeatLayerPickerPart.MapControls,
@@ -291,7 +308,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
             SeatLayerPickerMapControls(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
+                    .padding(end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp)
+                    .pickerFadeUnderCard(cardUp),
                 compact = false,
             )
         }
@@ -343,18 +361,13 @@ internal fun WideSidePanel(
                         builders[SeatLayerPickerPart.Legend],
                     ) { SeatLayerPriceLegend(compact = false) }
                 }
-                if (choosing && chrome.showFloorStrip &&
+                if (choosing && pickerFloorStripWanted(chrome, builders, phone = false) &&
                     snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
                 ) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.FloorStrip,
                         builders[SeatLayerPickerPart.FloorStrip],
                     ) { SeatLayerFloorStrip(inset.padding(top = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp), compact = false) }
-                } else if (choosing && chrome.showFloorSelector) {
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.FloorSelector,
-                        builders[SeatLayerPickerPart.FloorSelector],
-                    ) { SeatLayerPickerFloorSelector(inset.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)) }
                 }
                 if (choosing) {
                     SeatLayerPickerPart(
@@ -520,6 +533,21 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
             .pickerHiddenFromAccessibility(pickerDecisionSurfaceUp()),
     ) {
+        // The way back to the flat map stands in the corner the flat map has it.
+        val switchHere = venue3D && !panorama && scope.options.enable3D &&
+            scope.options.chrome.showViewModeControl
+        sceneFoot.top = if (switchHere) {
+            (SeatLayerSizeTokens.MAP_CONTROL_SIZE + SeatLayerSizeTokens.MAP_ANCHOR_GAP).dp
+        } else {
+            0.dp
+        }
+        if (switchHere) {
+            PickerMapChromeRegion(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
+            ) { SeatLayerPickerViewModeControl(compact = true) }
+        }
         CompositionLocalProvider(LocalPickerSceneFoot provides sceneFoot) {
             SeatLayerPickerPart(
                 SeatLayerPickerPart.Venue3D,

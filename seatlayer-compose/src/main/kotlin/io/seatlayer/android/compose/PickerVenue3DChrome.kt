@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,10 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerImmersive
@@ -82,6 +79,7 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
                 glyph = if (panning) SeatLayerPickerGlyph.Orbit else SeatLayerPickerGlyph.Move,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .padding(top = LocalPickerSceneFoot.current?.top ?: 0.dp)
                     .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
                 showsLabel = false,
             ) {
@@ -225,17 +223,13 @@ public fun SeatLayerPickerViewModeControl(
     val is3D = snapshot.map.isVenue3D
     val coroutineScope = rememberCoroutineScope()
     Box(
-        modifier = modifier.then(if (compact) Modifier.height(48.dp) else Modifier),
+        modifier = modifier.then(
+            if (compact) Modifier.height(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp) else Modifier,
+        ),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            shape = RoundedCornerShape(999.dp),
-            color = scope.theme.surface.copy(alpha = 0.94f),
-            contentColor = scope.theme.text,
-            border = BorderStroke(1.dp, scope.theme.divider),
-            shadowElevation = 3.dp,
-        ) {
-            Row {
+        PickerMapPlateSurface {
+            PickerSegments {
                 ViewSegment(scope.strings.mapView, selected = !is3D, compact = compact) {
                     coroutineScope.launch {
                         scope.performAction { scope.controller.setBuyerView("map") }
@@ -251,25 +245,34 @@ public fun SeatLayerPickerViewModeControl(
     }
 }
 
+/** What a drag does inside the 3D venue. It belongs to the scene, on its dark glass. */
 @Composable
 public fun SeatLayerPicker3DNavigationControl(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map ?: return
     if (!map.isVenue3D || !scope.controller.supportsVenue3D) return
     val coroutineScope = rememberCoroutineScope()
-    Surface(
+    val glass = pickerControlGlass()
+    PickerGlassSurface(
+        glass = glass,
         modifier = modifier,
-        shape = RoundedCornerShape(999.dp),
-        color = scope.theme.surface.copy(alpha = 0.94f),
-        border = BorderStroke(1.dp, scope.theme.divider),
+        shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
     ) {
-        Row {
-            ViewSegment(scope.strings.orbitMode, map.view3DNavigationMode != "pan") {
+        PickerSegments {
+            ViewSegment(
+                scope.strings.orbitMode,
+                map.view3DNavigationMode != "pan",
+                ink = glass.ink,
+            ) {
                 coroutineScope.launch {
                     scope.performAction { scope.controller.set3DNavigationMode("orbit") }
                 }
             }
-            ViewSegment(scope.strings.panMode, map.view3DNavigationMode == "pan") {
+            ViewSegment(
+                scope.strings.panMode,
+                map.view3DNavigationMode == "pan",
+                ink = glass.ink,
+            ) {
                 coroutineScope.launch {
                     scope.performAction { scope.controller.set3DNavigationMode("pan") }
                 }
@@ -279,25 +282,40 @@ public fun SeatLayerPicker3DNavigationControl(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun PickerSegments(content: @Composable () -> Unit) {
+    Row(
+        modifier = Modifier.padding(SEGMENT_INSET).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
+    ) { content() }
+}
+
+@Composable
 private fun ViewSegment(
     label: String,
     selected: Boolean,
     compact: Boolean = false,
+    ink: Color = LocalSeatLayerPickerScope.current.theme.mutedText,
     onClick: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .height(if (compact) 32.dp else 48.dp)
-            .widthIn(min = 46.dp)
+            .height(
+                if (compact) {
+                    SeatLayerSizeTokens.VIEW_MODE_BUTTON_HEIGHT.dp
+                } else {
+                    SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp
+                },
+            )
+            .widthIn(min = SeatLayerSizeTokens.VIEW_MODE_BUTTON_MIN_WIDTH.dp)
             .semantics {
                 role = Role.Tab
                 this.selected = selected
             },
-        shape = RoundedCornerShape(999.dp),
+        shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = if (selected) scope.theme.accent else Color.Transparent,
-        contentColor = if (selected) scope.theme.onAccent else scope.theme.text,
+        contentColor = if (selected) scope.theme.onAccent else ink,
     ) {
         Box(
             modifier = Modifier.padding(horizontal = if (compact) 10.dp else 14.dp),
@@ -307,6 +325,7 @@ private fun ViewSegment(
                 label,
                 fontSize = if (compact) 12.sp else 13.sp,
                 fontWeight = FontWeight.ExtraBold,
+                fontFamily = scope.theme.fontFamily,
                 maxLines = 1,
             )
         }
@@ -317,7 +336,7 @@ private fun ViewSegment(
 public fun SeatLayerPickerFitControl(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     PickerRoundAction(
-        scopeLabel = scope.strings.fitVenue,
+        label = scope.strings.fitVenue,
         glyph = SeatLayerPickerGlyph.Fit,
         modifier = modifier,
     ) { scope.controller.zoomToFit() }
@@ -327,7 +346,7 @@ public fun SeatLayerPickerFitControl(modifier: Modifier = Modifier) {
 public fun SeatLayerPickerOverviewControl(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     PickerRoundAction(
-        scopeLabel = scope.strings.overview,
+        label = scope.strings.overview,
         glyph = SeatLayerPickerGlyph.Back,
         modifier = modifier,
     ) { scope.controller.overview() }
@@ -340,7 +359,7 @@ public fun SeatLayerPickerStepOutControl(modifier: Modifier = Modifier) {
     val canStepOut = scope.state.snapshot?.map?.canZoomOut == true &&
         scope.controller.supportsCommand("picker.zoomOut")
     PickerRoundAction(
-        scopeLabel = scope.strings.backToVenue,
+        label = scope.strings.backToVenue,
         glyph = SeatLayerPickerGlyph.Back,
         modifier = modifier,
         enabled = canStepOut,
@@ -352,7 +371,7 @@ public fun SeatLayerPickerColorblindControl(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val enabled = scope.state.snapshot?.map?.colorblindSafe == true
     PickerRoundAction(
-        scopeLabel = scope.strings.colorblindSafe,
+        label = scope.strings.colorblindSafe,
         glyph = SeatLayerPickerGlyph.Eye,
         modifier = modifier,
         checked = enabled,
@@ -364,67 +383,38 @@ public fun SeatLayerPickerLimitedViewControl(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val enabled = scope.state.snapshot?.map?.hideLimitedView == true
     PickerRoundAction(
-        scopeLabel = scope.strings.hideLimitedView,
+        label = scope.strings.hideLimitedView,
         glyph = SeatLayerPickerGlyph.Eye,
         modifier = modifier,
         checked = enabled,
     ) { scope.controller.setLimitedViewHidden(!enabled) }
 }
 
+/** A round button on the map that runs one command of the picker. */
 @Composable
 private fun PickerRoundAction(
-    scopeLabel: String,
+    label: String,
     glyph: SeatLayerPickerGlyph,
     modifier: Modifier = Modifier,
     checked: Boolean? = null,
     enabled: Boolean = true,
-    accent: Boolean = false,
-    themeOverride: SeatLayerPickerTheme? = null,
     action: suspend () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val colors = themeOverride ?: scope.theme
     val coroutineScope = rememberCoroutineScope()
-    Surface(
-        onClick = { coroutineScope.launch { scope.performAction(action) } },
-        enabled = enabled && !scope.state.presentation.actionInFlight,
-        modifier = modifier
-            .size(48.dp)
-            .semantics {
-                contentDescription = scopeLabel
-                role = if (checked == null) Role.Button else Role.Switch
-                checked?.let {
-                    toggleableState = if (it) ToggleableState.On else ToggleableState.Off
-                }
-            },
-        shape = CircleShape,
-        color = Color.Transparent,
+    PickerMapControlDisc(
+        label = label,
+        glyph = glyph,
+        modifier = modifier,
+        enabled = enabled,
+        active = checked == true,
+        checked = checked,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            val selected = checked == true || accent
-            Surface(
-                modifier = Modifier.size(40.dp),
-                shape = CircleShape,
-                color = if (selected) {
-                    colors.accent.copy(alpha = if (accent) 0.18f else 0.14f)
-                } else {
-                    colors.surface.copy(alpha = 0.94f)
-                },
-                contentColor = if (selected) colors.accent else colors.onSurface,
-                border = BorderStroke(
-                    1.dp,
-                    if (selected) colors.accent else colors.divider,
-                ),
-                shadowElevation = 3.dp,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    SeatLayerPickerIcon(
-                        glyph = glyph,
-                        color = if (selected) colors.accent else colors.onSurface,
-                        modifier = Modifier.size(DefaultPickerIconSize).clearAndSetSemantics { },
-                    )
-                }
-            }
+        if (!scope.state.presentation.actionInFlight) {
+            coroutineScope.launch { scope.performAction(action) }
         }
     }
 }
+
+private val SEGMENT_INSET = 4.dp
+private val SEGMENT_GAP = 2.dp

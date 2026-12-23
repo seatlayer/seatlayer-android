@@ -35,7 +35,15 @@ public enum class SeatLayerPickerLayoutMode { Adaptive, Compact, Wide }
 public data class SeatLayerPickerChromeOptions(
     val showHeader: Boolean = true,
     val showPriceRail: Boolean = true,
+    /**
+     * The level button, which names the level the map shows and opens the list
+     * of them all. It stands on the map wherever the strip does not.
+     */
     val showFloorSelector: Boolean = true,
+    /**
+     * The strip with a chip for each level: in the side panel of a wide layout,
+     * and on a phone's map where [showFloorStripOnPhone] asks for it.
+     */
     val showFloorStrip: Boolean = true,
     val showMapControls: Boolean = true,
     /**
@@ -62,6 +70,8 @@ public data class SeatLayerPickerChromeOptions(
     // Retained for source compatibility. Built-in layouts intentionally ignore
     // this value; API branding is authoritative for attribution visibility.
     val showAttribution: Boolean = true,
+    /** The strip of levels at the top of a phone's map, in place of the level button. */
+    val showFloorStripOnPhone: Boolean = false,
 ) {
     @Deprecated("Renamed to showHeader.", ReplaceWith("showHeader"))
     val header: Boolean get() = showHeader
@@ -107,6 +117,15 @@ public data class SeatLayerPickerChromeOptions(
 
     @Deprecated("Renamed to showAttribution.", ReplaceWith("showAttribution"))
     val attribution: Boolean get() = showAttribution
+
+    /**
+     * Whether the strip of levels is drawn at this width.
+     *
+     * A phone has the level button in its place, unless the strip is asked for
+     * or the button is turned off.
+     */
+    public fun floorStripFor(phone: Boolean): Boolean =
+        showFloorStrip && (!phone || showFloorStripOnPhone || !showFloorSelector)
 
     /** Whether the `+` disc is drawn at this width. */
     public fun zoomControlsFor(phone: Boolean): Boolean = showZoomControls ?: true
@@ -244,7 +263,7 @@ public data class SeatLayerPickerStyles(
     val cardRadius: Dp = SeatLayerRadiusTokens.CARD.dp,
     val sheetRadius: Dp = SeatLayerRadiusTokens.SHEET.dp,
     val horizontalGutter: Dp = SeatLayerSizeTokens.CONFIRM_CARD_GUTTER.dp,
-    val panelWidth: Dp = SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH.dp,
+    val panelWidth: Dp = SeatLayerSizeTokens.WIDE_PANEL_WIDTH.dp,
     val wideBreakpoint: Dp = SeatLayerSizeTokens.WIDE_BREAKPOINT.dp,
     val parts: Map<SeatLayerPickerPart, SeatLayerPickerPartStyle> = emptyMap(),
 ) {
