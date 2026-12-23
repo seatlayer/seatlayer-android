@@ -165,13 +165,15 @@ private fun PickerBrandMark(label: String) {
         if (logo != null) {
             logo()
         } else {
-            // The box has one size, so the letter in it has one too.
+            // The box has one size, so the letter and its line have one too.
+            val letter = with(LocalDensity.current) {
+                SeatLayerSizeTokens.HEADER_NAME_FONT_SIZE.dp.toSp()
+            }
             Text(
                 text = label.trim().take(1).uppercase(),
                 color = theme.onAccent,
-                fontSize = with(LocalDensity.current) {
-                    SeatLayerSizeTokens.HEADER_NAME_FONT_SIZE.dp.toSp()
-                },
+                fontSize = letter,
+                lineHeight = letter,
                 fontWeight = FontWeight(SeatLayerTypeTokens.HEADER_TITLE_WEIGHT),
                 maxLines = 1,
             )
