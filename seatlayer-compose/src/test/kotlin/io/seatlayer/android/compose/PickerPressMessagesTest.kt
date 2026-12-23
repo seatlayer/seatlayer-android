@@ -10,14 +10,17 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.BridgeErrorDetails
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerActionFailure
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +57,34 @@ public class PickerPressMessagesTest {
 
         composeRule.onNodeWithText(strings.seatsJustTaken).assertExists()
         composeRule.onNodeWithContentDescription(strings.dismissError).assertHasClickAction()
+    }
+
+    @Test
+    public fun aCheckoutTheServerFailedOffersThePressOnceMore() {
+        val presses = PickerPresses()
+        val calls = mutableListOf<String>()
+        val scope = scope(bridge("command_failed", status = 500), CHECKOUT) { calls += "again" }
+        // The press that failed: the picker's own button sent it.
+        runBlocking { presses.checkout(scope) }
+        calls.clear()
+        show(scope, presses)
+
+        composeRule.onNodeWithText(strings.couldNotReachCheckout).assertExists()
+        composeRule.onNodeWithContentDescription(strings.retry).performClick()
+        composeRule.waitForIdle()
+
+        // This picker has no page, so its button cannot be pressed and neither
+        // can the offer: it goes away and sends nothing.
+        composeRule.onAllNodesWithText(strings.couldNotReachCheckout).assertCountEquals(0)
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    public fun aCheckoutOfTheAppsOwnIsNotOfferedAgain() {
+        show(bridge("command_failed", status = 500), CHECKOUT, PickerPresses())
+
+        composeRule.onNodeWithText(strings.couldNotReachCheckout).assertExists()
+        composeRule.onAllNodesWithText(strings.retry).assertCountEquals(0)
     }
 
     @Test
@@ -99,12 +130,18 @@ public class PickerPressMessagesTest {
     private fun scope(
         error: SeatLayerException?,
         command: String?,
-    ): SeatLayerPickerScope = pickerAccessScope(
-        presentation = SeatLayerPickerPresentationState(
-            lastActionError = error,
-            lastActionFailure = command?.let { SeatLayerPickerActionFailure(it) },
-        ),
-    )
+        onContinue: () -> Unit = {},
+    ): SeatLayerPickerScope {
+        val base = pickerAccessScope(
+            presentation = SeatLayerPickerPresentationState(
+                lastActionError = error,
+                lastActionFailure = command?.let { SeatLayerPickerActionFailure(it) },
+            ),
+        )
+        return object : SeatLayerPickerScope by base {
+            override val callbacks = SeatLayerPickerCallbacks(onContinue = onContinue)
+        }
+    }
 
     private fun show(error: SeatLayerException?, command: String?, presses: PickerPresses?) =
         show(scope(error, command), presses)

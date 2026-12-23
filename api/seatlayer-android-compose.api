@@ -1071,6 +1071,8 @@ public final class io.seatlayer.android.compose.PickerErrorWordsKt {
     descriptor: (Ljava/lang/String;)Z
   public static final io.seatlayer.android.compose.PickerFailureKind pickerFailureKind(io.seatlayer.android.SeatLayerException);
     descriptor: (Lio/seatlayer/android/SeatLayerException;)Lio/seatlayer/android/compose/PickerFailureKind;
+  public static final boolean pickerSecuresSeats(java.lang.String);
+    descriptor: (Ljava/lang/String;)Z
   public static final io.seatlayer.android.compose.PickerErrorWords pickerErrorWords(io.seatlayer.android.SeatLayerException, io.seatlayer.android.compose.SeatLayerPickerStrings, io.seatlayer.android.SeatLayerPickerActionFailure, java.util.Map<java.lang.String, java.lang.String>);
     descriptor: (Lio/seatlayer/android/SeatLayerException;Lio/seatlayer/android/compose/SeatLayerPickerStrings;Lio/seatlayer/android/SeatLayerPickerActionFailure;Ljava/util/Map;)Lio/seatlayer/android/compose/PickerErrorWords;
   public static io.seatlayer.android.compose.PickerErrorWords pickerErrorWords$default(io.seatlayer.android.SeatLayerException, io.seatlayer.android.compose.SeatLayerPickerStrings, io.seatlayer.android.SeatLayerPickerActionFailure, java.util.Map, int, java.lang.Object);
@@ -1405,8 +1407,8 @@ public final class io.seatlayer.android.compose.PickerPressMessagesKt {
     descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
   public static final boolean pickerToldBesideTheButton(io.seatlayer.android.SeatLayerException, androidx.compose.runtime.Composer, int);
     descriptor: (Lio/seatlayer/android/SeatLayerException;Landroidx/compose/runtime/Composer;I)Z
-  public static final java.lang.String pickerPressWords(io.seatlayer.android.SeatLayerException, io.seatlayer.android.compose.SeatLayerPickerStrings);
-    descriptor: (Lio/seatlayer/android/SeatLayerException;Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Ljava/lang/String;
+  public static final java.lang.String pickerPressWords(io.seatlayer.android.SeatLayerException, java.lang.String, io.seatlayer.android.compose.SeatLayerPickerStrings);
+    descriptor: (Lio/seatlayer/android/SeatLayerException;Ljava/lang/String;Lio/seatlayer/android/compose/SeatLayerPickerStrings;)Ljava/lang/String;
   public static final void PickerPressMessages(io.seatlayer.android.compose.SeatLayerPickerToastQueue, androidx.compose.runtime.Composer, int);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerToastQueue;Landroidx/compose/runtime/Composer;I)V
 }
@@ -1416,6 +1418,8 @@ public final class io.seatlayer.android.compose.PickerPresses {
   public io.seatlayer.android.compose.PickerPresses();
     descriptor: ()V
   public final boolean getSecuring();
+    descriptor: ()Z
+  public final boolean getCheckoutPressed();
     descriptor: ()Z
   public final boolean getWaiting();
     descriptor: ()Z

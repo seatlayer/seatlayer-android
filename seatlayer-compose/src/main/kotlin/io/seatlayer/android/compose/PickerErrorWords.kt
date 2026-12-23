@@ -155,6 +155,9 @@ internal fun pickerFailureKind(error: SeatLayerException): PickerFailureKind {
     }
 }
 
+/** Whether [command] secures seats: a hold, or the step to checkout. */
+internal fun pickerSecuresSeats(command: String?): Boolean = command in HOLD_COMMANDS
+
 /** The label prefix of a standing place, which has no name a buyer reads. */
 private const val STANDING_PLACE = "__sl_ga__"
 private const val SERVICE_UNAVAILABLE = 503

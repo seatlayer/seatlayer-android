@@ -143,6 +143,10 @@
   server refused. `SeatLayerPickerActionError` in your own layout says both, as
   before. The outline of `SeatLayerPickerToastTone.Warning` is the theme's
   `warning` colour now; it was the accent.
+- **A checkout the server failed can be pressed once more.** The small message
+  reads "Couldn’t reach checkout." with "Try again", which is the same press on
+  the picker's own button. Where your app starts the checkout itself, there is
+  no "Try again".
 - **A refused action is said in the buyer's own words.** The red line in the
   cart says what happened to the seats, the limit, the access or the connection,
   in the picker's language, for example "D-12 is no longer available. Choose

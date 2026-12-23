@@ -255,6 +255,20 @@ class PickerErrorWordsTest {
     }
 
     @Test
+    fun `a server's fault speaks of checkout only where seats were to be held`() {
+        val fault = refusal("command_failed", """{"status":500}""")
+        assertEquals(
+            strings.couldNotReachCheckout,
+            pickerPressWords(fault, "picker.continue", strings),
+        )
+        assertEquals(
+            strings.checkConnection,
+            pickerPressWords(fault, "picker.removeCartLine", strings),
+        )
+        assertNull(pickerPressWords(refusal("sold_out"), "picker.continue", strings))
+    }
+
+    @Test
     fun `a press waits until its answer and is counted once`() {
         val presses = PickerPresses()
         val first = presses.begin()
