@@ -152,7 +152,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
         val cardUp = scope.state.presentation.candidateSeat != null &&
             scope.options.chrome.showConfirmCard
         if (scope.state.isReady && regularMap) {
-            PickerMapLevels(builders, phone = true, bottomBand = bottomPadding, cardUp = cardUp)
+            PickerMapLevels(
+                builders = builders,
+                phone = true,
+                bottomBand = bottomPadding,
+                cardUp = cardUp,
+                modifier = Modifier.pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME),
+            )
         }
         if (scope.state.isReady && scope.options.chrome.showMapControls) {
             SeatLayerPickerPart(
@@ -405,11 +411,16 @@ internal fun WideSidePanel(
                         builders[SeatLayerPickerPart.CartList],
                     ) {
                         SeatLayerPickerCartList(
-                            if (prioritiseCart) {
-                                inset.weight(1f)
-                            } else {
-                                inset.heightIn(max = 280.dp)
-                            },
+                            // The last card stands clear of the foot under it.
+                            inset
+                                .padding(bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)
+                                .then(
+                                    if (prioritiseCart) {
+                                        Modifier.weight(1f)
+                                    } else {
+                                        Modifier.heightIn(max = 280.dp)
+                                    },
+                                ),
                         )
                     }
                 }

@@ -256,8 +256,8 @@ internal fun SeatLayerConfirmCardBody(
 
     SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_CARD) {
         Surface(
+            // The largest width goes first: after fillMaxWidth it has no effect.
             modifier = modifier
-                .fillMaxWidth()
                 .widthIn(
                     max = when {
                         immersive -> SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH.dp
@@ -265,6 +265,7 @@ internal fun SeatLayerConfirmCardBody(
                         else -> SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH.dp
                     },
                 )
+                .fillMaxWidth()
                 // A dialog: it names itself, it is traversed first, and both
                 // answers are also actions a rotor can reach without hunting
                 // for the buttons.

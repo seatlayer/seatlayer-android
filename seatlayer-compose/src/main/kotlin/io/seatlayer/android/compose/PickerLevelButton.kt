@@ -291,6 +291,7 @@ internal fun BoxScope.PickerMapLevels(
     phone: Boolean,
     bottomBand: Dp,
     cardUp: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map ?: return
@@ -306,7 +307,7 @@ internal fun BoxScope.PickerMapLevels(
         chrome.colorblindControlFor(phone = true)
     val lift = if (toggle) disc + SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp else 0.dp
     PickerMapChromeRegion(
-        modifier = Modifier
+        modifier = modifier
             .align(Alignment.BottomStart)
             .padding(
                 start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,

@@ -178,7 +178,7 @@ public fun SeatLayerPriceLegend(
             modifier = modifier.fillMaxWidth(),
             color = resolvedStyle.containerColor ?: scope.theme.surface,
             contentColor = resolvedStyle.contentColor ?: scope.theme.text,
-            tonalElevation = resolvedStyle.elevation ?: LEGEND_WIDE_ELEVATION,
+            tonalElevation = resolvedStyle.elevation ?: 0.dp,
             shape = RoundedCornerShape(resolvedStyle.cornerRadius ?: 0.dp),
         ) { content() }
     }
@@ -364,7 +364,6 @@ private fun pickerRailBandHeight(compact: Boolean): Dp = pickerScaledExtent(
     },
     SeatLayerTypeTokens.SCALE_CLAMP_RAIL,
 )
-private val LEGEND_WIDE_ELEVATION: Dp = 1.dp
 private val LEGEND_WIDE_FONT_SIZE = 12.sp
 private val LEGEND_PADDING_X_COMPACT: Dp = 10.dp
 private val LEGEND_PADDING_X_WIDE: Dp = 12.dp
