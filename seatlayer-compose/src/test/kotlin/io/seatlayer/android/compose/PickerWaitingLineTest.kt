@@ -147,14 +147,15 @@ public class PickerWaitingLineTest {
         )
         show(scope) { SeatLayerPickerHoldCountdown() }
 
-        composeRule.onNodeWithText("Your turn 4:32").assertExists()
+        composeRule.onNodeWithText("Your turn").assertExists()
+        composeRule.onNodeWithText("4:32").assertExists()
         composeRule.onNodeWithContentDescription("Your turn, ${strings.timeRemaining}").assertExists()
 
         scope.stateHolder.hearLine(
             SeatLayerWaitingLine(turn = SeatLayerWaitingLineTurn("Your turn", NOW - 1.0)),
         )
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Your turn 0:00").assertExists()
+        composeRule.onNodeWithText("0:00").assertExists()
     }
 
     @Test
