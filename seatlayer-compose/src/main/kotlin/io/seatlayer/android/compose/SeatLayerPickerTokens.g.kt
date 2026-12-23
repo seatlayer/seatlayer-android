@@ -4,8 +4,8 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
-// locale_strings.json SHA-256: d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c
+// tokens.json         SHA-256: c508f211dcb35b3efc3248351f801b7e97e61df25575884555e5467f50f73f2a
+// locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
 // components.md       SHA-256: eed86c7ff5a472bab3850b7292cc6e72e1f385d3990ff17a7fac9b7ad8b7f566
 // picker-spec.md      SHA-256: c333e6d99f7bd4395f73f437b776b182474e7d37778c1d17892c91bf227abe34
 
@@ -13,8 +13,8 @@ package io.seatlayer.android.compose
 
 /** Every generated constant carries the digest of the design file above. */
 internal object SeatLayerDesignSource {
-    internal const val TOKENS_SHA256: String = "b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9"
-    internal const val LOCALE_STRINGS_SHA256: String = "d7182fa44907f3fa21cef0e1db330b1ff245f2eed1ba9764f2dec095ca45451c"
+    internal const val TOKENS_SHA256: String = "c508f211dcb35b3efc3248351f801b7e97e61df25575884555e5467f50f73f2a"
+    internal const val LOCALE_STRINGS_SHA256: String = "f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3"
     internal const val COMPONENTS_SHA256: String = "eed86c7ff5a472bab3850b7292cc6e72e1f385d3990ff17a7fac9b7ad8b7f566"
     internal const val PICKER_SPEC_SHA256: String = "c333e6d99f7bd4395f73f437b776b182474e7d37778c1d17892c91bf227abe34"
 }
@@ -24,6 +24,8 @@ internal object SeatLayerLightTokens {
     internal const val BACKGROUND: Long = 0xFFFFFFFF
     internal const val CHROME: Long = 0xFFD6DCE6
     internal const val CHROME_LINE: Long = 0x8C172033
+    internal const val CONNECTION_BACK: Long = 0xFF1B7F52
+    internal const val CONNECTION_LOST: Long = 0xFFB7791F
     internal const val DIVIDER: Long = 0x29172033
     internal const val ERROR: Long = 0xFFB42318
     internal const val MAP_BACKGROUND: Long = 0xFFE9EDF4
@@ -45,6 +47,8 @@ internal object SeatLayerDarkTokens {
     internal const val BACKGROUND: Long = 0xFF0F1522
     internal const val CHROME: Long = 0xFF556278
     internal const val CHROME_LINE: Long = 0x8CE9EEF7
+    internal const val CONNECTION_BACK: Long = 0xFF4CC38A
+    internal const val CONNECTION_LOST: Long = 0xFFE0B04A
     internal const val DIVIDER: Long = 0x3DA5AEC2
     internal const val ERROR: Long = 0xFFFF6B6B
     internal const val IMMERSIVE_CAPTION: Long = 0xD10A0E16
@@ -53,6 +57,7 @@ internal object SeatLayerDarkTokens {
     internal const val IMMERSIVE_GLASS: Long = 0x9E0A0E14
     internal const val IMMERSIVE_GLASS_BORDER: Long = 0x38FFFFFF
     internal const val IMMERSIVE_GLASS_INK: Long = 0xFFE6EDF3
+    internal const val IMMERSIVE_MODE_SELECTED: Long = 0x2EFFFFFF
     internal const val MAP_BACKGROUND: Long = 0xFF0F1522
     internal const val MAP_ROW_LABEL: Long = 0xFFD7DEEA
     internal const val MAP_SELECTION: Long = 0xFF9B8AFB
@@ -73,7 +78,9 @@ internal object SeatLayerRadiusTokens {
     internal const val CARD: Float = 18.0f
     internal const val CHIP: Float = 999.0f
     internal const val CONFIRM_CARD: Float = 15.0f
+    internal const val CONNECTION_STATUS_TWO_LINES: Float = 18.0f
     internal const val CONTROL: Float = 9.0f
+    internal const val EXPLAINER_TOAST: Float = 14.0f
     internal const val HEADER_LOGO: Float = 6.0f
     internal const val PEEK_BUTTON: Float = 12.0f
     internal const val PILL: Float = 999.0f
@@ -92,6 +99,7 @@ internal object SeatLayerElevationTokens {
 internal object SeatLayerOpacityTokens {
     internal const val CONFIRM_SCRIM: Float = 0.38f
     internal const val CONFIRM_SCRIM_FLAT: Float = 0.5f
+    internal const val LEGEND_SOLD_OUT: Float = 0.55f
     internal const val MAP_CONTROL_DISABLED: Float = 0.42f
     internal const val NOTE_BODY_INK: Float = 0.75f
     internal const val NOTE_HAIRLINE: Float = 0.6f
@@ -171,6 +179,8 @@ internal object SeatLayerMotionTokens {
     internal const val BUMP: Int = 240
     internal const val CARD_ENTER: Int = 240
     internal const val CHEVRON: Int = 240
+    internal const val CONNECTION_IN: Int = 200
+    internal const val CONNECTION_WORDS: Int = 160
     internal const val CROSSFADE: Int = 120
     internal const val DOCK: Int = 240
     internal const val ENTER: Int = 260
@@ -184,10 +194,12 @@ internal object SeatLayerMotionTokens {
     internal const val THUMB_OUT: Int = 160
     internal const val TOAST: Int = 200
     internal const val CONFIRM_FLIGHT: Int = 500
+    internal const val CONNECTION_RING: Int = 900
     internal const val INVITE_BREATHE: Int = 2400
     internal const val INVITE_BREATHE_DELAY: Int = 1000
     internal const val INVITE_DELAY: Int = 300
     internal const val INVITE_SWEEP: Int = 700
+    internal const val LOADING_BREATH: Int = 1600
     internal const val REVEAL_DELAY: Int = 900
     internal const val SHELL_SWEEP: Int = 650
     internal const val TOAST_DWELL: Int = 4200

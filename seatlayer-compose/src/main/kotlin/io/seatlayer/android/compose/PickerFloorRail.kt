@@ -47,7 +47,7 @@ public fun SeatLayerPickerFloorSelector(modifier: Modifier = Modifier) {
     val label = if (map?.showsAllFloors == true) {
         scope.strings.allFloors
     } else {
-        floors.firstOrNull { it.id == map?.activeFloorId }?.name ?: scope.strings.floors
+        floors.firstOrNull { it.id == map?.activeFloorId }?.name ?: scope.strings.floorWord
     }
     val coroutineScope = rememberCoroutineScope()
     val offersAll = scope.controller.supportsFloorStack && map?.floorMode != null

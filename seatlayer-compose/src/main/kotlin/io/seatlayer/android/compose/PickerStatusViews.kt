@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -140,17 +141,7 @@ public fun SeatLayerHoldLapseNotice(modifier: Modifier = Modifier) {
                     )
                 }
             } else {
-                TextButton(
-                    onClick = scope.controller::dismissHoldLapse,
-                    modifier = Modifier.heightIn(min = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp),
-                ) {
-                    Text(
-                        scope.strings.dismiss,
-                        color = scope.theme.mutedText,
-                        fontSize = LAPSE_BODY_SIZE.sp,
-                        fontFamily = scope.theme.fontFamily,
-                    )
-                }
+                PickerDismissCross(scope.theme.mutedText, scope.controller::dismissHoldLapse)
             }
         }
     }
@@ -296,17 +287,31 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
                         ) { Text(scope.strings.releaseAndChangeSeats) }
                     }
                 }
-                TextButton(
-                    onClick = scope.controller::dismissError,
-                    modifier = Modifier.sizeIn(minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp),
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = scope.theme.onAccent,
-                    ),
-                ) { Text(scope.strings.dismiss) }
+                PickerDismissCross(scope.theme.onAccent, scope.controller::dismissError)
             }
         }
     }
 }
+
+/** The cross that puts a message away, named for a screen reader. */
+@Composable
+private fun PickerDismissCross(tint: Color, onDismiss: () -> Unit) {
+    val name = LocalSeatLayerPickerScope.current.strings.dismissError
+    IconButton(
+        onClick = onDismiss,
+        modifier = Modifier
+            .size(SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
+            .semantics { contentDescription = name },
+    ) {
+        SeatLayerPickerIcon(
+            SeatLayerPickerGlyph.Close,
+            tint,
+            Modifier.size(DISMISS_GLYPH_SIZE.dp).clearAndSetSemantics { },
+        )
+    }
+}
+
+private const val DISMISS_GLYPH_SIZE: Float = 18f
 
 /** The most room the bar's words take before they scroll, less in the side panel. */
 @Composable

@@ -25,6 +25,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -62,12 +64,21 @@ private fun GeneralAdmissionDialog(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
         )
+        area.available?.let { free ->
+            Text(
+                scope.strings.placesAvailable(free),
+                color = scope.theme.mutedText,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
         Spacer(Modifier.height(12.dp))
         QuantityStepper(
             value = quantity,
             minimum = 1,
             maximum = maximum,
-            label = scope.strings.quantity,
+            label = scope.strings.chooseTickets,
+            fewerLabel = scope.strings.fewerTickets,
+            moreLabel = scope.strings.moreTickets,
             onValue = { quantity = it },
         )
         if (area.tiers.isNotEmpty()) {
@@ -82,6 +93,7 @@ private fun GeneralAdmissionDialog(
         }
         Spacer(Modifier.height(16.dp))
         PromptActions(
+            confirmLabel = scope.strings.addTickets,
             onCancel = scope.stateHolder::dismissGeneralAdmissionCandidate,
             onConfirm = {
                 coroutineScope.launch {
@@ -139,12 +151,19 @@ private fun TableDialog(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
         )
+        Text(
+            scope.strings.chooseTableGuests,
+            color = scope.theme.mutedText,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Spacer(Modifier.height(12.dp))
         QuantityStepper(
             value = quantity,
             minimum = minimum,
             maximum = maximum,
-            label = scope.strings.chooseTableGuests,
+            label = scope.strings.numberOfGuests,
+            fewerLabel = scope.strings.fewerGuests,
+            moreLabel = scope.strings.moreGuests,
             onValue = { quantity = it },
         )
         if (seat.tiers.isNotEmpty()) {
@@ -159,6 +178,12 @@ private fun TableDialog(
         }
         Spacer(Modifier.height(16.dp))
         PromptActions(
+            // A table already in the cart is being changed, not chosen.
+            confirmLabel = if (seat.quantity != null) {
+                scope.strings.updateTable
+            } else {
+                scope.strings.selectTable
+            },
             onCancel = {
                 coroutineScope.launch {
                     scope.performAnswered { scope.controller.cancelPendingTable() }
@@ -206,6 +231,8 @@ private fun QuantityStepper(
     minimum: Int,
     maximum: Int,
     label: String,
+    fewerLabel: String,
+    moreLabel: String,
     onValue: (Int) -> Unit,
 ) {
     Row(
@@ -217,18 +244,19 @@ private fun QuantityStepper(
             onClick = { onValue((value - 1).coerceAtLeast(minimum)) },
             enabled = value > minimum,
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-        ) { Text("−") }
+        ) { Text("−", Modifier.semantics { contentDescription = fewerLabel }) }
         Text(value.toString(), modifier = Modifier.padding(horizontal = 10.dp))
         TextButton(
             onClick = { onValue((value + 1).coerceAtMost(maximum)) },
             enabled = value < maximum,
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-        ) { Text("+") }
+        ) { Text("+", Modifier.semantics { contentDescription = moreLabel }) }
     }
 }
 
 @Composable
 private fun PromptActions(
+    confirmLabel: String,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -247,6 +275,6 @@ private fun PromptActions(
             enabled = !scope.state.presentation.actionInFlight,
             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             shape = RoundedCornerShape(scope.styles.buttonRadius),
-        ) { Text(scope.strings.confirm) }
+        ) { Text(confirmLabel) }
     }
 }

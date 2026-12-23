@@ -51,6 +51,66 @@ class SeatLayerPickerStringsTest {
     }
 
     @Test
+    fun `every word added beside the constructor is there in every language`() {
+        val english = SeatLayerPickerStrings()
+        SeatLayerPickerStrings.supportedLanguageTags.forEach { tag ->
+            val strings = SeatLayerPickerStrings.localized(tag)
+            val words = listOf(
+                strings.offline,
+                strings.backOnline,
+                strings.stillHeld,
+                strings.updating,
+                strings.loadingTakingLonger,
+                strings.couldNotReachCheckout,
+                strings.ticketPrices,
+                strings.yourSeats,
+                strings.showSeatsFor,
+                strings.dismissError,
+                strings.floorWord,
+                strings.ticketWord,
+                strings.activeFilters(2),
+                strings.accessibilityFiltersActive(1),
+                strings.placesAvailable(3),
+                strings.accessibleSections(2),
+            )
+            words.forEach { assertTrue("$tag: $it", it.isNotBlank() && "{" !in it) }
+            if (tag != "en") {
+                assertTrue(tag, strings.offline != english.offline)
+                assertTrue(tag, strings.stillHeld != english.stillHeld)
+            }
+        }
+    }
+
+    @Test
+    fun `one place and three places are said differently`() {
+        val strings = SeatLayerPickerStrings()
+
+        assertEquals("1 place currently available", strings.placesAvailable(1))
+        assertEquals("3 places currently available", strings.placesAvailable(3))
+        assertEquals("1 filter", strings.activeFilters(1))
+        assertEquals("2 filters", strings.activeFilters(2))
+    }
+
+    @Test
+    fun `a host changes a word added beside the constructor by its key`() {
+        val strings = SeatLayerPickerStrings.localized(
+            "de",
+            overrides = mapOf("offline" to "Kein Netz"),
+        )
+
+        assertEquals("Kein Netz", strings.offline)
+        assertEquals("Lost", SeatLayerPickerStrings().run { copy(more = more.copy(offline = "Lost")) }.offline)
+    }
+
+    @Test
+    fun `a sentence a host wrote for every count is kept for every count`() {
+        val strings = SeatLayerPickerStrings(placesAvailable = "Room for {count}")
+
+        assertEquals("Room for 1", strings.placesAvailable(1))
+        assertEquals("Room for 4", strings.placesAvailable(4))
+    }
+
+    @Test
     fun `a language with one plural form uses it for one as well`() {
         val strings = SeatLayerPickerStrings.localized("ko")
 

@@ -135,6 +135,8 @@ internal fun SeatLayerConfirmCardBody(
     val category = scope.state.snapshot?.categories?.firstOrNull { it.key == seat.categoryKey }
     val categoryColor = parseColor(category?.color.orEmpty()) ?: scope.theme.accent
     val bandName = suite?.told?.kindText ?: category?.label
+        ?: seat.categoryKey?.trim()?.ifEmpty { null }
+        ?: scope.strings.ticketWord
     // What the organizer said about one seat of a suite is not about the suite.
     val notes = remember(seat) { if (seat.suite == null) seat.seatNotes() else emptyList() }
     val suiteNotes = suite?.notes.orEmpty()

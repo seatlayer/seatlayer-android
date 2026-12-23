@@ -38,6 +38,13 @@
   reports it.
 - **Six more languages:** Hindi, Indonesian, Korean, Malay, Thai and
   Vietnamese.
+- **More of the picker is translated.** The standing-area and table cards, the
+  accessibility sheet and its button, the floor button and the crosses that
+  put a message away said English words in every language. They now speak the
+  picker's language, and counts read "1 place" and "3 places". The new words are
+  on `SeatLayerPickerStrings`, for example `offline` or `ticketPrices`; change
+  them with `overrides` of `localized`, or with
+  `copy(more = more.copy(offline = "…"))`.
 
 **Changed**
 
