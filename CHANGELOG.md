@@ -53,6 +53,16 @@
   or null, `SeatLayerPickerErrorCodes.LINE_WAITING` is a hold asked for outside
   the buyer's turn, and `SeatLayerPickerPresentationState.lastActionFailure`
   says what the buyer had asked for.
+- `onSeatSelected` and `onSeatRemoved` are called only when the picker took the
+  answer. They were also called for one the server refused.
+
+**Fixed**
+
+- **The ticket type chosen on the seat card is the one that is bought.** The
+  card showed the price of the chosen type, and the seat went into the cart with
+  the type it came with.
+- **The wide layout's seat card answers.** On tablets "Add seat" and "Remove
+  seat" did nothing.
 
 ## 0.5.0
 

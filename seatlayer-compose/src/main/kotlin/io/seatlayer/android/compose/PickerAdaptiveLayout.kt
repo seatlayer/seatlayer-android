@@ -339,13 +339,14 @@ internal fun WideSidePanel(
                         builders[SeatLayerPickerPart.AccessibilityFilters],
                     ) { SeatLayerPickerAccessibilityFilters() }
                 }
-                SeatLayerPickerLineNote(Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 if (!immersive && scope.options.enableBestAvailable && confirmed.items.isEmpty()) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.BestAvailable,
                         builders[SeatLayerPickerPart.BestAvailable],
                     ) { SeatLayerBestSeatsForm() }
-                } else if (confirmed.items.isNotEmpty()) {
+                }
+                SeatLayerPickerLineNote(Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                if (confirmed.items.isNotEmpty()) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.CartList,
                         builders[SeatLayerPickerPart.CartList],
