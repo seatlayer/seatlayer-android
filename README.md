@@ -64,6 +64,15 @@ Both artifacts ship on the same release train.
   picker. Without them `SeatLayerView` or the picker stops with a transport error that asks for a WebView update.
 - `android:enableOnBackInvokedCallback="true"` on picker activities when
   targeting Android 15 or lower and predictive-back animation is required
+- `ACCESS_NETWORK_STATE` in your app's manifest, so that the map can say "You’re offline":
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+```
+
+Without it the map's web view never learns that the phone went offline, and the
+picker says "Updating…" where it should say "You’re offline". The SDK asks for
+`INTERNET` itself and leaves this one to your app.
 
 ## Install
 
@@ -546,6 +555,12 @@ On an event that sells whole suites, the handoff keeps one line per seat, each
 with its part of the price and the `suite` it belongs to (`id`, `name`,
 `seats`): group the lines by `suiteId` to show the order as the picker does.
 
+**A lost connection** is said on the map ("You’re offline", "Updating…", "Back
+online"), once your app has [`ACCESS_NETWORK_STATE`](#requirements). In a layout
+of your own, collect `controller.connectionShown` or draw
+`SeatLayerPickerConnectionStatus`. `controller.connection` is the state the page
+reports, on the event, run and Season controllers.
+
 **A refused action** is told to the buyer in the picker's language. Your
 `onError` gets the raw error with its code. In an error UI of your own, show
 `error.buyerMessage` where it is not null: it is the page's own sentence for the
@@ -632,7 +647,8 @@ part.
 
 The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
-colorblind and limited-view actions, `SeatLayerPickerLineNote` (what an event's
+colorblind and limited-view actions, `SeatLayerPickerConnectionStatus` (what the map
+says about the connection), `SeatLayerPickerLineNote` (what an event's
 waiting line says above the cart), plus `SeatLayerPickerUndoNotice`. The detailed
 [native-picker guide](docs/native-picker.md) documents the options, builders,
 headless commands, lifecycle duties, and capability matrix.

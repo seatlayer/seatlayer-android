@@ -21,6 +21,7 @@ public class SeatLayerSeasonController {
     private val mutablePhase = MutableStateFlow<SeatLayerPickerPhase>(SeatLayerPickerPhase.Idle)
     private val mutableStatus = MutableStateFlow<SeatLayerSeasonStatus?>(null)
     private val mutableHold = MutableStateFlow<SeatLayerSeasonHandoff?>(null)
+    private val mutableConnection = MutableStateFlow<SeatLayerConnectionState?>(null)
 
     public val phase: StateFlow<SeatLayerPickerPhase> = mutablePhase.asStateFlow()
 
@@ -29,6 +30,12 @@ public class SeatLayerSeasonController {
 
     /** The buyer's hold, while there is one. */
     public val hold: StateFlow<SeatLayerSeasonHandoff?> = mutableHold.asStateFlow()
+
+    /**
+     * The page's line to the server. Null until a page that reports it says so.
+     * The page says it to the buyer itself, on its map.
+     */
+    public val connection: StateFlow<SeatLayerConnectionState?> = mutableConnection.asStateFlow()
 
     private val continueFlow = eventFlow<SeatLayerSeasonHandoff>()
     private val bookingFlow = eventFlow<SeatLayerSeasonHandoff>()
@@ -315,6 +322,9 @@ public class SeatLayerSeasonController {
                 decodeBuyerAccessUnavailable(payload)?.let(accessUnavailableFlow::tryEmit)
             "season.error" ->
                 errorFlow.tryEmit(SeatLayerException.Bridge(BridgeErrorDetails.decode(payload)))
+            CONNECTION_EVENT -> if (supportsCapability(CONNECTION_STATE_CAPABILITY)) {
+                decodeConnectionState(payload)?.let { mutableConnection.value = it }
+            }
             // An event this build predates. Never a crash.
             else -> Unit
         }
@@ -331,6 +341,7 @@ public class SeatLayerSeasonController {
         bundleInfo = null
         mutableStatus.value = null
         mutableHold.value = null
+        mutableConnection.value = null
     }
 
     internal fun markFailed(error: SeatLayerException) {

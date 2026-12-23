@@ -76,6 +76,7 @@ public fun SeatLayerSeasonPicker(
     val phase by controller.phase.collectAsStateWithLifecycle()
     val status by controller.status.collectAsStateWithLifecycle()
     val hold by controller.hold.collectAsStateWithLifecycle()
+    val connection by controller.connection.collectAsStateWithLifecycle()
     val currentContinue by rememberUpdatedState(onContinue)
     val currentBooked by rememberUpdatedState(onBooked)
     val currentClose by rememberUpdatedState(onClose)
@@ -105,6 +106,7 @@ public fun SeatLayerSeasonPicker(
         title = status?.seasonName,
         branding = status?.branding,
         holdExpiresAt = hold?.expiresAt,
+        lineIsDown = connection?.isDown == true,
         phase = phase,
         themeMode = themeMode,
         theme = theme,
@@ -167,6 +169,7 @@ public fun SeatLayerRunPicker(
     val descriptor by controller.descriptor.collectAsStateWithLifecycle()
     val status by controller.status.collectAsStateWithLifecycle()
     val hold by controller.hold.collectAsStateWithLifecycle()
+    val connection by controller.connection.collectAsStateWithLifecycle()
     val currentContinue by rememberUpdatedState(onContinue)
     val currentBooked by rememberUpdatedState(onBooked)
     val currentClose by rememberUpdatedState(onClose)
@@ -191,6 +194,7 @@ public fun SeatLayerRunPicker(
         title = descriptor?.name,
         branding = status?.branding,
         holdExpiresAt = hold?.expiresAt,
+        lineIsDown = connection?.isDown == true,
         phase = phase,
         themeMode = themeMode,
         theme = theme,
@@ -232,6 +236,7 @@ private fun AppShellPickerFrame(
     title: String?,
     branding: SeatLayerPickerBranding?,
     holdExpiresAt: Double?,
+    lineIsDown: Boolean,
     phase: SeatLayerPickerPhase,
     themeMode: SeatLayerPickerThemeMode,
     theme: SeatLayerPickerTheme?,
@@ -262,6 +267,7 @@ private fun AppShellPickerFrame(
     var pageNumber by remember { mutableIntStateOf(0) }
     var failedPage by remember { mutableIntStateOf(-1) }
     var pageWasUp by remember { mutableStateOf(false) }
+    val tries = remember { PickerOfflineTries() }
     val ready = phase is SeatLayerPickerPhase.Ready
     val currentFollowsTheme by rememberUpdatedState(followsTheme)
     val currentSetForeground by rememberUpdatedState(setForeground)
@@ -312,12 +318,20 @@ private fun AppShellPickerFrame(
                 closeLabel = strings.close,
                 onClose = onClose,
                 holdContent = {
-                    if (holdExpiresAt != null) PickerHoldClock(holdExpiresAt, strings)
+                    if (holdExpiresAt != null) {
+                        PickerHoldClock(
+                            expiresAt = holdExpiresAt,
+                            strings = strings,
+                            awaitingServer = lineIsDown,
+                        )
+                    }
                 },
             )
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 if (phase is SeatLayerPickerPhase.Failed && failedPage == pageNumber) {
                     PickerMapErrorView(
+                        error = phase.error,
+                        tries = tries,
                         onRetry = { pageNumber += 1 },
                         strings = strings,
                         buttonRadius = SeatLayerPickerStyles().buttonRadius,

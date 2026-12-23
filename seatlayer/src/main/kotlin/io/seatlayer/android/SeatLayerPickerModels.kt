@@ -367,6 +367,8 @@ public data class SeatLayerPickerMapState(
     val view3DFocusedSectionId: String? = null,
     /** False means the older runtime omitted all additive 3D-position keys. */
     val reportsView3DPosition: Boolean = false,
+    /** The page's line to the server; null on a page that does not say it. */
+    val connection: SeatLayerConnectionState? = null,
 ) {
     public val isVenue3D: Boolean get() = buyerView == "venue3d"
     public val showsAllFloors: Boolean get() = floorMode == SEATLAYER_ALL_FLOORS

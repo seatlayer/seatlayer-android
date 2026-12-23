@@ -20,6 +20,26 @@
   `SeatLayerPickerSnapshot.line`, and the Compose part
   `SeatLayerPickerLineNote`. During a countdown only `waitingLine` changes
   every second.
+- **The connection is said on the map,** with a page that names
+  `connection-state-v1`: "You’re offline" three seconds after the line goes,
+  "Updating…" while it comes back, and "Back online" for a moment once the
+  seats were read again. With seats held it adds "Your seats are still held."
+  until the clock reaches 0:00. It stands on the map's top line, goes under it
+  where its words do not fit, and takes no touches.
+- **Your app needs `ACCESS_NETWORK_STATE`** in its manifest for "You’re
+  offline". Without it the web view never learns that the phone went offline,
+  and the map only says "Updating…". The sample app now asks for it.
+- **Opening without a connection** shows "You’re offline" with a sign, "Check
+  your connection and try again." and "Try again". The picker also tries again
+  by itself after 10 and 20 seconds, then every 30, while the app is in front.
+  The run and Season pickers do the same. The `SeatLayerException.Transport`
+  your app gets has an `IOException` as its cause.
+- **For your own layout:** `connection` (`SeatLayerConnectionState`) on
+  `SeatLayerPickerController`, `SeatLayerRunController` and
+  `SeatLayerSeasonController`, `connectionShown` and `supportsConnectionState`
+  on `SeatLayerPickerController`, `SeatLayerPickerMapState.connection`, and the
+  Compose part `SeatLayerPickerConnectionStatus`. On a run or a Season the page
+  draws its own status over its map.
 - **Whole suites,** with a page that names `whole-suites-v1`. An event can sell
   a section as one suite, all its seats to one buyer. One tap opens one card for
   the suite, with its guests, its price, where its seats are and what comes with
@@ -63,6 +83,13 @@
 - `onSeatSelected` and `onSeatRemoved` are called only when the picker took the
   answer. They were also called for one the server refused. `onSeatSelected` gets
   the seat in the ticket type the buyer chose, with that type's price.
+
+- **While the connection is down** a hold clock that reaches 0:00 stays at 0:00
+  in grey until the server has said what became of the seats, on the event, run
+  and Season pickers.
+- **A slow opening** says "The seat map is taking longer to load. Please wait…"
+  from 8 seconds. A page whose server failed no longer sends the buyer to check
+  their connection.
 
 **Fixed**
 

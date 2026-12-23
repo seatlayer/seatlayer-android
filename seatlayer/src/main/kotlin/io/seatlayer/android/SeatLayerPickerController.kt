@@ -3,6 +3,7 @@ package io.seatlayer.android
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -116,6 +117,18 @@ public class SeatLayerPickerController internal constructor(
     /** Whether the page reports a waiting line and takes [joinLine]. */
     public val supportsWaitingLine: Boolean
         get() = supportsCapabilityAndCommand(WAITING_LINE_CAPABILITY, JOIN_LINE_COMMAND)
+
+    /** Whether the page says how its line to the server is; see [connection]. */
+    public val supportsConnectionState: Boolean
+        get() = supportsCapability(CONNECTION_STATE_CAPABILITY)
+
+    /** The page's line to the server. Null until a page that reports it says so. */
+    public val connection: StateFlow<SeatLayerConnectionState?>
+        get() = stateHolder.connectionWatch.state
+
+    /** What the picker tells the buyer about [connection], and when. */
+    public val connectionShown: StateFlow<SeatLayerConnectionShown>
+        get() = stateHolder.connectionWatch.shown
 
     public fun supportsCapability(capability: String): Boolean =
         bundleInfo?.supportsCapability(capability) == true
@@ -744,34 +757,3 @@ public class SeatLayerPickerController internal constructor(
         return snapshot
     }
 }
-
-internal fun requireNonEmptyValue(value: String, name: String) {
-    if (value.isBlank()) throw badPickerPayload("$name is required")
-}
-
-internal fun requireNonEmptyValues(values: List<String>, name: String) {
-    if (values.any(String::isBlank)) {
-        throw badPickerPayload("$name must contain non-empty strings")
-    }
-}
-
-internal fun requirePositiveValue(value: Int, name: String) {
-    if (value <= 0) throw badPickerPayload("$name must be a positive integer")
-}
-
-internal fun badPickerPayload(message: String): SeatLayerException.Bridge =
-    pickerBridgeFailure("bad_payload", "SeatLayer $message.")
-
-internal fun pickerDecodingFailure(message: String): SeatLayerException.Bridge =
-    pickerBridgeFailure("decoding", message)
-
-internal fun pickerBridgeFailure(code: String, message: String): SeatLayerException.Bridge =
-    SeatLayerException.Bridge(
-        BridgeErrorDetails(
-            code = code,
-            message = message,
-            retryable = false,
-            conflicts = emptyList(),
-            metadata = null,
-        ),
-    )
