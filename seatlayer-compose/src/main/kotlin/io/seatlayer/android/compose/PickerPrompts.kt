@@ -1,6 +1,7 @@
 package io.seatlayer.android.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -25,14 +26,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea
 import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import kotlin.math.ceil
 import kotlinx.coroutines.launch
 
 @Composable
@@ -261,26 +268,57 @@ private fun QuantityStepper(
 }
 
 @Composable
-private fun PromptActions(
+internal fun PromptActions(
     confirmLabel: String,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val cancel: @Composable (Modifier) -> Unit = { modifier ->
         TextButton(
             onClick = onCancel,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            modifier = modifier.heightIn(min = 48.dp),
             shape = RoundedCornerShape(scope.styles.buttonRadius),
-        ) { Text(scope.strings.cancel) }
+        ) { Text(scope.strings.cancel, textAlign = TextAlign.Center) }
+    }
+    val confirm: @Composable (Modifier) -> Unit = { modifier ->
         Button(
             onClick = onConfirm,
             enabled = !scope.state.presentation.actionInFlight,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            modifier = modifier.heightIn(min = 48.dp),
             shape = RoundedCornerShape(scope.styles.buttonRadius),
-        ) { Text(confirmLabel) }
+        ) { Text(confirmLabel, textAlign = TextAlign.Center) }
+    }
+    // Two words may stand on two lines, but a word broken in the middle cannot be
+    // read: where the widest does not fit half the row, the answers stack.
+    val word = pickerWidestWord(
+        listOf(scope.strings.cancel, confirmLabel),
+        MaterialTheme.typography.labelLarge,
+    )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (word > (maxWidth - PROMPT_ANSWER_GAP) / 2 - PROMPT_ANSWER_PADDING * 2) {
+            Column(verticalArrangement = Arrangement.spacedBy(PROMPT_ANSWER_GAP)) {
+                confirm(Modifier.fillMaxWidth())
+                cancel(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(PROMPT_ANSWER_GAP)) {
+                cancel(Modifier.weight(1f))
+                confirm(Modifier.weight(1f))
+            }
+        }
     }
 }
+
+/** The width of the widest single word in [labels], written in [style]. */
+@Composable
+internal fun pickerWidestWord(labels: List<String>, style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val widest = labels.maxOf { measurer.measure(it, style).multiParagraph.minIntrinsicWidth }
+    return with(LocalDensity.current) { ceil(widest).toDp() }
+}
+
+private val PROMPT_ANSWER_GAP = 8.dp
+
+/** What a filled button keeps clear at each of its sides. */
+private val PROMPT_ANSWER_PADDING = 24.dp
