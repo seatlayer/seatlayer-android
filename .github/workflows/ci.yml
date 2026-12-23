@@ -52,8 +52,9 @@ jobs:
         if: inputs.record_goldens
         run: ./gradlew recordRoborazziDebug
       - name: Print the new reference images
-        if: inputs.record_goldens
+        if: always() && inputs.record_goldens
         run: |
+          grep -rh -A3 "<failure" seatlayer-compose/build/test-results | cut -c1-600 | head -40 || true
           cd seatlayer-compose/src/test/snapshots
           for f in $(find . -name 'waiting-line-*.png' -o -name 'suite-*.png' | sort); do
             echo "PNGBEGIN $f"; base64 -w 4000 "$f"; echo "PNGEND $f"
