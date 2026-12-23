@@ -16,6 +16,8 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -127,16 +129,21 @@ public class SeatLayerPickerAccessibilityEvidenceTest {
         composeRule.onNodeWithContentDescription("Zoom out")
             .assertHasClickAction()
             .assertIsEnabled()
+        // A 40 dp disc like its neighbours, and still 48 dp to a finger.
         composeRule.onNodeWithContentDescription("Colourblind-friendly colours")
             .assertHasClickAction()
             .assertIsOn()
-            .assertWidthIsAtLeast(48.dp)
-            .assertHeightIsAtLeast(48.dp)
+            .assertWidthIsAtLeast(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
+            .assertHeightIsAtLeast(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
+            .assertTouchWidthIsEqualTo(48.dp)
+            .assertTouchHeightIsEqualTo(48.dp)
         composeRule.onNodeWithContentDescription("Hide limited-view seats")
             .assertHasClickAction()
             .assertIsOff()
-            .assertWidthIsAtLeast(48.dp)
-            .assertHeightIsAtLeast(48.dp)
+            .assertWidthIsAtLeast(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
+            .assertHeightIsAtLeast(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp)
+            .assertTouchWidthIsEqualTo(48.dp)
+            .assertTouchHeightIsEqualTo(48.dp)
 
         composeRule.onNodeWithText("Fixture Arena").assertIsDisplayed()
         composeRule.onNodeWithText("Test mode").assertIsDisplayed()

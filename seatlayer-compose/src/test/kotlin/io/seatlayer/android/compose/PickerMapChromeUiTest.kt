@@ -74,10 +74,10 @@ public class PickerMapChromeUiTest {
                 Box(Modifier.fillMaxSize().onGloballyPositioned(registry::bindMap)) {
                     CompositionLocalProvider(LocalPickerBlockedRegions provides registry) {
                         PickerMapAnchorRegion(PickerMapAnchor.TopStart) {
-                            Box(Modifier.size(36.dp))
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
                         }
                         PickerMapAnchorRegion(PickerMapAnchor.BottomEnd) {
-                            Box(Modifier.size(36.dp))
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
                         }
                     }
                 }
@@ -106,7 +106,7 @@ public class PickerMapChromeUiTest {
                 CompositionLocalProvider(LocalPickerBlockedRegions provides registry) {
                     if (mounted.value) {
                         PickerMapAnchorRegion(PickerMapAnchor.BottomEnd) {
-                            Box(Modifier.size(36.dp))
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
                         }
                     }
                 }

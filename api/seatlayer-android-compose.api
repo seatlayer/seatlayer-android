@@ -243,7 +243,7 @@ public final class io.seatlayer.android.compose.ComposableSingletons$PickerLevel
     descriptor: Lio/seatlayer/android/compose/ComposableSingletons$PickerLevelButtonKt;
   public io.seatlayer.android.compose.ComposableSingletons$PickerLevelButtonKt();
     descriptor: ()V
-  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-247205795$seatlayer_compose();
+  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$1165919872$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function2;
 }
 public final class io.seatlayer.android.compose.ComposableSingletons$PickerMapControlsKt {
@@ -1211,8 +1211,8 @@ public final class io.seatlayer.android.compose.PickerLevelButtonKt {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerMapState;ZLjava/lang/String;)Ljava/util/List;
   public static final void PickerLevelSelector(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-  public static final void PickerMapLevels--jt2gSs(androidx.compose.foundation.layout.BoxScope, io.seatlayer.android.compose.SeatLayerPickerBuilders, boolean, float, boolean, androidx.compose.runtime.Composer, int);
-    descriptor: (Landroidx/compose/foundation/layout/BoxScope;Lio/seatlayer/android/compose/SeatLayerPickerBuilders;ZFZLandroidx/compose/runtime/Composer;I)V
+  public static final void PickerMapLevels-jIwJxvA(androidx.compose.foundation.layout.BoxScope, io.seatlayer.android.compose.SeatLayerPickerBuilders, boolean, float, boolean, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Landroidx/compose/foundation/layout/BoxScope;Lio/seatlayer/android/compose/SeatLayerPickerBuilders;ZFZLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final boolean pickerLevelButtonWanted(io.seatlayer.android.compose.SeatLayerPickerChromeOptions, boolean, boolean);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerChromeOptions;ZZ)Z
 }

@@ -41,7 +41,7 @@ public class PickerLevelButtonTest {
         val venue = composeRule.onNodeWithContentDescription("Show whole venue")
             .getUnclippedBoundsInRoot()
 
-        assertEquals(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp, button.left)
+        assertEquals(SeatLayerSizeTokens.MAP_ANCHOR_INSET, button.left.value, 0.5f)
         val middle = (button.top + button.bottom) / 2
         assertTrue("$button is beside $venue", middle > venue.top && middle < venue.bottom)
     }
