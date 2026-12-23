@@ -2182,7 +2182,9 @@ Said in five places, each a different job:
   neutral text-tinted ground with `strings.salesClosed`,
   `strings.salesClosedCopy`, and the event's own date line
 
-Neutral throughout, never the accent.
+Neutral throughout, never the accent. None of the five is said while a waiting
+line (§3.13.15) has a button or a note: that sale has not opened yet, or runs by
+turns.
 
 #### 3.13.5 Sold out
 
@@ -2442,9 +2444,11 @@ An event with a waiting line lets buyers hold only in their turn (capability
 `snapshot.line` is null on every other event. On one with a line it is
 `{ button, note, turn }`, each of them nullable, and `evt picker.line { line }`
 carries the same object whenever it changes, once a second during a countdown,
-with no snapshot. The last of the two received is the truth. A change redraws
-only the three things below, never the whole picker. All words arrive in the
-page's language, ready to print: they are not in the string table.
+with no snapshot. The last of the two received is the truth. New words, a new
+fill or a new second redraw only the button, the note and the turn below, never
+the whole picker. Only a part that comes or goes redraws the rest, once: the
+sales-closed words, the cart row and the header stand on it. All words arrive in
+the page's language, ready to print: they are not in the string table.
 
 - **Button** (`line.button { words, fill, joins }`). The checkout button says
   `words`, in the collapsed bar, in the open sheet and in the wide panel, with an
@@ -2452,16 +2456,21 @@ page's language, ready to print: they are not in the string table.
   button, and a press sends `picker.joinLine`, once, disabled until the answer.
   `fill` (0 to 100, or null) is painted on the disabled button's own ground, from
   the reading start: the accent at 30 per cent opacity over `fill` per cent of
-  the width, under the words, inside the button's corner. Long words take two
-  lines and are never cut.
+  the width, under the words, inside the button's corner. Over a fill the words
+  are `color.*.text`: the disabled button's own ink measures under 3:1 there.
+  Digits are of one width, so a countdown moves nothing beside it. Long words
+  take two lines and are never cut. An open seat card holds a button that joins,
+  as it holds every other.
 - **Note** (`line.note { heading, sentence }`). The card of
   `SeatLayerPickerSalesClosedStatement` (§3.13.4) with these two texts, in its
-  place. In the wide panel it stands above the cart. On a phone it stands above
-  the cart row, in both states of the sheet.
+  place. In the wide panel it stands above the cart, under the best-seats form.
+  On a phone it stands directly above the cart row, in both states of the sheet,
+  and scrolls only where the screen has no room for it (§3.13.14).
 - **Turn** (`line.turn { words, endsAt }`). The header's hold pill (§3.13.6) with
   `words` before the clock, counting to `endsAt` (milliseconds, this device's
-  clock), with the same last minute. It stops at 0:00 until the page says what
-  follows. A hold's own clock takes the pill: never two.
+  clock), with the same last minute. The words take at most 40 per cent of the
+  screen's width; the clock is never cut. It stops at 0:00 until the page says
+  what follows. A hold's own clock takes the pill: never two.
 - **Message** (`evt picker.notice { message, tone }`). One toast (§3.12) in the
   tone given: `neutral`, `success` or `warning`. `success` also plays
   `haptics.holdCreated`: it says that the buyer's turn has come, and the phone may
@@ -2484,7 +2493,8 @@ The page answers a tap past the order's limit with `evt selection.limit
 { maxSelection }` and selects nothing. Say it in a warning toast:
 `strings.maxTicketsForOrder` with the number, `strings.maxOneTicketForOrder` for
 one. Without a number say nothing. A second tap replaces the toast, never stacks
-a second. A host that listens to the limit still hears it.
+a second, and starts its time again. A host that listens to the limit still
+hears it.
 
 #### 3.13.17 Whole suites
 
@@ -2501,28 +2511,48 @@ of it carries `suiteId`. The words arrive in the page's language.
 
 - **Seat card** (§3.8). One card for the suite, on the first of its new seats.
   - Identity grid: two equal cells, `strings.sectionWord` with `name` and
-    `strings.guestsWord` with `guests`.
+    `strings.guestsWord` with `guests`. A long name wraps to two lines, as a
+    long section does.
   - Band: the category's colour, `kindText` in the place of the ticket type, and
     `price`, the price of the whole suite. No ticket type to choose.
   - Under the band `placeText`, then `includedText`, each on lines of its own in
-    the style of a seat note without an icon, and left out when null.
+    the style of a seat note without an icon, and left out when null. The seat's
+    own notes are left out: they are about one seat.
   - The photograph and the 3D button are those of the seat the card stands on.
   - Primary answer `addText`; on the card that asks to remove, `removeText`.
   - `Cancel` on a new suite and `removeText` on a chosen one send one command for
-    one of its seats (`picker.deselectObjects`): the page gives back the suite.
+    the seat the card stands on, by the way a single seat goes
+    (`picker.removeCartLine`, §3.8.4a): the page gives back the suite.
+  - One answer is the answer for all of its seats. A suite given back and tapped
+    again is asked about again.
+  - The chip that flies to the row (§3.8.4) carries `name`.
 - **Cart.** The lines of one `suiteId` are one card, where the first of them
-  stood: the category's dot, `name`, `guestsText · kindText`, `placeText` when
-  there is one, `price`. Its × names `name`, and sends one removal for any one of
-  its lines, by the way a single line is removed. A tap on the card asks as a tap
-  on a seat's does.
+  stood: the category's dot, `name`, `guestsText · kindText`, `placeText` on a
+  line of its own when there is one, `price`. With that third line the words get
+  4 more above and below, so that the card has the air of its neighbours. It has
+  no eye and no notes. Its × says `removeText` and `name`, and sends one removal
+  for any one of its lines, by the way a single line is removed. A tap on the
+  card does what a tap on a seat's does: the map frames the first seat of the
+  suite (`picker.frameSeat`, §3.10.2).
 - **Count.** `cart.countText` ("1 suite · 12 guests") takes the place of the
-  ticket count wherever the picker prints one. Null: the picker's own words.
+  ticket count wherever the picker prints one: the cart row, the wide panel's
+  total line and the booked screen (§3.13.10), which keeps the words the cart had
+  when it was handed over. Where it does not fit on the row's line it takes two,
+  over the total. Null: the picker's own words.
+- **The names under the count** (§3.9) say a suite's `name` once, and never
+  its rows or seats. The booked screen's list has one pill for it.
+- **The order's limit** counts a suite as one ticket: a standing area offers
+  `maxSelection` less the other tickets and less one for each suite.
+- **A refusal** that names seats (§3.13.14) names a suite once, by `name`.
 - **A suite whose card is still open** is not in the cart yet: hide all of its
-  lines and leave its price out of the total. While a card asks about something
-  new, the cart keeps the `countText` it had before the card opened.
+  lines, and take its `price` off `cart.total`. While a card asks about something
+  new, the cart keeps the `countText` it had before the card opened; if a line
+  goes meanwhile, the picker's own words count what is left.
 - **For a moment `suites` can lack a suite** that a seat names. The card then
-  shows `suite.name` and `suite.seats`, and a band without a price, until the
-  next snapshot.
+  shows `suite.name` and `suite.seats`, and a band with the category's name and
+  no price, until the next snapshot. Its button says `strings.select`, on the
+  remove card `strings.removeSeat`. A cart card has no price either, and says
+  `strings.guestsWord` with the number.
 - **The handoff** keeps one line per seat, each with `suite` (`{ id, name, seats }`).
 
 ### 3.14 3D chrome
