@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -94,7 +96,10 @@ internal fun pickerWordInSentence(word: String): String =
         word
     }
 
-/** The card's name for a seat, and the category's colour and name with it. */
+/**
+ * The card's name for a seat, and the category's colour and name with it. Read
+ * out in the order of the question: the seat, its price, then its category.
+ */
 @Composable
 internal fun SeatLayerSeatCardHead(
     place: PickerSeatPlace,
@@ -108,6 +113,7 @@ internal fun SeatLayerSeatCardHead(
     val name = pickerCardNameStyle()
     Row(
         modifier = modifier
+            .pickerReadingOrderGroup()
             .fillMaxWidth()
             .heightIn(min = SeatLayerSizeTokens.CONFIRM_IDENTITY_HEIGHT.dp)
             .padding(
@@ -124,12 +130,17 @@ internal fun SeatLayerSeatCardHead(
             PickerPlaceText(
                 place,
                 name,
-                Modifier.clearAndSetSemantics { contentDescription = spoken },
+                Modifier.clearAndSetSemantics {
+                    contentDescription = spoken
+                    traversalIndex = 0f
+                },
             )
             if (category != null) {
                 SeatLayerPickerText(
                     category,
-                    modifier = Modifier.padding(top = SeatLayerSizeTokens.CONFIRM_META_GAP.dp),
+                    modifier = Modifier
+                        .semantics { traversalIndex = 2f }
+                        .padding(top = SeatLayerSizeTokens.CONFIRM_META_GAP.dp),
                     color = scope.theme.mutedText,
                     fontSize = SeatLayerSizeTokens.CONFIRM_META_FONT_SIZE.sp,
                     fontWeight = FontWeight.W600,
@@ -141,6 +152,7 @@ internal fun SeatLayerSeatCardHead(
             Spacer(Modifier.width(PRICE_GAP))
             SeatLayerPickerText(
                 price,
+                modifier = Modifier.semantics { traversalIndex = 1f },
                 color = scope.theme.text,
                 fontSize = SeatLayerSizeTokens.CONFIRM_PRICE_FONT_SIZE.sp,
                 fontWeight = FontWeight.W800,
