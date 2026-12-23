@@ -7,7 +7,7 @@
 // tokens.json         SHA-256: 39e755f5b676362a0ef427fff129c2f777c5572839c5c19ea552610e09248a06
 // locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
-// picker-spec.md      SHA-256: 14973d09b01073d8e7700c46c809f8ae5efeac03f0619fdd118d9a0030e18d2b
+// picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
 
 package io.seatlayer.android.compose
 
