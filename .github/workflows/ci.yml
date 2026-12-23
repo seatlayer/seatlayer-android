@@ -51,6 +51,14 @@ jobs:
       - name: Record the reference images
         if: inputs.record_goldens
         run: ./gradlew recordRoborazziDebug
+      - name: Print the new reference images
+        if: inputs.record_goldens
+        run: |
+          cd seatlayer-compose/src/test/snapshots
+          for f in $(find . -name 'waiting-line-*.png' -o -name 'suite-*.png' | sort); do
+            echo "PNGBEGIN $f"; base64 -w 4000 "$f"; echo "PNGEND $f"
+          done
+          git status --short .
       - uses: actions/upload-artifact@v4
         if: always() && inputs.record_goldens
         with:
