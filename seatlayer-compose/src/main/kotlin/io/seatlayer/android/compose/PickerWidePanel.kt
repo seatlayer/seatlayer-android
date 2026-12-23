@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerPhase
 
@@ -247,6 +248,7 @@ internal fun PickerPanelHeading(words: String, above: Float) {
         fontSize = SeatLayerSizeTokens.WIDE_PANEL_HEADING_FONT_SIZE.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = scope.theme.fontFamily,
+        lineHeight = HEADING_LINE_HEIGHT.em,
     )
 }
 
@@ -260,6 +262,8 @@ private fun Modifier.pickerPanelEdge(color: Color): Modifier = drawWithContent {
         size = Size(line, size.height),
     )
 }
+
+private const val HEADING_LINE_HEIGHT = 1.2f
 
 /** What the panel's inset is more than the padding of the section rows. */
 private val SECTION_ROWS_INSET: Dp = (SeatLayerSizeTokens.WIDE_PANEL_PAD_X - 12f).dp

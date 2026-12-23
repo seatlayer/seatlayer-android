@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCategory
 import io.seatlayer.android.SeatLayerPickerZone
@@ -326,7 +327,11 @@ private fun PickerQuantityStepper(
         contentColor = theme.text,
         border = BorderStroke(1.dp, theme.divider),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            // The keys stand clear of the box's outline.
+            modifier = Modifier.padding(horizontal = BestSeatsLiterals.KEY_INSET.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             PickerStepperKey(
                 glyph = SeatLayerPickerGlyph.Minus,
                 label = scope.strings.fewerTickets,
@@ -451,6 +456,7 @@ private fun PickerBestSeatsAction(
                 },
                 fontSize = SeatLayerTypeTokens.BEST_SEATS_GO_SIZE.sp,
                 fontWeight = FontWeight(SeatLayerTypeTokens.BEST_SEATS_GO_WEIGHT),
+                lineHeight = BestSeatsLiterals.ACTION_LINE_HEIGHT.em,
                 textAlign = TextAlign.Center,
             )
         }
@@ -526,12 +532,14 @@ private object BestSeatsLiterals {
     const val SELECT_CHEVRON = 16f
     const val KEY_SIZE = 34f
     const val KEY_RADIUS = 7f
+    const val KEY_INSET = 3f
     const val KEY_WASH = 0.1f
     const val KEY_GLYPH_SIZE = 14f
     const val KEY_GLYPH_WEIGHT = 800
     const val ACTION_SPARKLE = 13f
     const val ACTION_PAD_X = 10f
     const val ACTION_PAD_Y = 4f
+    const val ACTION_LINE_HEIGHT = 1.25f
     const val BUSY_ALPHA = 0.8f
     const val SPINNER_SIZE = 14f
     const val SPINNER_STROKE = 2f
