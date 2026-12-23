@@ -54,7 +54,8 @@
   the buyer's turn, and `SeatLayerPickerPresentationState.lastActionFailure`
   says what the buyer had asked for.
 - `onSeatSelected` and `onSeatRemoved` are called only when the picker took the
-  answer. They were also called for one the server refused.
+  answer. They were also called for one the server refused. `onSeatSelected` gets
+  the seat in the ticket type the buyer chose, with that type's price.
 
 **Fixed**
 

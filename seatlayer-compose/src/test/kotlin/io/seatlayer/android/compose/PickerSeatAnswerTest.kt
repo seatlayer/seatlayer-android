@@ -10,8 +10,12 @@ import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +53,7 @@ public class PickerSeatAnswerTest {
         press(strings.addSeat)
 
         assertEquals("child", selected?.tierId)
+        assertEquals(46.0, requireNotNull(selected).price, 0.0)
         assertEquals(listOf("picker.setSeatTier"), commands)
     }
 
@@ -63,17 +68,31 @@ public class PickerSeatAnswerTest {
         assertNotEquals("seat-a12", scope.state.presentation.candidateSeat?.id)
     }
 
+    @Test
+    public fun aSecondPressWhileTheFirstIsOnItsWayIsNotAnAnswer(): Unit = runTest {
+        val scope = scope(SeatLayerPickerCardIntent.Remove)
+        val seat = requireNotNull(scope.state.presentation.candidateSeat)
+
+        coroutineScope {
+            val answers = SeatCardAnswers(this)
+            assertTrue(answers.give(scope, seat, SeatLayerPickerCardIntent.Remove))
+            assertFalse(answers.give(scope, seat, SeatLayerPickerCardIntent.Remove))
+        }
+
+        assertEquals(1, commands.count { it == "picker.removeCartLine" })
+    }
+
     private fun press(words: String) {
         composeRule.onNodeWithText(words, useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
     }
 
-    private fun show(intent: SeatLayerPickerCardIntent): SeatLayerPickerScope {
+    private fun scope(intent: SeatLayerPickerCardIntent): SeatLayerPickerScope {
         val seat = pickerEvidenceScope(
             PickerEvidenceScenario.Confirmation,
             SeatLayerPickerThemeMode.Light,
         ).state.presentation.candidateSeat
-        val scope = pickerEvidenceScope(
+        return pickerEvidenceScope(
             scenario = PickerEvidenceScenario.Confirmation,
             themeMode = SeatLayerPickerThemeMode.Light,
             callbacks = SeatLayerPickerCallbacks(
@@ -86,6 +105,10 @@ public class PickerSeatAnswerTest {
             ),
             onCommand = commands::add,
         )
+    }
+
+    private fun show(intent: SeatLayerPickerCardIntent): SeatLayerPickerScope {
+        val scope = scope(intent)
         composeRule.setContent {
             SeatLayerPickerThemeProvider(
                 mode = SeatLayerPickerThemeMode.Light,

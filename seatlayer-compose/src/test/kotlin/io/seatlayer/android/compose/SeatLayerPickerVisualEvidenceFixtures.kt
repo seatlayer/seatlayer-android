@@ -134,6 +134,7 @@ internal fun pickerEvidenceScope(
             "picker.bestAvailable",
             "picker.joinLine",
             "picker.removeCartLine",
+            "picker.setSeatTier",
             "picker.frameSeat",
             "picker.lifecycle",
             "picker.abort",

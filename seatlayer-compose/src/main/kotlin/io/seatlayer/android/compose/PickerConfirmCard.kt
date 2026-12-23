@@ -64,7 +64,7 @@ public fun SeatLayerConfirmCard(
     compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val coroutineScope = rememberCoroutineScope()
+    val answers = rememberSeatCardAnswers()
     val seat = scope.state.presentation.candidateSeat ?: return
     val intent = scope.state.presentation.cardIntent
     SeatLayerConfirmCardBody(
@@ -74,9 +74,7 @@ public fun SeatLayerConfirmCard(
         style = style,
         immersive = false,
         answered = false,
-        onAnswered = { answer ->
-            coroutineScope.launch { scope.answerSeatCard(answer, intent) }
-        },
+        onAnswered = { answers.give(scope, it, intent) },
     )
 }
 
@@ -185,7 +183,7 @@ internal fun SeatLayerConfirmCardBody(
     val onPrimaryAction = {
         engaged = true
         if (!answered) {
-            onAnswered(if (selectedTier == null) seat else seat.copy(tierId = selectedTier.id))
+            onAnswered(if (selectedTier == null) seat else seat.soldAs(selectedTier))
         }
     }
     // The identity reads as ONE sentence — section, row, seat, category, price
@@ -421,3 +419,13 @@ private val GUTTER: Dp = 10.dp
 
 /** How far the card's hairline is pulled from the divider toward the ink. */
 private const val EDGE_TOWARD_INK = 0.3f
+
+/** This seat in the ticket type chosen on the card, at that type's price. */
+private fun SeatLayerPickerSelectedSeat.soldAs(
+    tier: SeatLayerPickerCategoryTier,
+): SeatLayerPickerSelectedSeat =
+    if (tier.id == tierId) {
+        this
+    } else {
+        copy(tierId = tier.id, price = tier.price, currency = tier.currency ?: currency)
+    }

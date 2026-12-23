@@ -78,6 +78,7 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     val candidate = presentation.candidateSeat
     val snapshot = scope.state.snapshot
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+    val answers = rememberSeatCardAnswers()
     val animate = !pickerReducedMotion()
 
     // The card keeps drawing itself for the length of its own sweep after the
@@ -217,49 +218,19 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
             shownIntent,
             answered,
         ) { seat ->
-            departing = seat to shownIntent
-            coroutineScope.launch {
-                scope.answerSeatCard(seat, shownIntent) {
-                    // Under reduced motion no chip is created, so no landing is
-                    // begun and nothing is left waiting on a beat that never plays.
-                    if (animate) {
-                        scope.controller.setCartLanding(SeatLayerPickerCartLanding.Flying)
-                        flightState.launch(
-                            seat.suite?.name ?: seat.buyerFacingLabel,
-                            seatCategoryColor,
-                        )
-                    }
+            val taken = answers.give(scope, seat, shownIntent) {
+                // Under reduced motion no chip is created, so no landing is
+                // begun and nothing is left waiting on a beat that never plays.
+                if (animate) {
+                    scope.controller.setCartLanding(SeatLayerPickerCartLanding.Flying)
+                    flightState.launch(
+                        seat.suite?.name ?: seat.buyerFacingLabel,
+                        seatCategoryColor,
+                    )
                 }
             }
+            if (taken) departing = seat to shownIntent
         }
-    }
-}
-
-/**
- * Carries out the answer to a seat card, in every layout that shows one.
- *
- * [seat] is the seat as the buyer answered it: its [tierId][
- * SeatLayerPickerSelectedSeat.tierId] is the ticket type chosen on the card.
- * The host hears of a seat only when the picker took the answer; a refused one
- * leaves the card up, with the reason on the picker's state. [onTaking] runs
- * before the picker is asked, so a ticket can leave with the press.
- */
-internal suspend fun SeatLayerPickerScope.answerSeatCard(
-    seat: SeatLayerPickerSelectedSeat,
-    intent: SeatLayerPickerCardIntent,
-    onTaking: () -> Unit = {},
-) {
-    if (intent == SeatLayerPickerCardIntent.Remove) {
-        controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
-        if (!performActionResult { controller.removeObject(seat.label) }) return
-        callbacks.onSeatRemoved(seat)
-        controller.dismissSeatRemoval()
-        return
-    }
-    controller.emitHaptic(SeatLayerPickerHapticCue.SeatConfirmed)
-    onTaking()
-    if (performAnswered { controller.confirmPending(seat.tierId) }) {
-        callbacks.onSeatSelected(seat)
     }
 }
 
