@@ -115,6 +115,10 @@ private val NO_CONNECTION = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+/** Whether [message] is a web view's own word for a request that got no answer. */
+internal fun pickerReachedNoServer(message: String): Boolean =
+    NO_CONNECTION.containsMatchIn(message)
+
 /** The label prefix of a standing place, which has no name a buyer reads. */
 private const val STANDING_PLACE = "__sl_ga__"
 private const val SERVICE_UNAVAILABLE = 503
@@ -193,7 +197,7 @@ private class PickerRefusal(
     /** A request that reached no server, and one the server could not take. */
     fun connectionWords(strings: SeatLayerPickerStrings): PickerErrorWords? {
         val unreached = when (status) {
-            null -> NO_CONNECTION.containsMatchIn(message)
+            null -> pickerReachedNoServer(message)
             SERVICE_UNAVAILABLE -> true
             else -> status >= SERVER_FAULT && message.startsWith("request_failed")
         }

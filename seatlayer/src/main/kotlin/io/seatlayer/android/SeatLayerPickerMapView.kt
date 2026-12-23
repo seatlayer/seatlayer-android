@@ -47,7 +47,7 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
                     parent = this@SeatLayerPickerMapView,
                     requireHostedAdapter = true,
                     onMessage = { session?.ingest(it) },
-                    onTransportFailure = { session?.failTransport(it) },
+                    onTransportFailure = { message, cause -> session?.failTransport(message, cause) },
                 ).also { rendererHost = it }
                 if (!renderer.isSupported) {
                     throw SeatLayerException.Transport(

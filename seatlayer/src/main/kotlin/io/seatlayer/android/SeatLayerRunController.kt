@@ -25,6 +25,7 @@ public class SeatLayerRunController {
     private val mutableSelectionMode = MutableStateFlow<SeatLayerRunSelectionMode?>(null)
     private val mutableStatus = MutableStateFlow<SeatLayerRunStatus?>(null)
     private val mutableHold = MutableStateFlow<SeatLayerRunHandoff?>(null)
+    private val mutableConnection = MutableStateFlow<SeatLayerConnectionState?>(null)
 
     public val phase: StateFlow<SeatLayerPickerPhase> = mutablePhase.asStateFlow()
 
@@ -37,6 +38,12 @@ public class SeatLayerRunController {
 
     /** The buyer's hold, while there is one. */
     public val hold: StateFlow<SeatLayerRunHandoff?> = mutableHold.asStateFlow()
+
+    /**
+     * The page's line to the server. Null until a page that reports it says so.
+     * The page says it to the buyer itself, on its map.
+     */
+    public val connection: StateFlow<SeatLayerConnectionState?> = mutableConnection.asStateFlow()
 
     private val continueFlow = eventFlow<SeatLayerRunHandoff>()
     private val bookingFlow = eventFlow<SeatLayerRunHandoff>()
@@ -225,6 +232,9 @@ public class SeatLayerRunController {
                 decodeBuyerAccessUnavailable(payload)?.let(accessUnavailableFlow::tryEmit)
             "group.error" ->
                 errorFlow.tryEmit(SeatLayerException.Bridge(BridgeErrorDetails.decode(payload)))
+            CONNECTION_EVENT -> if (supportsCapability(CONNECTION_STATE_CAPABILITY)) {
+                decodeConnectionState(payload)?.let { mutableConnection.value = it }
+            }
             // An event this build predates. Never a crash.
             else -> Unit
         }
@@ -243,6 +253,7 @@ public class SeatLayerRunController {
         mutableSelectionMode.value = null
         mutableStatus.value = null
         mutableHold.value = null
+        mutableConnection.value = null
     }
 
     internal fun markLoading() {

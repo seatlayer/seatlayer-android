@@ -689,6 +689,7 @@ specification. Names, slots and files:
 | `SeatLayerPickerLoadingView` / `…ErrorView` / `…EmptyView` | — | §3.13.1–2 |
 | `SeatLayerPickerAccessPanel` | — | §3.13.3 |
 | `SeatLayerPickerSalesClosedStatement` / `…SalesClosedPill` | — | §3.13.4; neither while a waiting line speaks (§3.13.15) |
+| `SeatLayerPickerConnectionStatus` | — | §3.4.2 — `You’re offline`, `Updating…`, `Back online` on the map's top line after the test chip; only with the page's `connection-state-v1`; takes no touches |
 | `SeatLayerPickerLineNote` | — | §3.13.15 — the waiting line's box above the cart, on the statement's card; only with the page's `waiting-line-v1` |
 | `SeatLayerPickerSoldOutOverlay` | — | §3.13.5 |
 | `SeatLayerPickerExtendHoldPrompt` | one named `+5 min` step, once per hold, dismissable; **phone: off by default**, host opt-in via `SeatLayerPickerChromeOptions(showExtendHoldPrompt: true)`; wide keeps it | §3.13.8 |

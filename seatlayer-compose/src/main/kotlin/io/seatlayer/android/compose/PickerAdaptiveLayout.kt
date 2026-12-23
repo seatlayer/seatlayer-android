@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerPhase
 import kotlinx.coroutines.launch
@@ -58,6 +59,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
     // technology. The card below is deliberately outside this band — it is the
     // surface asking the question.
     val covered = pickerDecisionSurfaceUp()
+    val topLine = remember { PickerMapTopLine() }
     Box(
         Modifier
             .matchParentSize()
@@ -85,15 +87,20 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
-                .onGloballyPositioned { onTopMeasured(it.size.height) },
+                .onGloballyPositioned {
+                    topLine.below = it.size.height
+                    onTopMeasured(it.size.height)
+                },
             horizontalAlignment = Alignment.End,
         ) {
             if (scope.options.enable3D && scope.options.chrome.showViewModeControl) {
                 PickerMapChromeRegion(
-                    modifier = Modifier.padding(
-                        end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                        top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                    ),
+                    modifier = Modifier
+                        .onSizeChanged { topLine.end = it.width }
+                        .padding(
+                            end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                            top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                        ),
                 ) {
                     SeatLayerPickerViewModeControl(compact = true)
                 }
@@ -123,6 +130,15 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
             ) {
                 SeatLayerPickerTestModeIndicator(compact = true)
             }
+        }
+
+        if (regularMap) {
+            PickerConnectionStatusOnMap(
+                line = topLine,
+                // The way back to the venue stands at the start of the line.
+                startTaken = snapshot?.map?.focusedSection != null &&
+                    scope.options.chrome.overviewControlFor(phone = true),
+            )
         }
 
         // The discs step out of the way of a seat card: a column of controls poking
@@ -246,12 +262,22 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
     val regularMap = !panorama && !venue3D
     if (!regularMap) return
 
-    SeatLayerPickerTestModeIndicator(
-        modifier = Modifier
-            .align(Alignment.TopStart)
-            .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
-        compact = false,
-    )
+    val topLine = remember { PickerMapTopLine() }
+    Box(
+        Modifier.align(Alignment.TopStart).onSizeChanged {
+            topLine.start = it.width
+            topLine.below = it.height
+        },
+    ) {
+        SeatLayerPickerTestModeIndicator(
+            modifier = Modifier.padding(
+                start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+            ),
+            compact = false,
+        )
+    }
+    PickerConnectionStatusOnMap(line = topLine, maxWidth = CONNECTION_STATUS_WIDE_MAX.dp)
     if (scope.options.chrome.showMapControls && scope.state.isReady) {
         SeatLayerPickerPart(
             SeatLayerPickerPart.MapControls,

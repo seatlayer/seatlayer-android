@@ -152,8 +152,8 @@ internal class SeatLayerAppShellSession(
         Envelope.decode(message)?.let { client?.ingest(it) }
     }
 
-    fun failTransport(message: String) {
-        finishFailure(SeatLayerException.Transport(message))
+    fun failTransport(message: String, cause: Throwable? = null) {
+        finishFailure(SeatLayerException.Transport(message, cause))
     }
 
     fun close() {
@@ -270,7 +270,7 @@ internal class SeatLayerAppShellHost(
                 parent = parent,
                 requireHostedAdapter = true,
                 onMessage = { session?.ingest(it) },
-                onTransportFailure = { session?.failTransport(it) },
+                onTransportFailure = { message, cause -> session?.failTransport(message, cause) },
                 pageUrl = surface.pageUrl,
             ).also { renderer = it }
             if (!active.isSupported) {

@@ -327,7 +327,8 @@ Standalone public controls outside the builder catalogue include
 `SeatLayerPickerFitControl`, `SeatLayerPickerOverviewControl`,
 `SeatLayerPickerStepOutControl`, `SeatLayerPickerViewModeControl`,
 `SeatLayerPicker3DNavigationControl`, `SeatLayerPickerColorblindControl`,
-`SeatLayerPickerLimitedViewControl`, `SeatLayerPickerLineNote`, and
+`SeatLayerPickerLimitedViewControl`, `SeatLayerPickerConnectionStatus`,
+`SeatLayerPickerLineNote`, and
 `SeatLayerPickerUndoNotice`. Lifecycle,
 Back, haptic, test-mode, and attribution components are public as well.
 
@@ -498,6 +499,25 @@ contract does not.
   command, the quantity and the ticket the buyer had asked for.
 - A tap past the ticket limit selects nothing and says the limit in a toast.
   `stateHolder.selectionLimits` reports it to a layout of your own.
+
+### When the connection goes
+
+- With `connection-state-v1`, the map says "You’re offline", "Updating…" and
+  "Back online". Your app needs `ACCESS_NETWORK_STATE` in its manifest: without
+  it the web view never learns that the phone went offline.
+- `controller.connection` is the page's line to the server and
+  `controller.connectionShown` what the picker says about it; both are a
+  `StateFlow`. In a layout of your own, put `SeatLayerPickerConnectionStatus`
+  over your map. It takes no touches.
+- A hold clock that reaches 0:00 meanwhile stays there in grey. The server says
+  what became of the hold once the line is back.
+- A page that could not be reached at all shows "You’re offline" and "Try
+  again", and is opened again after 10 and 20 seconds, then every 30, while the
+  app is in front. Your `onError` gets a `SeatLayerException.Transport` whose
+  `cause` is an `IOException`. An error part of your own takes the place of all
+  of this.
+- `SeatLayerRunController` and `SeatLayerSeasonController` have `connection` too.
+  Their pages say it on their own map.
 
 ### An event with a waiting line
 

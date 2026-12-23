@@ -1,9 +1,11 @@
 package io.seatlayer.android.compose
 
+import io.seatlayer.android.SeatLayerConnectionShown
 import io.seatlayer.android.SeatLayerPickerNotice
 import io.seatlayer.android.SeatLayerPickerStateHolder
 import io.seatlayer.android.SeatLayerWaitingLine
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /*
  * What the page reports beside its snapshots, put where the holder keeps it.
@@ -27,8 +29,16 @@ internal suspend fun SeatLayerPickerStateHolder.hearSelectionLimit(limit: Int) {
     (field("mutableSelectionLimits") as MutableSharedFlow<Int>).emit(limit)
 }
 
-private fun SeatLayerPickerStateHolder.field(name: String): Any =
-    SeatLayerPickerStateHolder::class.java.getDeclaredField(name).run {
-        isAccessible = true
-        requireNotNull(get(this@field))
-    }
+/** What the connection watch says after its waits. */
+internal fun SeatLayerPickerStateHolder.showConnection(shown: SeatLayerConnectionShown) {
+    @Suppress("UNCHECKED_CAST")
+    (field("connectionWatch").part("mutableShown") as MutableStateFlow<SeatLayerConnectionShown>)
+        .value = shown
+}
+
+private fun SeatLayerPickerStateHolder.field(name: String): Any = part(name)
+
+private fun Any.part(name: String): Any = javaClass.getDeclaredField(name).run {
+    isAccessible = true
+    requireNotNull(get(this@part))
+}

@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.seatlayer.android.SeatLayerConnectionShown
 import kotlinx.coroutines.delay
 
 /**
@@ -69,7 +71,14 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
     val hold = scope.state.snapshot?.hold
     if (hold?.active == true) {
         val expiresAt = hold.expiresAt ?: return
-        PickerHoldClock(expiresAt = expiresAt, strings = scope.strings, modifier = modifier)
+        val connection by scope.controller.connectionShown.collectAsStateWithLifecycle()
+        PickerHoldClock(
+            expiresAt = expiresAt,
+            strings = scope.strings,
+            modifier = modifier,
+            awaitingServer = connection == SeatLayerConnectionShown.Offline ||
+                connection == SeatLayerConnectionShown.Updating,
+        )
         return
     }
     val turn = pickerLinePart { it?.turn } ?: return
@@ -85,7 +94,8 @@ public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
  * The clock's drawing for a hold that runs out at [expiresAt], shared by the
  * event picker and the Season and run pickers. Colours come from the picker
  * theme in scope. [words] stand before the clock where it counts something else
- * than a hold.
+ * than a hold. With [awaitingServer] a clock at 0:00 stands there in grey: the
+ * end of the hold is the server's to say, and nobody can ask it now.
  */
 @Composable
 @Suppress("LongMethod")
@@ -94,6 +104,7 @@ internal fun PickerHoldClock(
     strings: SeatLayerPickerStrings,
     modifier: Modifier = Modifier,
     words: String? = null,
+    awaitingServer: Boolean = false,
 ) {
     val reducedMotion = pickerReducedMotion()
     val now = LocalSeatLayerPickerClock.current
@@ -109,12 +120,21 @@ internal fun PickerHoldClock(
     }
     val expiring = seatLayerHoldIsExpiring(remaining)
     val theme = LocalSeatLayerPickerTheme.current
+    val waiting = awaitingServer && remaining <= 0L
     val ground = if (expiring) {
         theme.accent
     } else {
-        lerp(theme.surface, theme.accent, HoldPillLiterals.RESTING_ACCENT_MIX)
+        lerp(
+            theme.surface,
+            if (waiting) theme.mutedText else theme.accent,
+            HoldPillLiterals.RESTING_ACCENT_MIX,
+        )
     }
-    val ink = if (expiring) theme.onAccent else theme.accent
+    val ink = when {
+        expiring -> theme.onAccent
+        waiting -> theme.mutedText
+        else -> theme.accent
+    }
 
     // The countdown is said on the minute, then every second of the last
     // minute. A screen reader interrupted once a second cannot be used to buy

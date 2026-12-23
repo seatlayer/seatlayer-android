@@ -38,6 +38,7 @@ public class SeatLayerPickerStateHolder(
     private val answeredSeatIdentities = linkedSetOf<String>()
     private val focusPoints = SeatLayerPickerFocusPoints()
     private val lineFeed = SeatLayerWaitingLineFeed()
+    internal val connectionWatch = SeatLayerConnectionWatch()
     private val mutableNotices = MutableSharedFlow<SeatLayerPickerNotice>(
         extraBufferCapacity = 8,
     )
@@ -137,6 +138,7 @@ public class SeatLayerPickerStateHolder(
         controller.resetForLoad()
         focusPoints.reset()
         lineFeed.reset()
+        connectionWatch.reset()
         replace(
             SeatLayerPickerState(
                 phase = SeatLayerPickerPhase.Loading,
@@ -207,6 +209,10 @@ public class SeatLayerPickerStateHolder(
                 ),
             )
             lineFeed.accept(candidate.line)
+            if (controller.supportsCapability(CONNECTION_STATE_CAPABILITY)) {
+                connectionWatch.hear(candidate.map.connection)
+                connectionWatch.seatsRead()
+            }
             true
         }
 
@@ -248,6 +254,12 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptWaitingLine(value: JsonElement?) {
         if (!controller.supportsCapability(WAITING_LINE_CAPABILITY)) return
         synchronized(lock) { lineFeed.hear(value) }
+    }
+
+    /** A `connection.changed` from the page. */
+    internal fun acceptConnection(value: JsonElement?) {
+        if (!controller.supportsCapability(CONNECTION_STATE_CAPABILITY)) return
+        connectionWatch.hear(decodeConnectionState(value))
     }
 
     internal fun setJoiningLine(joining: Boolean) = lineFeed.setJoining(joining)
@@ -312,6 +324,7 @@ public class SeatLayerPickerStateHolder(
     internal fun fail(error: SeatLayerException) {
         controller.disconnect()
         lineFeed.reset()
+        connectionWatch.reset()
         update {
             it.copy(
                 phase = SeatLayerPickerPhase.Failed(error),
@@ -364,6 +377,7 @@ public class SeatLayerPickerStateHolder(
     internal fun markDestroyed() {
         controller.disconnect()
         lineFeed.reset()
+        connectionWatch.reset()
         update {
             it.copy(
                 phase = SeatLayerPickerPhase.Destroyed,
