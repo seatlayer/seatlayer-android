@@ -92,6 +92,8 @@ public data class SeatLayerPickerPresentationState(
      * just paid that their seats were released.
      */
     val bookedHandoff: SeatLayerPickerCheckoutHandoff? = null,
+    /** What the buyer had asked for when [lastActionError] came back, where known. */
+    val lastActionFailure: SeatLayerPickerActionFailure? = null,
     /**
      * The page's own count words for the cart the buyer sees, or null.
      *

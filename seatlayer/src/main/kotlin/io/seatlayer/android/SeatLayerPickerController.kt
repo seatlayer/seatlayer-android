@@ -408,7 +408,9 @@ public class SeatLayerPickerController internal constructor(
         if (!leader) return flight.await()
 
         try {
-            val handoff = mutationMutex.withLock { performCheckout(ttlMillis) }
+            val handoff = answering("picker.continue") {
+                mutationMutex.withLock { performCheckout(ttlMillis) }
+            }
             flight.complete(handoff)
             return handoff
         } catch (error: Throwable) {
@@ -640,8 +642,13 @@ public class SeatLayerPickerController internal constructor(
     internal suspend fun mutation(
         command: String,
         payload: JsonElement? = null,
-    ): SeatLayerPickerSnapshot? = mutationMutex.withLock {
-        applyMutationResult(send(command, payload))
+    ): SeatLayerPickerSnapshot? = answering(command, payload) {
+        mutationMutex.withLock { applyMutationResult(send(command, payload)) }
+    }
+
+    /** Sends one command whose answer is not a snapshot, in its turn with the others. */
+    internal suspend fun request(command: String): JsonElement? = answering(command) {
+        mutationMutex.withLock { send(command) }
     }
 
     internal suspend fun presentation(command: String, payload: JsonElement? = null) {

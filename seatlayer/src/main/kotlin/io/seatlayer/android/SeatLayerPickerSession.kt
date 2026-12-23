@@ -135,7 +135,7 @@ internal class SeatLayerPickerSession(
             "telemetry.chartLoad" -> handleChartLoad(payload)
             "ga.click" -> stateHolder.acceptGeneralAdmissionCandidate(payload)
             "access.token.request" -> provideBuyerAccessToken(payload)
-            "error" -> stateHolder.record(
+            "error" -> stateHolder.acceptError(
                 SeatLayerException.Bridge(BridgeErrorDetails.decode(payload)),
             )
             else -> Unit

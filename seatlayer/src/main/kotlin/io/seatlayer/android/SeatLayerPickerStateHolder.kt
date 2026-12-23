@@ -272,6 +272,15 @@ public class SeatLayerPickerStateHolder(
         update { it.copy(lastError = error) }
     }
 
+    /**
+     * An `error` event that answered no command.
+     *
+     * The buyer reads it only where the page wrote a sentence for them.
+     */
+    internal fun acceptError(error: SeatLayerException) {
+        if (error.buyerMessage == null) record(error) else recordActionError(error)
+    }
+
     internal fun applyAvailabilityOutcome(outcome: SeatLayerPickerAvailabilityOutcome) {
         update { current ->
             val candidate = if (outcome.holdLapsed) {
@@ -360,11 +369,28 @@ public class SeatLayerPickerStateHolder(
         }
     }
 
-    internal fun recordActionError(error: SeatLayerException?) {
+    /**
+     * The refusal the buyer reads, or null once they have.
+     *
+     * [failure] is what they had asked for. A caller that records an error again
+     * without it keeps what the command itself said.
+     */
+    internal fun recordActionError(
+        error: SeatLayerException?,
+        failure: SeatLayerPickerActionFailure? = null,
+    ) {
+        // The page went away under the command: its picker is closed, or loading
+        // anew with nothing asked of it yet.
+        if (error is SeatLayerException.Destroyed) return record(error)
         update {
+            val known = it.presentation.lastActionFailure
+                .takeIf { _ -> error != null && it.presentation.lastActionError === error }
             it.copy(
                 lastError = error ?: it.lastError,
-                presentation = it.presentation.copy(lastActionError = error),
+                presentation = it.presentation.copy(
+                    lastActionError = error,
+                    lastActionFailure = failure ?: known,
+                ),
             )
         }
     }

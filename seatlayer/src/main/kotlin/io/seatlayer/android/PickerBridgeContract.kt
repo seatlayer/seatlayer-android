@@ -35,6 +35,13 @@ public object SeatLayerPickerErrorCodes {
     public const val HOLD_STATE_INCOMPLETE: String = "hold_state_incomplete"
     public const val CART_LINE_RELEASE_FAILED: String = "cart_line_release_failed"
     public const val TABLE_QUANTITY_REJECTED: String = "table_quantity_rejected"
+
+    /**
+     * A hold asked for outside the buyer's turn on an event with a waiting line.
+     *
+     * The seats are free and the cart stays. The message is what to say.
+     */
+    public const val LINE_WAITING: String = "line_waiting"
 }
 
 /**
