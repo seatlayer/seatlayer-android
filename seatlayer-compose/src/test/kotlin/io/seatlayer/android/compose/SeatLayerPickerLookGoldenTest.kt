@@ -57,6 +57,12 @@ public class SeatLayerPickerLookGoldenTest {
     }
 
     @Test
+    public fun cardOnAShortScreen() {
+        RuntimeEnvironment.setQualifiers("+w360dp-h560dp")
+        card(LIGHT, notedSeat(), "seat-card-short-screen", fontScale = LARGE)
+    }
+
+    @Test
     public fun cardFromRightToLeft() {
         card(LIGHT, longSeat(), "seat-card-rtl", direction = LayoutDirection.Rtl)
     }
@@ -87,6 +93,12 @@ public class SeatLayerPickerLookGoldenTest {
     public fun tabletCardInLargeText() {
         tablet()
         card(LIGHT, notedSeat(TABLET_SEAT), "wide-seat-card-large-text", fontScale = LARGE)
+    }
+
+    @Test
+    public fun tabletCardOnAShortScreen() {
+        RuntimeEnvironment.setQualifiers("+w1024dp-h600dp-land")
+        card(LIGHT, notedSeat(TABLET_SEAT), "wide-seat-card-short-screen", fontScale = LARGE)
     }
 
     @Test
