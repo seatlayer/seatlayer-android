@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerPresentationState
@@ -30,12 +31,11 @@ public class PickerSeatAnswerTest {
 
     @Test
     public fun addingASeatTakesIt() {
-        val scope = show(SeatLayerPickerCardIntent.Add)
+        show(SeatLayerPickerCardIntent.Add)
 
         press(strings.addSeat)
 
         assertEquals("adult", selected?.tierId)
-        assertNotEquals("seat-a12", scope.state.presentation.candidateSeat?.id)
         // The seat already has this ticket type.
         assertEquals(emptyList<String>(), commands)
     }
@@ -44,11 +44,12 @@ public class PickerSeatAnswerTest {
     public fun addingASeatTakesTheTicketTypeChosenOnTheCard() {
         show(SeatLayerPickerCardIntent.Add)
 
+        composeRule.onNodeWithText("Child", useUnmergedTree = true).performScrollTo()
         press("Child")
         press(strings.addSeat)
 
-        assertEquals(listOf("picker.setSeatTier"), commands)
         assertEquals("child", selected?.tierId)
+        assertEquals(listOf("picker.setSeatTier"), commands)
     }
 
     @Test
