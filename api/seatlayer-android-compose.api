@@ -179,14 +179,6 @@ public final class io.seatlayer.android.compose.ComposableSingletons$PickerAdapt
     descriptor: ()Lkotlin/jvm/functions/Function3;
   public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$273741835$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function2;
-  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$407328746$seatlayer_compose();
-    descriptor: ()Lkotlin/jvm/functions/Function2;
-  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$862377761$seatlayer_compose();
-    descriptor: ()Lkotlin/jvm/functions/Function2;
-  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$674502568$seatlayer_compose();
-    descriptor: ()Lkotlin/jvm/functions/Function2;
-  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$808089479$seatlayer_compose();
-    descriptor: ()Lkotlin/jvm/functions/Function2;
   public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$1564234141$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function2;
   public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-213387083$seatlayer_compose();
@@ -1785,13 +1777,13 @@ public final class io.seatlayer.android.compose.SeatLayerDarkTokens {
 public final class io.seatlayer.android.compose.SeatLayerDesignSource {
   public static final io.seatlayer.android.compose.SeatLayerDesignSource INSTANCE;
     descriptor: Lio/seatlayer/android/compose/SeatLayerDesignSource;
-  public static final java.lang.String TOKENS_SHA256 = "a31c75ef460c58b9eef5fda7d937bb75e69582990e7e29f5daada565927d8e57";
+  public static final java.lang.String TOKENS_SHA256 = "971e860a4214bf7a30f16c99a9d382b22521123479912c205dd1346c43ede857";
     descriptor: Ljava/lang/String;
   public static final java.lang.String LOCALE_STRINGS_SHA256 = "f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3";
     descriptor: Ljava/lang/String;
   public static final java.lang.String COMPONENTS_SHA256 = "7d7c3d388429aa4b2aaa3413357ac35aba78cb87b5ef1310356d7fbb374e87fe";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "999619e59e593049e9799920590a988a155430cb3e2e2fe15cb8fecc3df28a83";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "6d73c4d35a6ae103192e8b3dcfdfc23cf2dbc1d451db8752102f56949e598441";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
@@ -5386,6 +5378,8 @@ public final class io.seatlayer.android.compose.SeatLayerSizeTokens {
   public static final float VIEW_MODE_LABEL_FONT_SIZE = 9.5f;
     descriptor: F
   public static final float WIDE_BREAKPOINT = 840.0f;
+    descriptor: F
+  public static final float WIDE_PANEL_GAP = 8.0f;
     descriptor: F
   public static final float WIDE_PANEL_HEADING_FONT_SIZE = 11.0f;
     descriptor: F
