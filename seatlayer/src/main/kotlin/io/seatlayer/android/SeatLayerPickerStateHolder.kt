@@ -37,6 +37,11 @@ public class SeatLayerPickerStateHolder(
     )
     private val answeredSeatIdentities = linkedSetOf<String>()
     private val focusPoints = SeatLayerPickerFocusPoints()
+    private val lineFeed = SeatLayerWaitingLineFeed()
+    private val mutableNotices = MutableSharedFlow<SeatLayerPickerNotice>(
+        extraBufferCapacity = 8,
+    )
+    private val mutableSelectionLimits = MutableSharedFlow<Int>(extraBufferCapacity = 1)
     private var presentationSessionId: String? = null
 
     @Volatile
@@ -68,6 +73,32 @@ public class SeatLayerPickerStateHolder(
      * from [state] because it changes on every frame the map moves.
      */
     public val focusPoint: StateFlow<SeatLayerPickerFocusPoint?> = focusPoints.point
+
+    /**
+     * What the event's waiting line says now, or null on an event without one.
+     *
+     * Kept apart from [state] because it changes once a second during a
+     * countdown, with no snapshot. [SeatLayerPickerSnapshot.line] is the line as
+     * of that snapshot; this one is always the latest.
+     */
+    public val waitingLine: StateFlow<SeatLayerWaitingLine?> = lineFeed.line
+
+    /** Whether a [SeatLayerPickerController.joinLine] still waits for its answer. */
+    public val joiningLine: StateFlow<Boolean> = lineFeed.joining
+
+    /**
+     * Messages the page asks the picker to show for a moment, such as "It’s your
+     * turn". The ready-made picker shows each as a toast; a late collector does
+     * not receive old ones.
+     */
+    public val notices: SharedFlow<SeatLayerPickerNotice> = mutableNotices.asSharedFlow()
+
+    /**
+     * The ticket limit of one order, each time a tap went past it.
+     *
+     * The page selected nothing, so no snapshot follows.
+     */
+    public val selectionLimits: SharedFlow<Int> = mutableSelectionLimits.asSharedFlow()
 
     /**
      * The runtime's own expiry signal, once per expiry.
@@ -105,6 +136,7 @@ public class SeatLayerPickerStateHolder(
         }
         controller.resetForLoad()
         focusPoints.reset()
+        lineFeed.reset()
         replace(
             SeatLayerPickerState(
                 phase = SeatLayerPickerPhase.Loading,
@@ -151,9 +183,10 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptSnapshot(value: JsonElement?): SeatLayerPickerSnapshot? =
         decodeSeatLayerPickerSnapshot(value)?.takeIf(::acceptSnapshot)
 
-    internal fun acceptSnapshot(candidate: SeatLayerPickerSnapshot): Boolean =
+    internal fun acceptSnapshot(reported: SeatLayerPickerSnapshot): Boolean =
         synchronized(lock) {
-            if (candidate.event.key != configuration.event) return@synchronized false
+            if (reported.event.key != configuration.event) return@synchronized false
+            val candidate = reported.spokenWith(controller::supportsCapability)
             val currentState = mutableState.value
             val current = currentState.snapshot
             if (
@@ -173,6 +206,7 @@ public class SeatLayerPickerStateHolder(
                     ),
                 ),
             )
+            lineFeed.accept(candidate.line)
             true
         }
 
@@ -208,6 +242,24 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptFocusPoint(value: JsonElement?) {
         if (!controller.supportsCapability(SEAT_FOCUS_POINT_CAPABILITY)) return
         focusPoints.hear(value)
+    }
+
+    /** A `picker.line` from the page: the line says something else now. */
+    internal fun acceptWaitingLine(value: JsonElement?) {
+        if (!controller.supportsCapability(WAITING_LINE_CAPABILITY)) return
+        synchronized(lock) { lineFeed.hear(value) }
+    }
+
+    internal fun setJoiningLine(joining: Boolean) = lineFeed.setJoining(joining)
+
+    /** A `picker.notice` from the page; one without a message is nothing to show. */
+    internal fun acceptNotice(value: JsonElement?) {
+        decodeSeatLayerPickerNotice(value)?.let(mutableNotices::tryEmit)
+    }
+
+    /** A `selection.limit` from the page; one without a number says nothing. */
+    internal fun acceptSelectionLimit(value: JsonElement?) {
+        decodeSelectionLimit(value)?.let(mutableSelectionLimits::tryEmit)
     }
 
     /** An expiry the buyer was told about; a hold that just leaves is a sale. */
@@ -259,6 +311,7 @@ public class SeatLayerPickerStateHolder(
 
     internal fun fail(error: SeatLayerException) {
         controller.disconnect()
+        lineFeed.reset()
         update {
             it.copy(
                 phase = SeatLayerPickerPhase.Failed(error),
@@ -269,6 +322,15 @@ public class SeatLayerPickerStateHolder(
 
     internal fun record(error: SeatLayerException) {
         update { it.copy(lastError = error) }
+    }
+
+    /**
+     * An `error` event that answered no command.
+     *
+     * The buyer reads it only where the page wrote a sentence for them.
+     */
+    internal fun acceptError(error: SeatLayerException) {
+        if (error.buyerMessage == null) record(error) else recordActionError(error)
     }
 
     internal fun applyAvailabilityOutcome(outcome: SeatLayerPickerAvailabilityOutcome) {
@@ -301,6 +363,7 @@ public class SeatLayerPickerStateHolder(
 
     internal fun markDestroyed() {
         controller.disconnect()
+        lineFeed.reset()
         update {
             it.copy(
                 phase = SeatLayerPickerPhase.Destroyed,
@@ -359,11 +422,28 @@ public class SeatLayerPickerStateHolder(
         }
     }
 
-    internal fun recordActionError(error: SeatLayerException?) {
+    /**
+     * The refusal the buyer reads, or null once they have.
+     *
+     * [failure] is what they had asked for. A caller that records an error again
+     * without it keeps what the command itself said.
+     */
+    internal fun recordActionError(
+        error: SeatLayerException?,
+        failure: SeatLayerPickerActionFailure? = null,
+    ) {
+        // The page went away under the command: its picker is closed, or loading
+        // anew with nothing asked of it yet.
+        if (error is SeatLayerException.Destroyed) return record(error)
         update {
+            val known = it.presentation.lastActionFailure
+                .takeIf { _ -> error != null && it.presentation.lastActionError === error }
             it.copy(
                 lastError = error ?: it.lastError,
-                presentation = it.presentation.copy(lastActionError = error),
+                presentation = it.presentation.copy(
+                    lastActionError = error,
+                    lastActionFailure = failure ?: known,
+                ),
             )
         }
     }
@@ -429,10 +509,9 @@ public class SeatLayerPickerStateHolder(
                 }
             }
         }
-        val present = snapshot.selection
-            .map(SeatLayerPickerProjections::seatIdentity)
-            .toSet()
-        answeredSeatIdentities.retainAll(present)
+        val answered = snapshot.selection.answeredIdentities(answeredSeatIdentities)
+        answeredSeatIdentities.clear()
+        answeredSeatIdentities += answered
 
         // A hold the session arrives with was answered before this screen
         // existed — a resumed hold, or one the host passed in. Its seats count
@@ -453,7 +532,7 @@ public class SeatLayerPickerStateHolder(
             null
         }
         val unanswered = if (mayPrompt && behavior.confirmSelection) {
-            snapshot.selection.asReversed().firstOrNull { seat ->
+            snapshot.selection.seatToAskAbout { seat ->
                 !seat.isVariableTable &&
                     seat.mayBeAskedAbout(ownHold) &&
                     SeatLayerPickerProjections.seatIdentity(seat) !in answeredSeatIdentities
@@ -495,6 +574,11 @@ public class SeatLayerPickerStateHolder(
                 current.cartExpanded
             } else {
                 !behavior.panelInitiallyCollapsed
+            },
+            cartCountText = if (unanswered != null && removalCandidate == null) {
+                current.cartCountText.takeIf { sameSession }
+            } else {
+                snapshot.cartCountText
             },
         )
     }

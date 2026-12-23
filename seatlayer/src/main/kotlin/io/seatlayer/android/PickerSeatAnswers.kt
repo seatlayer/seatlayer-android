@@ -36,6 +36,33 @@ public fun seatLayerPickerMayAskAboutSeat(
 internal fun SeatLayerPickerSelectedSeat.mayBeAskedAbout(ownHoldActive: Boolean): Boolean =
     seatLayerPickerMayAskAboutSeat(status, ownHoldActive)
 
+/**
+ * The seat a new card stands over: the last one tapped that [mayAsk] allows.
+ *
+ * One tap on a whole suite selects all of its seats. They are one question, so
+ * the card stands on the first of them.
+ */
+internal fun List<SeatLayerPickerSelectedSeat>.seatToAskAbout(
+    mayAsk: (SeatLayerPickerSelectedSeat) -> Boolean,
+): SeatLayerPickerSelectedSeat? {
+    val tapped = lastOrNull(mayAsk) ?: return null
+    val suiteId = tapped.suite?.id ?: return tapped
+    return first { it.suite?.id == suiteId && mayAsk(it) }
+}
+
+/**
+ * The seats that count as answered: those in [answered], and the other seats of
+ * a suite one of them belongs to.
+ */
+internal fun List<SeatLayerPickerSelectedSeat>.answeredIdentities(
+    answered: Set<String>,
+): Set<String> {
+    val seats = filter { SeatLayerPickerProjections.seatIdentity(it) in answered }
+    val suiteIds = seats.mapNotNull { it.suite?.id }.toSet()
+    return (seats + filter { it.suite != null && it.suite.id in suiteIds })
+        .mapTo(linkedSetOf(), SeatLayerPickerProjections::seatIdentity)
+}
+
 private const val SEAT_STATUS_BOOKED = "booked"
 private const val SEAT_STATUS_BLOCKED = "blocked"
 private const val SEAT_STATUS_HELD = "held"

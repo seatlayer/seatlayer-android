@@ -186,9 +186,10 @@ internal data class SeatLayerPickerBridgeProfile(
                 requiredEvents = setOf("picker.snapshot"),
                 // Optional throughout: a capability the runtime does not
                 // advertise is a surface this SDK withholds in silence, never
-                // a handshake failure. The last two are read present-only —
-                // their snapshot fields are decoded when they arrive and no
-                // command is gated on the string.
+                // a handshake failure. The category-availability and
+                // screen-point ones are read present-only — their snapshot
+                // fields are decoded when they arrive and no command is gated
+                // on the string.
                 optionalCapabilities = setOf(
                     "native-seat-view-chrome-v1",
                     "viewport-insets-v1",
@@ -203,6 +204,8 @@ internal data class SeatLayerPickerBridgeProfile(
                     "category-availability-v1",
                     "seat-screen-point-v1",
                     SEAT_FOCUS_POINT_CAPABILITY,
+                    WAITING_LINE_CAPABILITY,
+                    WHOLE_SUITES_CAPABILITY,
                 ),
                 config = config,
             )

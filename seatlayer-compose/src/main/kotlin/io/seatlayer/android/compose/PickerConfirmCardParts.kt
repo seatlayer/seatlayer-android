@@ -24,8 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.seatlayer.android.SeatLayerPickerCategory
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.SeatLayerPickerSnapshot
 
 /*
  * The seat card's own pieces: what the buyer reads before deciding.
@@ -34,6 +34,24 @@ import io.seatlayer.android.SeatLayerPickerSelectedSeat
  * description of the question it asks. These are the parts that answer "where
  * is the seat, and what does it cost".
  */
+
+/**
+ * The cells the card names [seat] with. A seat of a whole suite stands for all
+ * of it, so the card names the suite and never the one seat.
+ */
+internal fun seatLayerCardCells(
+    seat: SeatLayerPickerSelectedSeat,
+    snapshot: SeatLayerPickerSnapshot?,
+    strings: SeatLayerPickerStrings,
+    inCart: Boolean = false,
+): List<SeatLayerIdentityCell> = pickerSuiteBehind(seat, snapshot)
+    ?.let { pickerSuiteCells(it, strings) }
+    ?: seatLayerIdentityCells(
+        seat,
+        strings,
+        pickerSectionCode(snapshot, seat.sectionLabel),
+        inCart,
+    )
 
 /** One labelled cell of the identity grid. */
 internal data class SeatLayerIdentityCell(
@@ -235,12 +253,7 @@ internal fun SeatLayerConfirmIdentityGrid(
     inCart: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val cells = seatLayerIdentityCells(
-        seat,
-        scope.strings,
-        pickerSectionCode(scope.state.snapshot, seat.sectionLabel),
-        inCart,
-    )
+    val cells = seatLayerCardCells(seat, scope.state.snapshot, scope.strings, inCart)
     Column(modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -345,13 +358,14 @@ private fun SeatLayerIdentityCellView(
  * tint under a small disc said the colour twice and loudly enough neither time.
  * The words take the ink chosen per colour, so a pale category keeps its name.
  *
- * It prints the name and the price and NOTHING else. A remaining count beside
+ * [name] is the category's, or what a whole suite is called in its place. The
+ * band prints it and the price and NOTHING else. A remaining count beside
  * them said nothing a buyer choosing one seat could act on, and it pushed the
  * price into the card's edge.
  */
 @Composable
 internal fun SeatLayerConfirmCategoryBand(
-    category: SeatLayerPickerCategory,
+    name: String,
     color: Color,
     price: Double?,
     currency: String,
@@ -392,7 +406,7 @@ internal fun SeatLayerConfirmCategoryBand(
         // The name takes the room and gives way first; the price is the fact
         // the buyer came for and never truncates.
         SeatLayerPickerText(
-            category.label,
+            name,
             modifier = Modifier.weight(1f),
             color = ink,
             fontSize = SeatLayerSizeTokens.CONFIRM_BAND_NAME_FONT_SIZE.sp,
@@ -441,7 +455,7 @@ internal fun SeatLayerConfirmTierNote(note: String, modifier: Modifier = Modifie
 
 /** The code the snapshot gave the section named [sectionLabel], if any. */
 internal fun pickerSectionCode(
-    snapshot: io.seatlayer.android.SeatLayerPickerSnapshot?,
+    snapshot: SeatLayerPickerSnapshot?,
     sectionLabel: String?,
 ): String? {
     val label = sectionLabel?.trim()?.lowercase()?.takeIf(String::isNotEmpty) ?: return null

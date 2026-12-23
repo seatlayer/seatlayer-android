@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,13 +25,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.seatlayer.android.SeatLayerWaitingLineButton
 import io.seatlayer.android.SelectionValidity
 import kotlinx.coroutines.launch
 
@@ -261,6 +271,26 @@ public fun SeatLayerBookButton(
         scope.options.enableBestAvailable &&
         !scope.options.readOnly &&
         scope.controller.supportsCommand("picker.bestAvailable")
+    val lineButton = pickerLinePart { it?.button }
+    val joining by scope.stateHolder.joiningLine.collectAsStateWithLifecycle()
+    val waiting = pickerLineCtaState(
+        button = lineButton,
+        holdActive = scope.state.snapshot?.hold?.active == true,
+        joining = joining,
+        seatCardOpen = scope.state.presentation.candidateSeat != null,
+    )
+    if (waiting != null) {
+        SeatLayerPickerCtaButton(
+            modifier = modifier,
+            state = waiting,
+            style = resolvedStyle,
+            line = lineButton,
+            onPress = {
+                coroutineScope.launch { scope.performAction { scope.controller.joinLine() } }
+            },
+        )
+        return
+    }
     val cta = rememberCheckoutCtaState(
         label = scope.strings.holdAndCheckout,
         securing = securing,
@@ -290,26 +320,36 @@ public fun SeatLayerBookButton(
     )
 }
 
-/** The drawn button. Disabled is a designed state, never a platform grey. */
+/**
+ * The drawn button. Disabled is a designed state, never a platform grey.
+ *
+ * With [line] the words are the waiting line's. They are the only thing that
+ * says why the button waits, so they wrap and are never cut, and how far the
+ * buyer has come is painted on the button's own ground.
+ */
 @Composable
 internal fun SeatLayerPickerCtaButton(
     modifier: Modifier,
     state: SeatLayerPickerCheckoutCtaState,
     style: SeatLayerPickerPartStyle,
+    line: SeatLayerWaitingLineButton? = null,
     onPress: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val theme = scope.theme
+    val fill = line?.fill?.takeUnless { state.enabled }
     val ground = if (state.enabled) {
         style.containerColor ?: theme.accent
     } else {
         theme.text.copy(alpha = CheckoutCtaLiterals.DISABLED_GROUND_ALPHA)
     }
-    val ink = if (state.enabled) {
-        style.contentColor ?: theme.onAccent
-    } else {
-        theme.text.copy(alpha = CheckoutCtaLiterals.DISABLED_INK_ALPHA)
+    val ink = when {
+        state.enabled -> style.contentColor ?: theme.onAccent
+        // The disabled ink is too faint over the painted part.
+        fill != null -> theme.text
+        else -> theme.text.copy(alpha = CheckoutCtaLiterals.DISABLED_INK_ALPHA)
     }
+    val height = SeatLayerSizeTokens.CHECKOUT_BUTTON_HEIGHT.dp
     val shape = RoundedCornerShape(style.cornerRadius ?: scope.styles.buttonRadius)
     // A plain clickable rather than a clickable Surface: Material's own button
     // pads itself to 48 whatever the style says, and the foot's button is
@@ -317,7 +357,7 @@ internal fun SeatLayerPickerCtaButton(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(SeatLayerSizeTokens.CHECKOUT_BUTTON_HEIGHT.dp)
+            .then(if (line == null) Modifier.height(height) else Modifier.heightIn(min = height))
             .clickable(enabled = state.enabled, onClick = onPress)
             .semantics { role = Role.Button },
         shape = shape,
@@ -329,7 +369,14 @@ internal fun SeatLayerPickerCtaButton(
             androidx.compose.foundation.BorderStroke(1.dp, theme.divider)
         },
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = if (fill == null) Modifier else Modifier.pickerLineFill(fill, theme.accent),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (line != null) {
+                PickerLineWords(state.label)
+                return@Box
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (state.busy) {
                     CircularProgressIndicator(
@@ -351,6 +398,39 @@ internal fun SeatLayerPickerCtaButton(
     }
 }
 
+/** The line's words: as many lines as they need, two of them in the usual height. */
+@Composable
+private fun PickerLineWords(words: String) {
+    Text(
+        text = words,
+        modifier = Modifier.padding(
+            horizontal = CheckoutCtaLiterals.LINE_PAD_X.dp,
+            vertical = CheckoutCtaLiterals.LINE_PAD_Y.dp,
+        ),
+        fontSize = SeatLayerTypeTokens.BOOK_BUTTON_SIZE.sp,
+        fontWeight = FontWeight(SeatLayerTypeTokens.BOOK_BUTTON_WEIGHT),
+        lineHeight = CheckoutCtaLiterals.LINE_HEIGHT.sp,
+        textAlign = TextAlign.Center,
+        // Digits of one width, or a countdown shifts its own words every second.
+        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+    )
+}
+
+/** [percent] of the width in [accent], from the side the buyer reads from. */
+private fun Modifier.pickerLineFill(percent: Double, accent: Color): Modifier = drawBehind {
+    val width = size.width * (percent / FULL_PERCENT).toFloat()
+    drawRect(
+        color = accent.copy(alpha = CheckoutCtaLiterals.LINE_FILL_ALPHA),
+        topLeft = Offset(
+            x = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f,
+            y = 0f,
+        ),
+        size = Size(width, size.height),
+    )
+}
+
+private const val FULL_PERCENT = 100.0
+
 /**
  * The wide panel's checkout bar.
  *
@@ -369,7 +449,8 @@ public fun SeatLayerPickerCheckoutBar(
         color = resolvedStyle.containerColor ?: scope.theme.background,
         contentColor = resolvedStyle.contentColor ?: scope.theme.text,
     ) {
-        SeatLayerPickerSheetFoot(showHairline = false)
+        // The panel has its own place for the waiting line's note.
+        SeatLayerPickerSheetFoot(showHairline = false, lineNote = false)
     }
 }
 
@@ -385,4 +466,8 @@ private object CheckoutCtaLiterals {
     const val SPINNER_SIZE = 16f
     const val SPINNER_STROKE = 2f
     const val SPINNER_GAP = 8f
+    const val LINE_FILL_ALPHA = 0.3f
+    const val LINE_HEIGHT = 17f
+    const val LINE_PAD_X = 12f
+    const val LINE_PAD_Y = 4f
 }

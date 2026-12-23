@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.seatlayer.android.SeatLayerPickerHapticCue
+import io.seatlayer.android.SeatLayerPickerNoticeTone
 import io.seatlayer.android.SeatLayerPickerSnapshot
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -105,6 +106,16 @@ public fun SeatLayerPickerHapticEffects() {
             }
         }
         previous = current
+    }
+
+    // The buyer's turn in a waiting line may come while the phone lies on a
+    // table, so the message that says so is felt as well.
+    LaunchedEffect(scope.stateHolder) {
+        scope.stateHolder.notices.collect { notice ->
+            if (notice.tone == SeatLayerPickerNoticeTone.Success) {
+                scope.controller.emitHaptic(SeatLayerPickerHapticCue.HoldCreated)
+            }
+        }
     }
 
     // The card's own cues are named moments, not snapshot differences: a

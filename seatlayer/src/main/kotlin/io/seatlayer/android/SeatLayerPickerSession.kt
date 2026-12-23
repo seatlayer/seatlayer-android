@@ -126,6 +126,9 @@ internal class SeatLayerPickerSession(
             )
             "seat.retap" -> stateHolder.acceptSeatRetap(payload)
             FOCUS_POINT_EVENT -> stateHolder.acceptFocusPoint(payload)
+            WAITING_LINE_EVENT -> stateHolder.acceptWaitingLine(payload)
+            NOTICE_EVENT -> stateHolder.acceptNotice(payload)
+            SELECTION_LIMIT_EVENT -> stateHolder.acceptSelectionLimit(payload)
             "selection.unavailable" ->
                 stateHolder.acceptSelectedObjectsUnavailable(payload)
             "hold.expired" -> stateHolder.acceptHoldExpired()
@@ -135,7 +138,7 @@ internal class SeatLayerPickerSession(
             "telemetry.chartLoad" -> handleChartLoad(payload)
             "ga.click" -> stateHolder.acceptGeneralAdmissionCandidate(payload)
             "access.token.request" -> provideBuyerAccessToken(payload)
-            "error" -> stateHolder.record(
+            "error" -> stateHolder.acceptError(
                 SeatLayerException.Bridge(BridgeErrorDetails.decode(payload)),
             )
             else -> Unit

@@ -146,6 +146,8 @@ public data class SeatLayerPickerSelectedSeat(
     /** Distance to the stage, already rounded by the runtime. */
     val sightlineMetres: Double? = null,
     val seatViewConfidence: SeatLayerPickerSeatConfidence? = null,
+    /** The whole suite this seat stands for, on an event that sells one. */
+    val suite: SeatLayerPickerSeatSuite? = null,
 ) {
     public val buyerFacingLabel: String get() = displayLabel ?: label
     public val isVariableTable: Boolean
@@ -196,6 +198,15 @@ public data class SeatLayerPickerCartLine(
     val sectionLabel: String?,
     val rowLabel: String?,
     val seatNumber: String?,
+    /**
+     * The whole suite this line is one seat of, or null.
+     *
+     * [unitPrice] is then only a part of the suite's price: draw the lines of
+     * one suite as one, at [SeatLayerPickerSuite.price].
+     */
+    val suiteId: String? = null,
+    /** The same suite with its name; on every seat of a suite in a handoff. */
+    val suite: SeatLayerPickerSeatSuite? = null,
 ) {
     public val total: Double get() = unitPrice * quantity
 }
@@ -395,6 +406,21 @@ public data class SeatLayerPickerSnapshot(
     val capabilities: Set<String>,
     /** Complete additive payload for diagnostics and future projections. */
     val raw: JsonElement,
+    /** The whole suites that are chosen or held; empty on every other event. */
+    val suites: List<SeatLayerPickerSuite> = emptyList(),
+    /**
+     * "1 suite · 12 guests", in the place of the ticket count.
+     *
+     * Null without a suite: the count is then [ticketCount], in your own words.
+     */
+    val cartCountText: String? = null,
+    /**
+     * The waiting line as of this snapshot, or null on an event without one.
+     *
+     * It changes without a snapshot, once a second during a countdown.
+     * [SeatLayerPickerStateHolder.waitingLine] is always the latest.
+     */
+    val line: SeatLayerWaitingLine? = null,
 )
 
 public data class SeatLayerSeatView(

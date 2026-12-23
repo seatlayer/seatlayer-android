@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerCartLine
+import io.seatlayer.android.SeatLayerPickerSnapshot
 
 /**
  * The whole foot, in both sheet states.
@@ -54,6 +55,7 @@ internal fun SeatLayerPickerSheetFoot(
     collapsed: Boolean = true,
     onOpenCart: () -> Unit = {},
     onOpenFinder: () -> Unit = {},
+    lineNote: Boolean = true,
     checkoutBar: @Composable (onFindBestSeats: () -> Unit) -> Unit = { find ->
         SeatLayerBookButton(onFindBestSeats = find)
     },
@@ -85,6 +87,11 @@ internal fun SeatLayerPickerSheetFoot(
                     bottom = SeatLayerSizeTokens.FOOT_PAD_BOTTOM.dp,
                 ),
         ) {
+            if (lineNote) {
+                SeatLayerPickerLineNote(
+                    Modifier.padding(bottom = SeatLayerSizeTokens.FOOT_TOTAL_GAP.dp),
+                )
+            }
             SeatLayerHoldLapseNotice()
             SeatLayerPickerActionError()
             PickerTotalLine(collapsed = collapsed, onOpenCart = onOpenCart)
@@ -118,14 +125,19 @@ internal fun PickerTotalLine(
     val confirmed = scope.state.presentation.confirmedCart(snapshot)
     val totals = confirmed.totals
     val count = totals.quantity
-    val summary = if (count == 0) {
-        scope.strings.noSeatsSelected
-    } else {
-        scope.strings.ticketCount(count)
+    // The page's own count, where it has a whole suite to count: a phrase, not
+    // a number of tickets, so it may take a second line.
+    val counted = scope.state.presentation.cartCountText?.takeIf { count > 0 }
+    val summary = when {
+        count == 0 -> scope.strings.noSeatsSelected
+        else -> counted ?: scope.strings.ticketCount(count)
     }
     val total = when {
         count == 0 -> ""
         totals.hasMixedCurrencies -> ""
+        // The lines of a suite carry parts of its price. Until the page has said
+        // the whole of it, no total is true.
+        confirmed.items.any { pickerSuiteBehind(it, snapshot)?.untold == true } -> ""
         else -> scope.moneyFormatter.format(
             totals.total,
             totals.currency ?: snapshot?.currency.orEmpty(),
@@ -134,7 +146,11 @@ internal fun PickerTotalLine(
     val swell = pickerLandingSwell(summary + total)
     val ink = lerp(scope.theme.text, scope.theme.accent, swell)
     val scale = 1f + CartSheetLiterals.SWELL_SCALE * swell
-    val seats = if (collapsed && count > 0) pickerCartSeatLine(confirmed.items) else null
+    val seats = if (collapsed && count > 0) {
+        pickerCartSeatLine(confirmed.items, snapshot)
+    } else {
+        null
+    }
 
     Column(
         modifier = modifier
@@ -158,9 +174,16 @@ internal fun PickerTotalLine(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val room = if (counted == null) {
+                Modifier
+            } else {
+                Modifier
+                    .weight(1f, fill = false)
+                    .padding(end = CartSheetLiterals.SEAT_LINE_GLYPH_GAP.dp)
+            }
             Text(
                 text = summary,
-                modifier = Modifier.graphicsLayer {
+                modifier = room.graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                     transformOrigin = TransformOrigin(0f, 0.5f)
@@ -168,7 +191,7 @@ internal fun PickerTotalLine(
                 color = ink,
                 fontSize = SeatLayerTypeTokens.FOOT_TOTAL_LABEL_SIZE.sp,
                 fontWeight = FontWeight(SeatLayerTypeTokens.FOOT_TOTAL_LABEL_WEIGHT),
-                maxLines = 1,
+                maxLines = if (counted == null) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (total.isNotEmpty()) {
@@ -211,9 +234,18 @@ internal fun PickerTotalLine(
     }
 }
 
-/** Every confirmed line's own label, said the way a buyer reads a seat. */
-internal fun pickerCartSeatLine(items: List<SeatLayerPickerCartLine>): String? = items
-    .map { line -> (line.displayLabel ?: line.label).replace("-", " · ") }
+/**
+ * Every confirmed line's own label, said the way a buyer reads a seat, and a
+ * whole suite's name once for all of its seats.
+ */
+internal fun pickerCartSeatLine(
+    items: List<SeatLayerPickerCartLine>,
+    snapshot: SeatLayerPickerSnapshot? = null,
+): String? = pickerSuitesAsOne(items)
+    .map { line ->
+        pickerSuiteBehind(line, snapshot)?.name
+            ?: (line.displayLabel ?: line.label).replace("-", " · ")
+    }
     .takeIf(List<String>::isNotEmpty)
     ?.joinToString(separator = ",  ")
 

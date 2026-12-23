@@ -1,0 +1,297 @@
+{
+ "snapshot-line-before": {
+  "schema": "seatlayer.picker.snapshot/1",
+  "sessionId": "7639ce3a-8312-4c62-90df-27b09047a304",
+  "revision": 7,
+  "event": { "key": "ev_demo", "name": "Night at the Grand", "currency": "EUR", "salesClosed": true },
+  "selection": {
+   "seats": [],
+   "validity": null,
+   "maxSelection": 10
+  },
+  "cart": {
+   "currency": "EUR",
+   "quantity": 0,
+   "total": 0,
+   "items": [],
+   "countText": null
+  },
+  "suites": [],
+  "hold": { "active": false, "expiresAt": null, "ownership": null },
+  "line": { "button": { "words": "Opens in 1:59:54", "fill": null, "joins": false }, "note": { "heading": "Tickets go on sale today at 5:15 PM", "sentence": "Keep this page open. It opens by itself." }, "turn": null },
+  "catalog": {
+   "categories": [
+    {
+     "key": "stalls",
+     "label": "Stalls",
+     "color": "#2f9d46",
+     "price": 75,
+     "available": 644,
+     "free": 644,
+     "tiers": []
+    }
+   ]
+  }
+ },
+ "snapshot-line-waiting": {
+  "schema": "seatlayer.picker.snapshot/1",
+  "sessionId": "d6c097e3-57f0-448f-ad2b-34fe68109de0",
+  "revision": 13,
+  "event": { "key": "ev_demo", "name": "Night at the Grand", "currency": "EUR", "salesClosed": false },
+  "selection": {
+   "seats": [
+    { "id": "stalls-3-r2:5", "label": "Stalls D C-6", "objectId": "stalls-3-r2", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "Stalls D C", "seatNumber": "6", "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 195.00000000000003, "y": 195.4000000000001 }, "sightlineMetres": 21 }
+   ],
+   "validity": null,
+   "maxSelection": 10
+  },
+  "cart": {
+   "currency": "EUR",
+   "quantity": 1,
+   "total": 75,
+   "items": [
+    { "label": "Stalls D C-6", "seatId": "stalls-3-r2:5", "sectionLabel": "Stalls D", "rowLabel": "Stalls D C", "seatNumber": "6", "objectId": "stalls-3-r2", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1 }
+   ],
+   "countText": null
+  },
+  "suites": [],
+  "hold": { "active": false, "expiresAt": null, "ownership": null },
+  "line": { "button": { "words": "320 ahead of you", "fill": 0, "joins": false }, "note": null, "turn": null },
+  "catalog": {
+   "categories": [
+    {
+     "key": "stalls",
+     "label": "Stalls",
+     "color": "#2f9d46",
+     "price": 75,
+     "available": 644,
+     "free": 644,
+     "tiers": []
+    }
+   ]
+  }
+ },
+ "snapshot-suite-selected": {
+  "schema": "seatlayer.picker.snapshot/1",
+  "sessionId": "a7254f32-950c-4956-9930-60f307b450e8",
+  "revision": 10,
+  "event": { "key": "ev_demo", "name": "Night at the Grand", "currency": "EUR", "salesClosed": false },
+  "selection": {
+   "seats": [
+    { "id": "stalls-3-r3:0", "label": "D-1", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 139.03039460805806, "y": 276.0000000000001 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r3:1", "label": "D-2", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 183.56181735321954, "y": 282.47706633374355 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r3:2", "label": "D-3", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 228.56181735321957, "y": 282.47706633374355 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r3:3", "label": "D-4", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 273.0932400983811, "y": 276.0000000000001 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r4:0", "label": "E-1", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 116.90675990161895, "y": 320.8262665693296 }, "sightlineMetres": 22 },
+    { "id": "stalls-3-r4:1", "label": "E-2", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 161.38943943216046, "y": 327.63003183447086 }, "sightlineMetres": 22 },
+    { "id": "stalls-3-r4:2", "label": "E-3", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 206.38943943216046, "y": 327.6300318344706 }, "sightlineMetres": 22 },
+    { "id": "stalls-3-r4:3", "label": "E-4", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 250.87211896270202, "y": 320.8262665693296 }, "sightlineMetres": 22 }
+   ],
+   "validity": null,
+   "maxSelection": 10
+  },
+  "cart": {
+   "currency": "EUR",
+   "quantity": 8,
+   "total": 600,
+   "items": [
+    { "label": "D-1", "seatId": "stalls-3-r3:0", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r3", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "D-2", "seatId": "stalls-3-r3:1", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r3", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "D-3", "seatId": "stalls-3-r3:2", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r3", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "D-4", "seatId": "stalls-3-r3:3", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r3", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-1", "seatId": "stalls-3-r4:0", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r4", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-2", "seatId": "stalls-3-r4:1", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r4", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-3", "seatId": "stalls-3-r4:2", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r4", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-4", "seatId": "stalls-3-r4:3", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "stalls-3-r4", "objectType": "seat", "categoryKey": "stalls", "tierId": null, "unitPrice": 75, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" }
+   ],
+   "countText": "1 suite · 8 guests"
+  },
+  "suites": [
+   {
+    "id": "stalls-3",
+    "name": "Stalls D",
+    "guests": 8,
+    "guestsText": "8 guests",
+    "kindText": "Whole suite",
+    "placeText": "Rows D–E, seats 1–4",
+    "includedText": "Private bar and parking",
+    "addText": "Add suite",
+    "removeText": "Remove suite",
+    "price": 600,
+    "currency": "EUR",
+    "labels": [
+     "D-1",
+     "D-2",
+     "D-3",
+     "D-4",
+     "E-1",
+     "E-2",
+     "E-3",
+     "E-4"
+    ],
+    "seatIds": [
+     "stalls-3-r3:0",
+     "stalls-3-r3:1",
+     "stalls-3-r3:2",
+     "stalls-3-r3:3",
+     "stalls-3-r4:0",
+     "stalls-3-r4:1",
+     "stalls-3-r4:2",
+     "stalls-3-r4:3"
+    ]
+   }
+  ],
+  "hold": { "active": false, "expiresAt": null, "ownership": null },
+  "line": null,
+  "catalog": {
+   "categories": [
+    {
+     "key": "stalls",
+     "label": "Stalls",
+     "color": "#2f9d46",
+     "price": 75,
+     "available": 560,
+     "free": 560,
+     "tiers": []
+    }
+   ]
+  }
+ },
+ "snapshot-suite-held": {
+  "schema": "seatlayer.picker.snapshot/1",
+  "sessionId": "a7254f32-950c-4956-9930-60f307b450e8",
+  "revision": 11,
+  "event": { "key": "ev_demo", "name": "Night at the Grand", "currency": "EUR", "salesClosed": false },
+  "selection": {
+   "seats": [
+    { "id": "stalls-3-r3:0", "label": "D-1", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 139.03039460805806, "y": 312.0000000000001 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r3:1", "label": "D-2", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 183.56181735321954, "y": 318.47706633374355 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r3:2", "label": "D-3", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 228.56181735321957, "y": 318.47706633374355 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r3:3", "label": "D-4", "objectId": "stalls-3-r3", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 273.0932400983811, "y": 312.0000000000001 }, "sightlineMetres": 21 },
+    { "id": "stalls-3-r4:0", "label": "E-1", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 116.90675990161895, "y": 356.8262665693296 }, "sightlineMetres": 22 },
+    { "id": "stalls-3-r4:1", "label": "E-2", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 161.38943943216046, "y": 363.63003183447086 }, "sightlineMetres": 22 },
+    { "id": "stalls-3-r4:2", "label": "E-3", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 206.38943943216046, "y": 363.6300318344706 }, "sightlineMetres": 22 },
+    { "id": "stalls-3-r4:3", "label": "E-4", "objectId": "stalls-3-r4", "objectType": "seat", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "categoryKey": "stalls", "price": 75, "currency": "EUR", "screenPoint": { "x": 250.87211896270202, "y": 356.8262665693296 }, "sightlineMetres": 22 }
+   ],
+   "validity": null,
+   "maxSelection": 10
+  },
+  "cart": {
+   "currency": "EUR",
+   "quantity": 8,
+   "total": 1440,
+   "items": [
+    { "label": "D-1", "seatId": "stalls-3-r3:0", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-1", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "D-2", "seatId": "stalls-3-r3:1", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-2", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "D-3", "seatId": "stalls-3-r3:2", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-3", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "D-4", "seatId": "stalls-3-r3:3", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-4", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-1", "seatId": "stalls-3-r4:0", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-1", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-2", "seatId": "stalls-3-r4:1", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-2", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-3", "seatId": "stalls-3-r4:2", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-3", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" },
+    { "label": "E-4", "seatId": "stalls-3-r4:3", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-4", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1, "suiteId": "stalls-3" }
+   ],
+   "countText": "1 suite · 8 guests"
+  },
+  "suites": [
+   {
+    "id": "stalls-3",
+    "name": "Stalls D",
+    "guests": 8,
+    "guestsText": "8 guests",
+    "kindText": "Whole suite",
+    "placeText": "Rows D–E, seats 1–4",
+    "includedText": "Private bar and parking",
+    "addText": "Add suite",
+    "removeText": "Remove suite",
+    "price": 1440,
+    "currency": "EUR",
+    "labels": [
+     "D-1",
+     "D-2",
+     "D-3",
+     "D-4",
+     "E-1",
+     "E-2",
+     "E-3",
+     "E-4"
+    ],
+    "seatIds": [
+     "stalls-3-r3:0",
+     "stalls-3-r3:1",
+     "stalls-3-r3:2",
+     "stalls-3-r3:3",
+     "stalls-3-r4:0",
+     "stalls-3-r4:1",
+     "stalls-3-r4:2",
+     "stalls-3-r4:3"
+    ]
+   }
+  ],
+  "hold": { "active": true, "expiresAt": 1798039856519, "ownership": "host" },
+  "line": null,
+  "catalog": {
+   "categories": [
+    {
+     "key": "golden",
+     "label": "Golden Circle",
+     "color": "#bc800b",
+     "price": 180,
+     "available": 30,
+     "free": 30,
+     "tiers": []
+    },
+    {
+     "key": "stalls",
+     "label": "Stalls",
+     "color": "#2f9d46",
+     "price": 75,
+     "available": 560,
+     "free": 560,
+     "tiers": []
+    }
+   ]
+  }
+ },
+ "evt-picker-line-before": {
+  "line": { "button": { "words": "Opens in 1:59:55", "fill": null, "joins": false }, "note": { "heading": "Tickets go on sale today at 5:15 PM", "sentence": "Keep this page open. It opens by itself." }, "turn": null }
+ },
+ "evt-picker-line-waiting": {
+  "line": { "button": { "words": "Select seats", "fill": null, "joins": false }, "note": null, "turn": null }
+ },
+ "evt-picker-line-turn": {
+  "line": { "button": null, "note": null, "turn": { "words": "Your turn", "endsAt": 1798039347811 } }
+ },
+ "evt-picker-notice": { "message": "It’s your turn", "tone": "success" },
+ "err-line-waiting": { "code": "line_waiting", "message": "320 ahead of you", "details": { "buyerMessage": "320 ahead of you" } },
+ "res-continue-suite": {
+  "handoff": {
+   "holdId": "h_1",
+   "expiresAt": 1798039856519,
+   "currency": "EUR",
+   "lineItems": [
+    { "label": "D-1", "seatId": "stalls-3-r3:0", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-1", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "D-2", "seatId": "stalls-3-r3:1", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-2", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "D-3", "seatId": "stalls-3-r3:2", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-3", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "D-4", "seatId": "stalls-3-r3:3", "sectionLabel": "Stalls D", "rowLabel": "D", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "D-4", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "E-1", "seatId": "stalls-3-r4:0", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "1", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-1", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "E-2", "seatId": "stalls-3-r4:1", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "2", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-2", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "E-3", "seatId": "stalls-3-r4:2", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "3", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-3", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 },
+    { "label": "E-4", "seatId": "stalls-3-r4:3", "sectionLabel": "Stalls D", "rowLabel": "E", "seatNumber": "4", "suite": { "id": "stalls-3", "name": "Stalls D", "seats": 8 }, "objectId": "E-4", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 }
+   ],
+   "total": 1440
+  },
+  "revision": 11
+ },
+ "res-continue-after-turn": {
+  "handoff": {
+   "holdId": "h_1",
+   "expiresAt": 1798039650200,
+   "currency": "EUR",
+   "lineItems": [
+    { "label": "Stalls D C-6", "seatId": "stalls-3-r2:5", "sectionLabel": "Stalls D", "rowLabel": "Stalls D C", "seatNumber": "6", "objectId": "Stalls D C-6", "objectType": "seat", "categoryKey": "golden", "tierId": null, "unitPrice": 180, "currency": "EUR", "quantity": 1 }
+   ],
+   "total": 180
+  },
+  "revision": 15
+ }
+}

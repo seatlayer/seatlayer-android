@@ -58,7 +58,9 @@ internal class SeatLayerPickerPresentationCoordinator(
 
     suspend fun confirmPending(tierId: String?): Boolean {
         val pending = stateHolder.state.value.presentation.candidateSeat ?: return false
-        val selectedTier = if (pending.tiers.isEmpty() && tierId == null) {
+        // A whole suite is sold as one, whatever its seats would offer on their own.
+        val whole = pending.suite != null
+        val selectedTier = if (whole || pending.tiers.isEmpty() && tierId == null) {
             null
         } else {
             pending.tiers.firstOrNull { it.id == tierId }
@@ -75,7 +77,7 @@ internal class SeatLayerPickerPresentationCoordinator(
         if (stateHolder.state.value.presentation.actionInFlight) return false
         stateHolder.setActionInFlight(true)
         return try {
-            if (selectedTier?.id != pending.tierId) {
+            if (!whole && selectedTier?.id != pending.tierId) {
                 controller.setSeatTier(pending.id, selectedTier?.id)
             }
             stateHolder.confirmPendingSeat()

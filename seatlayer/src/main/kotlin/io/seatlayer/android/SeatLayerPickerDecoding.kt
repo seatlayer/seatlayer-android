@@ -45,6 +45,7 @@ internal fun decodeSeatLayerPickerSnapshot(
         .map(::pickerCartLineFromSeat)
     val cartLines = reported + missing
     val cartCompletedFromSelection = missing.isNotEmpty()
+    val suites = decodePickerList(root["suites"], ::decodePickerSuite)
 
     return SeatLayerPickerSnapshot(
         schema = SEATLAYER_PICKER_SNAPSHOT_SCHEMA,
@@ -81,7 +82,7 @@ internal fun decodeSeatLayerPickerSnapshot(
         cartLines = cartLines,
         cartCompletedFromSelection = cartCompletedFromSelection,
         cartTotal = if (cartCompletedFromSelection) {
-            cartLines.sumOf(SeatLayerPickerCartLine::total)
+            pickerCartTotal(cartLines, suites)
         } else {
             finitePickerDouble(cart?.get("total"))
                 ?: cartLines.sumOf(SeatLayerPickerCartLine::total)
@@ -97,6 +98,9 @@ internal fun decodeSeatLayerPickerSnapshot(
         accessReason = access?.string("reason"),
         capabilities = enabledPickerCapabilities(root["features"]),
         raw = root,
+        suites = suites,
+        cartCountText = cart?.string("countText")?.trim()?.takeIf(String::isNotEmpty),
+        line = decodeSeatLayerWaitingLine(root["line"]),
     )
 }
 
@@ -139,6 +143,7 @@ private fun decodePickerSelectedSeat(value: JsonElement): SeatLayerPickerSelecte
         // behind the stage.
         sightlineMetres = finitePickerDouble(root["sightlineMetres"])?.takeIf { it >= 0 },
         seatViewConfidence = decodePickerSeatConfidence(root["seatViewConfidence"]),
+        suite = decodePickerSeatSuite(root["suite"]),
     )
 }
 
@@ -396,6 +401,8 @@ private fun pickerCartLineFromSeat(
         sectionLabel = seat.sectionLabel,
         rowLabel = seat.rowLabel,
         seatNumber = seat.seatNumber,
+        suiteId = seat.suite?.id,
+        suite = seat.suite,
     )
 }
 
@@ -403,6 +410,7 @@ private fun decodePickerCartLine(value: JsonElement): SeatLayerPickerCartLine? {
     val root = value as? JsonObject ?: return null
     val label = root.string("label")?.takeIf(String::isNotEmpty) ?: return null
     val objectId = root.string("objectId") ?: label
+    val suite = decodePickerSeatSuite(root["suite"])
     return SeatLayerPickerCartLine(
         lineKey = root.string("lineKey") ?: root.string("key") ?: objectId,
         label = label,
@@ -419,6 +427,8 @@ private fun decodePickerCartLine(value: JsonElement): SeatLayerPickerCartLine? {
         sectionLabel = root.string("sectionLabel"),
         rowLabel = root.string("rowLabel"),
         seatNumber = root.string("seatNumber"),
+        suiteId = root.string("suiteId")?.takeIf(String::isNotEmpty) ?: suite?.id,
+        suite = suite,
     )
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -29,11 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -56,20 +59,33 @@ internal val LocalSeatLayerPickerClock: ProvidableCompositionLocal<() -> Long> =
  * promise the server did not make. The pill is drawn for as long as a live hold
  * exists, whoever owns it — a host that draws its own clock turns this one off
  * with `showHoldPill`.
+ *
+ * On an event with a waiting line the same pill counts the buyer's turn, until
+ * seats are held: then the hold's clock counts, so there are never two.
  */
 @Composable
 public fun SeatLayerPickerHoldCountdown(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    val hold = scope.state.snapshot?.hold ?: return
-    val expiresAt = hold.expiresAt ?: return
-    if (!hold.active) return
-    PickerHoldClock(expiresAt = expiresAt, strings = scope.strings, modifier = modifier)
+    val hold = scope.state.snapshot?.hold
+    if (hold?.active == true) {
+        val expiresAt = hold.expiresAt ?: return
+        PickerHoldClock(expiresAt = expiresAt, strings = scope.strings, modifier = modifier)
+        return
+    }
+    val turn = pickerLinePart { it?.turn } ?: return
+    PickerHoldClock(
+        expiresAt = turn.endsAt,
+        strings = scope.strings,
+        modifier = modifier,
+        words = turn.words,
+    )
 }
 
 /**
  * The clock's drawing for a hold that runs out at [expiresAt], shared by the
  * event picker and the Season and run pickers. Colours come from the picker
- * theme in scope.
+ * theme in scope. [words] stand before the clock where it counts something else
+ * than a hold.
  */
 @Composable
 @Suppress("LongMethod")
@@ -77,6 +93,7 @@ internal fun PickerHoldClock(
     expiresAt: Double,
     strings: SeatLayerPickerStrings,
     modifier: Modifier = Modifier,
+    words: String? = null,
 ) {
     val reducedMotion = pickerReducedMotion()
     val now = LocalSeatLayerPickerClock.current
@@ -127,7 +144,8 @@ internal fun PickerHoldClock(
             .sizeIn(minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
             .semantics {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = announcement ?: strings.timeRemaining
+                contentDescription = listOfNotNull(words, announcement ?: strings.timeRemaining)
+                    .joinToString(separator = ", ")
             },
         shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = ground,
@@ -147,6 +165,22 @@ internal fun PickerHoldClock(
                     .background(ink, CircleShape),
             )
             Spacer(Modifier.width(HoldPillLiterals.DOT_GAP.dp))
+            if (words != null) {
+                // The page's words can be long in some languages. They give way
+                // before the clock does.
+                val screenWidth = LocalConfiguration.current.screenWidthDp
+                Text(
+                    text = words,
+                    modifier = Modifier.widthIn(
+                        max = (screenWidth * HoldPillLiterals.WORDS_SHARE).dp,
+                    ),
+                    fontSize = SeatLayerTypeTokens.PILL_SIZE.sp,
+                    fontWeight = FontWeight(SeatLayerTypeTokens.PILL_WEIGHT),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.width(HoldPillLiterals.WORDS_GAP.dp))
+            }
             Text(
                 text = strings.heldFor(seatLayerHoldClock(remaining)),
                 fontSize = SeatLayerTypeTokens.PILL_SIZE.sp,
@@ -197,5 +231,9 @@ private object HoldPillLiterals {
     const val DOT_GAP = 6f
     const val DOT_BREATH_FLOOR = 0.45f
     const val PAD_X = 10f
+    const val WORDS_GAP = 4f
+
+    /** How much of the screen's width the words before the clock may take. */
+    const val WORDS_SHARE = 0.4f
     const val PAD_Y = 5f
 }

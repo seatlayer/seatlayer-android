@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +54,7 @@ public fun SeatLayerPickerBookedOverlay(modifier: Modifier = Modifier) {
     // A host with its own confirmation screen turns the telling off; the sale
     // is still known, through `onBooked`.
     if (!scope.options.showBookedOverlay) return
+    val counted = pickerHandedOffCount()
     val handoff = scope.state.presentation.bookedHandoff ?: return
     var dismissed by remember(scope.stateHolder) { mutableStateOf<String?>(null) }
     if (dismissed == handoff.holdId) return
@@ -97,7 +99,8 @@ public fun SeatLayerPickerBookedOverlay(modifier: Modifier = Modifier) {
                 )
                 Spacer(Modifier.height(BOOKED_GAP.dp))
                 Text(
-                    "${scope.strings.ticketCount(tickets)} ${scope.strings.confirmedAndOnWay}",
+                    "${counted ?: scope.strings.ticketCount(tickets)} " +
+                        scope.strings.confirmedAndOnWay,
                     modifier = Modifier.widthIn(max = BOOKED_COPY_WIDTH.dp),
                     color = scope.theme.mutedText,
                     fontSize = BOOKED_BODY_SIZE.sp,
@@ -135,7 +138,30 @@ public fun SeatLayerPickerBookedOverlay(modifier: Modifier = Modifier) {
     }
 }
 
-/** What was booked, one pill per line, scrolling past four of them. */
+/**
+ * The page's own count of the cart that went to checkout, or null.
+ *
+ * The sale takes the cart away, and its count with it, so the words are kept
+ * from while the cart still stood. A cart without a whole suite has none.
+ */
+@Composable
+private fun pickerHandedOffCount(): String? {
+    val scope = LocalSeatLayerPickerScope.current
+    val presentation = scope.state.presentation
+    val kept = remember(scope.stateHolder) { arrayOfNulls<String>(1) }
+    val standing = presentation.checkoutHandoff != null &&
+        presentation.bookedHandoff == null &&
+        !scope.state.snapshot?.cartLines.isNullOrEmpty()
+    SideEffect {
+        if (standing) kept[0] = presentation.cartCountText
+    }
+    return kept[0]
+}
+
+/**
+ * What was booked, one pill per line and one per whole suite, scrolling past
+ * four of them.
+ */
 @Composable
 private fun BookedSeatList(handoff: SeatLayerPickerCheckoutHandoff) {
     val scope = LocalSeatLayerPickerScope.current
@@ -146,7 +172,7 @@ private fun BookedSeatList(handoff: SeatLayerPickerCheckoutHandoff) {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(BOOKED_PILL_GAP.dp),
     ) {
-        handoff.lineItems.forEach { line ->
+        pickerSuitesAsOne(handoff.lineItems).forEach { line ->
             Surface(
                 color = scope.theme.divider.copy(alpha = BOOKED_PILL_WASH),
                 contentColor = scope.theme.text,
@@ -160,7 +186,7 @@ private fun BookedSeatList(handoff: SeatLayerPickerCheckoutHandoff) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        line.displayLabel ?: line.label,
+                        line.suite?.name ?: line.displayLabel ?: line.label,
                         modifier = Modifier.weight(1f, fill = false),
                         color = scope.theme.text,
                         fontSize = BOOKED_ACTION_SIZE.sp,

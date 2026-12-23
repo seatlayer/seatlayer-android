@@ -94,6 +94,8 @@ internal fun pickerEvidenceScope(
     callbacks: SeatLayerPickerCallbacks? = null,
     extraCapabilities: List<String> = emptyList(),
     presentationOverride: SeatLayerPickerPresentationState? = null,
+    onCommand: (String) -> Unit = {},
+    snapshotEdit: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot = { it },
 ): SeatLayerPickerScope {
     val holder = SeatLayerPickerStateHolder(
         configuration = SeatLayerConfiguration(event = EVIDENCE_EVENT),
@@ -130,6 +132,9 @@ internal fun pickerEvidenceScope(
             "picker.zoomToFit",
             "picker.continue",
             "picker.bestAvailable",
+            "picker.joinLine",
+            "picker.removeCartLine",
+            "picker.setSeatTier",
             "picker.frameSeat",
             "picker.lifecycle",
             "picker.abort",
@@ -138,7 +143,7 @@ internal fun pickerEvidenceScope(
     )
     val snapshot = if (scenario == PickerEvidenceScenario.Loading ||
         scenario == PickerEvidenceScenario.Error
-    ) null else evidenceSnapshot(scenario)
+    ) null else snapshotEdit(evidenceSnapshot(scenario))
     val ready = ReadyInfo(
         protocolRevision = 2,
         mode = if (scenario == PickerEvidenceScenario.Overview) EventMode.Test else EventMode.Live,
@@ -188,7 +193,7 @@ internal fun pickerEvidenceScope(
         presentation = presentation,
         bundleInfo = bundle,
     )
-    installEvidenceState(holder, state, bundle)
+    installEvidenceState(holder, state, bundle, onCommand)
     return EvidenceScope(holder, themeMode, options, callbacks ?: SeatLayerPickerCallbacks())
 }
 
@@ -241,6 +246,7 @@ private fun installEvidenceState(
     holder: SeatLayerPickerStateHolder,
     state: SeatLayerPickerState,
     bundle: BundleInfo,
+    onCommand: (String) -> Unit,
 ) {
     val stateField = SeatLayerPickerStateHolder::class.java.getDeclaredField("mutableState")
     stateField.isAccessible = true
@@ -257,9 +263,12 @@ private fun installEvidenceState(
     val transport = Proxy.newProxyInstance(
         transportType.classLoader,
         arrayOf(transportType),
-    ) { proxy, method, _ ->
+    ) { proxy, method, arguments ->
         when (method.name) {
-            "command" -> JsonObject(emptyMap())
+            "command" -> {
+                onCommand(arguments.first() as String)
+                JsonObject(emptyMap())
+            }
             "toString" -> "VisualEvidenceTransport"
             "hashCode" -> System.identityHashCode(proxy)
             "equals" -> false

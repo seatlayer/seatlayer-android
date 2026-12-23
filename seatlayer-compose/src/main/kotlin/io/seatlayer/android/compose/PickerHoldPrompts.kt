@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerException
+import io.seatlayer.android.buyerMessage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -205,10 +206,7 @@ public fun SeatLayerPickerExtendHoldPrompt(
                         if (adding) return@Button
                         adding = true
                         coroutineScope.launch {
-                            val answer = seatLayerHoldExtendAnswer(
-                                scope.strings,
-                                extendPickerHold(scope),
-                            )
+                            val answer = extendPickerHold(scope)
                             adding = false
                             if (answer.retires) spent = true
                             if (onAnnounce != null) {
@@ -286,22 +284,38 @@ public fun SeatLayerPickerExtendHoldPrompt(
  * A runtime that answers "no" is not a fault; a transport that never answered
  * decided nothing at all, and only the second is worth offering again.
  */
-private suspend fun extendPickerHold(scope: SeatLayerPickerScope): SeatLayerHoldExtendOutcome =
+private suspend fun extendPickerHold(scope: SeatLayerPickerScope): SeatLayerHoldExtendAnswer =
     try {
         val ttl = scope.options.holdTtl?.inWholeMilliseconds?.toInt()
         val snapshot = scope.controller.extendHold(ttl)
-        if (snapshot == null) {
-            SeatLayerHoldExtendOutcome.Refused
-        } else {
-            SeatLayerHoldExtendOutcome.Granted
-        }
-    } catch (error: SeatLayerException.Bridge) {
-        scope.callbacks.onError(error)
-        SeatLayerHoldExtendOutcome.Refused
+        seatLayerHoldExtendAnswer(
+            scope.strings,
+            if (snapshot == null) {
+                SeatLayerHoldExtendOutcome.Refused
+            } else {
+                SeatLayerHoldExtendOutcome.Granted
+            },
+        )
     } catch (error: SeatLayerException) {
         scope.callbacks.onError(error)
-        SeatLayerHoldExtendOutcome.TransportFailure
+        pickerExtendRefusal(scope.strings, error)
     }
+
+/** A refusal is silent, unless the page wrote a sentence for the buyer. */
+internal fun pickerExtendRefusal(
+    strings: SeatLayerPickerStrings,
+    error: SeatLayerException,
+): SeatLayerHoldExtendAnswer {
+    val answer = seatLayerHoldExtendAnswer(
+        strings,
+        if (error is SeatLayerException.Bridge) {
+            SeatLayerHoldExtendOutcome.Refused
+        } else {
+            SeatLayerHoldExtendOutcome.TransportFailure
+        },
+    )
+    return answer.copy(announcement = error.buyerMessage ?: answer.announcement)
+}
 
 private const val HOLD_TICK_MS: Long = 1_000L
 private const val EXTEND_PAD_START: Float = 16f

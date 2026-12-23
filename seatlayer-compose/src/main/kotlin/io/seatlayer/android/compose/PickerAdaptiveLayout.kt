@@ -25,7 +25,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerPhase
-import io.seatlayer.android.SeatLayerPickerProjections
 import kotlinx.coroutines.launch
 
 @Composable
@@ -345,7 +344,9 @@ internal fun WideSidePanel(
                         SeatLayerPickerPart.BestAvailable,
                         builders[SeatLayerPickerPart.BestAvailable],
                     ) { SeatLayerBestSeatsForm() }
-                } else if (confirmed.items.isNotEmpty()) {
+                }
+                SeatLayerPickerLineNote(Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                if (confirmed.items.isNotEmpty()) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.CartList,
                         builders[SeatLayerPickerPart.CartList],
@@ -582,9 +583,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
                     SeatLayerPickerPart.Loading,
                     builders[SeatLayerPickerPart.Loading],
                 ) { SeatLayerPickerLoadingView() }
-            } else if (
-                SeatLayerPickerProjections.isProvenEmpty(scope.state.snapshot)
-            ) {
+            } else if (pickerProvenEmpty()) {
                 SeatLayerPickerPart(
                     SeatLayerPickerPart.Empty,
                     builders[SeatLayerPickerPart.Empty],

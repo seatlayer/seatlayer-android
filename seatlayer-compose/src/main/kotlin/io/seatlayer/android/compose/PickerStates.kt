@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -141,42 +140,15 @@ public fun SeatLayerPickerSoldOutOverlay(modifier: Modifier = Modifier) {
 public fun SeatLayerPickerSalesClosedStatement(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val event = scope.state.snapshot?.event ?: return
-    if (!event.salesClosed) return
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = scope.theme.text
-            .copy(alpha = SALES_CLOSED_WASH)
-            .compositeOver(scope.theme.surface),
-        contentColor = scope.theme.text,
-        shape = RoundedCornerShape(SALES_CLOSED_RADIUS.dp),
-        border = BorderStroke(1.dp, scope.theme.divider),
-    ) {
-        Column(Modifier.padding(SALES_CLOSED_PAD.dp)) {
-            Text(
-                scope.strings.salesClosed,
-                color = scope.theme.text,
-                fontSize = SALES_CLOSED_TITLE_SIZE.sp,
-                fontWeight = FontWeight.ExtraBold,
-                fontFamily = scope.theme.fontFamily,
-            )
-            Spacer(Modifier.height(STATE_HAIR_GAP.dp))
-            Text(
-                scope.strings.salesClosedCopy,
-                color = scope.theme.mutedText,
-                fontSize = SALES_CLOSED_BODY_SIZE.sp,
-                fontFamily = scope.theme.fontFamily,
-            )
-            event.venue?.takeIf(String::isNotBlank)?.let { venue ->
-                Text(
-                    venue,
-                    color = scope.theme.text,
-                    fontSize = SALES_CLOSED_BODY_SIZE.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = scope.theme.fontFamily,
-                )
-            }
-        }
-    }
+    // A sale that has not opened yet is not one that has ended, and the waiting
+    // line says when it opens.
+    if (!event.salesClosed || pickerLineSpeaks()) return
+    PickerStatementCard(
+        title = scope.strings.salesClosed,
+        body = scope.strings.salesClosedCopy,
+        modifier = modifier,
+        footnote = event.venue?.takeIf(String::isNotBlank),
+    )
 }
 
 /** One access reason's title, sentence, and the action that would help. */
@@ -412,11 +384,6 @@ private const val STATE_COPY_WIDTH: Float = 360f
 private const val SOLD_OUT_EYEBROW_SIZE: Float = 10f
 private const val SOLD_OUT_EYEBROW_TRACKING: Float = 2f
 private const val SOLD_OUT_TITLE_SIZE: Float = 32f
-private const val SALES_CLOSED_WASH: Float = 0.05f
-private const val SALES_CLOSED_RADIUS: Float = 13f
-private const val SALES_CLOSED_PAD: Float = 13f
-private const val SALES_CLOSED_TITLE_SIZE: Float = 13f
-private const val SALES_CLOSED_BODY_SIZE: Float = 11.5f
 private const val ACCESS_CARD_WIDTH: Float = 420f
 private const val ACCESS_CARD_PAD_TOP: Float = 28f
 private const val ACCESS_TITLE_SIZE: Float = 18f

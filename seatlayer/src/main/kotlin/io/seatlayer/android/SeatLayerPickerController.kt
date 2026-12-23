@@ -38,6 +38,7 @@ public class SeatLayerPickerController internal constructor(
 
     private var checkoutFlight: CompletableDeferred<SeatLayerPickerCheckoutHandoff>? = null
     private var availabilityFlight: CompletableDeferred<SeatLayerPickerLifecycleResult?>? = null
+    private val lineFlight = SeatLayerJoinLineFlight(this)
 
     public val snapshot: SeatLayerPickerSnapshot?
         get() = stateHolder.state.value.snapshot
@@ -111,6 +112,10 @@ public class SeatLayerPickerController internal constructor(
         get() = stateHolder.behavior.enableSeatView &&
             isReady &&
             supportsCapability("seat-view-thumbnail-v1")
+
+    /** Whether the page reports a waiting line and takes [joinLine]. */
+    public val supportsWaitingLine: Boolean
+        get() = supportsCapabilityAndCommand(WAITING_LINE_CAPABILITY, JOIN_LINE_COMMAND)
 
     public fun supportsCapability(capability: String): Boolean =
         bundleInfo?.supportsCapability(capability) == true
@@ -395,6 +400,17 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun rejectHandoff(holdId: String): SeatLayerPickerSnapshot? =
         performRejectHandoff(holdId)
 
+    /**
+     * Joins the event's waiting line, where its button offers to
+     * ([SeatLayerWaitingLineButton.joins]).
+     *
+     * Answers whether the buyer is in the line now; the line's own words follow by
+     * themselves. A call made while another waits for its answer is that same call,
+     * and a failed one is never sent again. False, with nothing sent, on a page
+     * without a waiting line and on a read-only picker.
+     */
+    public suspend fun joinLine(): Boolean = lineFlight.join()
+
     public suspend fun checkout(
         ttlMillis: Int? = null,
     ): SeatLayerPickerCheckoutHandoff {
@@ -408,7 +424,9 @@ public class SeatLayerPickerController internal constructor(
         if (!leader) return flight.await()
 
         try {
-            val handoff = mutationMutex.withLock { performCheckout(ttlMillis) }
+            val handoff = answering("picker.continue") {
+                mutationMutex.withLock { performCheckout(ttlMillis) }
+            }
             flight.complete(handoff)
             return handoff
         } catch (error: Throwable) {
@@ -613,6 +631,7 @@ public class SeatLayerPickerController internal constructor(
             checkoutFlight = null
         }
         presentationCoordinator.reset()
+        lineFlight.reset()
         synchronized(availabilityLock) {
             availabilityFlight?.cancel()
             availabilityFlight = null
@@ -640,8 +659,13 @@ public class SeatLayerPickerController internal constructor(
     internal suspend fun mutation(
         command: String,
         payload: JsonElement? = null,
-    ): SeatLayerPickerSnapshot? = mutationMutex.withLock {
-        applyMutationResult(send(command, payload))
+    ): SeatLayerPickerSnapshot? = answering(command, payload) {
+        mutationMutex.withLock { applyMutationResult(send(command, payload)) }
+    }
+
+    /** Sends one command whose answer is not a snapshot, in its turn with the others. */
+    internal suspend fun request(command: String): JsonElement? = answering(command) {
+        mutationMutex.withLock { send(command) }
     }
 
     internal suspend fun presentation(command: String, payload: JsonElement? = null) {

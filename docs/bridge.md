@@ -107,6 +107,8 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `seat-view-thumbnail-v1` | the seat-view thumbnail and sightline metadata on a seat |
 | `accessibility-focus-v1` | `focusAccessibilityFilter` and `focusNextAccessibleSection` |
 | `section-access-counts-v1` | per-section accessible counts |
+| `waiting-line-v1` | the waiting line of a big on-sale: `snapshot.line`, `picker.line`, `picker.notice` and `picker.joinLine` |
+| `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
 
 **Present-only reads.** Two capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
@@ -137,6 +139,10 @@ simply does not ask the map for the extra move.
 `picker.focusNextAccessibleSection` are gated the same way, the last two behind
 `accessibility-focus-v1` as well.
 
+`picker.joinLine` (`joinLine`) takes the buyer into the waiting line, with
+`waiting-line-v1`. It takes nothing and answers `{ joined }`. It is sent once for
+each press and never again by itself.
+
 ## Picker events
 
 | Event | What it carries |
@@ -145,11 +151,19 @@ simply does not ask the map for the extra move.
 | `seatView.changed` | seat id, title, caption, badge, real/generated flag, drag hint |
 | `seat.retap` | the buyer tapped a seat already in the cart; raises that seat's removal question |
 | `telemetry.chartLoad` | a typed chart-load trace, with `chart-load-trace-v1` |
+| `picker.line` | what the waiting line says now, once a second during a countdown, with `waiting-line-v1` |
+| `picker.notice` | `{ message, tone }`: a short message for the buyer, with `waiting-line-v1` |
+| `selection.limit` | `{ maxSelection }`: a tap went past the ticket limit and selected nothing |
 | `picker.focusPoint` | `{ seatId, x, y }`: where the seat `picker.setSelectionFocus` names is on screen, with `seat-focus-point-v1` |
 
 `seat.retap` is read only when the runtime advertises it. Without it, a tap on
 a seat already in the cart is whatever the runtime does with it, and the SDK
 raises no removal question of its own.
+
+`picker.line` carries no snapshot and never changes one. Its `button`, `note` and
+`turn` are texts in the page's language, ready to print; a part that is null has
+nothing to say. `SeatLayerPickerStateHolder.waitingLine` holds the newest one,
+from the event or from a snapshot.
 
 `picker.focusPoint` comes once when the focus is set, then on every camera
 frame while it stands, in the space of `selection[].screenPoint`. It is read
@@ -180,11 +194,18 @@ when it does not:
 | `selection[].screenPoint` | where the seat is on screen, so a card can be placed off it |
 | `selection[].accessibility`, `wheelchairSpaceType`, `restrictedView`, `obstructedView`, `premium`, and the organizer's note | the seat-note bands on the seat card, and the same words on the cart card |
 | `selection[].seatViewThumbnail`, `sightlineMetres`, `seatViewConfidence` | the seat-view thumbnail, its distance, and how the view was produced |
+| `line` | the waiting line as of this snapshot |
+| `suites[]` | each whole suite that is chosen or held, with its words and its price |
+| `selection[].suite` and `cart.items[].suiteId` | the seats and lines of one suite, drawn as one |
+| `cart.countText` | "1 suite · 12 guests", in the place of the ticket count |
 | `cartCompletedFromSelection` | a cart the runtime completed from the current selection |
 | error `code` `hold_selection_mismatch` | the hold no longer matches the cart, so Continue replaces it |
 
 The error `code` is an open set: the API's own 409 reasons are promoted into
-it. Never treat it as a closed enum.
+it. Never treat it as a closed enum. `line_waiting` is a hold asked for outside
+the buyer's turn: the seats are free and the cart stays. An error can carry
+`details.buyerMessage`, a sentence for the buyer in the page's language; it is
+said before any words for the code.
 
 Additive 3D position fields preserve old-runtime compatibility. When all
 target/previous/next/3D-section keys are omitted,

@@ -92,6 +92,16 @@ public data class SeatLayerPickerPresentationState(
      * just paid that their seats were released.
      */
     val bookedHandoff: SeatLayerPickerCheckoutHandoff? = null,
+    /** What the buyer had asked for when [lastActionError] came back, where known. */
+    val lastActionFailure: SeatLayerPickerActionFailure? = null,
+    /**
+     * The page's own count words for the cart the buyer sees, or null.
+     *
+     * [SeatLayerPickerSnapshot.cartCountText] counts a suite or a seat whose card
+     * is still open. While a card asks about something new, this keeps the words
+     * from before it opened.
+     */
+    val cartCountText: String? = null,
 ) {
     /** The seat a card is asking about. */
     @Deprecated("Renamed to candidateSeat.", ReplaceWith("candidateSeat"))
@@ -113,6 +123,7 @@ public data class SeatLayerPickerPresentationState(
         SeatLayerPickerConfirmedCartProjection = SeatLayerPickerProjections.confirmedCart(
         items = snapshot?.cartLines.orEmpty(),
         pending = candidateSeat.takeIf { cardIntent == SeatLayerPickerCardIntent.Add },
+        suites = snapshot?.suites.orEmpty(),
     )
 
     /**
@@ -256,6 +267,18 @@ public object SeatLayerPickerProjections {
     public fun confirmedCart(
         items: List<SeatLayerPickerCartLine>,
         pending: SeatLayerPickerSelectedSeat?,
+    ): SeatLayerPickerConfirmedCartProjection = confirmedCart(items, pending, emptyList())
+
+    /**
+     * The cart without what a card still asks about.
+     *
+     * A [pending] seat of a whole suite stands for all of it, so every line of
+     * that suite stays out until the card is answered.
+     */
+    public fun confirmedCart(
+        items: List<SeatLayerPickerCartLine>,
+        pending: SeatLayerPickerSelectedSeat?,
+        suites: List<SeatLayerPickerSuite>,
     ): SeatLayerPickerConfirmedCartProjection {
         val kept = if (pending == null) {
             items
@@ -264,14 +287,16 @@ public object SeatLayerPickerProjections {
             val pendingLabel = pending.label.nonBlank()
             items.filter { line ->
                 val identity = ticketIdentity(line)
-                if (identity.seatId == null) {
+                if (line.isOfSuite(pending.suite?.id)) {
+                    false
+                } else if (identity.seatId == null) {
                     identity.removalLabel != pendingLabel
                 } else {
                     identity.seatId != pendingId
                 }
             }
         }
-        return SeatLayerPickerConfirmedCartProjection(kept, totals(kept))
+        return SeatLayerPickerConfirmedCartProjection(kept, totals(kept, suites))
     }
 
     public fun totals(items: List<SeatLayerPickerCartLine>): SeatLayerPickerCartTotals {
@@ -284,6 +309,12 @@ public object SeatLayerPickerProjections {
         )
     }
 
+    /** The same, with each of [suites] at the price the page gives for the whole of it. */
+    public fun totals(
+        items: List<SeatLayerPickerCartLine>,
+        suites: List<SeatLayerPickerSuite>,
+    ): SeatLayerPickerCartTotals = totals(items).copy(total = pickerCartTotal(items, suites))
+
     public fun canUndoRemoval(
         phase: SeatLayerPickerRemovalPhase,
         sameSession: Boolean,
@@ -293,9 +324,21 @@ public object SeatLayerPickerProjections {
         stillAbsent
 
     /** Empty UI requires affirmative runtime evidence; missing data stays unknown. */
-    public fun isProvenEmpty(snapshot: SeatLayerPickerSnapshot?): Boolean {
+    public fun isProvenEmpty(snapshot: SeatLayerPickerSnapshot?): Boolean =
+        isProvenEmpty(snapshot, snapshot?.line)
+
+    /**
+     * The same, with what the waiting [line] says now.
+     *
+     * Before a sale opens its page says closed too. While the line speaks, the
+     * venue is on show and the buyer can choose.
+     */
+    public fun isProvenEmpty(
+        snapshot: SeatLayerPickerSnapshot?,
+        line: SeatLayerWaitingLine?,
+    ): Boolean {
         snapshot ?: return false
-        if (snapshot.event.salesClosed) return true
+        if (snapshot.event.salesClosed && line?.speaks != true) return true
         val categoryEvidence = snapshot.categories.isNotEmpty()
         val gaEvidence = snapshot.generalAdmissionAreas.isNotEmpty()
         if (!categoryEvidence && !gaEvidence) return false

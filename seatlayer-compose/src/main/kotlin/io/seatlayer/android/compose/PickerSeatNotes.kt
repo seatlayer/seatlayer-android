@@ -138,10 +138,47 @@ internal fun SeatLayerSeatNotes(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    if (notes.isEmpty()) return
+    val strings = LocalSeatLayerPickerScope.current.strings
+    SeatLayerNoteBands(
+        notes.map { note ->
+            SeatLayerNoteBand(
+                title = seatLayerSeatNoteTitle(note.labelKey, strings),
+                body = note.note,
+                iconKey = note.iconKey,
+                tone = note.tone,
+            )
+        },
+        modifier,
+        compact,
+    )
+}
+
+/** What the page says under a whole suite's band: its words alone, without an icon. */
+@Composable
+internal fun SeatLayerSuiteNotes(
+    notes: List<String>,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) = SeatLayerNoteBands(notes.map { SeatLayerNoteBand(title = it) }, modifier, compact)
+
+/** One band's words, with the drawing it wears if it wears one. */
+private data class SeatLayerNoteBand(
+    val title: String,
+    val body: String? = null,
+    val iconKey: String? = null,
+    val tone: SeatLayerPickerSeatNoteTone = SeatLayerPickerSeatNoteTone.Note,
+)
+
+@Composable
+private fun SeatLayerNoteBands(
+    bands: List<SeatLayerNoteBand>,
+    modifier: Modifier,
+    compact: Boolean,
+) {
+    if (bands.isEmpty()) return
     val scope = LocalSeatLayerPickerScope.current
     Column(modifier.fillMaxWidth()) {
-        notes.forEachIndexed { index, note ->
+        bands.forEachIndexed { index, band ->
             if (index > 0) {
                 Box(
                     Modifier
@@ -155,20 +192,20 @@ internal fun SeatLayerSeatNotes(
                         ),
                 )
             }
-            SeatLayerSeatNoteBand(note, compact)
+            SeatLayerNoteBandRow(band, compact)
         }
     }
 }
 
 @Composable
-private fun SeatLayerSeatNoteBand(
-    note: SeatLayerPickerSeatNote,
+private fun SeatLayerNoteBandRow(
+    band: SeatLayerNoteBand,
     compact: Boolean,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val colors = seatLayerSeatNoteColors(note.tone, scope.theme)
-    val title = seatLayerSeatNoteTitle(note.labelKey, scope.strings)
-    val body = note.note
+    val colors = seatLayerSeatNoteColors(band.tone, scope.theme)
+    val title = band.title
+    val body = band.body
     val leading = if (compact) {
         SeatLayerSizeTokens.NOTE_COMPACT_PAD_LEADING
     } else {
@@ -226,12 +263,14 @@ private fun SeatLayerSeatNoteBand(
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalAlignment = Alignment.Top,
     ) {
-        SeatLayerSeatIcon(
-            iconKey = note.iconKey,
-            color = colors.glyph,
-            modifier = Modifier.size(glyphSize.dp),
-        )
-        Spacer(Modifier.width(SeatLayerSizeTokens.NOTE_ICON_GAP.dp))
+        if (band.iconKey != null) {
+            SeatLayerSeatIcon(
+                iconKey = band.iconKey,
+                color = colors.glyph,
+                modifier = Modifier.size(glyphSize.dp),
+            )
+            Spacer(Modifier.width(SeatLayerSizeTokens.NOTE_ICON_GAP.dp))
+        }
         Column(Modifier.weight(1f).clearAndSetSemantics { }) {
             SeatLayerPickerText(
                 title,

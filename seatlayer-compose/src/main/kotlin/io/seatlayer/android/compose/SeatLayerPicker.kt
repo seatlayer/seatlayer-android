@@ -31,7 +31,6 @@ import io.seatlayer.android.SeatLayerConfiguration
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
 import io.seatlayer.android.SeatLayerPickerHold
-import io.seatlayer.android.SeatLayerPickerProjections
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
 import io.seatlayer.android.SeatLayerPickerStateHolder
@@ -324,7 +323,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                 if (
                     options.chrome.showTicketPanel &&
                     state.isReady &&
-                    !SeatLayerPickerProjections.isProvenEmpty(state.snapshot)
+                    !pickerProvenEmpty()
                 ) {
                     Box(
                         Modifier

@@ -33,7 +33,9 @@
     "section-access-counts-v1",
     "category-availability-v1",
     "seat-screen-point-v1",
-    "seat-focus-point-v1"
+    "seat-focus-point-v1",
+    "waiting-line-v1",
+    "whole-suites-v1"
   ],
   "requiredCommands": [
     "picker.getSnapshot",
@@ -87,6 +89,9 @@
     "access.unavailable",
     "selection.unavailable",
     "picker.focusPoint",
+    "picker.line",
+    "picker.notice",
+    "selection.limit",
     "error"
   ],
   "conditionalRequirements": {

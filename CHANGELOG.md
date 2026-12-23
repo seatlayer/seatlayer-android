@@ -1,5 +1,70 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+
+- **A waiting line on a big on-sale,** with a page that names
+  `waiting-line-v1`. The checkout button says what the page says, for example
+  "Opens in 12:05" or "320 ahead of you", and fills up as the buyer comes
+  nearer. A box above the cart says when tickets go on sale. In the buyer's
+  turn the clock in the header counts it down, and a message says that the turn
+  has come, with a haptic. A buyer whose turn went by can join again with one
+  press. Buyers choose seats while they wait, and seats already held keep their
+  button and clock. Before the sale opens the picker no longer says that sales
+  are closed. All words come from the page, in its language.
+- **For your own layout with a waiting line:**
+  `SeatLayerPickerStateHolder.waitingLine` (`SeatLayerWaitingLine` with
+  `button`, `note` and `turn`), `joiningLine` and `notices`,
+  `SeatLayerPickerController.joinLine()` and `supportsWaitingLine`,
+  `SeatLayerPickerSnapshot.line`, and the Compose part
+  `SeatLayerPickerLineNote`. During a countdown only `waitingLine` changes
+  every second.
+- **Whole suites,** with a page that names `whole-suites-v1`. An event can sell
+  a section as one suite, all its seats to one buyer. One tap opens one card for
+  the suite, with its guests, its price, where its seats are and what comes with
+  it. The cart shows it as one card and counts "1 suite · 8 guests". Cancel,
+  Remove and the × give back the whole suite. Before, the picker opened a card
+  for each seat, one after the other, and showed the price of one seat.
+- **For your own layout and checkout with suites:**
+  `SeatLayerPickerSnapshot.suites` (`SeatLayerPickerSuite`), `suiteOf(seat)` and
+  `cartCountText`, `SeatLayerPickerSelectedSeat.suite`,
+  `SeatLayerPickerCartLine.suite` and `suiteId`, and
+  `SeatLayerPickerPresentationState.cartCountText`. The checkout handoff keeps
+  one line per seat, each with its part of the price and its `suite`.
+- **The ticket limit is said on the map.** A tap past the event's limit shows
+  "You can select up to 4 tickets for this order." where nothing happened
+  before. In a layout of your own, `SeatLayerPickerStateHolder.selectionLimits`
+  reports it.
+- **Six more languages:** Hindi, Indonesian, Korean, Malay, Thai and
+  Vietnamese.
+
+**Changed**
+
+- **A refused action is said in the buyer's own words.** The red line in the
+  cart says what happened to the seats, the limit, the access or the connection,
+  in the picker's language, for example "D-12 is no longer available. Choose
+  another seat." It could show the server's own text or an error code. Where the
+  page writes a sentence for the buyer (`details.buyerMessage`), the picker says
+  that sentence. A long one wraps and is never cut.
+- `onError` still gets the raw error. It now also gets the refusals of a
+  removal, an undo and a confirmation, which the picker kept to itself. For your
+  own error UI, `buyerMessage` on a `SeatLayerException` is the page's sentence
+  or null, `SeatLayerPickerErrorCodes.LINE_WAITING` is a hold asked for outside
+  the buyer's turn, and `SeatLayerPickerPresentationState.lastActionFailure`
+  says what the buyer had asked for.
+- `onSeatSelected` and `onSeatRemoved` are called only when the picker took the
+  answer. They were also called for one the server refused. `onSeatSelected` gets
+  the seat in the ticket type the buyer chose, with that type's price.
+
+**Fixed**
+
+- **The ticket type chosen on the seat card is the one that is bought.** The
+  card showed the price of the chosen type, and the seat went into the cart with
+  the type it came with.
+- **The wide layout's seat card answers.** On tablets "Add seat" and "Remove
+  seat" did nothing.
+
 ## 0.5.0
 
 **Season and run pickers**

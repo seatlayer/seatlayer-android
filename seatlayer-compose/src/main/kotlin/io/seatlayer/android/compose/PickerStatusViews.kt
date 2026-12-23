@@ -22,7 +22,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -43,11 +45,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -60,6 +64,7 @@ import io.seatlayer.android.SeatLayerPickerErrorCodes
 import io.seatlayer.android.SeatLayerPickerHoldLapse
 import io.seatlayer.android.SeatLayerPickerRecovery
 import io.seatlayer.android.SeatLayerPickerPhase
+import io.seatlayer.android.buyerMessage
 import kotlinx.coroutines.launch
 
 /**
@@ -189,8 +194,10 @@ private val HOLD_OWNERSHIP_CODES = setOf(
  * The inline failure bar, and the one place the picker states a hold it may
  * not change.
  *
- * The runtime's own sentence for those refusals is never shown to the buyer:
- * the bar says the STATE instead, with the one action that gets them out of it.
+ * It says what happened in the buyer's language: the page's own sentence where
+ * it sent one, otherwise the picker's for the code and the action. For a hold
+ * it may not change the bar says the STATE instead, with the one action that
+ * gets the buyer out of it. The code and the error's own text go to `onError`.
  */
 @Composable
 public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
@@ -201,13 +208,25 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
         ?.let { it.active && it.owner == "host" } == true
     val code = (error as? SeatLayerException.Bridge)?.code
     val coroutineScope = rememberCoroutineScope()
-    var title: String = error.message?.takeIf(String::isNotBlank) ?: scope.strings.actionFailed
-    var detail: String? = null
+    // Read as the refusal comes: a later snapshot may have let the seats go.
+    val suiteNames = remember(error) { pickerSuiteNames(scope.state.snapshot) }
+    val words = pickerErrorWords(
+        error,
+        scope.strings,
+        scope.state.presentation.lastActionFailure,
+        suiteNames,
+    )
+    var title: String = words.message
+    var detail: String? = words.detail
     var release: (() -> Unit)? = null
+    val overflow = rememberScrollState()
     if (code != null && code in HOLD_OWNERSHIP_CODES) {
+        val written = error.buyerMessage != null
         if (handoff != null || hostOwnedHold) {
-            title = scope.strings.holdInCheckoutTitle
-            detail = scope.strings.holdInCheckoutBody
+            if (!written) {
+                title = scope.strings.holdInCheckoutTitle
+                detail = scope.strings.holdInCheckoutBody
+            }
             // Rejecting the handoff puts the seats back on sale so the buyer
             // can pick again; with no handoff to give back there is nothing to
             // offer but dismiss.
@@ -221,7 +240,7 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
                     }
                 }
             }
-        } else {
+        } else if (!written) {
             title = scope.strings.holdAlreadyHeldTitle
             detail = scope.strings.holdAlreadyHeldBody
         }
@@ -245,21 +264,24 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
                 ),
                 verticalAlignment = Alignment.Top,
             ) {
-                Column(Modifier.weight(1f)) {
+                // A sentence wraps and is never cut. One too long for the room
+                // scrolls inside it, so the button under the bar stays in reach.
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(max = pickerErrorWordsHeight())
+                        .verticalScroll(overflow, enabled = overflow.maxValue > 0),
+                ) {
                     Text(
                         title,
                         fontWeight = FontWeight.Bold,
                         fontFamily = scope.theme.fontFamily,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                     detail?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = scope.theme.fontFamily,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     release?.let { onRelease ->
@@ -286,6 +308,18 @@ public fun SeatLayerPickerActionError(modifier: Modifier = Modifier) {
     }
 }
 
+/** The most room the bar's words take before they scroll, less in the side panel. */
+@Composable
+private fun pickerErrorWordsHeight(): Dp {
+    val screen = LocalConfiguration.current
+    val wide = screen.screenWidthDp.dp >= LocalSeatLayerPickerScope.current.styles.wideBreakpoint
+    val fraction = if (wide) ERROR_WORDS_PANEL_FRACTION else ERROR_WORDS_SHEET_FRACTION
+    return (screen.screenHeightDp * fraction).coerceAtLeast(ERROR_WORDS_MIN).dp
+}
+
+private const val ERROR_WORDS_PANEL_FRACTION: Float = 0.15f
+private const val ERROR_WORDS_SHEET_FRACTION: Float = 0.3f
+private const val ERROR_WORDS_MIN: Float = 84f
 private const val MILLIS_PER_MINUTE: Int = 60_000
 private const val LAPSE_PAD_START: Float = 14f
 private const val LAPSE_PAD_TOP: Float = 8f

@@ -78,6 +78,7 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     val candidate = presentation.candidateSeat
     val snapshot = scope.state.snapshot
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+    val answers = rememberSeatCardAnswers()
     val animate = !pickerReducedMotion()
 
     // The card keeps drawing itself for the length of its own sweep after the
@@ -174,7 +175,7 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
                 // A way out of the question, not an answer to it.
                 scope.controller.dismissSeatRemoval()
             } else {
-                scope.controller.cancelPending()
+                scope.performAnswered { scope.controller.cancelPending() }
             }
         }
         Unit
@@ -217,25 +218,18 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
             shownIntent,
             answered,
         ) { seat ->
-            departing = seat to shownIntent
-            coroutineScope.launch {
-                if (shownIntent == SeatLayerPickerCardIntent.Remove) {
-                    scope.controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
-                    scope.performAction { scope.controller.removeObject(seat.label) }
-                    scope.callbacks.onSeatRemoved(seat)
-                    scope.controller.dismissSeatRemoval()
-                    return@launch
-                }
-                scope.controller.emitHaptic(SeatLayerPickerHapticCue.SeatConfirmed)
+            val taken = answers.give(scope, seat, shownIntent) {
                 // Under reduced motion no chip is created, so no landing is
                 // begun and nothing is left waiting on a beat that never plays.
                 if (animate) {
                     scope.controller.setCartLanding(SeatLayerPickerCartLanding.Flying)
-                    flightState.launch(seat.buyerFacingLabel, seatCategoryColor)
+                    flightState.launch(
+                        seat.suite?.name ?: seat.buyerFacingLabel,
+                        seatCategoryColor,
+                    )
                 }
-                scope.controller.confirmPending(seat.tierId)
-                scope.callbacks.onSeatSelected(seat)
             }
+            if (taken) departing = seat to shownIntent
         }
     }
 }
