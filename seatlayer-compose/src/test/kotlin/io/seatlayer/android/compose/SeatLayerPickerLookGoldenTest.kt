@@ -98,7 +98,9 @@ public class SeatLayerPickerLookGoldenTest {
     @Test
     public fun tabletCardOnAShortScreen() {
         RuntimeEnvironment.setQualifiers("+w1024dp-h600dp-land")
-        card(LIGHT, notedSeat(TABLET_SEAT), "wide-seat-card-short-screen", fontScale = LARGE)
+        // Near the top of the map, so the room under it is what the card gets.
+        val high = SeatLayerPickerScreenPoint(330.0, 90.0)
+        card(LIGHT, notedSeat(high), "wide-seat-card-short-screen", fontScale = LARGE)
     }
 
     @Test

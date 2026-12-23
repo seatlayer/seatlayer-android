@@ -144,7 +144,7 @@ public class PickerWidePanelTest {
         show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart, fontScale = 1.6f)
 
         composeRule.onNodeWithText(strings.continueToCheckout).assertIsDisplayed()
-        val last = composeRule.onNodeWithText("Seat 14", substring = true, useUnmergedTree = true)
+        val last = composeRule.onNodeWithText("Seat\u00a014", substring = true, useUnmergedTree = true)
         last.performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(strings.ticketPrices).assertIsNotDisplayed()
     }
