@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -181,7 +182,6 @@ private fun PickerLevelList(
     onDismiss: () -> Unit,
     onChosen: (PickerLevel) -> Unit,
 ) {
-    val scope = LocalSeatLayerPickerScope.current
     val density = LocalDensity.current
     val inset = with(density) { SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp.roundToPx() }
     val gap = with(density) { LIST_GAP.roundToPx() }
@@ -194,30 +194,43 @@ private fun PickerLevelList(
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
     ) {
-        Surface(
-            modifier = Modifier
-                .alpha(shown.value)
-                .semantics { paneTitle = scope.strings.floorWord },
-            shape = RoundedCornerShape(SeatLayerSizeTokens.LEVEL_LIST_RADIUS.dp),
-            color = rememberPickerMapPlate().ground,
-            contentColor = scope.theme.text,
-            border = BorderStroke(1.dp, scope.theme.divider),
-            shadowElevation = LIST_ELEVATION,
+        // A window takes the phone's own density: the list keeps the picker's.
+        CompositionLocalProvider(LocalDensity provides density) {
+            PickerLevelListBox(levels, chosen, onChosen, Modifier.alpha(shown.value), window)
+        }
+    }
+}
+
+@Composable
+private fun PickerLevelListBox(
+    levels: List<PickerLevel>,
+    chosen: String?,
+    onChosen: (PickerLevel) -> Unit,
+    modifier: Modifier,
+    window: Dp,
+) {
+    val scope = LocalSeatLayerPickerScope.current
+    Surface(
+        modifier = modifier.semantics { paneTitle = scope.strings.floorWord },
+        shape = RoundedCornerShape(SeatLayerSizeTokens.LEVEL_LIST_RADIUS.dp),
+        color = rememberPickerMapPlate().ground,
+        contentColor = scope.theme.text,
+        border = BorderStroke(1.dp, scope.theme.divider),
+        shadowElevation = LIST_ELEVATION,
+    ) {
+        Column(
+            Modifier
+                .width(IntrinsicSize.Max)
+                .widthIn(
+                    min = SeatLayerSizeTokens.LEVEL_LIST_MIN_WIDTH.dp,
+                    max = max(0.dp, window - (SeatLayerSizeTokens.MAP_ANCHOR_INSET * 2).dp),
+                )
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = LIST_PAD_Y)
+                .selectableGroup(),
         ) {
-            Column(
-                Modifier
-                    .width(IntrinsicSize.Max)
-                    .widthIn(
-                        min = SeatLayerSizeTokens.LEVEL_LIST_MIN_WIDTH.dp,
-                        max = max(0.dp, window - (SeatLayerSizeTokens.MAP_ANCHOR_INSET * 2).dp),
-                    )
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = LIST_PAD_Y)
-                    .selectableGroup(),
-            ) {
-                levels.forEach { level ->
-                    PickerLevelRow(level.name, level.id == chosen) { onChosen(level) }
-                }
+            levels.forEach { level ->
+                PickerLevelRow(level.name, level.id == chosen) { onChosen(level) }
             }
         }
     }
@@ -226,13 +239,18 @@ private fun PickerLevelList(
 @Composable
 private fun PickerLevelRow(name: String, chosen: Boolean, onClick: () -> Unit) {
     val theme = LocalSeatLayerPickerScope.current.theme
-    val ink = if (chosen) theme.accent else theme.text
+    // The accent as it can be read on the list.
+    val ink = if (chosen) {
+        pickerReadableAccent(theme.accent, theme.text, rememberPickerMapPlate().ground)
+    } else {
+        theme.text
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
-            .padding(horizontal = ROW_PAD_X),
+            .padding(horizontal = ROW_PAD_X, vertical = ROW_PAD_Y),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SeatLayerPickerText(
@@ -241,7 +259,6 @@ private fun PickerLevelRow(name: String, chosen: Boolean, onClick: () -> Unit) {
             color = ink,
             fontSize = ROW_FONT_SIZE.sp,
             fontWeight = FontWeight.W600,
-            maxLines = 1,
         )
         Spacer(Modifier.width(ROW_MARK_GAP))
         Box(Modifier.size(ROW_MARK_SIZE)) {
@@ -345,6 +362,7 @@ private val LIST_GAP: Dp = 8.dp
 private val LIST_PAD_Y: Dp = 8.dp
 private val LIST_ELEVATION: Dp = 8.dp
 private val ROW_PAD_X: Dp = 14.dp
+private val ROW_PAD_Y: Dp = 6.dp
 private val ROW_MARK_GAP: Dp = 12.dp
 private val ROW_MARK_SIZE: Dp = 18.dp
 private const val ROW_FONT_SIZE = 14
