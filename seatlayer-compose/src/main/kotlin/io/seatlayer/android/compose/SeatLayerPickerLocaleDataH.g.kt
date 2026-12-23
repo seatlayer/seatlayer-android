@@ -4,7 +4,7 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 39e755f5b676362a0ef427fff129c2f777c5572839c5c19ea552610e09248a06
+// tokens.json         SHA-256: b766eb53b6314f2452e03744d3015cef8dcc7bcd1d22875f37c812d5c9fa6ad9
 // locale_strings.json SHA-256: f88c0f63308b62ff448119157d801e60499eb9539b546c8d06db2cd68ffb7fe3
 // components.md       SHA-256: 4b3b7b83e5502633cbbbbcfdb9e1be4cd07e86dc18e22d651dde3711b98b494d
 // picker-spec.md      SHA-256: 584c0dfc3b9c5ffa0226353b871a30d5736478f6f8b86d684432e61bf08a0c7c
@@ -103,17 +103,18 @@ internal object SeatLayerPickerLocaleDataH {
             "showLess" to "收合", "sightline" to "距舞台約 {m} 公尺",
             "soldOutCopy" to "本場活動目前沒有可售的對號座位。", "soldOutEyebrow" to "本場活動",
             "soldOutTitle" to "已售完", "tableWord" to "桌位",
-            "testMode" to "測試模式", "testModeExplained" to "此處的預訂並非真實預訂，不會有任何信用卡扣款",
-            "testModeLong" to "測試模式 · 不會產生預訂", "ticketCount.other" to "{count} 張票",
-            "ticketOptionNotApplicable" to "該票種選項不適用於所選座位。", "ticketType" to "票種",
-            "ticketTypeSoldOut" to "該票種已售完。請改選其他票種。", "tierCompanionGuidance" to "需要相鄰的輪椅席位",
-            "tooManyAttempts" to "嘗試次數過多。請稍候片刻後再試。", "undo" to "復原",
-            "updateTable" to "更新桌位", "venue3D" to "3D",
-            "venueMap" to "{venue}座位圖", "venueMapHint" to "請使用座位圖周圍的控制項選位：上方的價格列、下方的分區控制項，以及底部的票券面板。",
-            "venueView" to "場館檢視", "venueZone" to "場館區域",
-            "viewFromHere" to "此處的視野", "viewFromThisSeat" to "該座位的視野",
-            "viewFromYourSeat" to "從你的座位看出去的視野", "viewGroupTitle" to "檢視",
-            "zoomIn" to "放大", "zoomOut" to "縮小",
+            "takingLonger" to "所需時間比平常更長，請稍候…", "testMode" to "測試模式",
+            "testModeExplained" to "此處的預訂並非真實預訂，不會有任何信用卡扣款", "testModeLong" to "測試模式 · 不會產生預訂",
+            "ticketCount.other" to "{count} 張票", "ticketOptionNotApplicable" to "該票種選項不適用於所選座位。",
+            "ticketType" to "票種", "ticketTypeSoldOut" to "該票種已售完。請改選其他票種。",
+            "tierCompanionGuidance" to "需要相鄰的輪椅席位", "tooManyAttempts" to "嘗試次數過多。請稍候片刻後再試。",
+            "undo" to "復原", "updateTable" to "更新桌位",
+            "venue3D" to "3D", "venueMap" to "{venue}座位圖",
+            "venueMapHint" to "請使用座位圖周圍的控制項選位：上方的價格列、下方的分區控制項，以及底部的票券面板。", "venueView" to "場館檢視",
+            "venueZone" to "場館區域", "viewFromHere" to "此處的視野",
+            "viewFromThisSeat" to "該座位的視野", "viewFromYourSeat" to "從你的座位看出去的視野",
+            "viewGroupTitle" to "檢視", "zoomIn" to "放大",
+            "zoomOut" to "縮小",
         ),
     )
 }
