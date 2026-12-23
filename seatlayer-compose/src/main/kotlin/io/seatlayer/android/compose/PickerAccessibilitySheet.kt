@@ -217,7 +217,11 @@ private fun SeatLayerPickerAccessibilityFiltersContent(
                     Text(
                         scope.strings.showSeatsFor,
                         modifier = Modifier
-                            .padding(bottom = SHEET_GROUP_GAP.dp)
+                            .padding(
+                                start = ACCESS_HEADING_INSET.dp,
+                                end = ACCESS_HEADING_INSET.dp,
+                                bottom = SHEET_GROUP_GAP.dp,
+                            )
                             .semantics { heading() },
                         color = scope.theme.mutedText,
                         fontWeight = FontWeight.Bold,

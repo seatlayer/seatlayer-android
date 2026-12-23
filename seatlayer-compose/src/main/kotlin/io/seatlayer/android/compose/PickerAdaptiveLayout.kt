@@ -308,10 +308,13 @@ internal fun WideSidePanel(
     val snapshot = scope.state.snapshot
     val confirmed = scope.state.presentation.confirmedCart(snapshot)
     val immersive = scope.state.seatView != null || snapshot?.map?.isVenue3D == true
-    // The map's own column of controls has Map | 3D. The panel has it only
-    // where that column is not drawn, or is the app's own.
-    val viewModeHere = chrome.showViewModeControl &&
-        (!chrome.showMapControls || builders[SeatLayerPickerPart.MapControls] != null)
+    // The map's own column of controls has Map | 3D and the accessibility
+    // button. The panel has them only where that column is not drawn, or is the
+    // app's own.
+    val onMap = chrome.showMapControls && builders[SeatLayerPickerPart.MapControls] == null
+    val viewModeHere = chrome.showViewModeControl && !onMap
+    val accessHere = chrome.showAccessibilityControl &&
+        (!onMap || builders[SeatLayerPickerPart.AccessibilityFilters] != null)
     val inset = Modifier.padding(horizontal = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp)
     Surface(
         modifier = modifier.fillMaxHeight().width(scope.styles.panelWidth),
@@ -366,7 +369,7 @@ internal fun WideSidePanel(
                 } else if (immersive) {
                     Spacer(Modifier.weight(1f))
                 }
-                if (choosing && chrome.showAccessibilityControl) {
+                if (choosing && accessHere) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.AccessibilityFilters,
                         builders[SeatLayerPickerPart.AccessibilityFilters],
@@ -380,9 +383,9 @@ internal fun WideSidePanel(
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.BestAvailable,
                         builders[SeatLayerPickerPart.BestAvailable],
-                    ) { SeatLayerBestSeatsForm(inset.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)) }
+                    ) { SeatLayerBestSeatsForm(inset.padding(bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)) }
                 }
-                SeatLayerPickerLineNote(inset.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp))
+                SeatLayerPickerLineNote(inset.padding(bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp))
                 if (confirmed.items.isNotEmpty()) {
                     SeatLayerPickerPart(
                         SeatLayerPickerPart.CartList,

@@ -30,7 +30,7 @@ public class PickerWidePanelTest {
     @get:Rule
     public val composeRule = createComposeRule()
 
-    private val strings = SeatLayerPickerStrings()
+    private val strings = SeatLayerPickerStrings.localized("en")
 
     @Before
     public fun tablet() {
@@ -47,13 +47,18 @@ public class PickerWidePanelTest {
     }
 
     @Test
-    public fun thePanelKeepsItWhereTheMapsControlsAreHidden() {
+    public fun thePanelHasTheMapsControlsWhereTheMapHidesThem() {
         show(
             SeatLayerPickerOptions(chrome = SeatLayerPickerChromeOptions(showMapControls = false)),
         )
 
         composeRule.onAllNodesWithText(strings.venue3D).assertCountEquals(1)
         assertTrue(bounds(strings.venue3D).left >= PANEL_START)
+        val accessibility = composeRule.onNodeWithContentDescription(strings.accessibility)
+            .getUnclippedBoundsInRoot()
+        val inset = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp
+        assertTrue("$accessibility", accessibility.left >= PANEL_START + inset)
+        assertTrue("$accessibility", accessibility.right <= SCREEN - inset)
     }
 
     @Test
@@ -65,8 +70,6 @@ public class PickerWidePanelTest {
             val bounds = bounds(words)
             assertTrue("$words at $bounds", bounds.left >= PANEL_START + inset)
         }
-        val accessibility = bounds(strings.accessibility)
-        assertTrue("$accessibility", accessibility.right <= SCREEN - inset)
     }
 
     @Test
@@ -74,7 +77,9 @@ public class PickerWidePanelTest {
         show(SeatLayerPickerOptions())
 
         val line = bounds(strings.poweredBy)
-        assertTrue("$line", line.bottom <= 768.dp - SeatLayerSizeTokens.FOOT_MIN_INSET.dp)
+        val clear = 768.dp - line.bottom
+        // Half a point of rounding to whole pixels.
+        assertTrue("$line", clear >= SeatLayerSizeTokens.FOOT_MIN_INSET.dp - 0.5.dp)
     }
 
     @Test
@@ -115,6 +120,6 @@ public class PickerWidePanelTest {
 
     private companion object {
         val SCREEN = 1024.dp
-        val PANEL_START = SCREEN - SeatLayerSizeTokens.WIDE_PANEL_WIDTH.dp
+        val PANEL_START = SCREEN - SeatLayerPickerStyles().panelWidth
     }
 }

@@ -237,8 +237,8 @@ internal fun PickerAccessGroupHeading(text: String, modifier: Modifier = Modifie
     Text(
         text = text,
         modifier = modifier.padding(
-            start = HEADING_INSET.dp,
-            end = HEADING_INSET.dp,
+            start = ACCESS_HEADING_INSET.dp,
+            end = ACCESS_HEADING_INSET.dp,
             top = HEADING_TOP.dp,
             bottom = HEADING_BOTTOM.dp,
         ),
@@ -250,7 +250,7 @@ internal fun PickerAccessGroupHeading(text: String, modifier: Modifier = Modifie
     )
 }
 
-private const val HEADING_INSET: Float = 8f
+internal const val ACCESS_HEADING_INSET: Float = 8f
 private const val HEADING_TOP: Float = 18f
 private const val HEADING_BOTTOM: Float = 4f
 private const val HEADING_FONT_SIZE: Float = 11f

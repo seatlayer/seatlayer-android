@@ -118,6 +118,8 @@ internal fun AccessibilityLauncher(
                 } else {
                     accessibilityControlName(scope)
                 },
+                modifier = Modifier.padding(vertical = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp),
+                fontSize = SeatLayerTypeTokens.BOOK_BUTTON_SIZE.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
