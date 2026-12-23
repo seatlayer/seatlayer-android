@@ -173,8 +173,8 @@ runtime fails clearly instead of showing controls that cannot work.
 `showOverviewControl`, `showZoomControls`, `showColorblindControl`,
 `showViewModeControl`, `showAccessibilityControl`, `showTicketPanel`,
 `showConfirmCard`, `showVenue3DChrome`, `showSeatViewChrome`, `showHoldPill`,
-`showAttribution` and `showFloorStripOnPhone`. All but the last are the names
-every SeatLayer buyer SDK uses. Hiding a stock surface does not disable the
+`showAttribution`, `showFloorStripOnPhone` and `showSectionNavigator`. All but the
+last two are the names every SeatLayer buyer SDK uses. Hiding a stock surface does not disable the
 underlying controller capability for a custom host.
 
 A venue with two or more levels has one control for them. A phone has the level
@@ -186,6 +186,10 @@ button in the map's lower corner, and a wide layout the strip in its side panel:
 | `showFloorStripOnPhone = true` | strip on the map | strip in the side panel |
 | `showFloorStrip = false` | level button | level button on the map |
 | `showFloorSelector = false` | strip on the map | strip in the side panel |
+
+The side panel of a wide layout lists the sections only with
+`showSectionNavigator = true`, with your own `sectionNavigator` builder, or for a
+buyer with a screen reader.
 
 Your own `floorStrip` builder is drawn on every width, and the level button stays
 on the map with it. Attribution is still a product/legal obligation when the

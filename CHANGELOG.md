@@ -81,6 +81,14 @@
   on `SeatLayerPickerStrings`, for example `offline` or `ticketPrices`; change
   them with `overrides` of `localized`, or with
   `copy(more = more.copy(offline = "…"))`.
+- **The date of the event:** `SeatLayerPickerEventDetails.startsAtLabel`, as the
+  page writes it in the event's own time zone. On a tablet the header's second
+  line reads "date · venue", or the part of it the page sent. `hideEventDetails`
+  leaves the line out.
+- **`showSectionNavigator`** in `SeatLayerPickerChromeOptions` lists the sections
+  in the side panel of a tablet. It is off. The list is there without it for a
+  buyer with a screen reader, and where you give your own `sectionNavigator`
+  builder.
 
 **Changed**
 
@@ -91,13 +99,24 @@
   button shows a cross and is still called Cancel for a screen reader. A long
   section name wraps and keeps the row and the seat together on a line of their
   own. Ticket types each say their own price, so the first line leaves it to
-  them. The card that asks to remove a seat shows a bin on its button. Where the
+  them. Where the screen is too short to show all of them, they scroll, the end
+  of the list fades, and the first line has the price of the chosen type. The card that asks to remove a seat shows a bin on its button. Where the
   answers do not fit in one row, at a very large text size, they stack.
 - **The veil over the map behind the seat card is lighter,** and stays clear in
   a circle around the seat. Your own `scrim` colour is used as before.
-- **The tablet's seat card stands beside its seat** and never covers it. It
-  stood in the middle of the map, over a veil. The map keeps its colours now,
-  and its buttons step aside while the card asks.
+- **The tablet's seat card stands beside its seat** and never covers it, for
+  adding and for removing. It stood in the middle of the map, over a veil. The
+  map keeps its colours now, and its buttons step aside while the card asks.
+- **A calmer side panel on tablets.** "Ticket prices" stands over a list with one
+  price on each line: the category's dot, its name and its price. A press on a
+  line shows that category on the map, as the chips did. "Your seats" stands over
+  the best-seats card and the tickets. The panel always ends with the count, the
+  total and the button, also before the first seat, when the button is off. The
+  list of sections is gone from it unless you ask for it with
+  `showSectionNavigator`. While the map loads the panel shows its shape in grey.
+  Your own builders and styles work as before.
+- **The map's buttons on a tablet** stand in the lower corner by the side panel,
+  with the way back at the top of the column and the zoom at its foot.
 - **For your own styles:** the seat card is up to 330 dp wide (was 310) and up
   to 372 beside its seat on a tablet, and a ticket type is at least 44 dp tall
   (was 38). The side panel of the wide layout is 360 dp wide
@@ -204,8 +223,25 @@
 - On tablets a screen reader reaches the seat card. It was hidden with the map
   behind it.
 - **On tablets the side panel's parts stand clear of its edges.** The best-seats
-  form, the floors and the cards touched them. "Ticket prices" and "Your seats"
-  say what each part is.
+  form, the floors and the cards touched them.
+- **Large text in the tablet's side panel.** The checkout button and the
+  best-seats button show all their words on two lines. They were cut. Above a
+  text size of 1.3 the prices, the best-seats card and the tickets scroll
+  together over the button, because the tickets had no room left.
+- **The 3D venue on a narrow phone** always shows the whole seat, for example
+  "Golden Circle · Row B · Seat 4", and keeps its buttons on the screen at a
+  large text size. The seat was cut and the last button was pushed off the edge.
+- **The buttons under the question for a table's guests or a standing area**
+  stand one over the other at a large text size, where a long word broke in the
+  middle.
+- **Level names are whole in the list of levels.** A long one was cut. The list
+  also keeps the text size you give the picker.
+- **A pale or a very dark brand colour** still shows which ticket type is chosen,
+  which level is on and which button on the map is on. "Remove seat" is readable
+  in the dark look.
+- **Screen readers read the seat card in order:** the seat, its price and its
+  category, then the ticket types and the answers. "Add seat" and "Remove seat"
+  are announced as buttons.
 - **Map | 3D and the accessibility button are drawn once on tablets,** on the
   map with the other controls. They were in the side panel too. An app that
   hides or replaces the map's controls keeps them in the panel.
