@@ -141,6 +141,7 @@ val verifyPickerDesign = tasks.register("verifyPickerDesign") {
         "SeatLayerPickerSizeTokens.g.kt",
         "SeatLayerPickerStringTokens.g.kt",
         "SeatLayerPickerStrings.g.kt",
+        "SeatLayerPickerMoreStrings.g.kt",
         "SeatLayerPickerLocaleData.g.kt",
     )
     inputs.files(

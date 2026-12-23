@@ -39,6 +39,43 @@ const LINE_LIMIT = 800;
 const FIELD_LIMIT = 245;
 
 /**
+ * The strings that came after the string class was nearly full. They live in
+ * `SeatLayerPickerMoreStrings`, one parameter of the class, and read through it
+ * under their own names. A new string goes here.
+ */
+const MORE_STRINGS = Object.freeze([
+  'accessibilityFiltersActiveOne',
+  'accessibilityFiltersActiveOther',
+  'accessibleSectionsOne',
+  'accessibleSectionsOther',
+  'activeFiltersOne',
+  'activeFiltersOther',
+  'backOnline',
+  'backToSeatMap',
+  'couldNotReachCheckout',
+  'dismissError',
+  'floorWord',
+  'holdLapsedBodyOne',
+  'holdLapsedBodyOther',
+  'loadingTakingLonger',
+  'offline',
+  'onlyLeftOne',
+  'onlyLeftOther',
+  'openInteractive3dVenue',
+  'placesAvailableOne',
+  'placesAvailableOther',
+  'seatsNotRecoveredOne',
+  'seatsNotRecoveredOther',
+  'showSeatsFor',
+  'stillHeld',
+  'ticketPrices',
+  'ticketWord',
+  'totalWord',
+  'updating',
+  'yourSeats',
+]);
+
+/**
  * Locale strings that name a placeholder differently from the token table, as
  * `locale placeholder -> token placeholder`.
  */
@@ -136,15 +173,22 @@ function pluralPairs(strings) {
 function plan(strings) {
   const keys = Object.keys(strings);
   const pairs = pluralPairs(strings);
+  const more = new Set(MORE_STRINGS);
+  for (const name of more) {
+    if (!Object.hasOwn(strings, name)) throw new Error(`MORE_STRINGS names an unknown ${name}.`);
+  }
+  // A bare key was a field before its pair arrived, and a host may word it.
   const shadowedBases = new Set(
-    [...pairs.values()].filter((pair) => pair.base !== null).map((pair) => pair.base),
+    [...pairs.values()]
+      .filter((pair) => pair.base !== null && !more.has(pair.one))
+      .map((pair) => pair.base),
   );
   const accommodations = new Set(Object.values(ACCESS_NEEDS));
 
   /** @type {Array<{name: string, token: string | null, literal: string}>} */
   const fields = [];
   for (const key of keys.sort()) {
-    if (shadowedBases.has(key) || accommodations.has(key)) continue;
+    if (shadowedBases.has(key) || accommodations.has(key) || more.has(key)) continue;
     fields.push({ name: key, token: screamingSnake(key), literal: '' });
   }
   for (const [name, value] of Object.entries(PLATFORM_EXTRAS)) {
@@ -165,14 +209,15 @@ function plan(strings) {
     }
   }
   for (const [base, pair] of pairs) {
+    if (more.has(pair.one) && more.has(pair.other)) continue;
     if (!names.has(pair.one) || !names.has(pair.other)) {
       throw new Error(`plural ${base} lost one of its halves.`);
     }
   }
-  // `languageTag` and `accessNeeds` are fields too.
-  if (fields.length + 2 > FIELD_LIMIT) {
+  // `languageTag`, `accessNeeds` and `more` are fields too.
+  if (fields.length + 3 > FIELD_LIMIT) {
     throw new Error(
-      `the string class would carry ${fields.length + 2} fields, over the ${FIELD_LIMIT} a ` +
+      `the string class would carry ${fields.length + 3} fields, over the ${FIELD_LIMIT} a ` +
         'constructor can take.',
     );
   }
@@ -180,7 +225,7 @@ function plan(strings) {
     if (!Object.hasOwn(strings, token)) throw new Error(`tokens.json has no strings.${token}.`);
     if (wire.length === 0) throw new Error('an accommodation wire key must not be empty.');
   }
-  return { fields, pairs };
+  return { fields, pairs, more: [...more].sort() };
 }
 
 /** @param {string} name @param {Array<[string, string, string]>} parameters @param {boolean} plural */
@@ -198,6 +243,26 @@ function functionSource(name, parameters, plural) {
     })
     .join('');
   return `    public fun ${name}(${signature}): String = ${pattern}${replacements}`;
+}
+
+/**
+ * One sentence that used to serve every count and now has a form for one.
+ *
+ * @param {string} name @param {string} parameter @param {string} placeholder
+ */
+function grownPluralSource(name, parameter, placeholder) {
+  return [
+    `    public fun ${name}(${parameter}: Int): String {`,
+    "        // A host's own wording of the sentence for every count still stands.",
+    `        val own = ${name}.takeIf { it != SeatLayerStringTokens.${screamingSnake(name)} }`,
+    '        val pattern = own',
+    `            ?: if (${parameter} == 1) more.${name}One else more.${name}Other`,
+    '        return pattern',
+    ...[...new Set([placeholder, '{count}'])].map(
+      (mark) => `            .replace(${kotlinString(mark)}, ${parameter}.toString())`,
+    ),
+    '    }',
+  ].join('\n');
 }
 
 /** The string field a locale key fills: `x.one` is `xOne`, `x.other` is `xOther`. */
@@ -221,7 +286,7 @@ const placeholders = (value) => [...new Set(value.match(/\{\w+\}/g) ?? [])].sort
  */
 function readableLocales(design, planned) {
   const { strings } = design.tokens;
-  const names = new Set(planned.fields.map((field) => field.name));
+  const names = new Set([...planned.fields.map((field) => field.name), ...planned.more]);
   const reads = (key) =>
     names.has(fieldFor(key)) || key.startsWith('accessNeeds.') || key === 'continueWord';
   return Object.fromEntries(
@@ -244,7 +309,8 @@ function readableLocales(design, planned) {
 
 /** @param {ReturnType<typeof loadDesign>} design */
 function renderStrings(design, planned) {
-  const { fields, pairs } = planned;
+  const { fields, pairs, more } = planned;
+  const later = new Set(more);
   const lines = [];
   lines.push(generatedHeader({
     generator: 'generate-picker-locales.mjs',
@@ -272,12 +338,22 @@ function renderStrings(design, planned) {
     lines.push(`    val ${field.name}: String = ${value},`);
   }
   lines.push('    val accessNeeds: Map<String, String> = defaultAccessNeeds,');
+  lines.push('    val more: SeatLayerPickerMoreStrings = SeatLayerPickerMoreStrings(),');
   lines.push(') {');
+  for (const name of more) {
+    lines.push(`    public val ${name}: String get() = more.${name}`);
+  }
+  lines.push('');
   for (const [name, parameters] of Object.entries(SIGNATURES).sort()) {
-    lines.push(functionSource(name, parameters, false));
+    lines.push(
+      later.has(`${name}One`)
+        ? grownPluralSource(name, parameters[0][0], parameters[0][2])
+        : functionSource(name, parameters, false),
+    );
     lines.push('');
   }
   for (const base of [...pairs.keys()].sort()) {
+    if (Object.hasOwn(SIGNATURES, base)) continue;
     lines.push(functionSource(base, [['count', 'Int', '{count}']], true));
     lines.push('');
   }
@@ -313,16 +389,23 @@ function renderStrings(design, planned) {
   const localeKeys = new Set(Object.keys(design.locales.strings.en));
   const names = new Set(fields.map((field) => field.name));
   const localized = [];
+  const localizedLater = [];
   for (const key of [...localeKeys].sort()) {
     if (key.startsWith('accessNeeds.')) continue;
     const field = fieldFor(key);
-    if (!names.has(field)) continue;
+    if (!names.has(field) && !later.has(field)) continue;
     localized.push(field);
     // A language with one plural form says `x.other` for one as well.
     const other = `${key.slice(0, -'.one'.length)}.other`;
     const fallback = key.endsWith('.one') && localeKeys.has(other)
       ? `text(${kotlinString(other)}, defaults.${field})`
       : `defaults.${field}`;
+    if (later.has(field)) {
+      localizedLater.push(
+        `                    ${field} = text(${kotlinString(key)}, ${fallback}),`,
+      );
+      continue;
+    }
     lines.push(`                ${field} = text(${kotlinString(key)}, ${fallback}),`);
   }
   if (names.has('continueWithTotal')) {
@@ -332,6 +415,9 @@ function renderStrings(design, planned) {
   lines.push('                accessNeeds = defaults.accessNeeds.mapValues { (key, name) ->');
   lines.push('                    text("accessNeeds.$key", name)');
   lines.push('                },');
+  lines.push('                more = defaults.more.copy(');
+  lines.push(...localizedLater);
+  lines.push('                ),');
   lines.push('            )');
   lines.push('        }');
   lines.push('');
@@ -354,6 +440,31 @@ function renderStrings(design, planned) {
   lines.push('}');
   lines.push('');
   return { source: lines.join('\n'), localized };
+}
+
+/** @param {ReturnType<typeof loadDesign>} design @param {ReturnType<typeof plan>} planned */
+function renderMoreStrings(design, planned) {
+  return [
+    generatedHeader({
+      generator: 'generate-picker-locales.mjs',
+      sha256: sourceDigests(design, sha256),
+    }),
+    'import androidx.compose.runtime.Immutable',
+    '',
+    '/**',
+    ' * The rest of [SeatLayerPickerStrings]: a constructor cannot take them all.',
+    ' *',
+    ' * Read them on the strings themselves (`strings.offline`). To word one of them,',
+    ' * copy both: `strings.copy(more = strings.more.copy(offline = "No network"))`.',
+    ' */',
+    '@Immutable',
+    'public data class SeatLayerPickerMoreStrings(',
+    ...planned.more.map(
+      (name) => `    val ${name}: String = SeatLayerStringTokens.${screamingSnake(name)},`,
+    ),
+    ')',
+    '',
+  ].join('\n');
 }
 
 /**
@@ -414,6 +525,7 @@ function main() {
   const strings = renderStrings(design, planned);
   const files = {
     'SeatLayerPickerStrings.g.kt': strings.source,
+    'SeatLayerPickerMoreStrings.g.kt': renderMoreStrings(design, planned),
     ...renderLocales(design, readableLocales(design, planned)),
   };
   const stale = [];
@@ -454,7 +566,7 @@ function main() {
     check
       ? `${Object.keys(files).length} generated string sources are up to date\n`
       : `wrote ${Object.keys(files).length} files (${stale.length} changed), ` +
-        `${planned.fields.length + 2} fields, ${strings.localized.length} localized\n`,
+        `${planned.fields.length + 3} fields, ${strings.localized.length} localized\n`,
   );
 }
 

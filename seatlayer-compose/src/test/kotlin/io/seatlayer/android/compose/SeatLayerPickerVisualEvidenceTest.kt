@@ -72,7 +72,7 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun generalAdmissionQuantityAndTiers() {
         render(PickerEvidenceScenario.GeneralAdmission)
         composeRule.onNodeWithText("Standing floor").assertIsDisplayed()
-        composeRule.onNodeWithText("Quantity").assertIsDisplayed()
+        composeRule.onNodeWithText("Choose tickets").assertIsDisplayed()
     }
 
     @Test
@@ -137,7 +137,7 @@ public class SeatLayerPickerVisualEvidenceTest {
         render(PickerEvidenceScenario.PanoramaUnavailable)
         // The error's own text is for the host, never for the buyer.
         composeRule.onNodeWithText("Check your connection and try again.").assertIsDisplayed()
-        composeRule.onNodeWithText("Dismiss").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Dismiss error").assertIsDisplayed()
     }
 
     @Test

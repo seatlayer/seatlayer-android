@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerAccessNeed
 import io.seatlayer.android.SeatLayerPickerAccessibilityAvailability
@@ -211,6 +212,19 @@ private fun SeatLayerPickerAccessibilityFiltersContent(
                 )
                 Spacer(Modifier.height(SHEET_TITLE_GAP.dp))
                 if (needRows.isNotEmpty()) {
+                    // Drawn as given: the heading is written in capitals by its
+                    // translator. Upper-casing it here would break Turkish.
+                    Text(
+                        scope.strings.showSeatsFor,
+                        modifier = Modifier
+                            .padding(bottom = SHEET_GROUP_GAP.dp)
+                            .semantics { heading() },
+                        color = scope.theme.mutedText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = SHEET_GROUP_FONT_SIZE.sp,
+                        letterSpacing = SeatLayerSizeTokens.ACCESS_GROUP_HEADING_TRACKING.em,
+                        fontFamily = scope.theme.fontFamily,
+                    )
                     Column(
                         modifier = Modifier
                             .weight(1f, fill = false)
@@ -298,3 +312,5 @@ private fun SeatLayerPickerAccessNeed.toRow(
 private const val SHEET_GUTTER: Float = 16f
 private const val SHEET_TITLE_FONT_SIZE: Float = 20f
 private const val SHEET_TITLE_GAP: Float = 12f
+private const val SHEET_GROUP_GAP: Float = 4f
+private const val SHEET_GROUP_FONT_SIZE: Float = 11f
