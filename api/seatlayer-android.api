@@ -1850,6 +1850,14 @@ public abstract class io.seatlayer.android.SeatLayerException extends java.lang.
   public io.seatlayer.android.SeatLayerException(java.lang.String, java.lang.Throwable, kotlin.jvm.internal.DefaultConstructorMarker);
     descriptor: (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
+public final class io.seatlayer.android.SeatLayerJoinLineFlight {
+  public io.seatlayer.android.SeatLayerJoinLineFlight(io.seatlayer.android.SeatLayerPickerController);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;)V
+  public final java.lang.Object join(kotlin.coroutines.Continuation<? super java.lang.Boolean>);
+    descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final void reset();
+    descriptor: ()V
+}
 public final class io.seatlayer.android.SeatLayerPickerAccessNeed {
   public io.seatlayer.android.SeatLayerPickerAccessNeed(java.lang.String, java.lang.Integer);
     descriptor: (Ljava/lang/String;Ljava/lang/Integer;)V
@@ -2651,6 +2659,8 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: ()Z
   public final boolean getSupportsSeatViewThumbnail();
     descriptor: ()Z
+  public final boolean getSupportsWaitingLine();
+    descriptor: ()Z
   public final boolean supportsCapability(java.lang.String);
     descriptor: (Ljava/lang/String;)Z
   public final boolean supportsCommand(java.lang.String);
@@ -2785,6 +2795,8 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerCheckoutHandoff;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object rejectHandoff(java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final java.lang.Object joinLine(kotlin.coroutines.Continuation<? super java.lang.Boolean>);
+    descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object checkout(java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerCheckoutHandoff>);
     descriptor: (Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static java.lang.Object checkout$default(io.seatlayer.android.SeatLayerPickerController, java.lang.Integer, kotlin.coroutines.Continuation, int, java.lang.Object);
@@ -3436,6 +3448,66 @@ public final class io.seatlayer.android.SeatLayerPickerMotion {
   public final io.seatlayer.android.SeatLayerPickerSelectedSeat newlyConfirmedSeat(io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.SeatLayerPickerSnapshot);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Lio/seatlayer/android/SeatLayerPickerSnapshot;)Lio/seatlayer/android/SeatLayerPickerSelectedSeat;
 }
+public final class io.seatlayer.android.SeatLayerPickerNotice {
+  public io.seatlayer.android.SeatLayerPickerNotice(java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final java.lang.String getMessage();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getTone-Ppkw7zg();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component2-Ppkw7zg();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerPickerNotice copy-9uqa-l4(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)Lio/seatlayer/android/SeatLayerPickerNotice;
+  public static io.seatlayer.android.SeatLayerPickerNotice copy-9uqa-l4$default(io.seatlayer.android.SeatLayerPickerNotice, java.lang.String, java.lang.String, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerNotice;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerNotice;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+  public io.seatlayer.android.SeatLayerPickerNotice(java.lang.String, java.lang.String, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+public final class io.seatlayer.android.SeatLayerPickerNoticeTone$Companion {
+  public final java.lang.String getNeutral-Ppkw7zg();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getSuccess-Ppkw7zg();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getWarning-Ppkw7zg();
+    descriptor: ()Ljava/lang/String;
+  public io.seatlayer.android.SeatLayerPickerNoticeTone$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+public final class io.seatlayer.android.SeatLayerPickerNoticeTone {
+  public static final io.seatlayer.android.SeatLayerPickerNoticeTone$Companion Companion;
+    descriptor: Lio/seatlayer/android/SeatLayerPickerNoticeTone$Companion;
+  public final java.lang.String getRaw();
+    descriptor: ()Ljava/lang/String;
+  public static java.lang.String toString-impl(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public static int hashCode-impl(java.lang.String);
+    descriptor: (Ljava/lang/String;)I
+  public int hashCode();
+    descriptor: ()I
+  public static boolean equals-impl(java.lang.String, java.lang.Object);
+    descriptor: (Ljava/lang/String;Ljava/lang/Object;)Z
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+  public static java.lang.String constructor-impl(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;
+  public static final io.seatlayer.android.SeatLayerPickerNoticeTone box-impl(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/seatlayer/android/SeatLayerPickerNoticeTone;
+  public final java.lang.String unbox-impl();
+    descriptor: ()Ljava/lang/String;
+  public static final boolean equals-impl0(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)Z
+}
 public final class io.seatlayer.android.SeatLayerPickerPhase$Destroyed implements io.seatlayer.android.SeatLayerPickerPhase {
   public static final io.seatlayer.android.SeatLayerPickerPhase$Destroyed INSTANCE;
     descriptor: Lio/seatlayer/android/SeatLayerPickerPhase$Destroyed;
@@ -3721,6 +3793,8 @@ public final class io.seatlayer.android.SeatLayerPickerProjections {
     descriptor: (Ljava/lang/String;ZZ)Z
   public final boolean isProvenEmpty(io.seatlayer.android.SeatLayerPickerSnapshot);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;)Z
+  public final boolean isProvenEmpty(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerWaitingLine);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerWaitingLine;)Z
   public final java.lang.String seatIdentity(io.seatlayer.android.SeatLayerPickerSelectedSeat);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;)Ljava/lang/String;
   public final java.lang.String seatRunLabel(java.util.List<java.lang.String>);
@@ -4409,10 +4483,10 @@ public final class io.seatlayer.android.SeatLayerPickerSheetDetent extends java.
     descriptor: ()Lkotlin/enums/EnumEntries;
 }
 public final class io.seatlayer.android.SeatLayerPickerSnapshot {
-  public io.seatlayer.android.SeatLayerPickerSnapshot(java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List<io.seatlayer.android.SeatLayerPickerCategory>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, java.util.List<io.seatlayer.android.SeatLayerPickerSectionSummary>, java.util.List<io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, io.seatlayer.android.SeatLayerPickerMapState, java.util.List<io.seatlayer.android.SeatLayerPickerSelectedSeat>, io.seatlayer.android.SelectionValidity, int, int, java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set<java.lang.String>, kotlinx.serialization.json.JsonElement, java.util.List<io.seatlayer.android.SeatLayerPickerSuite>, java.lang.String);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;)V
-  public io.seatlayer.android.SeatLayerPickerSnapshot(java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List, java.util.List, java.util.List, java.util.List, java.util.List, io.seatlayer.android.SeatLayerPickerMapState, java.util.List, io.seatlayer.android.SelectionValidity, int, int, java.util.List, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set, kotlinx.serialization.json.JsonElement, java.util.List, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public io.seatlayer.android.SeatLayerPickerSnapshot(java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List<io.seatlayer.android.SeatLayerPickerCategory>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, java.util.List<io.seatlayer.android.SeatLayerPickerSectionSummary>, java.util.List<io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, io.seatlayer.android.SeatLayerPickerMapState, java.util.List<io.seatlayer.android.SeatLayerPickerSelectedSeat>, io.seatlayer.android.SelectionValidity, int, int, java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set<java.lang.String>, kotlinx.serialization.json.JsonElement, java.util.List<io.seatlayer.android.SeatLayerPickerSuite>, java.lang.String, io.seatlayer.android.SeatLayerWaitingLine);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/SeatLayerWaitingLine;)V
+  public io.seatlayer.android.SeatLayerPickerSnapshot(java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List, java.util.List, java.util.List, java.util.List, java.util.List, io.seatlayer.android.SeatLayerPickerMapState, java.util.List, io.seatlayer.android.SelectionValidity, int, int, java.util.List, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set, kotlinx.serialization.json.JsonElement, java.util.List, java.lang.String, io.seatlayer.android.SeatLayerWaitingLine, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/SeatLayerWaitingLine;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final java.lang.String getSchema();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String getSessionId();
@@ -4467,6 +4541,8 @@ public final class io.seatlayer.android.SeatLayerPickerSnapshot {
     descriptor: ()Ljava/util/List;
   public final java.lang.String getCartCountText();
     descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerWaitingLine getLine();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLine;
   public final java.lang.String component1();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String component2();
@@ -4521,10 +4597,12 @@ public final class io.seatlayer.android.SeatLayerPickerSnapshot {
     descriptor: ()Ljava/util/List;
   public final java.lang.String component27();
     descriptor: ()Ljava/lang/String;
-  public final io.seatlayer.android.SeatLayerPickerSnapshot copy(java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List<io.seatlayer.android.SeatLayerPickerCategory>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, java.util.List<io.seatlayer.android.SeatLayerPickerSectionSummary>, java.util.List<io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, io.seatlayer.android.SeatLayerPickerMapState, java.util.List<io.seatlayer.android.SeatLayerPickerSelectedSeat>, io.seatlayer.android.SelectionValidity, int, int, java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set<java.lang.String>, kotlinx.serialization.json.JsonElement, java.util.List<io.seatlayer.android.SeatLayerPickerSuite>, java.lang.String);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;)Lio/seatlayer/android/SeatLayerPickerSnapshot;
-  public static io.seatlayer.android.SeatLayerPickerSnapshot copy$default(io.seatlayer.android.SeatLayerPickerSnapshot, java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List, java.util.List, java.util.List, java.util.List, java.util.List, io.seatlayer.android.SeatLayerPickerMapState, java.util.List, io.seatlayer.android.SelectionValidity, int, int, java.util.List, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set, kotlinx.serialization.json.JsonElement, java.util.List, java.lang.String, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerSnapshot;
+  public final io.seatlayer.android.SeatLayerWaitingLine component28();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLine;
+  public final io.seatlayer.android.SeatLayerPickerSnapshot copy(java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List<io.seatlayer.android.SeatLayerPickerCategory>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, java.util.List<io.seatlayer.android.SeatLayerPickerSectionSummary>, java.util.List<io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea>, java.util.List<io.seatlayer.android.SeatLayerPickerZone>, io.seatlayer.android.SeatLayerPickerMapState, java.util.List<io.seatlayer.android.SeatLayerPickerSelectedSeat>, io.seatlayer.android.SelectionValidity, int, int, java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set<java.lang.String>, kotlinx.serialization.json.JsonElement, java.util.List<io.seatlayer.android.SeatLayerPickerSuite>, java.lang.String, io.seatlayer.android.SeatLayerWaitingLine);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/SeatLayerWaitingLine;)Lio/seatlayer/android/SeatLayerPickerSnapshot;
+  public static io.seatlayer.android.SeatLayerPickerSnapshot copy$default(io.seatlayer.android.SeatLayerPickerSnapshot, java.lang.String, java.lang.String, int, io.seatlayer.android.SeatLayerPickerEventDetails, io.seatlayer.android.SeatLayerPickerBranding, java.util.List, java.util.List, java.util.List, java.util.List, java.util.List, io.seatlayer.android.SeatLayerPickerMapState, java.util.List, io.seatlayer.android.SelectionValidity, int, int, java.util.List, boolean, double, java.lang.String, io.seatlayer.android.SeatLayerPickerHold, boolean, java.lang.String, java.lang.String, java.util.Set, kotlinx.serialization.json.JsonElement, java.util.List, java.lang.String, io.seatlayer.android.SeatLayerWaitingLine, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Ljava/lang/String;Ljava/lang/String;ILio/seatlayer/android/SeatLayerPickerEventDetails;Lio/seatlayer/android/SeatLayerPickerBranding;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerMapState;Ljava/util/List;Lio/seatlayer/android/SelectionValidity;IILjava/util/List;ZDLjava/lang/String;Lio/seatlayer/android/SeatLayerPickerHold;ZLjava/lang/String;Ljava/lang/String;Ljava/util/Set;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/SeatLayerWaitingLine;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerSnapshot;
   public java.lang.String toString();
     descriptor: ()Ljava/lang/String;
   public int hashCode();
@@ -4605,6 +4683,14 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerPickerFocusPoint> getFocusPoint();
     descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
+  public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerWaitingLine> getWaitingLine();
+    descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
+  public final kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> getJoiningLine();
+    descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.SeatLayerPickerNotice> getNotices();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final kotlinx.coroutines.flow.SharedFlow<java.lang.Integer> getSelectionLimits();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final kotlinx.coroutines.flow.SharedFlow<kotlin.Unit> getHoldExpiries();
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final kotlinx.coroutines.flow.SharedFlow<java.util.List<java.lang.String>> getUnavailableSelections();
@@ -4636,6 +4722,14 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
   public final void focusSeat$seatlayer(java.lang.String);
     descriptor: (Ljava/lang/String;)V
   public final void acceptFocusPoint$seatlayer(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void acceptWaitingLine$seatlayer(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void setJoiningLine$seatlayer(boolean);
+    descriptor: (Z)V
+  public final void acceptNotice$seatlayer(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void acceptSelectionLimit$seatlayer(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void acceptHoldExpired$seatlayer();
     descriptor: ()V
@@ -6113,6 +6207,144 @@ public final class io.seatlayer.android.SeatLayerViewMode {
     descriptor: ()Ljava/lang/String;
   public static final boolean equals-impl0(java.lang.String, java.lang.String);
     descriptor: (Ljava/lang/String;Ljava/lang/String;)Z
+}
+public final class io.seatlayer.android.SeatLayerWaitingLine {
+  public io.seatlayer.android.SeatLayerWaitingLine(io.seatlayer.android.SeatLayerWaitingLineButton, io.seatlayer.android.SeatLayerWaitingLineNote, io.seatlayer.android.SeatLayerWaitingLineTurn);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineButton;Lio/seatlayer/android/SeatLayerWaitingLineNote;Lio/seatlayer/android/SeatLayerWaitingLineTurn;)V
+  public io.seatlayer.android.SeatLayerWaitingLine(io.seatlayer.android.SeatLayerWaitingLineButton, io.seatlayer.android.SeatLayerWaitingLineNote, io.seatlayer.android.SeatLayerWaitingLineTurn, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineButton;Lio/seatlayer/android/SeatLayerWaitingLineNote;Lio/seatlayer/android/SeatLayerWaitingLineTurn;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final io.seatlayer.android.SeatLayerWaitingLineButton getButton();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLineButton;
+  public final io.seatlayer.android.SeatLayerWaitingLineNote getNote();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLineNote;
+  public final io.seatlayer.android.SeatLayerWaitingLineTurn getTurn();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLineTurn;
+  public final boolean getSpeaks();
+    descriptor: ()Z
+  public final io.seatlayer.android.SeatLayerWaitingLineButton component1();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLineButton;
+  public final io.seatlayer.android.SeatLayerWaitingLineNote component2();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLineNote;
+  public final io.seatlayer.android.SeatLayerWaitingLineTurn component3();
+    descriptor: ()Lio/seatlayer/android/SeatLayerWaitingLineTurn;
+  public final io.seatlayer.android.SeatLayerWaitingLine copy(io.seatlayer.android.SeatLayerWaitingLineButton, io.seatlayer.android.SeatLayerWaitingLineNote, io.seatlayer.android.SeatLayerWaitingLineTurn);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineButton;Lio/seatlayer/android/SeatLayerWaitingLineNote;Lio/seatlayer/android/SeatLayerWaitingLineTurn;)Lio/seatlayer/android/SeatLayerWaitingLine;
+  public static io.seatlayer.android.SeatLayerWaitingLine copy$default(io.seatlayer.android.SeatLayerWaitingLine, io.seatlayer.android.SeatLayerWaitingLineButton, io.seatlayer.android.SeatLayerWaitingLineNote, io.seatlayer.android.SeatLayerWaitingLineTurn, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLine;Lio/seatlayer/android/SeatLayerWaitingLineButton;Lio/seatlayer/android/SeatLayerWaitingLineNote;Lio/seatlayer/android/SeatLayerWaitingLineTurn;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerWaitingLine;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+  public io.seatlayer.android.SeatLayerWaitingLine();
+    descriptor: ()V
+}
+public final class io.seatlayer.android.SeatLayerWaitingLineButton {
+  public io.seatlayer.android.SeatLayerWaitingLineButton(java.lang.String, java.lang.Double, boolean);
+    descriptor: (Ljava/lang/String;Ljava/lang/Double;Z)V
+  public io.seatlayer.android.SeatLayerWaitingLineButton(java.lang.String, java.lang.Double, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/Double;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final java.lang.String getWords();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.Double getFill();
+    descriptor: ()Ljava/lang/Double;
+  public final boolean getJoins();
+    descriptor: ()Z
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.Double component2();
+    descriptor: ()Ljava/lang/Double;
+  public final boolean component3();
+    descriptor: ()Z
+  public final io.seatlayer.android.SeatLayerWaitingLineButton copy(java.lang.String, java.lang.Double, boolean);
+    descriptor: (Ljava/lang/String;Ljava/lang/Double;Z)Lio/seatlayer/android/SeatLayerWaitingLineButton;
+  public static io.seatlayer.android.SeatLayerWaitingLineButton copy$default(io.seatlayer.android.SeatLayerWaitingLineButton, java.lang.String, java.lang.Double, boolean, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineButton;Ljava/lang/String;Ljava/lang/Double;ZILjava/lang/Object;)Lio/seatlayer/android/SeatLayerWaitingLineButton;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.SeatLayerWaitingLineFeed {
+  public io.seatlayer.android.SeatLayerWaitingLineFeed();
+    descriptor: ()V
+  public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerWaitingLine> getLine();
+    descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
+  public final kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> getJoining();
+    descriptor: ()Lkotlinx/coroutines/flow/StateFlow;
+  public final void accept(io.seatlayer.android.SeatLayerWaitingLine);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLine;)V
+  public final void hear(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void setJoining(boolean);
+    descriptor: (Z)V
+  public final void reset();
+    descriptor: ()V
+}
+public final class io.seatlayer.android.SeatLayerWaitingLineKt {
+  public static final java.lang.String WAITING_LINE_CAPABILITY = "waiting-line-v1";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String WAITING_LINE_EVENT = "picker.line";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String NOTICE_EVENT = "picker.notice";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String SELECTION_LIMIT_EVENT = "selection.limit";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String JOIN_LINE_COMMAND = "picker.joinLine";
+    descriptor: Ljava/lang/String;
+  public static final io.seatlayer.android.SeatLayerWaitingLine decodeSeatLayerWaitingLine(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)Lio/seatlayer/android/SeatLayerWaitingLine;
+  public static final io.seatlayer.android.SeatLayerPickerNotice decodeSeatLayerPickerNotice(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)Lio/seatlayer/android/SeatLayerPickerNotice;
+  public static final java.lang.Integer decodeSelectionLimit(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/Integer;
+}
+public final class io.seatlayer.android.SeatLayerWaitingLineNote {
+  public io.seatlayer.android.SeatLayerWaitingLineNote(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+  public final java.lang.String getHeading();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getSentence();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component2();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerWaitingLineNote copy(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)Lio/seatlayer/android/SeatLayerWaitingLineNote;
+  public static io.seatlayer.android.SeatLayerWaitingLineNote copy$default(io.seatlayer.android.SeatLayerWaitingLineNote, java.lang.String, java.lang.String, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineNote;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerWaitingLineNote;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.SeatLayerWaitingLineTurn {
+  public io.seatlayer.android.SeatLayerWaitingLineTurn(java.lang.String, double);
+    descriptor: (Ljava/lang/String;D)V
+  public final java.lang.String getWords();
+    descriptor: ()Ljava/lang/String;
+  public final double getEndsAt();
+    descriptor: ()D
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final double component2();
+    descriptor: ()D
+  public final io.seatlayer.android.SeatLayerWaitingLineTurn copy(java.lang.String, double);
+    descriptor: (Ljava/lang/String;D)Lio/seatlayer/android/SeatLayerWaitingLineTurn;
+  public static io.seatlayer.android.SeatLayerWaitingLineTurn copy$default(io.seatlayer.android.SeatLayerWaitingLineTurn, java.lang.String, double, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerWaitingLineTurn;Ljava/lang/String;DILjava/lang/Object;)Lio/seatlayer/android/SeatLayerWaitingLineTurn;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
 }
 public final class io.seatlayer.android.SelectedObjectUnavailableEvent {
   public final java.util.List<java.lang.String> getLabels();

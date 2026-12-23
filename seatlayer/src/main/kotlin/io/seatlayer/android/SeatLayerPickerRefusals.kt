@@ -46,6 +46,7 @@ public data class SeatLayerPickerActionFailure(
  * back keeps the notice it was offered from.
  */
 private val ANSWERED_COMMANDS: Set<String> = setOf(
+    JOIN_LINE_COMMAND,
     "picker.bestAvailable",
     "picker.continue",
     "picker.deselectObjects",

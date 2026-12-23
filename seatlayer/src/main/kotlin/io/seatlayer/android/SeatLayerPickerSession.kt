@@ -126,6 +126,9 @@ internal class SeatLayerPickerSession(
             )
             "seat.retap" -> stateHolder.acceptSeatRetap(payload)
             FOCUS_POINT_EVENT -> stateHolder.acceptFocusPoint(payload)
+            WAITING_LINE_EVENT -> stateHolder.acceptWaitingLine(payload)
+            NOTICE_EVENT -> stateHolder.acceptNotice(payload)
+            SELECTION_LIMIT_EVENT -> stateHolder.acceptSelectionLimit(payload)
             "selection.unavailable" ->
                 stateHolder.acceptSelectedObjectsUnavailable(payload)
             "hold.expired" -> stateHolder.acceptHoldExpired()

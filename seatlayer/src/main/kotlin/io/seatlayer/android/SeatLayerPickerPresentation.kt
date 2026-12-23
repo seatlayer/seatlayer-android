@@ -324,9 +324,21 @@ public object SeatLayerPickerProjections {
         stillAbsent
 
     /** Empty UI requires affirmative runtime evidence; missing data stays unknown. */
-    public fun isProvenEmpty(snapshot: SeatLayerPickerSnapshot?): Boolean {
+    public fun isProvenEmpty(snapshot: SeatLayerPickerSnapshot?): Boolean =
+        isProvenEmpty(snapshot, snapshot?.line)
+
+    /**
+     * The same, with what the waiting [line] says now.
+     *
+     * Before a sale opens its page says closed too. While the line speaks, the
+     * venue is on show and the buyer can choose.
+     */
+    public fun isProvenEmpty(
+        snapshot: SeatLayerPickerSnapshot?,
+        line: SeatLayerWaitingLine?,
+    ): Boolean {
         snapshot ?: return false
-        if (snapshot.event.salesClosed) return true
+        if (snapshot.event.salesClosed && line?.speaks != true) return true
         val categoryEvidence = snapshot.categories.isNotEmpty()
         val gaEvidence = snapshot.generalAdmissionAreas.isNotEmpty()
         if (!categoryEvidence && !gaEvidence) return false

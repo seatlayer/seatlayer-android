@@ -100,6 +100,7 @@ internal fun decodeSeatLayerPickerSnapshot(
         raw = root,
         suites = suites,
         cartCountText = cart?.string("countText")?.trim()?.takeIf(String::isNotEmpty),
+        line = decodeSeatLayerWaitingLine(root["line"]),
     )
 }
 

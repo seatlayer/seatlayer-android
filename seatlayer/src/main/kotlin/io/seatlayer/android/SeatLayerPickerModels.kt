@@ -414,6 +414,13 @@ public data class SeatLayerPickerSnapshot(
      * Null without a suite: the count is then [ticketCount], in your own words.
      */
     val cartCountText: String? = null,
+    /**
+     * The waiting line as of this snapshot, or null on an event without one.
+     *
+     * It changes without a snapshot, once a second during a countdown.
+     * [SeatLayerPickerStateHolder.waitingLine] is always the latest.
+     */
+    val line: SeatLayerWaitingLine? = null,
 )
 
 public data class SeatLayerSeatView(
