@@ -327,7 +327,8 @@ Standalone public controls outside the builder catalogue include
 `SeatLayerPickerFitControl`, `SeatLayerPickerOverviewControl`,
 `SeatLayerPickerStepOutControl`, `SeatLayerPickerViewModeControl`,
 `SeatLayerPicker3DNavigationControl`, `SeatLayerPickerColorblindControl`,
-`SeatLayerPickerLimitedViewControl`, and `SeatLayerPickerUndoNotice`. Lifecycle,
+`SeatLayerPickerLimitedViewControl`, `SeatLayerPickerLineNote`, and
+`SeatLayerPickerUndoNotice`. Lifecycle,
 Back, haptic, test-mode, and attribution components are public as well.
 
 ## Build a fully custom Compose picker
@@ -487,6 +488,59 @@ contract does not.
   releases picker-owned inventory; close after handoff never releases a
   host-owned hold. Callback failure rejects only the exact handoff just issued.
 
+### Refused actions and the ticket limit
+
+- `SeatLayerPickerActionError` says a refusal in the buyer's language. It never
+  prints a code, the server's text or an exception's text. Where the page wrote
+  a sentence for the buyer, that sentence is shown as it is.
+- `onError` gets the raw `SeatLayerException` with its code. `buyerMessage` on
+  it is the page's sentence, or null. `presentation.lastActionFailure` names the
+  command, the quantity and the ticket the buyer had asked for.
+- A tap past the ticket limit selects nothing and says the limit in a toast.
+  `stateHolder.selectionLimits` reports it to a layout of your own.
+
+### An event with a waiting line
+
+- With `waiting-line-v1`, a big on-sale lets buyers hold seats only in their
+  turn. The page runs the line and writes its words. `stateHolder.waitingLine`
+  has the newest ones: `button`, `note` and `turn`, each null when the page has
+  nothing to say there.
+- The line reports once a second during a countdown, without a snapshot. It is a
+  `StateFlow` of its own, so only the button, the note and the hold clock draw
+  again. `snapshot.line` is the line as of that snapshot.
+- While `button` is there and no seats are held, it is the checkout button. A
+  press does something only when `joins` is true: it calls
+  `controller.joinLine()`. A call made while another waits for its answer is that
+  same call, and a failed one is never sent again.
+- Seats already held keep their button and their clock. Without a hold,
+  `turn.endsAt` runs in the hold clock's place.
+- Before the sale opens, `event.salesClosed` is true. While `button` or `note`
+  is there (`line.speaks`), do not say that sales are closed: the buyer can
+  already choose.
+- `stateHolder.notices` has the page's short messages with their tone. The
+  ready-made picker shows each as a toast, and plays the hold haptic for
+  `SeatLayerPickerNoticeTone.Success`.
+
+### Whole suites
+
+- With `whole-suites-v1`, an event can sell a section as one suite, all of its
+  seats to one buyer. The page keeps the seats together: a tap takes or gives
+  back all of them, and the ticket limit counts a suite as one.
+- `snapshot.suites` lists each suite that is chosen or held, with its name,
+  guests, words and `price`, the price of the whole suite. A seat or a cart line
+  carries only a part of it: never show that part, and never add the parts up.
+- A seat of `snapshot.selection` with a `suite` stands for all of it. Ask once,
+  for the first of its seats. `snapshot.suiteOf(seat)` is null for a moment when
+  the page has not described the suite yet: show `seat.suite` without a price.
+- The cart lines of one suite share `suiteId`. Draw them as one, and remove the
+  suite with one `removeWithUndo(line)` for any of them.
+  `SeatLayerPickerPresentationState.confirmedCart` leaves out every line of a
+  suite whose card is still open.
+- `presentation.cartCountText` ("1 suite · 12 guests") takes the place of the
+  ticket count. It is null without a suite.
+- `SeatLayerPickerCallbacks.onSeatSelected` and `onSeatRemoved` are called once
+  for a suite, with one of its seats.
+
 ### Venue 3D and seat-view panorama
 
 - `venue-3d-v1` gates the Map/3D choice. Runtime snapshots author the explicit
@@ -579,6 +633,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView` |
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets` |
 | Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
+| Waiting line | `joinLine` |
 | Checkout and ownership | `checkout`, `handoffCheckout`, `rejectCheckoutHandoff`, `bookedHandoff`, `dismissBookedOverlay`, `setResumeAfterCheckout` |
 | Native presentation | `confirmPending`, `confirmPendingTable`, `cancelPending`, `cancelPendingTable`, `setCartSheetExpanded`, `setCartSheetDetent`, `setCartLanding`, `openSeatCard`, `closeSeatCard`, `liftSeat`, `restoreSeatLift`, `seatAwaitingRemoval`, `dismissSeatRemoval`, `dismissError`, `dismissRemovalUndo`, `dismissHoldLapse`, `emitHaptic` |
 | Exit | `back`, `close`, `destroy` |
@@ -588,7 +643,8 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsSeatViewClose`, `supportsNativeSeatViewChrome`, `supportsFloorStack`,
 `supportsViewportInsets`, `supportsHoldSelection`, `supportsAccessNeeds`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
-`supportsSeatViewThumbnail`, and `supportsAvailabilityRefresh` combine the
+`supportsSeatViewThumbnail`, `supportsWaitingLine`, and
+`supportsAvailabilityRefresh` combine the
 required capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.

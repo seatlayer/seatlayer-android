@@ -526,6 +526,31 @@ handoff releases picker-owned inventory, while closing afterwards never
 releases the host-owned hold. If the host checkout callback throws, only that
 exact handoff is rejected and ownership returns safely.
 
+**A big on-sale with a waiting line** needs no code in the ready-made picker:
+the button counts down to the opening, says how many are ahead and joins again
+after a turn went by, and the header counts the buyer's turn. In a layout of
+your own, collect `stateHolder.waitingLine`. It has the page's words (`button`,
+`note`, `turn`) and changes once a second during a countdown, apart from
+`stateHolder.state`. `controller.joinLine()` joins, and `stateHolder.notices`
+has the page's short messages, such as "It's your turn".
+
+**A section sold as one whole suite** needs no code either: one card, one cart
+card and one price for all of its seats. In a layout of your own, a seat of
+`snapshot.selection` that has a `suite` stands for the whole of it.
+`snapshot.suites` has the suite's words and its price, the cart lines of one
+suite share `suiteId`, and `snapshot.cartCountText` ("1 suite · 12 guests")
+takes the place of a ticket count. Show the suite's `price`, never the price of
+one of its seats. Removing any one of its lines gives back the whole suite.
+
+On an event that sells whole suites, the handoff keeps one line per seat, each
+with its part of the price and the `suite` it belongs to (`id`, `name`,
+`seats`): group the lines by `suiteId` to show the order as the picker does.
+
+**A refused action** is told to the buyer in the picker's language. Your
+`onError` gets the raw error with its code. In an error UI of your own, show
+`error.buyerMessage` where it is not null: it is the page's own sentence for the
+buyer. Never show `error.message`.
+
 ## Lifecycle, Back, and recovery
 
 The ready picker installs lifecycle, haptic, and Android Back behavior. A
@@ -607,7 +632,8 @@ part.
 
 The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
-colorblind and limited-view actions, plus `SeatLayerPickerUndoNotice`. The detailed
+colorblind and limited-view actions, `SeatLayerPickerLineNote` (what an event's
+waiting line says above the cart), plus `SeatLayerPickerUndoNotice`. The detailed
 [native-picker guide](docs/native-picker.md) documents the options, builders,
 headless commands, lifecycle duties, and capability matrix.
 
