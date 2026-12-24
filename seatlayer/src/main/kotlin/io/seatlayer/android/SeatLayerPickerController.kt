@@ -1,14 +1,13 @@
 package io.seatlayer.android
 
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Typed headless API for one protocol-2 picker.
@@ -23,7 +22,7 @@ import kotlinx.serialization.json.JsonObject
  */
 public class SeatLayerPickerController internal constructor(
     internal val stateHolder: SeatLayerPickerStateHolder,
-    private val revisionWaitMillis: Long = 2_000,
+    internal val revisionWaitMillis: Long = 2_000,
 ) {
     private val mutationMutex = Mutex()
     private val checkoutLock = Any()
@@ -359,7 +358,7 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun setMapInteractionEnabled(enabled: Boolean) {
         presentation(
             "picker.setInteractionEnabled",
-            jsonObject("enabled" to kotlinx.serialization.json.JsonPrimitive(enabled)),
+            jsonObject("enabled" to JsonPrimitive(enabled)),
         )
     }
 
@@ -385,7 +384,7 @@ public class SeatLayerPickerController internal constructor(
         if (!supportsScreenReader) return
         presentation(
             SCREEN_READER_COMMAND,
-            jsonObject("on" to kotlinx.serialization.json.JsonPrimitive(enabled)),
+            jsonObject("on" to JsonPrimitive(enabled)),
         )
     }
 
@@ -789,32 +788,5 @@ public class SeatLayerPickerController internal constructor(
             )
         }
         return activeTransport.command(command, payload)
-    }
-
-    internal suspend fun applyMutationResult(
-        result: JsonElement?,
-    ): SeatLayerPickerSnapshot? {
-        val root = result as? JsonObject
-        stateHolder.acceptSnapshot(root?.get("snapshot") ?: result)
-        val targetRevision = exactPickerInteger(root?.get("revision"))
-            ?: return snapshot
-        if ((snapshot?.revision ?: -1) >= targetRevision) return snapshot
-
-        withTimeoutOrNull(revisionWaitMillis) {
-            stateHolder.state.first { state ->
-                (state.snapshot?.revision ?: -1) >= targetRevision
-            }
-        }
-        if ((snapshot?.revision ?: -1) >= targetRevision) return snapshot
-
-        val refreshed = send("picker.getSnapshot")
-        val refreshedRoot = refreshed as? JsonObject
-        stateHolder.acceptSnapshot(refreshedRoot?.get("snapshot") ?: refreshed)
-        if ((snapshot?.revision ?: -1) < targetRevision) {
-            throw pickerDecodingFailure(
-                "picker.getSnapshot did not reach revision $targetRevision",
-            )
-        }
-        return snapshot
     }
 }
