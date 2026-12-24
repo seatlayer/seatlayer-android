@@ -1,18 +1,23 @@
 package io.seatlayer.android
 
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SeatLayerPickerSessionTest {
     @Test
     fun aReadyAfterTheHandshakeTimedOutIsIgnored() = runTest {
@@ -113,19 +118,7 @@ class SeatLayerPickerSessionTest {
         session.beginHandshake(BridgeChannel(outbound::add))
 
         now += 60_000_000L
-        val advertised = hello(holder).toMutableMap().apply {
-            this["capabilities"] = JsonArray(
-                (holder.bridgeProfile.requiredCapabilities + "chart-load-trace-v1")
-                    .map(::JsonPrimitive),
-            )
-            this["events"] = JsonArray(
-                (holder.bridgeProfile.requiredEvents + "telemetry.chartLoad")
-                    .map(::JsonPrimitive),
-            )
-        }
-        session.ingest(
-            Envelope("hello", "hello", payload = JsonObject(advertised)).encode(),
-        )
+        session.ingest(Envelope("hello", "hello", payload = tracingHello(holder)).encode())
 
         now += 90_000_000L
         session.ingest(
@@ -151,7 +144,7 @@ class SeatLayerPickerSessionTest {
                 kind = "evt",
                 type = "telemetry.chartLoad",
                 payload = bridgeJson.parseToJsonElement(
-                    """{"trace":{"outcome":"success","bootMs":120,"ms":40,"future":"kept"}}""",
+                    """{"trace":{"outcome":"success","bootMs":119.6,"ms":40,"future":"kept"}}""",
                 ),
             ).encode(),
         )
@@ -162,6 +155,47 @@ class SeatLayerPickerSessionTest {
         assertEquals(ready, load.ready)
         assertEquals(timing, load.readyTiming)
         assertEquals("kept", load.trace.raw.string("future"))
+    }
+
+    @Test
+    fun aLoadReportedJustBeforeReadyWaitsForItsTimes() = runTest {
+        var now = 1_000_000_000L
+        val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))
+        val session = SeatLayerPickerSession(holder) { now }
+        val loads = mutableListOf<SeatLayerChartLoad>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            holder.chartLoads.collect(loads::add)
+        }
+        fun event(type: String, payload: String) = session.ingest(
+            Envelope("evt", type, payload = bridgeJson.parseToJsonElement(payload)).encode(),
+        )
+
+        // A page that is replaced before it is ready takes its load with it.
+        session.beginHandshake(BridgeChannel {})
+        session.ingest(Envelope("hello", "hello", payload = tracingHello(holder)).encode())
+        event("telemetry.chartLoad", """{"trace":{"outcome":"success","bootMs":1}}""")
+        session.beginHandshake(BridgeChannel {})
+        session.ingest(Envelope("hello", "hello", payload = tracingHello(holder)).encode())
+
+        event("telemetry.chartLoad", """{"trace":{"outcome":"failed","stage":"api"}}""")
+        assertEquals(listOf("failed"), loads.map { it.trace.outcome })
+        assertNull(loads.single().tapToReadyMs)
+
+        event("telemetry.chartLoad", """{"trace":{"outcome":"success","bootMs":804.9}}""")
+        assertEquals(1, loads.size)
+
+        now += 1_200_000_000L
+        event(
+            "sys.ready",
+            """{"protocol":2,"mode":"test","transport":"android","chart":{"event":"ev"},"snapshot":${minimalSnapshot(1)}}""",
+        )
+
+        assertEquals(2, loads.size)
+        assertEquals(805, loads[1].trace.bootMs)
+        assertEquals(1_200L, loads[1].tapToReadyMs)
+        assertEquals(395L, loads[1].hostMs)
+        assertEquals(1_200L, loads[1].readyTiming?.timeToReadyMs)
+        assertEquals("ev", loads[1].ready?.eventKey)
     }
 
     @Test
@@ -293,6 +327,19 @@ class SeatLayerPickerSessionTest {
             ),
             "commands" to JsonArray(
                 holder.bridgeProfile.requiredCommands.map(::JsonPrimitive),
+            ),
+        ),
+    )
+
+    private fun tracingHello(holder: SeatLayerPickerStateHolder): JsonObject = JsonObject(
+        hello(holder) + mapOf(
+            "capabilities" to JsonArray(
+                (holder.bridgeProfile.requiredCapabilities + "chart-load-trace-v1")
+                    .map(::JsonPrimitive),
+            ),
+            "events" to JsonArray(
+                (holder.bridgeProfile.requiredEvents + "telemetry.chartLoad")
+                    .map(::JsonPrimitive),
             ),
         ),
     )

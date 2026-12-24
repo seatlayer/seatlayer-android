@@ -25,7 +25,7 @@ public class SeatLayerPickerStateHolder(
     private val closeMutex = Mutex()
     private val mutableState = MutableStateFlow(SeatLayerPickerState())
     private val mutableChartLoads = MutableSharedFlow<SeatLayerChartLoad>(
-        extraBufferCapacity = 1,
+        extraBufferCapacity = 4,
     )
     private val mutableHapticCues = MutableSharedFlow<SeatLayerPickerHapticCue>(
         extraBufferCapacity = 8,

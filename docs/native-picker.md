@@ -650,7 +650,9 @@ guidance, including tiers inside `SeatLayerPickerGeneralAdmissionArea`.
 `SeatLayerPickerPhase.Ready.timing` exposes document-to-hello,
 document-to-ready, and the complete additive ready payload through
 `SeatLayerPickerReadyTiming`. Optional runtime-authored `chart-load-trace-v1`
-records are emitted on `stateHolder.chartLoads` and through `onChartLoad`.
+records are emitted on `stateHolder.chartLoads` and through `onChartLoad`. A
+successful load arrives once the picker is ready, with `tapToReadyMs` and
+`hostMs`; a failed one arrives at once.
 
 ### Headless controller groups
 

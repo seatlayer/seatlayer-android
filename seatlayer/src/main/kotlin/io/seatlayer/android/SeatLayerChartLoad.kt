@@ -2,6 +2,7 @@ package io.seatlayer.android
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlin.math.roundToInt
 
 /**
  * Runtime-authored chart-load trace. Every field is optional and [raw]
@@ -70,6 +71,10 @@ internal fun decodeSeatLayerChartLoadEvent(
     val root = payload as? JsonObject ?: return null
     val trace = root["trace"] as? JsonObject ?: return null
     fun metric(name: String): Int? = exactPickerInteger(trace[name])?.takeIf { it >= 0 }
+    // The page measures some spans in fractions of a millisecond.
+    fun milliseconds(name: String): Int? = finitePickerDouble(trace[name])
+        ?.takeIf { it >= 0 && it <= Int.MAX_VALUE }
+        ?.roundToInt()
     return SeatLayerChartLoadTrace(
         raw = trace,
         event = trace.string("event"),
@@ -77,14 +82,14 @@ internal fun decodeSeatLayerChartLoadEvent(
         surface = trace.string("surface"),
         outcome = trace.string("outcome"),
         stage = trace.string("stage"),
-        ms = metric("ms"),
-        api = metric("api"),
-        scene = metric("scene"),
-        panel = metric("panel"),
-        paint = metric("paint"),
-        normalize = metric("normalize"),
-        renderer = metric("renderer"),
-        availabilityMs = metric("availabilityMs"),
+        ms = milliseconds("ms"),
+        api = milliseconds("api"),
+        scene = milliseconds("scene"),
+        panel = milliseconds("panel"),
+        paint = milliseconds("paint"),
+        normalize = milliseconds("normalize"),
+        renderer = milliseconds("renderer"),
+        availabilityMs = milliseconds("availabilityMs"),
         seats = metric("seats"),
         floors = metric("floors"),
         view = trace.string("view"),
@@ -92,18 +97,18 @@ internal fun decodeSeatLayerChartLoadEvent(
         transport = trace.string("transport"),
         chartBytes = metric("chartBytes"),
         chartCache = trace.string("chartCache"),
-        server = metric("server"),
-        r2Head = metric("r2Head"),
-        cacheLookup = metric("cacheLookup"),
-        r2Get = metric("r2Get"),
-        transform = metric("transform"),
+        server = milliseconds("server"),
+        r2Head = milliseconds("r2Head"),
+        cacheLookup = milliseconds("cacheLookup"),
+        r2Get = milliseconds("r2Get"),
+        transform = milliseconds("transform"),
         host = trace.string("host"),
         platform = trace.string("platform"),
         bundle = trace.string("bundle"),
         protocol = metric("protocol"),
         chromeOwner = trace.string("chromeOwner"),
-        bootMs = metric("bootMs"),
-        documentMs = metric("documentMs"),
-        handshakeMs = metric("handshakeMs"),
+        bootMs = milliseconds("bootMs"),
+        documentMs = milliseconds("documentMs"),
+        handshakeMs = milliseconds("handshakeMs"),
     )
 }
