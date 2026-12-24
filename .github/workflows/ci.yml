@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -40,6 +40,7 @@ jobs:
                 rm -f "$f"
               done
             fi
+            grep form-wide seatlayer-compose/build/windows.txt; rm -f seatlayer-compose/build/windows.txt
             git clean -fdq seatlayer-compose/src
           done
           exit $failed
