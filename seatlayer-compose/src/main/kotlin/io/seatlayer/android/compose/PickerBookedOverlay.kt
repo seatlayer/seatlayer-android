@@ -22,10 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -68,10 +65,8 @@ internal fun PickerBookedOverlay(
     if (!scope.options.showBookedOverlay) return
     val counted = pickerHandedOffCount()
     val handoff = scope.state.presentation.bookedHandoff ?: return
-    var dismissed by remember(scope.stateHolder) { mutableStateOf<String?>(null) }
-    if (dismissed == handoff.holdId) return
     SeatLayerPickerPart(SeatLayerPickerPart.BookedOverlay, builder) {
-        BookedTelling(handoff, counted, modifier, onBack = { dismissed = handoff.holdId })
+        BookedTelling(handoff, counted, modifier, onBack = scope.controller::dismissBookedOverlay)
     }
 }
 

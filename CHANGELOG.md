@@ -86,6 +86,8 @@
   On a tablet your own `accessibilityFilters` stands in the map's column of
   buttons, in place of the ready-made button. It stood in the side panel beside it.
   Passing other builders while the picker is open no longer loads the map anew.
+- After "Back to map" on the thank-you, TalkBack reads the map and its buttons again.
+  They stayed hidden from it. `controller.bookedHandoff` is null from then on.
 - **One finger moves the 3D venue** in every direction, as on the map. It turned
   the venue, and a small button at the top changed that to moving. Now a pinch
   zooms, a two-finger twist turns the venue and a two-finger drag tilts it, as on
