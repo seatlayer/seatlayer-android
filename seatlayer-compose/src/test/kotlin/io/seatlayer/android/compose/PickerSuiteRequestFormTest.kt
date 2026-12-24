@@ -44,7 +44,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
@@ -184,7 +183,6 @@ public class PickerSuiteRequestFormTest {
         composeRule.onNodeWithText("Suite 4 is no longer available.").assertIsDisplayed()
 
         answer = {
-            yield()
             throw SeatLayerException.Timeout("picker.requestSuite", 15_000)
         }
         press(words.send)

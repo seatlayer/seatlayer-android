@@ -85,11 +85,14 @@ public class PickerSuiteRequestTest {
         val button = composeRule.onNodeWithContentDescription(strings.zoomIn)
             .getUnclippedBoundsInRoot()
         raise(scope)
+        // The part of the button that the card does not cover.
+        val card = composeRule.onNode(CARD).getUnclippedBoundsInRoot()
+        assertTrue("$button $card", button.right - card.right > 4.dp)
 
         composeRule.onRoot().performTouchInput {
             click(
                 Offset(
-                    ((button.left + button.right) / 2).toPx(),
+                    ((maxOf(button.left, card.right) + button.right) / 2).toPx(),
                     ((button.top + button.bottom) / 2).toPx(),
                 ),
             )

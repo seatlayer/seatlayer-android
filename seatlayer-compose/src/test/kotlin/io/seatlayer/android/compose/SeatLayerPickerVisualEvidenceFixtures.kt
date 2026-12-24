@@ -57,7 +57,10 @@ import io.seatlayer.android.SeatLayerSeatView
 import io.seatlayer.android.TransportName
 import java.lang.reflect.Proxy
 import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import kotlin.coroutines.intrinsics.intercepted
 import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonElement
@@ -296,9 +299,15 @@ private fun installEvidenceState(
                 val asked: suspend () -> JsonElement = {
                     answer(name, arguments[1] as JsonElement?) ?: JsonObject(emptyMap())
                 }
-                asked.startCoroutineUninterceptedOrReturn(
-                    arguments.last() as Continuation<JsonElement>,
-                )
+                val asker = arguments.last() as Continuation<JsonElement>
+                try {
+                    asked.startCoroutineUninterceptedOrReturn(asker)
+                } catch (refusal: SeatLayerException) {
+                    // A proxy wraps a checked exception in one of its own. Handed to the
+                    // asker, it arrives as the page's refusal does.
+                    asker.intercepted().resumeWithException(refusal)
+                    COROUTINE_SUSPENDED
+                }
             }
             "toString" -> "VisualEvidenceTransport"
             "hashCode" -> System.identityHashCode(proxy)
