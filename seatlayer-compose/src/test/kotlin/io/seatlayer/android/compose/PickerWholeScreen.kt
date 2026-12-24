@@ -30,33 +30,47 @@ internal fun ComposeContentTestRule.showWholePicker(
     still: Boolean = true,
     builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
 ) {
-    val parts = builders.copy(
-        map = builders.map ?: { _, _ -> PickerEvidenceRenderer(scenario) },
-    )
     setContent {
-        val density = LocalDensity.current.density
-        val shown = if (live) scope.following() else scope
-        SeatLayerPickerThemeProvider(
-            mode = scope.themeMode,
-            explicitTheme = scope.theme,
-            branding = scope.state.snapshot?.branding,
+        WholePicker(scope, scenario, fontScale, direction, live, still, builders)
+    }
+    settle()
+}
+
+/** What [showWholePicker] draws, for a test that draws more than one after another. */
+@Composable
+internal fun WholePicker(
+    scope: SeatLayerPickerScope,
+    scenario: PickerEvidenceScenario,
+    fontScale: Float = 1f,
+    direction: LayoutDirection = LayoutDirection.Ltr,
+    live: Boolean = false,
+    still: Boolean = true,
+    builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
+) {
+    val parts = remember(builders, scenario) {
+        builders.copy(map = builders.map ?: { _, _ -> PickerEvidenceRenderer(scenario) })
+    }
+    val density = LocalDensity.current.density
+    val shown = if (live) scope.following() else scope
+    SeatLayerPickerThemeProvider(
+        mode = scope.themeMode,
+        explicitTheme = scope.theme,
+        branding = scope.state.snapshot?.branding,
+    ) {
+        CompositionLocalProvider(
+            LocalDensity provides Density(density, fontScale),
+            LocalLayoutDirection provides direction,
+            LocalSeatLayerPickerScope provides shown,
+            LocalSeatLayerPickerClock provides { SEATLAYER_EVIDENCE_NOW_MILLIS.toLong() },
+            LocalSeatLayerPickerCapture provides still,
         ) {
-            CompositionLocalProvider(
-                LocalDensity provides Density(density, fontScale),
-                LocalLayoutDirection provides direction,
-                LocalSeatLayerPickerScope provides shown,
-                LocalSeatLayerPickerClock provides { SEATLAYER_EVIDENCE_NOW_MILLIS.toLong() },
-                LocalSeatLayerPickerCapture provides still,
-            ) {
-                Box(Modifier.fillMaxSize().background(scope.theme.background)) {
-                    with(shown) {
-                        SeatLayerReadyMadePicker(Modifier.fillMaxSize(), parts)
-                    }
+            Box(Modifier.fillMaxSize().background(scope.theme.background)) {
+                with(shown) {
+                    SeatLayerReadyMadePicker(Modifier.fillMaxSize(), parts)
                 }
             }
         }
     }
-    settle()
 }
 
 /** This scope over the newest state of its picker. */

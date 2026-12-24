@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +24,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
+/**
+ * The seat map itself, for a layout of your own.
+ *
+ * It loads its page when it first has a size, again on
+ * `SeatLayerPickerController.retry()`, and for another [reloadKey]. Both at once
+ * are one load.
+ */
 @Composable
 public fun SeatLayerPickerMap(
     modifier: Modifier = Modifier,
@@ -99,16 +107,13 @@ internal fun PickerMapSurface(
         )
     }
 
-    LaunchedEffect(mapView, scope.stateHolder, reloadKey, sized) {
-        if (!sized) return@LaunchedEffect
-        mapView?.let { view ->
-            try {
-                view.load(scope.stateHolder)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: io.seatlayer.android.SeatLayerException) {
-                scope.callbacks.onError(error)
-            }
+    PickerMapLoads(mapView.takeIf { sized }, reloadKey) { view ->
+        try {
+            view.load(scope.stateHolder)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: io.seatlayer.android.SeatLayerException) {
+            scope.callbacks.onError(error)
         }
     }
     PickerMapReaderEffect(reader)
@@ -124,5 +129,28 @@ internal fun PickerMapSurface(
                 }
             }
         }
+    }
+}
+
+/**
+ * Runs [load] for [page] once there is one, for another [reloadKey], and on each
+ * request of the controller's `retry()`.
+ *
+ * An app may hear the same request and change its [reloadKey] for it. Both then
+ * change before the next frame and restart one effect, so the page loads once.
+ */
+@Composable
+internal fun <Page : Any> PickerMapLoads(
+    page: Page?,
+    reloadKey: Any?,
+    load: suspend (Page) -> Unit,
+) {
+    val stateHolder = LocalSeatLayerPickerScope.current.stateHolder
+    var requests by remember(stateHolder) { mutableIntStateOf(0) }
+    LaunchedEffect(stateHolder) {
+        stateHolder.reloadRequests.collect { requests += 1 }
+    }
+    LaunchedEffect(page, stateHolder, reloadKey, requests) {
+        page?.let { load(it) }
     }
 }

@@ -387,6 +387,15 @@ public enum class SeatLayerPickerPart {
     Empty,
     /** The card of a suite without a price. Unstyled, it takes the look of [ConfirmCard]. */
     SuiteRequest,
+
+    /** Why the map is closed to this buyer: a lapsed or revoked access, or paused sales. */
+    AccessPanel,
+
+    /** The thank-you once the hold that went to checkout is booked. */
+    BookedOverlay,
+
+    /** The short messages on the map, such as the one after a ticket was removed. */
+    Toast,
 }
 
 @Immutable
@@ -407,32 +416,74 @@ public data class SeatLayerPickerPartContext(
 public typealias SeatLayerPickerPartBuilder =
     @Composable (SeatLayerPickerPartContext, @Composable () -> Unit) -> Unit
 
-/** Whole-part replacement points shared by ready-made and custom layouts. */
+/**
+ * Whole-part replacement points of the ready-made picker.
+ *
+ * A builder gets the ready-made part as its second argument: call it to wrap
+ * that part, leave it out to replace it, and draw nothing to remove it. Each
+ * works on a phone and in the wide layout, except where it says otherwise.
+ *
+ * A builder whose part comes and goes is called only while there is something to
+ * show, but these are called at other times too: [holdCountdown], [venue3D],
+ * [seatViewChrome], [generalAdmissionPrompt] and [tablePrompt]. Read the context's
+ * state in them, and draw nothing where it has nothing for them.
+ */
 @Immutable
 public data class SeatLayerPickerBuilders(
     val header: SeatLayerPickerPartBuilder? = null,
+    /** The prices: chips over a phone's map, a list in the wide layout's side panel. */
     val legend: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The level button on the map. The wide layout has it in 3D, beside a
+     * [floorStrip] of your own, and with
+     * [SeatLayerPickerChromeOptions.showFloorStrip] off.
+     */
     val floorSelector: SeatLayerPickerPartBuilder? = null,
+    /** The strip of levels. One of your own is drawn on a phone too. */
     val floorStrip: SeatLayerPickerPartBuilder? = null,
+    /** The list of sections. Only the wide layout has one. */
     val sectionNavigator: SeatLayerPickerPartBuilder? = null,
+    /** The bar that [SeatLayerPickerOptions.showDockBar] asks for. Only a phone has one. */
     val dockBar: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The accessibility button in the map's column of buttons. Where [mapControls]
+     * is yours, the wide layout has it in the side panel, and a phone has none.
+     */
     val accessibilityFilters: SeatLayerPickerPartBuilder? = null,
     val map: SeatLayerPickerPartBuilder? = null,
     val mapControls: SeatLayerPickerPartBuilder? = null,
     val bestAvailable: SeatLayerPickerPartBuilder? = null,
+    /** The seat card of the wide layout. A phone has [confirmCard]. */
     val seatConfirmation: SeatLayerPickerPartBuilder? = null,
+    /** The seat card of a phone. The wide layout has [seatConfirmation]. */
     val confirmCard: SeatLayerPickerPartBuilder? = null,
     val generalAdmissionPrompt: SeatLayerPickerPartBuilder? = null,
     val tablePrompt: SeatLayerPickerPartBuilder? = null,
     val cartList: SeatLayerPickerPartBuilder? = null,
+    /** A phone's whole cart. The wide layout has a side panel, whose parts are replaced one by one. */
     val cartSheet: SeatLayerPickerPartBuilder? = null,
     val venue3D: SeatLayerPickerPartBuilder? = null,
     val seatViewChrome: SeatLayerPickerPartBuilder? = null,
     val holdCountdown: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The notice that a hold ran out, over the checkout button.
+     *
+     * Offer the seats back with `SeatLayerPickerController.reselectLapsedSeats`,
+     * and take the notice down with `dismissHoldLapse`.
+     */
     val holdLapse: SeatLayerPickerPartBuilder? = null,
+    /**
+     * What a refused action says, over the checkout button. Take it down with
+     * `SeatLayerPickerController.dismissError`.
+     */
     val actionError: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The checkout button. In the wide layout it is the whole foot of the side
+     * panel: the total, the button, and [holdLapse] and [actionError] over them.
+     */
     val checkoutBar: SeatLayerPickerPartBuilder? = null,
     val loading: SeatLayerPickerPartBuilder? = null,
+    /** The map did not load. `SeatLayerPickerController.retry` loads it again. */
     val error: SeatLayerPickerPartBuilder? = null,
     val empty: SeatLayerPickerPartBuilder? = null,
     /**
@@ -442,6 +493,26 @@ public data class SeatLayerPickerBuilders(
      * `sendSuiteRequest` and take it down with `dismissSuiteRequest`.
      */
     val suiteRequest: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The panel that says why the map is closed to this buyer.
+     *
+     * `SeatLayerPickerSnapshot.accessReason` has the reason. Offer
+     * `SeatLayerPickerController.refreshAccess`, or `retry` where sales are paused
+     * or the refresh failed.
+     */
+    val accessPanel: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The thank-you after a completed sale.
+     *
+     * Read `SeatLayerPickerController.bookedHandoff`, and give the map back with
+     * `dismissBookedOverlay`.
+     */
+    val bookedOverlay: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The short messages on the map. Wrap or remove them: the text itself is not
+     * handed over. Removed, they are not said to a screen reader either.
+     */
+    val toast: SeatLayerPickerPartBuilder? = null,
 ) {
     internal operator fun get(part: SeatLayerPickerPart): SeatLayerPickerPartBuilder? =
         when (part) {
@@ -471,5 +542,8 @@ public data class SeatLayerPickerBuilders(
             SeatLayerPickerPart.Error -> error
             SeatLayerPickerPart.Empty -> empty
             SeatLayerPickerPart.SuiteRequest -> suiteRequest
+            SeatLayerPickerPart.AccessPanel -> accessPanel
+            SeatLayerPickerPart.BookedOverlay -> bookedOverlay
+            SeatLayerPickerPart.Toast -> toast
         }
 }

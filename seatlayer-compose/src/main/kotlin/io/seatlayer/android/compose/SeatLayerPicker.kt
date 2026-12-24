@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -105,25 +106,25 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     SideEffect {
         stateHolder.layoutAsksForSuites = options.suiteRequestsFor(readyMadeLayout = true)
     }
-    var reloadGeneration by remember { mutableIntStateOf(0) }
     var topChromePixels by remember { mutableIntStateOf(0) }
     var rightChromePixels by remember { mutableIntStateOf(0) }
     var bottomChromePixels by remember { mutableIntStateOf(0) }
     var lastInsets by remember(controller) {
         mutableStateOf<SeatLayerPickerViewportInsets?>(null)
     }
-    val movableMap = remember(builders) {
-        movableContentOf<Modifier, Int, SeatLayerPickerViewportInsets?> {
-                mapModifier, currentReloadGeneration, venueInsets3D ->
+    // One map for as long as the picker stands: other builders do not open it anew.
+    val currentBuilders by rememberUpdatedState(builders)
+    val movableMap = remember {
+        movableContentOf<Modifier, SeatLayerPickerViewportInsets?> { mapModifier, venueInsets3D ->
             SeatLayerPickerPart(
                 part = SeatLayerPickerPart.Map,
-                builder = builders[SeatLayerPickerPart.Map],
+                builder = currentBuilders[SeatLayerPickerPart.Map],
             ) {
                 PickerMapSurface(
                     modifier = mapModifier,
-                    reloadKey = currentReloadGeneration,
+                    reloadKey = Unit,
                     // A loading picture of the host's own stays over the page.
-                    showVenueWhileLoading = builders[SeatLayerPickerPart.Loading] == null,
+                    showVenueWhileLoading = currentBuilders[SeatLayerPickerPart.Loading] == null,
                     venueInsets3D = venueInsets3D,
                 )
             }
@@ -205,6 +206,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         LocalPickerPresses provides remember(controller) { PickerPresses() },
         LocalPickerMapReader provides remember(controller) { PickerMapReader() },
         LocalPickerSuiteForm provides suiteForm,
+        LocalPickerBuilders provides builders,
     ) {
     BoxWithConstraints(
         modifier = modifier
@@ -257,7 +259,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                                     .pickerVenueMapRegion()
                                     .pickerMapFocusReturn(covered),
                             ) {
-                                movableMap(Modifier.fillMaxSize(), reloadGeneration, null)
+                                movableMap(Modifier.fillMaxSize(), null)
                             }
                             WideMapChrome(builders)
                         }
@@ -276,7 +278,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             compact = false,
                             bottomPadding = 0.dp,
                             framing = state.isReady && !mapFramed,
-                            onRetry = { reloadGeneration += 1 },
                         )
                     }
                     WideSidePanel(
@@ -337,11 +338,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             .pickerMapFocusReturn(covered)
                             .pickerHiddenFromAccessibility(covered),
                     ) {
-                        movableMap(
-                            Modifier.fillMaxSize(),
-                            reloadGeneration,
-                            pickerVenueInsets3D(options),
-                        )
+                        movableMap(Modifier.fillMaxSize(), pickerVenueInsets3D(options))
                     }
                     CompactChrome(
                         builders = builders,
@@ -355,7 +352,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                         compact = true,
                         bottomPadding = (bottomChromePixels / density).dp,
                         framing = state.isReady && !mapFramed,
-                        onRetry = { reloadGeneration += 1 },
                     )
                 }
                 if (
