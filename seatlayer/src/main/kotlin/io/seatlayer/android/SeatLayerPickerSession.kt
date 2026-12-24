@@ -24,6 +24,7 @@ internal class SeatLayerPickerSession(
     private var tapToReadyMs: Long? = null
     private var readyInfo: ReadyInfo? = null
     private var readyTiming: SeatLayerPickerReadyTiming? = null
+    private val chartLoadsBeforeReady = ArrayDeque<SeatLayerChartLoadTrace>()
 
     fun beginHandshake(channel: BridgeChannel) {
         closeForReload()
@@ -185,6 +186,9 @@ internal class SeatLayerPickerSession(
         readyTiming = timing
         stateHolder.markReady(info, timing)
         readyDeferred?.complete(info)
+        while (chartLoadsBeforeReady.isNotEmpty()) {
+            emitChartLoad(chartLoadsBeforeReady.removeFirst())
+        }
     }
 
     private fun handleChartLoad(payload: JsonElement?) {
@@ -194,6 +198,19 @@ internal class SeatLayerPickerSession(
             !controller.supportsEvent("telemetry.chartLoad")
         ) return
         val trace = decodeSeatLayerChartLoadEvent(payload) ?: return
+        // The page reports the load it drew just before it says it is ready.
+        // The wait is known only then, so a successful load waits for it.
+        if (trace.succeeded && readyInfo == null) {
+            if (chartLoadsBeforeReady.size == MAX_CHART_LOADS_BEFORE_READY) {
+                chartLoadsBeforeReady.removeFirst()
+            }
+            chartLoadsBeforeReady.addLast(trace)
+            return
+        }
+        emitChartLoad(trace)
+    }
+
+    private fun emitChartLoad(trace: SeatLayerChartLoadTrace) {
         stateHolder.emitChartLoad(
             SeatLayerChartLoad(
                 trace = trace,
@@ -239,6 +256,7 @@ internal class SeatLayerPickerSession(
         helloAtNanos = null
         tapToReadyMs = null
         readyInfo = null
+        chartLoadsBeforeReady.clear()
     }
 
     private fun elapsedMillis(start: Long?, end: Long?): Long? {
@@ -247,6 +265,8 @@ internal class SeatLayerPickerSession(
     }
 
     private companion object {
+        const val MAX_CHART_LOADS_BEFORE_READY = 4
+
         val PICKER_FAILABLE_COMMANDS = setOf(
             "picker.holdGA",
             "picker.holdSelection",
