@@ -2608,6 +2608,26 @@ Where the map area is shorter than the silhouette and its line, as on a phone
 held sideways (145 to 170 points of map), the two scale down together to fit;
 they are never cut.
 
+**The venue itself**, on a page with `venue-sketch-v1`. The chart reaches the page a
+second or more before a phone can show its map. The SDK asks the page to draw the
+venue's own blocks in that time, with `init.config.venueSketch`: `ground`, the colour
+under the map (`color.*.mapBackground` or the host's own); `ink`, `color.*.text`; and,
+where the phone's Map/3D control stands on the map, `insets3D` with the band it covers.
+These are read once for each page. `evt picker.venueShown` says the blocks are up. From
+then on:
+
+- the silhouette, its line and the 84 % ground fade out over `motion.duration.exit`, or
+  go at once under reduced motion; the map area belongs to the page;
+- the loading surface still takes every tap, and `strings.loading` is still there for a
+  screen reader;
+- after 8 seconds `strings.loadingTakingLonger` stands on a pill over the foot of the
+  map: `color.*.surface`, a `color.*.divider` hairline, 16 / 8 inside, 24 from the edge.
+
+The page moves the blocks to the map and fades them once it has the first
+`picker.setViewportInsets` after ready. So that report is sent even when nothing covers
+the map. Where the host draws the loading surface itself, or a see-through ground, the
+SDK does not ask, and nothing above applies. A chart without blocks sends no event.
+
 Reveal sequence, once the runtime has framed the map: the loading surface fades
 out over `motion.duration.exit`-scale time, a sweep passes over the shells for
 `motion.durationOutsideBudget.shellSweep`, the rail chips stagger in, and the

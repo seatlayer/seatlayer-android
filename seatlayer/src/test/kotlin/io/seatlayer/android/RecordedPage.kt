@@ -22,9 +22,10 @@ internal object RecordedPayloads {
 
 /** A picker session whose page answers from [answer], as an envelope would. */
 internal class RecordedPage(
-    capabilities: Set<String> = setOf(WAITING_LINE_CAPABILITY, WHOLE_SUITES_CAPABILITY),
+    private val capabilities: Set<String> = setOf(WAITING_LINE_CAPABILITY, WHOLE_SUITES_CAPABILITY),
     behavior: SeatLayerPickerBehavior = SeatLayerPickerBehavior(),
     layoutAsksForSuites: Boolean = false,
+    venueSketch: SeatLayerVenueSketch? = null,
     private val answer: (command: String, payload: JsonElement?) -> Answer? = { _, _ -> Answer.Res() },
 ) {
     sealed interface Answer {
@@ -45,6 +46,12 @@ internal class RecordedPage(
 
     init {
         holder.layoutAsksForSuites = layoutAsksForSuites
+        holder.venueSketch = venueSketch
+        open()
+    }
+
+    /** Opens the page, or another one in its place. */
+    fun open() {
         val profile = holder.bridgeProfile
         session.beginHandshake { envelope -> hear(envelope) }
         session.ingest(

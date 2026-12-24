@@ -542,6 +542,24 @@ contract does not.
 - `SeatLayerRunController` and `SeatLayerSeasonController` have `connection` too.
   Their pages say it on their own map.
 
+### While the map loads
+
+- With `venue-sketch-v1`, the page draws the venue's own blocks where its map will
+  stand, a second or more before a large map is there. The loading picture and its
+  ground give way to them, and a load of more than 8 seconds says so on a pill over
+  the foot of the map. A venue without blocks, and an older page, keep the picture.
+- A `Loading` part of your own stays over the page, so the page is not asked. The
+  same goes for a theme whose map ground is see-through.
+- In a layout of your own, use `SeatLayerPickerMap(showVenueWhileLoading = true)`.
+  `SeatLayerPickerLoadingView` gives way by itself. Take a cover of your own away
+  once `stateHolder.venueShown` is true. It is a `StateFlow`, and false again on a
+  new page.
+- The blocks go once the page hears `controller.setViewportInsets(...)`, also with
+  nothing covered, or half a second after it is ready. Call it as soon as the
+  picker is ready where your bars cover the map.
+- For a `SeatLayerPickerMapView` of your own, set `stateHolder.venueSketch` before
+  `load`. The page reads it once, when it opens.
+
 ### An event with a waiting line
 
 - With `waiting-line-v1`, a big on-sale lets buyers hold seats only in their

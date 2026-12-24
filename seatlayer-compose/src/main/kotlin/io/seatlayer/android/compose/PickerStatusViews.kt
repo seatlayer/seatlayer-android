@@ -1,5 +1,7 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -7,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +67,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerErrorCodes
 import io.seatlayer.android.SeatLayerPickerHoldLapse
@@ -343,6 +348,7 @@ private const val ERROR_PAD_Y: Float = 10f
 @Composable
 public fun SeatLayerPickerLoadingView(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
+    val venueShown by scope.stateHolder.venueShown.collectAsStateWithLifecycle()
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(LOADING_SLOW_AFTER_MILLIS)
@@ -355,7 +361,8 @@ public fun SeatLayerPickerLoadingView(modifier: Modifier = Modifier) {
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(scope.theme.background)
+                // There is no map to press yet, also where the venue can be seen.
+                .pickerSwallowTouches(true)
                 .clearAndSetSemantics {
                     contentDescription = if (slow) {
                         scope.strings.loadingTakingLonger
@@ -365,47 +372,89 @@ public fun SeatLayerPickerLoadingView(modifier: Modifier = Modifier) {
                     if (slow) liveRegion = LiveRegionMode.Polite
                     progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
                 },
-            contentAlignment = Alignment.Center,
         ) {
-            LinearProgressIndicator(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .height(2.dp),
-                color = scope.theme.accent,
-                trackColor = scope.theme.accent.copy(alpha = 0.12f),
-            )
-            // The words stand under the drawing without moving it.
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            // It leaves the tree once it has faded, and its animations with it.
+            AnimatedVisibility(
+                visible = !venueShown,
+                enter = EnterTransition.None,
+                exit = pickerVenueFade(),
             ) {
-                Spacer(Modifier.weight(1f))
-                VenueLoadingSilhouette(
-                    color = scope.theme.accent,
-                    modifier = Modifier
-                        .fillMaxWidth(0.78f)
-                        .widthIn(max = 420.dp)
-                        .aspectRatio(10f / 7f),
-                )
-                Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                    if (slow) {
-                        Text(
-                            scope.strings.loadingTakingLonger,
-                            modifier = Modifier
-                                .padding(horizontal = ERROR_VIEW_GUTTER.dp)
-                                .padding(top = ERROR_VIEW_ACTION_GAP.dp)
-                                .widthIn(max = 280.dp),
-                            color = scope.theme.text,
-                            fontSize = LAPSE_TITLE_SIZE.sp,
-                            fontFamily = scope.theme.fontFamily,
-                            textAlign = TextAlign.Center,
+                PickerLoadingPicture(slow)
+            }
+            if (venueShown && slow) {
+                val pill = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp)
+                PickerSlowLoadingWords(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(
+                            start = SLOW_PILL_PAD_X.dp,
+                            end = SLOW_PILL_PAD_X.dp,
+                            bottom = SLOW_PILL_EDGE.dp,
                         )
-                    }
+                        .background(scope.theme.surface, pill)
+                        .border(1.dp, scope.theme.divider, pill)
+                        .padding(horizontal = SLOW_PILL_PAD_X.dp, vertical = SLOW_PILL_PAD_Y.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The silhouette on its own ground, for as long as there is no venue to show. */
+@Composable
+private fun PickerLoadingPicture(slow: Boolean) {
+    val theme = LocalSeatLayerPickerScope.current.theme
+    Box(
+        Modifier
+            .testTag(PICKER_LOADING_PICTURE_TAG)
+            .fillMaxSize()
+            .background(theme.background),
+    ) {
+        LinearProgressIndicator(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(2.dp),
+            color = theme.accent,
+            trackColor = theme.accent.copy(alpha = 0.12f),
+        )
+        // The words stand under the drawing without moving it.
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.weight(1f))
+            VenueLoadingSilhouette(
+                color = theme.accent,
+                modifier = Modifier
+                    .fillMaxWidth(0.78f)
+                    .widthIn(max = 420.dp)
+                    .aspectRatio(10f / 7f),
+            )
+            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                if (slow) {
+                    PickerSlowLoadingWords(
+                        Modifier
+                            .padding(horizontal = ERROR_VIEW_GUTTER.dp)
+                            .padding(top = ERROR_VIEW_ACTION_GAP.dp),
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun PickerSlowLoadingWords(modifier: Modifier) {
+    val scope = LocalSeatLayerPickerScope.current
+    Text(
+        scope.strings.loadingTakingLonger,
+        modifier = modifier.widthIn(max = 280.dp),
+        color = scope.theme.text,
+        fontSize = LAPSE_TITLE_SIZE.sp,
+        fontFamily = scope.theme.fontFamily,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** The same generic venue silhouette the web picker uses before chart readiness. */
@@ -557,6 +606,12 @@ private const val ERROR_VIEW_GUTTER: Float = 28f
 
 /** How long the map may take before the view says that it takes longer. */
 private const val LOADING_SLOW_AFTER_MILLIS: Long = 8_000L
+
+/** The pill of those words over the venue: inside it, and from the foot of the map. */
+private const val SLOW_PILL_PAD_X: Float = 16f
+private const val SLOW_PILL_PAD_Y: Float = 8f
+private const val SLOW_PILL_EDGE: Float = 24f
+
 private const val ERROR_VIEW_GAP: Float = 8f
 private const val ERROR_VIEW_ACTION_GAP: Float = 20f
 

@@ -18,7 +18,8 @@ import io.seatlayer.android.SeatLayerPickerState
 
 /**
  * Draws the whole ready-made picker of [scope] over the still picture of [scenario].
- * With [live] it follows the picker's own state, as an app's does.
+ * With [live] it follows the picker's own state, as an app's does. Without [still]
+ * it moves as it does for a buyer. A map in [builders] stands in the picture's place.
  */
 internal fun ComposeContentTestRule.showWholePicker(
     scope: SeatLayerPickerScope,
@@ -26,9 +27,12 @@ internal fun ComposeContentTestRule.showWholePicker(
     fontScale: Float = 1f,
     direction: LayoutDirection = LayoutDirection.Ltr,
     live: Boolean = false,
+    still: Boolean = true,
     builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
 ) {
-    val parts = builders.copy(map = { _, _ -> PickerEvidenceRenderer(scenario) })
+    val parts = builders.copy(
+        map = builders.map ?: { _, _ -> PickerEvidenceRenderer(scenario) },
+    )
     setContent {
         val density = LocalDensity.current.density
         val shown = if (live) scope.following() else scope
@@ -42,7 +46,7 @@ internal fun ComposeContentTestRule.showWholePicker(
                 LocalLayoutDirection provides direction,
                 LocalSeatLayerPickerScope provides shown,
                 LocalSeatLayerPickerClock provides { SEATLAYER_EVIDENCE_NOW_MILLIS.toLong() },
-                LocalSeatLayerPickerCapture provides true,
+                LocalSeatLayerPickerCapture provides still,
             ) {
                 Box(Modifier.fillMaxSize().background(scope.theme.background)) {
                     with(shown) {

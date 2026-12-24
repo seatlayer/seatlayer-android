@@ -38,7 +38,8 @@
     "whole-suites-v1",
     "ticket-offer-v1",
     "venue-3d-places-v1",
-    "suite-ask-v1"
+    "suite-ask-v1",
+    "venue-sketch-v1"
   ],
   "requiredCommands": [
     "picker.getSnapshot",

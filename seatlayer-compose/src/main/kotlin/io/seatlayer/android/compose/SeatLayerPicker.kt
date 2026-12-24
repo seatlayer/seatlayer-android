@@ -113,14 +113,18 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         mutableStateOf<SeatLayerPickerViewportInsets?>(null)
     }
     val movableMap = remember(builders) {
-        movableContentOf<Modifier, Int> { mapModifier, currentReloadGeneration ->
+        movableContentOf<Modifier, Int, SeatLayerPickerViewportInsets?> {
+                mapModifier, currentReloadGeneration, venueInsets3D ->
             SeatLayerPickerPart(
                 part = SeatLayerPickerPart.Map,
                 builder = builders[SeatLayerPickerPart.Map],
             ) {
-                SeatLayerPickerMap(
+                PickerMapSurface(
                     modifier = mapModifier,
                     reloadKey = currentReloadGeneration,
+                    // A loading picture of the host's own stays over the page.
+                    showVenueWhileLoading = builders[SeatLayerPickerPart.Loading] == null,
+                    venueInsets3D = venueInsets3D,
                 )
             }
         }
@@ -159,7 +163,14 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         state.isReady,
         controller.supportsViewportInsets,
     ) {
-        if (!state.isReady || !controller.supportsViewportInsets) return@LaunchedEffect
+        if (!state.isReady) {
+            // The next page is told anew, also where nothing covers its map: it
+            // keeps the venue's blocks over the map until it has heard.
+            lastInsets = null
+            mapFramed = false
+            return@LaunchedEffect
+        }
+        if (!controller.supportsViewportInsets) return@LaunchedEffect
         withFrameNanos { }
         val next = SeatLayerPickerViewportInsets(
             top = topChromePixels / density.toDouble(),
@@ -246,7 +257,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                                     .pickerVenueMapRegion()
                                     .pickerMapFocusReturn(covered),
                             ) {
-                                movableMap(Modifier.fillMaxSize(), reloadGeneration)
+                                movableMap(Modifier.fillMaxSize(), reloadGeneration, null)
                             }
                             WideMapChrome(builders)
                         }
@@ -326,7 +337,11 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             .pickerMapFocusReturn(covered)
                             .pickerHiddenFromAccessibility(covered),
                     ) {
-                        movableMap(Modifier.fillMaxSize(), reloadGeneration)
+                        movableMap(
+                            Modifier.fillMaxSize(),
+                            reloadGeneration,
+                            pickerVenueInsets3D(options),
+                        )
                     }
                     CompactChrome(
                         builders = builders,
