@@ -1,6 +1,41 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
+
+**Change this in your app before you update**
+
+- **Call `markBooked(holdId)` after your server has booked.** `onBooked` and
+  "You're all set" now come only after that call. Without it neither of them
+  appears. They also came when a hold left the map for another reason, and the
+  buyer read that tickets were confirmed with nothing booked. Take a sale from
+  your own server, never from `onBooked`.
+
+**The map: 1.2.1 to 1.7.9**
+
+Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.9/`.
+
+- **The 3D view looks closer to the real place.** Open-air venues have a lower
+  sun and shade, tall stands have a roof you see from below, grass is mown in
+  bands, and courts, ice and tracks have their own surface. A chart with a brand
+  colour, a logo or a name shows them on the boards. The colourblind-safe
+  colours reach the stands in 3D too.
+- **A venue whose levels lie around one another opens on all of them.** It
+  opened on its lowest level. Levels drawn one above the other still open on the
+  lowest.
+- **An area that is not for sale** reads "SOLD OUT" on the map, and a free
+  standing place reads "Free".
+- **A busy hold tries again by itself,** for up to 30 seconds. The seats stay in
+  the cart.
+- **Exact totals.** 19.99 + 12.50 is 32.49, never 32.489999999999995.
+- **A Season opens on its packages:** one card for each, with its dates and its
+  lowest price. One press opens its seats.
+- **A run shows its dates above the map,** each with "Available", "Selling fast"
+  or "Sold out". With a date open, one tap on a free seat puts it in the cart
+  for that date.
+- **Runs and Seasons follow other buyers live.** A seat someone else takes turns
+  grey in about half a second, not up to 5 seconds, on up to 8 dates. Their hold
+  clocks count on SeatLayer's time, so a phone with a wrong clock shows the
+  right time left.
 
 **Added**
 
@@ -92,6 +127,10 @@
 
 **Changed**
 
+- **No "Powered by SeatLayer".** The line is gone from the foot of the cart, the
+  tablet's side panel and the map, on every plan. `SeatLayerPickerAttribution`
+  is deprecated and draws nothing, and `showAttribution` has no effect. Remove
+  them from your app when it suits you.
 - **A calmer seat card.** One compact card: "Stalls D · Row D · Seat 6" after
   the category's dot, the price at the end, the category small under it, and one
   row with a square to close it, "See it in 3D" and "Add seat". The three
@@ -150,8 +189,8 @@
   and the cart do, and only the scene's own controls are dark glass. Map | 3D
   is there too, in the upper corner, so one press goes back to the map; the
   ready-made picker had it on the flat map only.
-- **Very large text fits where it was cut:** the letter in the header's mark,
-  the words on Map | 3D and "Powered by SeatLayer".
+- **Very large text fits where it was cut:** the letter in the header's mark and
+  the words on Map | 3D.
 - **"All levels"** names the view of all levels at once, in all 43 languages, as
   on the web. It read "All floors" (`allFloors`).
 - **A hold or a search for seats that takes long says so.** After ten seconds
@@ -203,6 +242,9 @@
   from 8 seconds. A page whose server failed no longer sends the buyer to check
   their connection.
 
+**Deprecated names stay one more release.** The 0.4.0 forwarders still work in
+0.6.0 and are removed in 0.7.0.
+
 **Fixed**
 
 - **The tickets in the tablet's side panel** stand in line with the rest of the
@@ -250,7 +292,6 @@
 - **Map | 3D and the accessibility button are drawn once on tablets,** on the
   map with the other controls. They were in the side panel too. An app that
   hides or replaces the map's controls keeps them in the panel.
-- "Powered by SeatLayer" no longer touches the bottom edge.
 - After a whole suite was removed the message says its name, beside "Undo". It
   said that one ticket was removed.
 
@@ -284,7 +325,7 @@ Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.2.1/`. 1.2.1
 changes Season and run pages only.
 
 **Deprecated names stay one more release.** The 0.4.0 forwarders still work in
-0.5.0 and are removed in 0.6.0.
+0.5.0. They are removed in 0.7.0, one release later than planned.
 
 **A table booked as one**
 
@@ -477,7 +518,7 @@ Wire names are unchanged.
   [changelog](https://docs.seatlayer.io/changelog/).
 
 **Renamed.** The old names are kept as `@Deprecated` forwarders, which
-0.5.0 keeps too; they are removed in 0.6.0. See
+0.5.0 and 0.6.0 keep too; they are removed in 0.7.0. See
 [the 0.3.x migration guide](docs/migration-0.4.md) for the full table.
 `SeatLayerPickerOptions.enableVenue3D` becomes `enable3D`; `holdTtlMillis: Int?`
 becomes `holdTtl: Duration?`; all sixteen `SeatLayerPickerChromeOptions` flags

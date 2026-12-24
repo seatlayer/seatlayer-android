@@ -1,6 +1,6 @@
 # Native Android picker
 
-SeatLayer Android `0.5.0` ships two aligned artifacts with one
+SeatLayer Android `0.6.0` ships two aligned artifacts with one
 release version:
 
 - `seatlayer-android` contains the hardened map host, protocol-1 raw API, and
@@ -23,7 +23,7 @@ the strongest information:
 
 | Native Android UI owns | Hosted SeatLayer renderer owns |
 | --- | --- |
-| Header, event identity, filters, floors, sections, confirmation, tiers, quantities, cart, hold UI, checkout, errors, test disclosure, attribution | Seats, labels, section shells, authoritative map focus, venue camera, real 3D scene, panorama photograph |
+| Header, event identity, filters, floors, sections, confirmation, tiers, quantities, cart, hold UI, checkout, errors, test disclosure | Seats, labels, section shells, authoritative map focus, venue camera, real 3D scene, panorama photograph |
 | Compact/wide layout, Compose/View hierarchy, TalkBack, 48dp targets, Android Back, safe areas, IME and cutout behavior | Chart pan/pinch, seat hit testing, panorama drag, 3D gestures, authoritative inventory projection |
 | Theme and strings around the map; capability-gated controls over it | Runtime-authored categories, accessibility groups, tiers, immersive metadata and capability advertisement |
 
@@ -45,12 +45,12 @@ The public entry points form a customization ladder:
 
 ## Install
 
-Add the aligned `0.5.0` artifacts:
+Add the aligned `0.6.0` artifacts:
 
 ```kotlin
 dependencies {
-    implementation("io.seatlayer:seatlayer-android:0.5.0")
-    implementation("io.seatlayer:seatlayer-android-compose:0.5.0")
+    implementation("io.seatlayer:seatlayer-android:0.6.0")
+    implementation("io.seatlayer:seatlayer-android-compose:0.6.0")
 }
 ```
 
@@ -92,7 +92,7 @@ setContent {
 
 `SeatLayerPicker` supplies adaptive compact/wide layouts, lifecycle refresh,
 hardware and predictive back, haptics, viewport insets, test-event disclosure,
-required attribution, and orderly hold-aware shutdown. Keep it in a
+and orderly hold-aware shutdown. Keep it in a
 non-scrolling container with a definite size.
 
 Register `https://cdn.seatlayer.io` as an allowed origin for the publishable key
@@ -145,7 +145,7 @@ runtime fails clearly instead of showing controls that cannot work.
 | `SeatLayerPickerOptions` | Behavior |
 | --- | --- |
 | `layout` | Adaptive, forced compact, or forced wide native composition |
-| `chrome` | Visibility for header, legend, floor UI, map controls, cart, dock, confirmation, hold and attribution surfaces |
+| `chrome` | Visibility for header, legend, floor UI, map controls, cart, dock, confirmation and hold surfaces |
 | `readOnly` | Refuses inventory mutation in native controller and renderer |
 | `confirmSelection` | Keeps reserved seats pending until native confirmation |
 | `enableBestAvailable` | Negotiates and exposes the Best Available flow |
@@ -173,8 +173,8 @@ runtime fails clearly instead of showing controls that cannot work.
 `showOverviewControl`, `showZoomControls`, `showColorblindControl`,
 `showViewModeControl`, `showAccessibilityControl`, `showTicketPanel`,
 `showConfirmCard`, `showVenue3DChrome`, `showSeatViewChrome`, `showHoldPill`,
-`showAttribution`, `showFloorStripOnPhone` and `showSectionNavigator`. All but the
-last two are the names every SeatLayer buyer SDK uses. Hiding a stock surface does not disable the
+`showFloorStripOnPhone` and `showSectionNavigator`. All but the last two are the
+names every SeatLayer buyer SDK uses. Hiding a stock surface does not disable the
 underlying controller capability for a custom host.
 
 A venue with two or more levels has one control for them. A phone has the level
@@ -192,9 +192,11 @@ The side panel of a wide layout lists the sections only with
 buyer with a screen reader.
 
 Your own `floorStrip` builder is drawn on every width, and the level button stays
-on the map with it. Attribution is still a product/legal obligation when the
-accepted branding state requires it; the built-in layouts treat the accepted
-branding state as authoritative and ignore `showAttribution`.
+on the map with it.
+
+The picker draws no "Powered by SeatLayer" line, on any plan. `showAttribution`
+and `SeatLayerPickerAttribution` are kept so that your app still builds, and do
+nothing.
 
 | `SeatLayerPickerCallbacks` | Delivered value |
 | --- | --- |
@@ -298,8 +300,8 @@ SeatLayerPicker(
 )
 ```
 
-Test-event disclosure and required attribution are intentionally outside the
-replacement catalogue in the ready-made tree.
+Test-event disclosure is intentionally outside the replacement catalogue in the
+ready-made tree.
 
 ### All 25 replacement parts
 
@@ -347,7 +349,7 @@ Standalone public controls outside the builder catalogue include
 `SeatLayerPickerLimitedViewControl`, `SeatLayerPickerConnectionStatus`,
 `SeatLayerPickerLineNote`, and
 `SeatLayerPickerUndoNotice`. Lifecycle,
-Back, haptic, test-mode, and attribution components are public as well.
+Back, haptic and test-mode components are public as well.
 
 ## Build a fully custom Compose picker
 
@@ -377,7 +379,6 @@ SeatLayerPickerScope(
             SeatLayerConfirmCard(Modifier.align(Alignment.BottomCenter))
         }
         SeatLayerPickerCartSheet()
-        SeatLayerPickerAttribution()
     }
 }
 ```
@@ -385,7 +386,6 @@ SeatLayerPickerScope(
 Custom layouts decide placement but must preserve these product truths:
 
 - show `SeatLayerPickerTestModeIndicator` for test events;
-- show `SeatLayerPickerAttribution` whenever branding requires attribution;
 - use the controller's semantic actions instead of mutating snapshots;
 - keep 48dp minimum interactive targets and accessible labels;
 - install lifecycle/back handling or provide equivalent host behavior;
@@ -445,9 +445,7 @@ contract does not.
 
 - `Idle` and `Loading` render native skeleton/progress UI while document load,
   hello, compatibility negotiation, and the first accepted snapshot complete.
-- Test inventory always renders `SeatLayerPickerTestModeIndicator`; required
-  `SeatLayerPickerAttribution` remains present unless the server-side entitlement
-  says otherwise.
+- Test inventory always renders `SeatLayerPickerTestModeIndicator`.
 - Handshake, bridge, timeout, renderer, access, and action failures retain a
   typed `SeatLayerException`. The ready widget presents Retry when retry is
   meaningful and Close when the host must leave.

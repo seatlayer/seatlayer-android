@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The wide panel's foot: the cart's line over a button as wide as the panel, and
- * the by-line. It is there with an empty cart too.
+ * The wide panel's foot: the cart's line over a button as wide as the panel. It
+ * is there with an empty cart too.
  */
 @Composable
 internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
@@ -56,10 +56,6 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
             CompositionLocalProvider(LocalPickerCartBarRow provides false) {
                 PickerBookButton(namesFinder = inPanel)
             }
-            PickerByLine(
-                Modifier.padding(top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp),
-                if (inPanel) Alignment.CenterEnd else Alignment.Center,
-            )
         }
     }
 }

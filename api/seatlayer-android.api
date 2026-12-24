@@ -1035,9 +1035,9 @@ public final class io.seatlayer.android.SeatLayerAppShellHost {
     descriptor: ()V
 }
 public final class io.seatlayer.android.SeatLayerAppShellKt {
-  public static final java.lang.String SEATLAYER_SEASON_PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.2.1/season.html";
+  public static final java.lang.String SEATLAYER_SEASON_PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.7.9/season.html";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String SEATLAYER_RUN_PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.2.1/group.html";
+  public static final java.lang.String SEATLAYER_RUN_PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.7.9/group.html";
     descriptor: Ljava/lang/String;
 }
 public final class io.seatlayer.android.SeatLayerAppShellSession {
@@ -1413,17 +1413,17 @@ public final class io.seatlayer.android.SeatLayerConfiguration {
     descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;ZLio/seatlayer/android/BuyerAccessToken;Lio/seatlayer/android/BuyerAccessTokenProvider;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;Ljava/util/List;JJLjava/util/Map;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 public final class io.seatlayer.android.SeatLayerConfigurationKt {
-  public static final java.lang.String SEATLAYER_ANDROID_VERSION = "0.5.0";
+  public static final java.lang.String SEATLAYER_ANDROID_VERSION = "0.6.0";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String SEATLAYER_HOSTED_WEB_VERSION = "1.2.1";
+  public static final java.lang.String SEATLAYER_HOSTED_WEB_VERSION = "1.7.9";
     descriptor: Ljava/lang/String;
   public static final java.lang.String SEATLAYER_LEGACY_FIXTURE_WEB_VERSION = "0.59.0";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String SEATLAYER_BUNDLED_WEB_VERSION = "1.2.1";
+  public static final java.lang.String SEATLAYER_BUNDLED_WEB_VERSION = "1.7.9";
     descriptor: Ljava/lang/String;
   public static final java.lang.String SEATLAYER_MOBILE_ORIGIN = "https://cdn.seatlayer.io";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String SEATLAYER_MOBILE_PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.2.1/mobile.html";
+  public static final java.lang.String SEATLAYER_MOBILE_PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.7.9/mobile.html";
     descriptor: Ljava/lang/String;
   public static void getSEATLAYER_BUNDLED_WEB_VERSION$annotations();
     descriptor: ()V
@@ -6361,7 +6361,7 @@ final class io.seatlayer.android.SeatLayerView$Companion {
 public final class io.seatlayer.android.SeatLayerView extends android.widget.FrameLayout {
   public static final java.lang.String APP_ORIGIN = "https://cdn.seatlayer.io";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.2.1/mobile.html";
+  public static final java.lang.String PAGE_URL = "https://cdn.seatlayer.io/seatlayer-js@1.7.9/mobile.html";
     descriptor: Ljava/lang/String;
   public static final java.lang.String BRIDGE_OBJECT = "seatlayerAndroid";
     descriptor: Ljava/lang/String;

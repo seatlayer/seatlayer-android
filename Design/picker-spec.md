@@ -185,9 +185,8 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   parts can take all of it, so there the prices, the card and the tickets scroll
   as one list over the foot. The foot's button takes a second line where its
   words need one: they are never cut.
-- **The credit closes the panel**, under the checkout button, end-aligned. The
-  bottom safe inset is taken once, under the credit, not between the button and
-  the credit.
+- **The checkout button closes the panel.** The bottom safe inset is taken once,
+  under the button.
 - **The header's second line** is `event.startsAtLabel` and `event.venue`,
   joined by ` · ` (§3.1).
 
@@ -2119,10 +2118,9 @@ panel: the count at `type.footTotalLabel` with the total on the trailing edge at
 do about it, on the one line a buyer reads to find out what they are about to
 pay. `fromAmount` / `fromPriceText` and every path that carried them are gone.
 
-**The foot** is the lapse notice, the inline action error, the row and the
-centred attribution, 4 under the row and `size.footMinInset` (10) over the
-sheet's bottom edge. The wide panel's foot has the same order inside `size.footPadX`
-(16) / `size.footPadTop` (4) / `size.footMinInset`. The phone's foot carries a
+**The foot** is the lapse notice, the inline action error and the row,
+`size.footMinInset` (10) over the sheet's bottom edge. The wide panel's foot has
+the same order inside `size.footPadX` (16) / `size.footPadTop` (4) / `size.footMinInset`. The phone's foot carries a
 hairline on its top edge **only when the sheet is open and there are tickets
 above it** — the collapsed sheet has nothing above the foot but its own top edge,
 and a second hairline a few points under the first read as two lines for one
@@ -2288,9 +2286,9 @@ for a line the selection cannot name, and `picker.frameSeat` for the card tap.
 #### 3.10.3 Foot
 
 Order: the lapse notice if there is one, the inline action error, the row (in the
-wide panel the total line and the button), then the attribution. The whole
-foot is drawn in both sheet states, and it carries a hairline above it **only
-while the sheet is open with tickets in it** (§3.9).
+wide panel the total line and the button). The whole foot is drawn in both sheet
+states, and it carries a hairline above it **only while the sheet is open with
+tickets in it** (§3.9).
 
 **Checkout button** — `SeatLayerBookButton`, slot `primaryButtonStyle` (the
 sheet merges its own `continueButtonStyle` over it). In the phone's row as wide
@@ -2332,13 +2330,9 @@ line (§3.13.15) → its words, before anything below. Otherwise:
 hold is never stranded. Checkout phases run idle → holding → checkout and each
 phase ends where the work ends, never on a timer.
 
-**Attribution** — `SeatLayerPickerAttribution`, height
-`size.attributionHeight`, `type.attribution`, centred at the **foot of the
-sheet**, where a phone's rounded corner cannot clip it. It reads the map
-chrome's palette, not the picker's, so its words survive on the dark scene
-sheet. Copy `strings.poweredBy`. Drawn when `branding.attributionRequired`; it is
-**absent entirely on a white-labelled account**, hidden server-side with no
-host switch.
+**No credit line.** The picker draws no "Powered by SeatLayer", whatever
+`branding.attributionRequired` says: the foot ends with its button.
+`SeatLayerPickerAttribution` is kept, deprecated, and draws nothing.
 
 The total is said ONCE, on the foot's own line, and there is no separate
 "secured" strip on a phone: the header pill is the clock, and each held card's
