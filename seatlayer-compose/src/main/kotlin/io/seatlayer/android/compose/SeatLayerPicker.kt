@@ -188,6 +188,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     CompositionLocalProvider(
         LocalPickerBlockedRegions provides blockedRegions,
         LocalPickerPresses provides remember(controller) { PickerPresses() },
+        LocalPickerMapReader provides remember(controller) { PickerMapReader() },
     ) {
     BoxWithConstraints(
         modifier = modifier

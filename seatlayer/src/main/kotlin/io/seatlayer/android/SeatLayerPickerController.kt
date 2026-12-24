@@ -126,6 +126,10 @@ public class SeatLayerPickerController internal constructor(
     public val supportsMarkBooked: Boolean
         get() = supportsCapabilityAndCommand(MARK_BOOKED_CAPABILITY, MARK_BOOKED_COMMAND)
 
+    /** Whether the page has buttons over the map for a screen reader; see [setScreenReaderEnabled]. */
+    public val supportsScreenReader: Boolean
+        get() = supportsCapabilityAndCommand(SCREEN_READER_CAPABILITY, SCREEN_READER_COMMAND)
+
     /** Whether the page says how its line to the server is; see [connection]. */
     public val supportsConnectionState: Boolean
         get() = supportsCapability(CONNECTION_STATE_CAPABILITY)
@@ -365,6 +369,25 @@ public class SeatLayerPickerController internal constructor(
     )
     public suspend fun setInteractionEnabled(enabled: Boolean): Unit =
         setMapInteractionEnabled(enabled)
+
+    /**
+     * Tells the page that TalkBack is on, or off again.
+     *
+     * While it is on, every section, standing area and free seat of the map is
+     * a button inside the web view, with its row, its price and its notes in
+     * its name; pressing one is a tap on the map. Returns once they are there.
+     * `SeatLayerPickerMap` calls this itself. For a map view of your own, call
+     * it from `AccessibilityManager`'s touch exploration listener, and leave
+     * the view important for accessibility. A page without
+     * [supportsScreenReader] is sent nothing.
+     */
+    public suspend fun setScreenReaderEnabled(enabled: Boolean) {
+        if (!supportsScreenReader) return
+        presentation(
+            SCREEN_READER_COMMAND,
+            jsonObject("on" to kotlinx.serialization.json.JsonPrimitive(enabled)),
+        )
+    }
 
     public suspend fun setViewportInsets(insets: SeatLayerPickerViewportInsets?): Unit =
         performSetViewportInsets(insets)

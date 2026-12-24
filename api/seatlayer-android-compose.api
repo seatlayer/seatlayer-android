@@ -1374,6 +1374,28 @@ public final class io.seatlayer.android.compose.PickerMapPlateKt {
   public static final boolean seatLayerHighContrastText(android.content.Context);
     descriptor: (Landroid/content/Context;)Z
 }
+public final class io.seatlayer.android.compose.PickerMapReader {
+  public static final int $stable;
+    descriptor: I
+  public io.seatlayer.android.compose.PickerMapReader();
+    descriptor: ()V
+  public final boolean getTold();
+    descriptor: ()Z
+  public final void setTold(boolean);
+    descriptor: (Z)V
+  public final android.view.View getSurface();
+    descriptor: ()Landroid/view/View;
+  public final void setSurface(android.view.View);
+    descriptor: (Landroid/view/View;)V
+}
+public final class io.seatlayer.android.compose.PickerMapReaderKt {
+  public static final androidx.compose.runtime.ProvidableCompositionLocal<io.seatlayer.android.compose.PickerMapReader> getLocalPickerMapReader();
+    descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+  public static final boolean pickerMapReadable(io.seatlayer.android.compose.PickerMapReader, androidx.compose.runtime.Composer, int);
+    descriptor: (Lio/seatlayer/android/compose/PickerMapReader;Landroidx/compose/runtime/Composer;I)Z
+  public static final void PickerMapReaderEffect(io.seatlayer.android.compose.PickerMapReader, androidx.compose.runtime.Composer, int);
+    descriptor: (Lio/seatlayer/android/compose/PickerMapReader;Landroidx/compose/runtime/Composer;I)V
+}
 public final class io.seatlayer.android.compose.PickerMapTopLine {
   public static final int $stable;
     descriptor: I

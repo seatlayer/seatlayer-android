@@ -3,6 +3,7 @@ package io.seatlayer.android.compose
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Typeface
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,9 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
@@ -40,6 +43,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 
 /**
@@ -265,6 +269,55 @@ public class PickerAccessibilityCrossCutTest {
             map.children.none(::speaks),
         )
     }
+
+    @Test
+    public fun withThePagesOwnButtonsTheMapIsAGroupAndNoNode() {
+        listenWithAScreenReader()
+        val asked = mutableListOf<String>()
+        val scope = pickerEvidenceScope(
+            PickerEvidenceScenario.Overview,
+            LIGHT,
+            extraCapabilities = listOf("screen-reader-map-v1"),
+            onCommand = asked::add,
+        )
+        var reader: PickerMapReader? = null
+        render(scope) {
+            reader = LocalPickerMapReader.current
+            reader?.let { PickerMapReaderEffect(it) }
+        }
+        val name = scope.strings.venueMap("North Hall")
+        assertEquals(1, asked.count { it == "picker.setScreenReader" })
+        assertTrue("the page answered", reader?.told == true)
+        assertEquals("a node over the buttons would be read in their place", 0, nodesCalled(name))
+
+        // The 3D view has no buttons, and the map names itself again.
+        liveState.value = scope.state.copy(
+            snapshot = scope.state.snapshot?.let { it.copy(map = it.map.copy(buyerView = "venue3d")) },
+        )
+        composeRule.waitForIdle()
+        assertEquals(1, nodesCalled(name))
+    }
+
+    @Test
+    public fun aPageWithoutButtonsIsToldNothingAndTheMapStaysOneRegion() {
+        listenWithAScreenReader()
+        val asked = mutableListOf<String>()
+        val scope = pickerEvidenceScope(PickerEvidenceScenario.Overview, LIGHT, onCommand = asked::add)
+        render(scope) { LocalPickerMapReader.current?.let { PickerMapReaderEffect(it) } }
+        assertFalse("picker.setScreenReader" in asked)
+        described(scope.strings.venueMap("North Hall"))
+    }
+
+    private fun listenWithAScreenReader() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        shadowOf(manager).setTouchExplorationEnabled(true)
+    }
+
+    private fun nodesCalled(name: String): Int = composeRule
+        .onAllNodesWithContentDescription(name, useUnmergedTree = true)
+        .fetchSemanticsNodes()
+        .size
 
     @Test
     public fun aSurfaceGrowsWithTheTextSettingOnlyAsFarAsItsOwnCeiling() {
@@ -674,7 +727,7 @@ public class PickerAccessibilityCrossCutTest {
                 get() = liveState.value ?: scope.state
         }
 
-    private fun render(scope: SeatLayerPickerScope) {
+    private fun render(scope: SeatLayerPickerScope, map: @Composable () -> Unit = {}) {
         val watched = watchable(scope)
         composeRule.setContent {
             CompositionLocalProvider(
@@ -696,7 +749,7 @@ public class PickerAccessibilityCrossCutTest {
                             with(watched) {
                                 SeatLayerReadyMadePicker(
                                     modifier = Modifier.fillMaxSize(),
-                                    builders = SeatLayerPickerBuilders(map = { _, _ -> }),
+                                    builders = SeatLayerPickerBuilders(map = { _, _ -> map() }),
                                 )
                             }
                         }

@@ -942,6 +942,12 @@ public final class io.seatlayer.android.PickerMarkBookedKt {
   public static final java.lang.Object performMarkBooked(io.seatlayer.android.SeatLayerPickerController, java.lang.String, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
+public final class io.seatlayer.android.PickerScreenReaderKt {
+  public static final java.lang.String SCREEN_READER_CAPABILITY = "screen-reader-map-v1";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String SCREEN_READER_COMMAND = "picker.setScreenReader";
+    descriptor: Ljava/lang/String;
+}
 public final class io.seatlayer.android.PickerSeatAnswersKt {
   public static final boolean seatLayerPickerMayAskAboutSeat(java.lang.String, boolean);
     descriptor: (Ljava/lang/String;Z)Z
@@ -2895,6 +2901,8 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: ()Z
   public final boolean getSupportsMarkBooked();
     descriptor: ()Z
+  public final boolean getSupportsScreenReader();
+    descriptor: ()Z
   public final boolean getSupportsConnectionState();
     descriptor: ()Z
   public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerConnectionState> getConnection();
@@ -3004,6 +3012,8 @@ public final class io.seatlayer.android.SeatLayerPickerController {
   public final java.lang.Object setMapInteractionEnabled(boolean, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setInteractionEnabled(boolean, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+    descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final java.lang.Object setScreenReaderEnabled(boolean, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setViewportInsets(io.seatlayer.android.SeatLayerPickerViewportInsets, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerViewportInsets;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
