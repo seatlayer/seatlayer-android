@@ -1,16 +1,10 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -21,16 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.dialog
-import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
@@ -263,149 +247,124 @@ internal fun SeatLayerConfirmCardBody(
     val typesScroll by remember(scroll) { derivedStateOf { pickerOverflows(scroll) } }
     val ground = resolvedStyle.containerColor ?: scope.theme.surface
 
-    PickerCardType {
-        Surface(
-            // The largest width goes first: after fillMaxWidth it has no effect.
-            modifier = modifier
-                .widthIn(
-                    max = when {
-                        immersive -> SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH.dp
-                        wide -> SeatLayerSizeTokens.CONFIRM_CARD_WIDE_MAX_WIDTH.dp
-                        else -> SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH.dp
-                    },
-                )
-                .fillMaxWidth()
-                // A dialog: it names itself, it is traversed first, and both
-                // answers are also actions a rotor can reach without hunting
-                // for the buttons.
-                .semantics {
-                    dialog()
-                    isTraversalGroup = true
-                    traversalIndex = -1f
-                    paneTitle = spokenName
-                    customActions = listOf(
-                        CustomAccessibilityAction(primaryLabel) {
-                            onPrimaryAction()
-                            true
-                        },
-                        CustomAccessibilityAction(scope.strings.cancel) {
-                            onCancelAction()
-                            true
-                        },
-                    )
-                },
-            shape = RoundedCornerShape(
-                resolvedStyle.cornerRadius ?: SeatLayerRadiusTokens.CONFIRM_CARD.dp,
+    PickerCardBox(
+        name = spokenName,
+        answers = listOf(
+            CustomAccessibilityAction(primaryLabel) {
+                onPrimaryAction()
+                true
+            },
+            CustomAccessibilityAction(scope.strings.cancel) {
+                onCancelAction()
+                true
+            },
+        ),
+        maxWidth = when {
+            immersive -> SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH
+            wide -> SeatLayerSizeTokens.CONFIRM_CARD_WIDE_MAX_WIDTH
+            else -> SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH
+        },
+        style = resolvedStyle,
+        modifier = modifier,
+    ) {
+        SeatLayerSeatCardHead(
+            place = pickerSeatPlace(
+                seat,
+                scope.state.snapshot,
+                scope.strings,
+                inCart = removing,
             ),
-            color = ground,
-            contentColor = resolvedStyle.contentColor ?: scope.theme.text,
-            border = BorderStroke(Dp.Hairline, scope.theme.divider),
-            shadowElevation = resolvedStyle.elevation
-                ?: SeatLayerElevationTokens.CONFIRM_CARD.dp,
-        ) {
-            Column(Modifier.fillMaxWidth()) {
-                SeatLayerSeatCardHead(
-                    place = pickerSeatPlace(
-                        seat,
-                        scope.state.snapshot,
-                        scope.strings,
-                        inCart = removing,
-                    ),
-                    spoken = identity,
-                    color = categoryColor,
-                    category = categoryName,
-                    // Ticket types with a price each say it themselves.
-                    price = shownPrice?.takeIf { tiers.size < 2 || typesScroll }
-                        ?.let { scope.moneyFormatter.format(it, shownCurrency) },
-                )
-                if (!immersive && realPhoto && thumbnail != null) {
-                    if (photoUp) Spacer(Modifier.height(PART_GAP))
-                    SeatLayerConfirmPhotoSlot(
-                        thumbnail = thumbnail,
-                        missed = photoMissed,
-                        sightlineMetres = sightlineMetres,
-                        onMissed = { photoMissed = true },
-                        onViewFromSeat = openSeatView.takeIf { !busy },
-                        onShow3D = open3D.takeIf { hasVenue3D && !busy },
-                    )
+            spoken = identity,
+            color = categoryColor,
+            category = categoryName,
+            // Ticket types with a price each say it themselves.
+            price = shownPrice?.takeIf { tiers.size < 2 || typesScroll }
+                ?.let { scope.moneyFormatter.format(it, shownCurrency) },
+        )
+        if (!immersive && realPhoto && thumbnail != null) {
+            if (photoUp) Spacer(Modifier.height(PICKER_CARD_PART_GAP))
+            SeatLayerConfirmPhotoSlot(
+                thumbnail = thumbnail,
+                missed = photoMissed,
+                sightlineMetres = sightlineMetres,
+                onMissed = { photoMissed = true },
+                onViewFromSeat = openSeatView.takeIf { !busy },
+                onShow3D = open3D.takeIf { hasVenue3D && !busy },
+            )
+        }
+        // The notes are BANDS, and they sit directly under the seat's
+        // name: below the ticket types they would read as a footnote to
+        // the prices. They reach both edges, so the body owns no padding
+        // and the ticket types carry the card's gutter themselves.
+        if (bodyContent) {
+            PickerCardScroll(scroll, ground, Modifier.weight(1f, fill = false)) {
+                if (notes.isNotEmpty() || suiteNotes.isNotEmpty()) {
+                    Spacer(Modifier.height(PICKER_CARD_PART_GAP))
                 }
-                // The notes are BANDS, and they sit directly under the seat's
-                // name: below the ticket types they would read as a footnote to
-                // the prices. They reach both edges, so the body owns no padding
-                // and the ticket types carry the card's gutter themselves.
-                if (bodyContent) {
-                    PickerCardScroll(scroll, ground, Modifier.weight(1f, fill = false)) {
-                        if (notes.isNotEmpty() || suiteNotes.isNotEmpty()) {
-                            Spacer(Modifier.height(PART_GAP))
-                        }
-                        SeatLayerSeatNotes(notes, compact = immersive || wide)
-                        SeatLayerSuiteNotes(suiteNotes, compact = immersive || wide)
-                        if (tierContent) {
-                            Column(
-                                Modifier.padding(
-                                    start = GUTTER,
-                                    end = GUTTER,
-                                    top = PART_GAP,
-                                ),
-                            ) {
-                                if (tiers.size > 1) {
-                                    SeatLayerPickerTierChoices(
-                                        seat = seat,
-                                        selectedTierId = selectedTierId,
-                                        enabled = !busy,
-                                        onTierSelected = { selectedTierId = it },
-                                    )
-                                } else {
-                                    SeatLayerConfirmTierNote(loneTierNote.orEmpty())
-                                }
-                            }
+                SeatLayerSeatNotes(notes, compact = immersive || wide)
+                SeatLayerSuiteNotes(suiteNotes, compact = immersive || wide)
+                if (tierContent) {
+                    Column(
+                        Modifier.padding(
+                            start = PICKER_CARD_GUTTER,
+                            end = PICKER_CARD_GUTTER,
+                            top = PICKER_CARD_PART_GAP,
+                        ),
+                    ) {
+                        if (tiers.size > 1) {
+                            SeatLayerPickerTierChoices(
+                                seat = seat,
+                                selectedTierId = selectedTierId,
+                                enabled = !busy,
+                                onTierSelected = { selectedTierId = it },
+                            )
+                        } else {
+                            SeatLayerConfirmTierNote(loneTierNote.orEmpty())
                         }
                     }
                 }
-                // A disclosure with nowhere to open stays the teaser it has
-                // always been: the headline and the detail ARE the information,
-                // and a chip saying only one word beside a dead target would
-                // say nothing and do nothing.
-                if (immersive && confidence != null && onConfidence == null) {
-                    SeatLayerConfidenceTeaser(
-                        confidence,
-                        Modifier.padding(horizontal = GUTTER),
-                    )
-                }
-                if (onPassport != null) {
-                    SeatLayerInspectionRow(
-                        onPassport = onPassport,
-                        onViewFromSeat = openSeatView.takeIf { hasSeatView && !busy },
-                        modifier = Modifier.padding(start = GUTTER, end = GUTTER, top = PART_GAP),
-                    )
-                }
-                SeatLayerConfirmActions(
-                    primaryLabel = primaryLabel,
-                    primaryLabels = if (removing) listOf(answer) else listOf(answer, scope.strings.added),
-                    cancelLabel = scope.strings.cancel,
-                    destructive = removing,
-                    answered = answered,
-                    sweep = sweep,
-                    invite = !engaged && !answered,
-                    enabled = !answered,
-                    onCancel = onCancelAction,
-                    onPrimary = onPrimaryAction,
-                    modifier = Modifier.padding(GUTTER),
-                    look = venueLook ?: seatLook,
-                    extra = seatLook.takeIf { venueLook != null },
-                    primaryFocus = primaryFocus,
-                )
             }
         }
+        // A disclosure with nowhere to open stays the teaser it has
+        // always been: the headline and the detail ARE the information,
+        // and a chip saying only one word beside a dead target would
+        // say nothing and do nothing.
+        if (immersive && confidence != null && onConfidence == null) {
+            SeatLayerConfidenceTeaser(
+                confidence,
+                Modifier.padding(horizontal = PICKER_CARD_GUTTER),
+            )
+        }
+        if (onPassport != null) {
+            SeatLayerInspectionRow(
+                onPassport = onPassport,
+                onViewFromSeat = openSeatView.takeIf { hasSeatView && !busy },
+                modifier = Modifier.padding(
+                    start = PICKER_CARD_GUTTER,
+                    end = PICKER_CARD_GUTTER,
+                    top = PICKER_CARD_PART_GAP,
+                ),
+            )
+        }
+        SeatLayerConfirmActions(
+            primaryLabel = primaryLabel,
+            primaryLabels = if (removing) listOf(answer) else listOf(answer, scope.strings.added),
+            cancelLabel = scope.strings.cancel,
+            destructive = removing,
+            answered = answered,
+            sweep = sweep,
+            invite = !engaged && !answered,
+            enabled = !answered,
+            onCancel = onCancelAction,
+            onPrimary = onPrimaryAction,
+            modifier = Modifier.padding(PICKER_CARD_GUTTER),
+            look = venueLook ?: seatLook,
+            extra = seatLook.takeIf { venueLook != null },
+            primaryFocus = primaryFocus,
+        )
     }
     SeatLayerFocusPrimaryOnArrival(primaryFocus, seat.id)
 }
-
-/** The card's own gutter: the boxes inside it stand this far from its edge. */
-private val GUTTER: Dp = 10.dp
-
-/** The gap over each part under the seat's name. */
-private val PART_GAP: Dp = SeatLayerSizeTokens.CONFIRM_HEAD_GAP_BELOW.dp
 
 /** This seat in the ticket type chosen on the card, at that type's price. */
 private fun SeatLayerPickerSelectedSeat.soldAs(
@@ -416,15 +375,3 @@ private fun SeatLayerPickerSelectedSeat.soldAs(
     } else {
         copy(tierId = tier.id, price = tier.price, currency = tier.currency ?: currency)
     }
-
-/**
- * The card's own type: it grows with the reader's text size as far as the card
- * has room, and its letters stand as close as the font draws them, so a whole
- * place more often stays on one line.
- */
-@Composable
-private fun PickerCardType(content: @Composable () -> Unit) {
-    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_CARD) {
-        ProvideTextStyle(TextStyle(letterSpacing = 0.sp), content)
-    }
-}

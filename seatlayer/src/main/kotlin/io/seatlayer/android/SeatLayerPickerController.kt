@@ -1,6 +1,5 @@
 package io.seatlayer.android
 
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -25,8 +24,6 @@ public class SeatLayerPickerController internal constructor(
     internal val revisionWaitMillis: Long = 2_000,
 ) {
     private val mutationMutex = Mutex()
-    private val checkoutLock = Any()
-    private val availabilityLock = Any()
     private val presentationCoordinator =
         SeatLayerPickerPresentationCoordinator(stateHolder, this)
 
@@ -36,8 +33,8 @@ public class SeatLayerPickerController internal constructor(
     @Volatile
     private var bundleInfo: BundleInfo? = null
 
-    private var checkoutFlight: CompletableDeferred<SeatLayerPickerCheckoutHandoff>? = null
-    private var availabilityFlight: CompletableDeferred<SeatLayerPickerLifecycleResult?>? = null
+    private val checkoutFlight = SeatLayerSharedFlight<SeatLayerPickerCheckoutHandoff>()
+    private val availabilityFlight = SeatLayerSharedFlight<SeatLayerPickerLifecycleResult?>()
     private val lineFlight = SeatLayerJoinLineFlight(this)
 
     public val snapshot: SeatLayerPickerSnapshot?
@@ -458,26 +455,9 @@ public class SeatLayerPickerController internal constructor(
         ttlMillis: Int? = null,
     ): SeatLayerPickerCheckoutHandoff {
         ttlMillis?.let { requirePositiveValue(it, "ttlMillis") }
-        val (flight, leader) = synchronized(checkoutLock) {
-            checkoutFlight?.let { it to false }
-                ?: CompletableDeferred<SeatLayerPickerCheckoutHandoff>().also {
-                    checkoutFlight = it
-                }.let { it to true }
-        }
-        if (!leader) return flight.await()
-
-        try {
-            val handoff = answering("picker.continue") {
+        return checkoutFlight.share {
+            answering("picker.continue") {
                 mutationMutex.withLock { performCheckout(ttlMillis) }
-            }
-            flight.complete(handoff)
-            return handoff
-        } catch (error: Throwable) {
-            flight.completeExceptionally(error)
-            throw error
-        } finally {
-            synchronized(checkoutLock) {
-                if (checkoutFlight === flight) checkoutFlight = null
             }
         }
     }
@@ -637,26 +617,7 @@ public class SeatLayerPickerController internal constructor(
     /** Asks the runtime what is still free, and what the hold still covers. */
     public suspend fun refreshAccess(): SeatLayerPickerLifecycleResult? {
         if (!supportsAvailabilityRefresh) return null
-        val (flight, leader) = synchronized(availabilityLock) {
-            availabilityFlight?.let { it to false }
-                ?: CompletableDeferred<SeatLayerPickerLifecycleResult?>().also {
-                    availabilityFlight = it
-                }.let { it to true }
-        }
-        if (!leader) return flight.await()
-
-        try {
-            val result = performRefreshAccess()
-            flight.complete(result)
-            return result
-        } catch (error: Throwable) {
-            flight.completeExceptionally(error)
-            throw error
-        } finally {
-            synchronized(availabilityLock) {
-                if (availabilityFlight === flight) availabilityFlight = null
-            }
-        }
+        return availabilityFlight.share { performRefreshAccess() }
     }
 
     public fun dismissHoldLapse() {
@@ -691,16 +652,10 @@ public class SeatLayerPickerController internal constructor(
     }
 
     internal fun resetForLoad() {
-        synchronized(checkoutLock) {
-            checkoutFlight?.cancel()
-            checkoutFlight = null
-        }
+        checkoutFlight.cancel()
         presentationCoordinator.reset()
         lineFlight.reset()
-        synchronized(availabilityLock) {
-            availabilityFlight?.cancel()
-            availabilityFlight = null
-        }
+        availabilityFlight.cancel()
         disconnect()
     }
 

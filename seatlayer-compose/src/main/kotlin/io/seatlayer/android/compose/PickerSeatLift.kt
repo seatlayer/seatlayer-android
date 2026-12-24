@@ -138,34 +138,8 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     var cardHeightPx by remember(shownSeat.id) { mutableFloatStateOf(0f) }
     var mapHeightPx by remember { mutableFloatStateOf(0f) }
     var anchorDy by remember(snapshot?.revision) { mutableFloatStateOf(0f) }
-    val density = LocalDensity.current
-
-    // Re-asked the frame after the card is measured, again shortly after (the
-    // map surface resizes a frame or two after layout), and after every snapshot
-    // the runtime publishes, so a glide that lands with the card up is followed.
-    LaunchedEffect(shownSeat.id, cardHeightPx, mapHeightPx, snapshot?.revision, immersive) {
-        if (immersive) return@LaunchedEffect
-        if (cardHeightPx <= 0f || mapHeightPx <= 0f) return@LaunchedEffect
-        val bottomPx = with(density) { bottomBand.toPx() }
-        val restPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_REST_INSET.dp.toPx() }
-        val gapPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp.toPx() }
-        val fraction = seatLayerSheetLiftFraction(
-            mapHeight = mapHeightPx.toDouble(),
-            cardHeight = cardHeightPx.toDouble(),
-            bottomBand = bottomPx.toDouble(),
-            restInset = restPx.toDouble(),
-            seatGap = gapPx.toDouble(),
-        ) ?: return@LaunchedEffect
-        listOf(0L, RE_ASK_EARLY, RE_ASK_LATE).forEach { wait ->
-            if (wait > 0) delay(wait)
-            val before = scope.state.presentation.seatLift?.dy ?: 0.0
-            val after = runCatching {
-                scope.controller.liftSeat(shownSeat.id, fraction)
-            }.getOrNull() ?: return@forEach
-            // `dy: 0` is the runtime saying the seat is already in place. It is
-            // a normal answer, never an error.
-            anchorDy += (after.dy - before).toFloat()
-        }
+    PickerLiftOverCard(shownSeat.id, cardHeightPx, mapHeightPx, bottomBand, immersive) { moved ->
+        anchorDy += moved
     }
 
     val cancel: () -> Unit = {
@@ -233,6 +207,52 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
                 }
             }
             if (taken) departing = seat to shownIntent
+        }
+    }
+}
+
+/**
+ * Pans the map until the seat [seatId] stands clear of a card over the map's foot.
+ *
+ * Re-asked the frame after the card is measured, again shortly after (the map
+ * surface resizes a frame or two after layout), and after every snapshot the
+ * runtime publishes, so a glide that lands with the card up is followed. A map the
+ * buyer has dragged since stays where they put it. [onMoved] hears each pan, in dp.
+ * In the scene ([immersive]) there is no map to pan.
+ */
+@Composable
+internal fun PickerLiftOverCard(
+    seatId: String,
+    cardHeight: Float,
+    mapHeight: Float,
+    bottomBand: Dp,
+    immersive: Boolean,
+    onMoved: (Float) -> Unit = {},
+) {
+    val scope = LocalSeatLayerPickerScope.current
+    val density = LocalDensity.current
+    LaunchedEffect(seatId, cardHeight, mapHeight, scope.state.snapshot?.revision, immersive) {
+        if (immersive) return@LaunchedEffect
+        if (cardHeight <= 0f || mapHeight <= 0f) return@LaunchedEffect
+        val bottomPx = with(density) { bottomBand.toPx() }
+        val restPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_REST_INSET.dp.toPx() }
+        val gapPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp.toPx() }
+        val fraction = seatLayerSheetLiftFraction(
+            mapHeight = mapHeight.toDouble(),
+            cardHeight = cardHeight.toDouble(),
+            bottomBand = bottomPx.toDouble(),
+            restInset = restPx.toDouble(),
+            seatGap = gapPx.toDouble(),
+        ) ?: return@LaunchedEffect
+        listOf(0L, RE_ASK_EARLY, RE_ASK_LATE).forEach { wait ->
+            if (wait > 0) delay(wait)
+            val before = scope.state.presentation.seatLift?.dy ?: 0.0
+            val after = runCatching {
+                scope.controller.liftSeat(seatId, fraction)
+            }.getOrNull() ?: return@forEach
+            // `dy: 0` is the runtime saying the seat is already in place. It is
+            // a normal answer, never an error.
+            onMoved((after.dy - before).toFloat())
         }
     }
 }

@@ -636,6 +636,14 @@ public final class io.seatlayer.android.compose.PickerCaptureKt {
   public static final androidx.compose.runtime.ProvidableCompositionLocal<java.lang.Boolean> getLocalSeatLayerPickerCapture();
     descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
+public final class io.seatlayer.android.compose.PickerCardBoxKt {
+  public static final void PickerCardBox(java.lang.String, java.util.List<androidx.compose.ui.semantics.CustomAccessibilityAction>, float, io.seatlayer.android.compose.SeatLayerPickerPartStyle, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function3<? super androidx.compose.foundation.layout.ColumnScope, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Ljava/lang/String;Ljava/util/List;FLio/seatlayer/android/compose/SeatLayerPickerPartStyle;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+  public static final float getPICKER_CARD_GUTTER();
+    descriptor: ()F
+  public static final float getPICKER_CARD_PART_GAP();
+    descriptor: ()F
+}
 public final class io.seatlayer.android.compose.PickerCardScrollKt {
   public static final boolean pickerOverflows(androidx.compose.foundation.ScrollState);
     descriptor: (Landroidx/compose/foundation/ScrollState;)Z
@@ -1683,6 +1691,8 @@ public final class io.seatlayer.android.compose.PickerSeatLiftKt {
     descriptor: D
   public static final void SeatLayerConfirmCardLayer-EUb7tLY(androidx.compose.foundation.layout.BoxScope, float, androidx.compose.ui.Modifier, boolean, kotlin.jvm.functions.Function6<? super io.seatlayer.android.SeatLayerPickerSelectedSeat, ? super io.seatlayer.android.SeatLayerPickerCardIntent, ? super java.lang.Boolean, ? super kotlin.jvm.functions.Function1<? super io.seatlayer.android.SeatLayerPickerSelectedSeat, kotlin.Unit>, ? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/foundation/layout/BoxScope;FLandroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function6;Landroidx/compose/runtime/Composer;II)V
+  public static final void PickerLiftOverCard-jIwJxvA(java.lang.String, float, float, float, boolean, kotlin.jvm.functions.Function1<? super java.lang.Float, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Ljava/lang/String;FFFZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
   public static final java.lang.Double seatLayerSheetLiftFraction(double, double, double, double, double);
     descriptor: (DDDDD)Ljava/lang/Double;
   public static final androidx.compose.ui.Modifier pickerFadeUnderCard(androidx.compose.ui.Modifier, boolean, androidx.compose.runtime.Composer, int);
