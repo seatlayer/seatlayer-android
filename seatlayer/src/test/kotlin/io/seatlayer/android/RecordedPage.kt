@@ -53,7 +53,7 @@ internal class RecordedPage(
                         "events" to strings(profile.requiredEvents + "seat.retap"),
                         "commands" to strings(
                             profile.requiredCommands + JOIN_LINE_COMMAND + "picker.holdSelection" +
-                                SET_PRICING_COMMAND + MARK_BOOKED_COMMAND,
+                                SET_PRICING_COMMAND + MARK_BOOKED_COMMAND + SCREEN_READER_COMMAND,
                         ),
                     ),
                 ),

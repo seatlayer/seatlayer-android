@@ -1,14 +1,13 @@
 package io.seatlayer.android
 
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Typed headless API for one protocol-2 picker.
@@ -23,7 +22,7 @@ import kotlinx.serialization.json.JsonObject
  */
 public class SeatLayerPickerController internal constructor(
     internal val stateHolder: SeatLayerPickerStateHolder,
-    private val revisionWaitMillis: Long = 2_000,
+    internal val revisionWaitMillis: Long = 2_000,
 ) {
     private val mutationMutex = Mutex()
     private val checkoutLock = Any()
@@ -125,6 +124,10 @@ public class SeatLayerPickerController internal constructor(
     /** Whether the page takes your word that a hold is booked; see [markBooked]. */
     public val supportsMarkBooked: Boolean
         get() = supportsCapabilityAndCommand(MARK_BOOKED_CAPABILITY, MARK_BOOKED_COMMAND)
+
+    /** Whether the page has buttons over the map for a screen reader; see [setScreenReaderEnabled]. */
+    public val supportsScreenReader: Boolean
+        get() = supportsCapabilityAndCommand(SCREEN_READER_CAPABILITY, SCREEN_READER_COMMAND)
 
     /** Whether the page says how its line to the server is; see [connection]. */
     public val supportsConnectionState: Boolean
@@ -355,7 +358,7 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun setMapInteractionEnabled(enabled: Boolean) {
         presentation(
             "picker.setInteractionEnabled",
-            jsonObject("enabled" to kotlinx.serialization.json.JsonPrimitive(enabled)),
+            jsonObject("enabled" to JsonPrimitive(enabled)),
         )
     }
 
@@ -365,6 +368,25 @@ public class SeatLayerPickerController internal constructor(
     )
     public suspend fun setInteractionEnabled(enabled: Boolean): Unit =
         setMapInteractionEnabled(enabled)
+
+    /**
+     * Tells the page that TalkBack is on, or off again.
+     *
+     * While it is on, every section, standing area and free seat of the map is
+     * a button inside the web view, with its row, its price and its notes in
+     * its name; pressing one is a tap on the map. Returns once they are there.
+     * `SeatLayerPickerMap` calls this itself. For a map view of your own, call
+     * it from `AccessibilityManager`'s touch exploration listener, and leave
+     * the view important for accessibility. A page without
+     * [supportsScreenReader] is sent nothing.
+     */
+    public suspend fun setScreenReaderEnabled(enabled: Boolean) {
+        if (!supportsScreenReader) return
+        presentation(
+            SCREEN_READER_COMMAND,
+            jsonObject("on" to JsonPrimitive(enabled)),
+        )
+    }
 
     public suspend fun setViewportInsets(insets: SeatLayerPickerViewportInsets?): Unit =
         performSetViewportInsets(insets)
@@ -766,32 +788,5 @@ public class SeatLayerPickerController internal constructor(
             )
         }
         return activeTransport.command(command, payload)
-    }
-
-    internal suspend fun applyMutationResult(
-        result: JsonElement?,
-    ): SeatLayerPickerSnapshot? {
-        val root = result as? JsonObject
-        stateHolder.acceptSnapshot(root?.get("snapshot") ?: result)
-        val targetRevision = exactPickerInteger(root?.get("revision"))
-            ?: return snapshot
-        if ((snapshot?.revision ?: -1) >= targetRevision) return snapshot
-
-        withTimeoutOrNull(revisionWaitMillis) {
-            stateHolder.state.first { state ->
-                (state.snapshot?.revision ?: -1) >= targetRevision
-            }
-        }
-        if ((snapshot?.revision ?: -1) >= targetRevision) return snapshot
-
-        val refreshed = send("picker.getSnapshot")
-        val refreshedRoot = refreshed as? JsonObject
-        stateHolder.acceptSnapshot(refreshedRoot?.get("snapshot") ?: refreshed)
-        if ((snapshot?.revision ?: -1) < targetRevision) {
-            throw pickerDecodingFailure(
-                "picker.getSnapshot did not reach revision $targetRevision",
-            )
-        }
-        return snapshot
     }
 }

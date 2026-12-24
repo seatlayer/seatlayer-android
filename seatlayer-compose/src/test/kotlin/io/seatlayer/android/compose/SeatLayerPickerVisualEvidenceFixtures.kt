@@ -119,6 +119,7 @@ internal fun pickerEvidenceScope(
         commands = listOf(
             "picker.setViewportInsets",
             "picker.setInteractionEnabled",
+            "picker.setScreenReader",
             "picker.setFloor",
             "picker.focusSection",
             "picker.overview",

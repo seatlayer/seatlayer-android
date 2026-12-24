@@ -27,6 +27,8 @@ public fun SeatLayerPickerMap(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val regions = LocalPickerBlockedRegions.current
+    val reader = LocalPickerMapReader.current ?: remember(scope.stateHolder) { PickerMapReader() }
+    val readable = pickerMapReadable(reader)
     var mapView by remember(scope.stateHolder) {
         mutableStateOf<SeatLayerPickerMapView?>(null)
     }
@@ -46,17 +48,17 @@ public fun SeatLayerPickerMap(
                     }
                 },
             factory = { context ->
-                SeatLayerPickerMapView(context).also { view ->
-                    // The map is ONE region (see `pickerVenueMapRegion`). The
-                    // surface the runtime draws into publishes no seat nodes of
-                    // its own, so nothing under here is offered as explorable.
-                    view.importantForAccessibility =
-                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                    mapView = view
-                }
+                SeatLayerPickerMapView(context).also { view -> mapView = view }
             },
             update = { view ->
                 if (mapView !== view) mapView = view
+                // Without the page's buttons the map is ONE region (see
+                // `pickerVenueMapRegion`): a canvas has nothing to explore.
+                view.importantForAccessibility = if (readable) {
+                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                } else {
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                }
             },
         )
     }
@@ -73,10 +75,13 @@ public fun SeatLayerPickerMap(
             }
         }
     }
+    PickerMapReaderEffect(reader)
     val activeMapView = mapView
     DisposableEffect(activeMapView) {
+        reader.surface = activeMapView
         onDispose {
             regions?.bindMap(null)
+            reader.surface = null
             activeMapView?.let { view ->
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
                     view.close()

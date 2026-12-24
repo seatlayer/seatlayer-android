@@ -659,6 +659,11 @@ contract does not.
 - Every stock action has a 48dp minimum target, TalkBack label/role/state,
   disabled semantics, and predictable traversal order. Selection and errors do
   not rely on color alone.
+- With TalkBack on, every section, standing area and free seat of the map is a
+  button and every row a heading, so a buyer can choose a seat by touch or by
+  swiping. It needs a page with `screen-reader-map-v1`; on an earlier one the
+  map is one named region, and the sections are listed beside it on a wide
+  screen.
 - Large font scale may grow content or make a panel scroll internally but does
   not clip confirmation or checkout. RTL mirrors directional controls and
   padding while preserving authored seat, row, section, and price text.
@@ -718,7 +723,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Venue navigation | `focusSection`, `overview`, `setRung`, `setFloor`, `showAllFloors`, `setViewMode`, `zoomIn`, `zoomOut`, `zoomToFit`, `frameSeat`, `setSelectionFocus`, `forgetSelectionFocus`, `setBlockedRegions` |
 | GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `bestAvailable`, `holdSelection` |
 | Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView` |
-| Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets` |
+| Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets`, `setScreenReaderEnabled` |
 | Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
 | Host prices | `setPricing` |
@@ -732,7 +737,7 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsViewportInsets`, `supportsHoldSelection`, `supportsAccessNeeds`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
 `supportsSeatViewThumbnail`, `supportsWaitingLine`, `supportsHostPricing`,
-`supportsMarkBooked`, and `supportsAvailabilityRefresh` combine the
+`supportsMarkBooked`, `supportsScreenReader`, and `supportsAvailabilityRefresh` combine the
 required capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.
