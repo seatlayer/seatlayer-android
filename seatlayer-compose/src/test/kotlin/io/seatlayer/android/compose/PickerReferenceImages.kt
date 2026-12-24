@@ -2,7 +2,6 @@ package io.seatlayer.android.compose
 
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
@@ -22,19 +21,28 @@ internal fun ComposeTestRule.captureReference(name: String) {
     onRoot().captureRoboImage(referencePath(name))
 }
 
-/** The same with every window on the screen, for a list that opens in its own. */
+/**
+ * The same with every window on the screen, for a list that opens in its own.
+ *
+ * A dialog as high as the screen is first measured one pixel higher, which tells it
+ * to fill the screen. Now and then it keeps that height until its next layout.
+ */
 @OptIn(ExperimentalRoborazziApi::class)
 internal fun ComposeTestRule.captureScreenReference(name: String) {
     val path = referencePath(name)
     waitForIdle()
-    windows("1-before", name)
-    WindowInspector.getGlobalWindowViews().forEach { it.requestLayout() }
+    heights("1-before", name)
+    WindowInspector.getGlobalWindowViews().forEach { it.layOutAgain() }
     waitForIdle()
-    windows("2-asked", name)
-    WindowInspector.getGlobalWindowViews().forEach { it.askAnew() }
-    waitForIdle()
-    windows("3-anew", name)
+    heights("2-after", name)
     captureScreenRoboImage(path)
+}
+
+/** Measures this window and all it holds anew, whatever they answered before. */
+private fun View.layOutAgain() {
+    forceLayout()
+    if (this is ViewGroup) for (index in 0 until childCount) getChildAt(index).layOutAgain()
+    if (parent !is View) requestLayout()
 }
 
 private fun referencePath(name: String): String {
@@ -44,23 +52,12 @@ private fun referencePath(name: String): String {
     return path
 }
 
-private fun View.askAnew() {
-    forceLayout()
-    if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).askAnew()
-    if (parent !is View) requestLayout()
-}
-
-private fun windows(moment: String, name: String) {
-    val text = WindowInspector.getGlobalWindowViews().joinToString(" | ") { root ->
-        var child: View = root
-        val height = (root.layoutParams as? WindowManager.LayoutParams)?.height
-        val heights = mutableListOf("lp$height")
-        while (heights.size < 9) {
-            heights += child.javaClass.simpleName + child.height + "/" + child.measuredHeight +
-                if (child.isLayoutRequested) "*" else ""
-            child = (child as? ViewGroup)?.getChildAt(0) ?: break
-        }
-        heights.joinToString(">")
+private fun heights(moment: String, name: String) {
+    var child: View = WindowInspector.getGlobalWindowViews().last()
+    var highest = 0
+    while (true) {
+        highest = maxOf(highest, child.measuredHeight)
+        child = (child as? ViewGroup)?.getChildAt(0) ?: break
     }
-    File("build/windows.txt").appendText("$name $moment $text\n")
+    File("build/windows.txt").appendText("$name $moment $highest\n")
 }

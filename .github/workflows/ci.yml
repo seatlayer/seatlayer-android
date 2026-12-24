@@ -23,13 +23,19 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v6
+      # Robolectric fetches Android itself while the tests run, past Gradle and its
+      # cache. One failed download there fails every test class that waits for it.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('seatlayer-compose/build.gradle.kts', 'seatlayer-compose/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-
       - name: Repeat
         run: |
           failed=0
           out=seatlayer-compose/build
-          for i in $([ $((${{ matrix.part }} % 2)) = 0 ] && seq 1 5 || seq 1 20); do
-            only=$([ $((${{ matrix.part }} % 2)) = 0 ] || echo "--tests *SuiteAsk*")
-            if ./gradlew :seatlayer-compose:testDebugUnitTest $only --rerun -Proborazzi.test.verify=true > run.log 2>&1; then
+          for i in 1 2 3 4 5 6 7 8; do
+            if ./gradlew :seatlayer-compose:testDebugUnitTest --rerun -Proborazzi.test.verify=true > run.log 2>&1; then
               echo "== round $i ok"
             else
               failed=1
