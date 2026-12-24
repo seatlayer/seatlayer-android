@@ -1,15 +1,16 @@
 package io.seatlayer.android.compose
 
-import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
-import java.time.Duration
 import org.junit.Assume.assumeTrue
-import org.robolectric.Shadows.shadowOf
 
 /**
  * Compares the whole screen with the reference image [name], or records it.
@@ -21,20 +22,18 @@ internal fun ComposeTestRule.captureReference(name: String) {
     onRoot().captureRoboImage(referencePath(name))
 }
 
-/**
- * The same with every window on the screen, for a list that opens in its own.
- *
- * A window that fills the screen finds its size in its second layout, which waits
- * for a frame of the device rather than of the test's clock.
- */
+/** The same with every window on the screen, for a list that opens in its own. */
 @OptIn(ExperimentalRoborazziApi::class)
 internal fun ComposeTestRule.captureScreenReference(name: String) {
     val path = referencePath(name)
     waitForIdle()
-    windows("before", name)
-    shadowOf(Looper.getMainLooper()).idleFor(WINDOW_FRAMES)
+    windows("1-before", name)
+    WindowInspector.getGlobalWindowViews().forEach { it.requestLayout() }
     waitForIdle()
-    windows("after", name)
+    windows("2-asked", name)
+    WindowInspector.getGlobalWindowViews().forEach { it.askAnew() }
+    waitForIdle()
+    windows("3-anew", name)
     captureScreenRoboImage(path)
 }
 
@@ -45,19 +44,21 @@ private fun referencePath(name: String): String {
     return path
 }
 
-/** Several frames of the device. */
-private val WINDOW_FRAMES = Duration.ofMillis(100)
+private fun View.askAnew() {
+    forceLayout()
+    if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).askAnew()
+    if (parent !is View) requestLayout()
+}
 
 private fun windows(moment: String, name: String) {
-    val type = Class.forName("android.view.WindowManagerGlobal")
-    val global = type.getMethod("getInstance").invoke(null)
-    val views = type.getDeclaredField("mViews").apply { isAccessible = true }.get(global) as List<*>
-    val text = views.filterIsInstance<android.view.View>().joinToString(" | ") { root ->
-        var child: android.view.View = root
-        val heights = mutableListOf("${root.height}/${root.measuredHeight}${if (root.isLayoutRequested) "*" else ""}")
-        while (child is android.view.ViewGroup && child.childCount > 0 && heights.size < 7) {
-            child = child.getChildAt(0)
-            heights += "${child.height}/${child.measuredHeight}${if (child.isLayoutRequested) "*" else ""}"
+    val text = WindowInspector.getGlobalWindowViews().joinToString(" | ") { root ->
+        var child: View = root
+        val height = (root.layoutParams as? WindowManager.LayoutParams)?.height
+        val heights = mutableListOf("lp$height")
+        while (heights.size < 9) {
+            heights += child.javaClass.simpleName + child.height + "/" + child.measuredHeight +
+                if (child.isLayoutRequested) "*" else ""
+            child = (child as? ViewGroup)?.getChildAt(0) ?: break
         }
         heights.joinToString(">")
     }
