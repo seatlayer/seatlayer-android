@@ -1,0 +1,30 @@
+name: Java 17
+description: >-
+  Installs one exact build of Amazon Corretto 17. The file is checked against
+  the SHA-256 below before anything from it runs, so neither a new version nor
+  a changed download address can alter what builds and signs the SDK.
+
+runs:
+  using: composite
+  steps:
+    # To update, take the version and its checksum from latest_links/indexmap_with_checksum.json
+    # (linux, x64, jdk, 17, tar.gz) in github.com/corretto/corretto-downloads.
+    - name: Download and check the JDK
+      shell: bash
+      env:
+        VERSION: 17.0.21.1.2
+        SHA256: d8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c
+      run: |
+        jdk="$RUNNER_TEMP/jdk.tar.gz"
+        curl --fail --silent --show-error --retry 3 --proto '=https' --output "$jdk" \
+          "https://corretto.aws/downloads/resources/$VERSION/amazon-corretto-$VERSION-linux-x64.tar.gz"
+        echo "$SHA256  $jdk" | sha256sum --check --strict
+    - uses: actions/setup-java@v5
+      with:
+        distribution: jdkfile
+        jdk-file: ${{ runner.temp }}/jdk.tar.gz
+        java-version: "17.0.21"
+        architecture: x64
+    - name: Show the JDK in use
+      shell: bash
+      run: java -version 2>&1 | grep --fixed-strings "Corretto-17.0.21.1.2"
