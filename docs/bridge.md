@@ -114,6 +114,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
 | `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, and `onOffer` on categories and their ticket types |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
+| `venue-3d-places-v1` | the levels and zones of the 3D view: `snapshot.map.view3dPlaces`, and `picker.setFloor`, `picker.focusSection` and `picker.overview` in 3D |
 
 **Present-only reads.** Two capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field

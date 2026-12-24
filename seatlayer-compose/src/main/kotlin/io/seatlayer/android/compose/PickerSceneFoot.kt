@@ -34,7 +34,18 @@ internal class PickerSceneFoot {
 
     /** What the picker itself takes of the scene's upper end corner. */
     var top: Dp by mutableStateOf(0.dp)
+
+    /** How tall the map's own column of buttons over the scene is, its inset included. */
+    var column: Dp by mutableStateOf(0.dp)
+
+    /** Whether that column reaches into the upper end corner of a map as low as this. */
+    fun columnFillsTheEdge(map: Dp): Boolean =
+        column > 0.dp && map < top + SCENE_CORNER_BAND.dp + column
 }
+
+/** What one button in the scene's upper corner takes, its inset included. */
+private const val SCENE_CORNER_BAND =
+    SeatLayerSizeTokens.MAP_ANCHOR_INSET + SeatLayerSizeTokens.MINIMUM_HIT_TARGET
 
 /** Null outside the ready-made picker, where nothing asks for the height. */
 internal val LocalPickerSceneFoot = staticCompositionLocalOf<PickerSceneFoot?> { null }

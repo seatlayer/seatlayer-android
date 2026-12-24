@@ -482,10 +482,11 @@ private fun decodePickerMap(value: JsonElement?): SeatLayerPickerMapState {
         view3DFocusedSectionId = root?.string("view3dFocusedSectionId"),
         reportsView3DPosition = reportsView3DPosition,
         connection = SeatLayerConnectionState.of(root?.string("connection")),
+        view3DPlaces = decodePickerVenuePlaces(root?.get("view3dPlaces")),
     )
 }
 
-private fun decodePickerFloor(value: JsonElement): SeatLayerPickerFloorInfo? {
+internal fun decodePickerFloor(value: JsonElement): SeatLayerPickerFloorInfo? {
     val root = value as? JsonObject ?: return null
     val id = root.string("id")?.takeIf(String::isNotEmpty) ?: return null
     val name = root.string("name")?.takeIf(String::isNotEmpty) ?: return null

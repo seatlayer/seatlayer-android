@@ -3,6 +3,7 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,19 @@ import kotlinx.coroutines.launch
  */
 @Composable
 public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
+    SeatLayerVenue3D(modifier, showSceneControls = true)
+}
+
+/**
+ * The same controls where the map's own buttons may stand over the scene.
+ *
+ * With [showSceneControls] false the row of zoom buttons at the foot is left out
+ * while no seat is the target. Pass it where [SeatLayerPickerMapControls] is
+ * drawn too. With a page that does not name the scene's places, those buttons
+ * stay on the map, and the row stays here.
+ */
+@Composable
+public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
     val scope = LocalSeatLayerPickerScope.current
     if (scope.state.seatView != null) return
     val snapshot = scope.state.snapshot ?: return
@@ -63,7 +77,8 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
     val deck = scope.controller.supportsCapability("venue-3d-controls-v1")
     val canSetMode = deck && scope.controller.supportsCommand("picker.setVenue3DNavigationMode")
     val panning = map.view3DNavigationMode == "pan"
-    Box(modifier.fillMaxSize()) {
+    val corner = LocalPickerSceneFoot.current
+    BoxWithConstraints(modifier.fillMaxSize()) {
         if (seated) {
             // The pill keeps its height, so its words stop growing where they
             // still fit in it. So do the words of the chips below.
@@ -82,17 +97,20 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
 
         if (canSetMode) {
             // Two states, one control, and the drag hint says what the gesture
-            // will do rather than what the mode is called.
+            // will do rather than what the mode is called. On a map as low as on
+            // a phone held sideways the column of buttons reaches this corner,
+            // so the control takes the free one opposite.
+            val opposite = corner?.columnFillsTheEdge(maxHeight) == true
             PickerImmersiveChip(
                 label = if (panning) scope.strings.rotateVenue else scope.strings.moveVenue,
                 glyph = if (panning) SeatLayerPickerGlyph.Orbit else SeatLayerPickerGlyph.Move,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = LocalPickerSceneFoot.current?.top ?: 0.dp)
+                    .align(if (opposite) Alignment.TopStart else Alignment.TopEnd)
+                    .padding(top = if (opposite || corner == null) 0.dp else corner.top)
                     .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp)
                     // Its touch target is wider than its glass: the glass ends in
                     // line with the control over it.
-                    .offset(x = MODE_CHIP_OVERHANG),
+                    .offset(x = if (opposite) -MODE_CHIP_OVERHANG else MODE_CHIP_OVERHANG),
                 showsLabel = false,
             ) {
                 scope.controller.set3DNavigationMode(if (panning) "orbit" else "pan")
@@ -102,10 +120,10 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
         // The ready-made picker's seat card rests where these stand. They are
         // drawn after it, so they leave: they would take the presses on its
         // answers even where nobody sees them.
-        val cardUp = LocalPickerSceneFoot.current != null &&
+        val cardUp = corner != null &&
             scope.options.chrome.showConfirmCard &&
             scope.state.presentation.candidateSeat != null
-        if (!cardUp) Column(
+        if (!cardUp && (seated || showSceneControls || map.scenePlaces == null)) Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .pickerSceneFoot()

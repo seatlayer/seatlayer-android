@@ -120,6 +120,8 @@ internal fun pickerEvidenceScope(
             "picker.setViewportInsets",
             "picker.setInteractionEnabled",
             "picker.setFloor",
+            "picker.focusSection",
+            "picker.overview",
             "picker.setAccessibilityFilter",
             "picker.setLimitedViewFilter",
             "picker.setColorblindSafe",

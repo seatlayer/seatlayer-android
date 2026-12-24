@@ -747,7 +747,7 @@ specification. Names, slots and files:
 
 | Component | Slot | Spec |
 | --- | --- | --- |
-| `SeatLayerPickerFloorSelector` | `floorStripStyle` | §3.7.1 |
+| `SeatLayerPickerFloorSelector` | `floorStripStyle` | §3.7.1, §3.7.3 |
 | `SeatLayerFloorStrip` | `floorStripStyle` | §3.7.2 |
 | `SeatLayerBestSeatsForm` | — | §3.11 — lives ONLY in the open sheet (the empty cart's way in is the footer's own full-width `strings.findBestSeatsCta`). A one-line `✦ strings.findSeatsTogether` title, truncating rather than wrapping, with an **ⓘ immediately after the title** that toggles a one-line `strings.closestGroupChosenInstantly` under it (animated size, muted 12 pt, named `strings.aboutBestSeats`). **No premium chip** — the snapshot carries no chart-level premium fact; see §4.9 |
 | `SeatLayerPickerConnectionStatus` | — | §3.4.2 — `You’re offline`, `Updating…`, `Back online` on the map's top line after the test chip; only with the page's `connection-state-v1`; takes no touches |

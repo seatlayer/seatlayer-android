@@ -192,6 +192,9 @@ The side panel of a wide layout lists the sections only with
 `showSectionNavigator = true`, with your own `sectionNavigator` builder, or for a
 buyer with a screen reader.
 
+In 3D both widths have the level button, and it lists the zones too. See
+[Levels and zones in 3D](#levels-and-zones-in-3d).
+
 Your own `floorStrip` builder is drawn on every width, and the level button stays
 on the map with it.
 
@@ -615,7 +618,32 @@ contract does not.
   panorama close affordance authoritative, and native Back is not claimed for
   that path.
 - Ordinary 2D controls stand down during immersive scenes while cart/Continue
-  remains reachable when the buyer has held inventory.
+  remains reachable when the buyer has held inventory. With `venue-3d-places-v1`
+  they stay over the 3D view until a seat is the target.
+
+### Levels and zones in 3D
+
+- With `venue-3d-places-v1`, `snapshot.map.view3DPlaces` says where a buyer can
+  go in the 3D view. It is null on the map, and in 3D until the page has read
+  the places.
+- `floors` has the levels, lowest first. `areas` has the chart's zones, or the
+  sections of a chart without zones. An area's `note` is what it starts at, in
+  the page's words. A list that offers no choice is empty.
+- `floorId` is the level shown alone, and `areaId` the area last gone to. Each
+  is null while there is none.
+- `controller.setFloor(id)` shows one level alone, and
+  `controller.setFloor(SEATLAYER_ALL_FLOORS)` every level.
+  `controller.focusSection(area.id)` flies to an area, and
+  `controller.overview()` shows the whole venue again.
+- The filters for prices and accessible seats work in 3D as on the map, with the
+  same commands.
+- While no seat is the target, the ready-made picker keeps the map's own buttons
+  over the 3D view: accessibility, zoom, the whole venue, and the level button.
+  That button says "Levels & zones", then where the buyer is. With an older page
+  the 3D view keeps its own row of buttons at the foot.
+- In your own layout, `SeatLayerVenue3D(modifier, showSceneControls = false)`
+  leaves that row out where `SeatLayerPickerMapControls` stands over the scene.
+  With an older page the row stays.
 
 ### Adaptive layout, system UI, and accessibility
 
