@@ -29,6 +29,17 @@
 - **For your own layout in 3D:** `SeatLayerPickerMapState.view3DPlaces`
   (`SeatLayerPickerVenuePlaces`), and `SeatLayerVenue3D(modifier,
   showSceneControls = false)` to leave out its own zoom buttons.
+- `SeatLayerPickerOptions(enable3DCrowd = false)` draws no people in the standing
+  areas of the 3D venue.
+
+**Changed**
+
+- **One finger moves the 3D venue** in every direction, as on the map. It turned
+  the venue, and a small button at the top changed that to moving. Now a pinch
+  zooms, a two-finger twist turns the venue and a two-finger drag tilts it, as on
+  the web, and the button is gone.
+  `SeatLayerPickerOptions(touchNavigation3D = SeatLayer3DTouchNavigation.Classic)`
+  keeps the earlier gestures with their button.
 
 **Fixed**
 
