@@ -151,6 +151,7 @@ runtime fails clearly instead of showing controls that cannot work.
 | `enableBestAvailable` | Negotiates and exposes the Best Available flow |
 | `enable3D` / `enableSeatView` | Negotiates and exposes supported immersive experiences |
 | `initialBuyerView` | What the picker opens on: the view the chart's author chose (`Chart`, the default), `Map` or `Venue3D`. Needs `first-view-v1`; not sent with `enable3D = false` |
+| `suiteRequests` | Whether a press on a suite that shows no price opens a card and a form to ask the organizer for it. Unset is on in the ready-made picker while `showConfirmCard` is on, and off in a layout of your own. Needs `suite-ask-v1`; a read-only picker never asks |
 | `touchNavigation3D` | How fingers move the 3D venue. `Map`, the default: one finger moves it, a pinch zooms, a two-finger twist turns it and a two-finger drag tilts it. `Classic` keeps the earlier gestures: one finger turns it until the buyer presses the move button |
 | `enable3DCrowd` | Whether the 3D venue draws people in its standing areas. On by default |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
@@ -276,7 +277,7 @@ TalkBack state.
 ## Replace individual parts
 
 `SeatLayerPickerBuilders` has one independent replacement point for each of the
-25 canonical parts. A builder receives current state, snapshot, presentation,
+26 canonical parts. A builder receives current state, snapshot, presentation,
 controller, resolved theme, strings, options, and the part style. Calling
 `defaultContent()` decorates the stock component; omitting it replaces that
 part.
@@ -309,7 +310,7 @@ SeatLayerPicker(
 Test-event disclosure is intentionally outside the replacement catalogue in the
 ready-made tree.
 
-### All 25 replacement parts
+### All 26 replacement parts
 
 The enum, builder property, stock implementation, state and style slot stay
 one-to-one. This table is also the custom-host checklist:
@@ -341,6 +342,7 @@ one-to-one. This table is also the custom-host checklist:
 | `Loading` | `loading` | `SeatLayerPickerLoadingView` |
 | `Error` | `error` | `SeatLayerPickerErrorView` |
 | `Empty` | `empty` | `SeatLayerPickerEmptyView` |
+| `SuiteRequest` | `suiteRequest` | `SeatLayerSuiteRequestCard` |
 
 `SeatLayerPickerPartContext` gives every builder the same immutable
 `SeatLayerPickerState`, accepted snapshot, presentation state, typed
@@ -601,6 +603,28 @@ contract does not.
 - `SeatLayerPickerCallbacks.onSeatSelected` and `onSeatRemoved` are called once
   for a suite, with one of its seats.
 
+### A suite without a price
+
+- With `suite-ask-v1`, an organizer can sell a suite on request. It is no question
+  about the cart: the page selects nothing, lights the suite and sends it, and
+  `controller.suiteRequest` holds it until `dismissSuiteRequest()`, a press on
+  another place or a new page.
+- `SeatLayerSuiteRequestCard` shows it at the foot of the map on every width, with
+  the form its button opens. The form stands over the whole picker and over the
+  keyboard. In the ready-made picker the map keeps its size meanwhile. What the
+  buyer typed stays as long as the card.
+- `sendSuiteRequest(name, email, phone, message)` sends what was typed. The
+  `SeatLayerSuiteRequestAnswer` says `sent`, or what is wrong: `nameText` and
+  `emailText` beside those fields, and `messageText` for the form as a whole. It
+  throws a `SeatLayerException` when the page gives no answer.
+- The page sends the suite only to a picker that asked for it at its start. The
+  ready-made picker does. In a layout of your own, set
+  `SeatLayerPickerOptions(suiteRequests = true)` and place the card, or draw both
+  from `controller.suiteRequest`.
+- A press on the map beside your card is yours to notice. Call
+  `leaveSuiteRequest()` for it: it waits a moment for the page's answer and takes
+  the card down only if no other suite came.
+
 ### Venue 3D and seat-view panorama
 
 - `venue-3d-v1` gates the Map/3D choice. Runtime snapshots author the explicit
@@ -614,8 +638,8 @@ contract does not.
   the renderer; native UI owns caption, badge, close coordination, and the
   unavailable state. Closing restores the same target rather than changing the
   selection or 3D seat.
-- Hardware/predictive Back walks prompt → expanded cart → panorama → 3D → seat
-  confirmation → focused section → host close. `picker.closeSeatView` is sent
+- Hardware/predictive Back walks prompt → expanded cart → panorama → a suite sold
+  on request → 3D → seat confirmation → focused section → host close. `picker.closeSeatView` is sent
   only when advertised. A runtime that does not advertise it keeps its own
   panorama close affordance authoritative, and native Back is not claimed for
   that path.
@@ -727,6 +751,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
 | Host prices | `setPricing` |
+| A suite without a price | `suiteRequest`, `sendSuiteRequest`, `dismissSuiteRequest`, `leaveSuiteRequest` |
 | Checkout and ownership | `checkout`, `handoffCheckout`, `rejectCheckoutHandoff`, `markBooked`, `bookedHandoff`, `dismissBookedOverlay`, `setResumeAfterCheckout` |
 | Native presentation | `confirmPending`, `confirmPendingTable`, `cancelPending`, `cancelPendingTable`, `setCartSheetExpanded`, `setCartSheetDetent`, `setCartLanding`, `openSeatCard`, `closeSeatCard`, `liftSeat`, `restoreSeatLift`, `seatAwaitingRemoval`, `dismissSeatRemoval`, `dismissError`, `dismissRemovalUndo`, `dismissHoldLapse`, `emitHaptic` |
 | Exit | `back`, `close`, `destroy` |
@@ -737,8 +762,8 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsViewportInsets`, `supportsHoldSelection`, `supportsAccessNeeds`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
 `supportsSeatViewThumbnail`, `supportsWaitingLine`, `supportsHostPricing`,
-`supportsMarkBooked`, `supportsScreenReader`, and `supportsAvailabilityRefresh` combine the
-required capability and command.
+`supportsMarkBooked`, `supportsScreenReader`, `supportsSuiteRequests`, and
+`supportsAvailabilityRefresh` combine the required capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.
 

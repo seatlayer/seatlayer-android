@@ -45,6 +45,9 @@ internal const val SEATLAYER_ANSWER_GAP: Float = 8f
 /** What the primary answer adds to its word: its padding, its mark and their gap. */
 internal const val SEATLAYER_PRIMARY_CHROME: Float = 47f
 
+/** The same for an answer without a mark. */
+internal const val SEATLAYER_PRIMARY_CHROME_BARE: Float = 24f
+
 /** How far the primary answer's word may shrink before the answers stack. */
 internal const val SEATLAYER_PRIMARY_LEAST_SCALE: Float = 0.7f
 
@@ -64,7 +67,8 @@ internal data class SeatLayerAnswerLayout(
  * draws at full size beside them; then it is its glyph alone, and the primary
  * answer's word may shrink to 70 %. Where even that does not fit, the answers
  * stack. [squares] is what the square buttons and their gaps take, [square] one
- * more of them, and [primary] the primary answer's word at full size.
+ * more of them, and [primary] the primary answer's word at full size, beside
+ * which it needs [chrome].
  */
 internal fun seatLayerAnswerLayout(
     available: Float,
@@ -72,12 +76,13 @@ internal fun seatLayerAnswerLayout(
     square: Float,
     action: Float?,
     primary: Float,
+    chrome: Float = SEATLAYER_PRIMARY_CHROME,
 ): SeatLayerAnswerLayout {
     val word = ceil(primary)
     val room = available - squares
-    val least = word * SEATLAYER_PRIMARY_LEAST_SCALE + SEATLAYER_PRIMARY_CHROME
+    val least = word * SEATLAYER_PRIMARY_LEAST_SCALE + chrome
     if (action == null) return SeatLayerAnswerLayout(stacked = room < least, words = false)
-    if (room - action - SEATLAYER_ANSWER_GAP >= word + SEATLAYER_PRIMARY_CHROME) {
+    if (room - action - SEATLAYER_ANSWER_GAP >= word + chrome) {
         return SeatLayerAnswerLayout(stacked = false, words = true)
     }
     if (room - square - SEATLAYER_ANSWER_GAP >= least) {
@@ -110,6 +115,7 @@ internal fun SeatLayerCardAnswers(
     modifier: Modifier = Modifier,
     look: SeatLayerCardLook? = null,
     extra: SeatLayerCardLook? = null,
+    primaryChrome: Float = SEATLAYER_PRIMARY_CHROME,
     primary: @Composable (modifier: Modifier, wordScale: Float) -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
@@ -131,14 +137,14 @@ internal fun SeatLayerCardAnswers(
         val side = height.value
         val squares = (if (extra == null) 1 else 2) * (side + SEATLAYER_ANSWER_GAP)
         val available = maxWidth.value
-        val layout = seatLayerAnswerLayout(available, squares, side, action, word)
+        val layout = seatLayerAnswerLayout(available, squares, side, action, word, primaryChrome)
         val taken = when {
             layout.stacked -> 0f
             action == null -> squares
             layout.words -> squares + action + SEATLAYER_ANSWER_GAP
             else -> squares + side + SEATLAYER_ANSWER_GAP
         }
-        val wordScale = ((available - taken - SEATLAYER_PRIMARY_CHROME) / word).coerceIn(
+        val wordScale = ((available - taken - primaryChrome) / word).coerceIn(
             SEATLAYER_PRIMARY_LEAST_SCALE,
             1f,
         )

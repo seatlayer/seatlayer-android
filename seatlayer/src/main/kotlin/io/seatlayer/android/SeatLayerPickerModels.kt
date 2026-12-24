@@ -499,6 +499,14 @@ public data class SeatLayerPickerBehavior(
     val touchNavigation3D: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,
     /** Whether the 3D venue draws people in its standing areas. */
     val enable3DCrowd: Boolean = true,
+    /**
+     * Whether a press on a suite without a price raises
+     * [SeatLayerPickerController.suiteRequest].
+     *
+     * Null leaves it to the layout; see
+     * [SeatLayerPickerStateHolder.layoutAsksForSuites]. A read-only picker never asks.
+     */
+    val suiteRequests: Boolean? = null,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

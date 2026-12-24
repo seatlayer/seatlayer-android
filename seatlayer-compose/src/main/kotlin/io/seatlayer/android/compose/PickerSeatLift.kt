@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -75,7 +76,8 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     val scope = LocalSeatLayerPickerScope.current
     val flightState = LocalSeatLayerPickerFlight.current
     val presentation = scope.state.presentation
-    val candidate = presentation.candidateSeat
+    val suiteAsked = scope.suiteOnCard != null
+    val candidate = presentation.candidateSeat.takeIf { !suiteAsked }
     val snapshot = scope.state.snapshot
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
     val answers = rememberSeatCardAnswers()
@@ -98,13 +100,14 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     val answered = candidate == null && departing != null
 
     // The lift is given back only once nothing is standing on it: a map moving
-    // under a chip still in flight reads as two motions fighting.
+    // under a chip still in flight reads as two motions fighting. The card of a
+    // suite without a price borrows a lift of its own.
     LaunchedEffect(
-        shownSeat == null,
+        shownSeat == null && !suiteAsked,
         presentation.cartLanding,
         presentation.seatLift != null,
     ) {
-        if (shownSeat != null) return@LaunchedEffect
+        if (shownSeat != null || suiteAsked) return@LaunchedEffect
         if (presentation.cartLanding == SeatLayerPickerCartLanding.Flying) return@LaunchedEffect
         if (presentation.cartLanding == SeatLayerPickerCartLanding.Landed) return@LaunchedEffect
         scope.controller.restoreSeatLift()
@@ -290,9 +293,13 @@ private const val RE_ASK_LATE = 450L
  * with it, and the chrome around the map should not reflow because a question
  * was asked about one seat. Every touch is taken on the initial pass, so a
  * thumb already travelling towards a disc cannot press one on the way out.
+ *
+ * Under the card of a suite without a price the map stays live, so there the
+ * touches go on to it and the controls take no more of them once they have faded.
  */
 @Composable
 internal fun Modifier.pickerFadeUnderCard(cardUp: Boolean): Modifier {
+    val mapLive = LocalSeatLayerPickerScope.current.suiteOnCard != null
     val reducedMotion = pickerReducedMotion()
     val alpha by animateFloatAsState(
         targetValue = if (cardUp) 0f else 1f,
@@ -301,5 +308,11 @@ internal fun Modifier.pickerFadeUnderCard(cardUp: Boolean): Modifier {
         animationSpec = if (reducedMotion) snap() else tween(SeatLayerMotionTokens.CROSSFADE),
         label = "seatlayer-map-controls-fade",
     )
-    return this.alpha(alpha).pickerSwallowTouches(cardUp)
+    if (!mapLive) return this.alpha(alpha).pickerSwallowTouches(cardUp)
+    return this.alpha(alpha).layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {
+            if (alpha > 0f) placeable.place(0, 0)
+        }
+    }
 }

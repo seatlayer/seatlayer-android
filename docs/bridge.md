@@ -113,6 +113,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `waiting-line-v1` | the waiting line of a big on-sale: `snapshot.line`, `picker.line`, `picker.notice` and `picker.joinLine` |
 | `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
 | `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, and `onOffer` on categories and their ticket types |
+| `suite-ask-v1` | a suite buyers ask the organizer for: `init.config.askForSuites`, `suite.ask` and `picker.requestSuite` |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 | `venue-3d-places-v1` | the levels and zones of the 3D view: `snapshot.map.view3dPlaces`, and `picker.setFloor`, `picker.focusSection` and `picker.overview` in 3D |
 
@@ -159,6 +160,12 @@ into `init.config.pricing` when the page starts.
 `{ holdId }`, or nothing for the hold that was handed to checkout. It answers
 `booked`, `already_booked`, `no_hold` or `different_hold`.
 
+`picker.requestSuite` (`sendSuiteRequest`), with `suite-ask-v1`, takes
+`{ suiteId, name, email, phone, message }` and asks the organizer for the suite of
+the last `suite.ask`. It answers `{ sent: true }`, or `{ sent: false }` with
+`fields` (`name`, `email`: what is wrong with each) and `messageText`, in the
+buyer's language. It does not wait for other commands, and they do not wait for it.
+
 ## Picker events
 
 | Event | What it carries |
@@ -171,6 +178,7 @@ into `init.config.pricing` when the page starts.
 | `picker.notice` | `{ message, tone }`: a short message for the buyer, with `waiting-line-v1` |
 | `selection.limit` | `{ maxSelection }`: a tap went past the ticket limit and selected nothing |
 | `connection.changed` | `{ state }`: `live`, `reconnecting`, `polling` or `offline`, on each change, with `connection-state-v1`; run and Season pages send it too |
+| `suite.ask` | `{ suite }`: a press on a suite that shows no price, with `suite-ask-v1` |
 | `picker.focusPoint` | `{ seatId, x, y }`: where the seat `picker.setSelectionFocus` names is on screen, with `seat-focus-point-v1` |
 
 `seat.retap` is read only when the runtime advertises it. Without it, a tap on
@@ -187,6 +195,14 @@ ignored. `SeatLayerPickerController.connection` holds the newest one, and
 `connectionShown` is what the picker says about it: "You’re offline" after three
 seconds, "Updating…" while it comes back, and "Back online" once a snapshot
 showed that the seats were read again.
+
+`suite.ask` carries no snapshot, and the suite is no selection: the page lights its
+seats and counts them nowhere. It has every word of the card and of the form, ready
+to print. The page sends it only to a picker that says
+`init.config.askForSuites: true` at its start.
+`SeatLayerPickerPresentationState.suiteRequest` holds the newest one until
+`dismissSuiteRequest`, a press on another place or a new page.
+`picker.deselectObjects` with its `seatId` takes the light off.
 
 `picker.focusPoint` comes once when the focus is set, then on every camera
 frame while it stands, in the space of `selection[].screenPoint`. It is read
