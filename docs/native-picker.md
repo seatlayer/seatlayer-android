@@ -642,7 +642,8 @@ contract does not.
   That button says "Levels & zones", then where the buyer is. With an older page
   the 3D view keeps its own row of buttons at the foot.
 - In your own layout, `SeatLayerVenue3D(modifier, showSceneControls = false)`
-  leaves that row out, for example where your own buttons stand over the scene.
+  leaves that row out where `SeatLayerPickerMapControls` stands over the scene.
+  With an older page the row stays.
 
 ### Adaptive layout, system UI, and accessibility
 

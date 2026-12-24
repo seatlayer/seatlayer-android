@@ -53,7 +53,8 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
  *
  * With [showSceneControls] false the row of zoom buttons at the foot is left out
  * while no seat is the target. Pass it where [SeatLayerPickerMapControls] is
- * drawn too and the page names `venue-3d-places-v1`.
+ * drawn too. With a page that does not name the scene's places, those buttons
+ * stay on the map, and the row stays here.
  */
 @Composable
 public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
@@ -122,7 +123,7 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
         val cardUp = corner != null &&
             scope.options.chrome.showConfirmCard &&
             scope.state.presentation.candidateSeat != null
-        if (!cardUp && (seated || showSceneControls)) Column(
+        if (!cardUp && (seated || showSceneControls || map.scenePlaces == null)) Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .pickerSceneFoot()
