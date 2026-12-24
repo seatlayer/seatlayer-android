@@ -7,47 +7,23 @@ permissions:
   contents: read
 
 jobs:
-  # Runs the picture tests again and again, and keeps what a differing one drew.
-  repeat:
-    name: repeat ${{ matrix.part }}
+  sample:
+    name: sample
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/v0.6.0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v6
-      # Robolectric fetches Android itself while the tests run, past Gradle and its
-      # cache. One failed download there fails every test class that waits for it.
-      - uses: actions/cache@v5
+      - run: ./gradlew :sample:assembleBenchmark
+      - run: find sample/build/outputs/apk -name '*.apk' -exec sha256sum {} +
+      - uses: actions/upload-artifact@v4
         with:
-          path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('seatlayer-compose/build.gradle.kts', 'seatlayer-compose/src/test/resources/robolectric.properties') }}
-          restore-keys: robolectric-
-      - name: Repeat
-        run: |
-          failed=0
-          out=seatlayer-compose/build
-          for i in 1 2 3 4 5 6 7 8; do
-            if ./gradlew :seatlayer-compose:testDebugUnitTest --rerun -Proborazzi.test.verify=true > run.log 2>&1; then
-              echo "== round $i ok"
-            else
-              failed=1
-              echo "== round $i"
-              grep -aE " FAILED$|What went wrong" -A4 run.log | head -40
-              grep -rh -A3 "<failure" $out/test-results | cut -c1-600 | head -20 || true
-              for f in $(find seatlayer-compose/src $out/outputs -name '*_compare.png' | head -6); do
-                echo "PNGBEGIN r$i-$(basename $f)"; base64 -w 4000 "$f"; echo "PNGEND r$i-$(basename $f)"
-                rm -f "$f"
-              done
-            fi
-            grep form-wide seatlayer-compose/build/windows.txt; rm -f seatlayer-compose/build/windows.txt
-            git clean -fdq seatlayer-compose/src
-          done
-          exit $failed
+          name: sample-benchmark
+          path: sample/build/outputs/apk/benchmark/*.apk
+          if-no-files-found: error
