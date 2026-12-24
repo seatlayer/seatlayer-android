@@ -77,7 +77,7 @@ public class PickerSceneLevelsTest {
 
         press("Levels & zones, North stand")
         composeRule.onNodeWithText("Upper").assertIsSelected()
-        choose("North stand", at = 1)
+        choose("North stand")
 
         // The buyer may have turned the scene since.
         assertEquals(listOf("picker.focusSection"), asked())
@@ -142,6 +142,21 @@ public class PickerSceneLevelsTest {
     }
 
     @Test
+    public fun onAPhoneHeldSidewaysTheDragButtonStandsClearOfTheColumn() {
+        // Wide enough for the side panel, and as low as the phone is broad.
+        RuntimeEnvironment.setQualifiers("+w844dp-h390dp-land")
+        show()
+        theDragButtonStandsAtTheStartOver(strings.fitWholeVenue)
+    }
+
+    @Test
+    public fun onASmallPhoneHeldSidewaysTheDragButtonStandsClearOfTheColumn() {
+        RuntimeEnvironment.setQualifiers("+w740dp-h360dp-land")
+        show()
+        theDragButtonStandsAtTheStartOver(strings.accessibility)
+    }
+
+    @Test
     public fun anOlderPageKeepsTheScenesOwnRow() {
         show { it.inTheScene(places = null) }
 
@@ -175,6 +190,17 @@ public class PickerSceneLevelsTest {
         composeRule.onNodeWithContentDescription("Levels & zones").assertIsDisplayed()
     }
 
+    private fun theDragButtonStandsAtTheStartOver(columnHead: String) {
+        val drag = composeRule.onNodeWithContentDescription(strings.moveVenue)
+            .assertIsDisplayed().getUnclippedBoundsInRoot()
+        val levels = composeRule.onNodeWithContentDescription("Levels & zones")
+            .assertIsDisplayed().getUnclippedBoundsInRoot()
+        val column = composeRule.onNodeWithContentDescription(columnHead)
+            .assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("$drag is beside $column", drag.right < column.left)
+        assertTrue("$drag is over $levels", drag.bottom < levels.top)
+    }
+
     private fun wide() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
 
     private fun press(button: String) {
@@ -182,9 +208,8 @@ public class PickerSceneLevelsTest {
         composeRule.waitForIdle()
     }
 
-    /** [at] picks the row where the button behind the list says the same name. */
-    private fun choose(row: String, at: Int = 0) {
-        composeRule.onAllNodesWithText(row)[at].performClick()
+    private fun choose(row: String) {
+        composeRule.onNodeWithText(row).performClick()
         composeRule.waitForIdle()
     }
 
