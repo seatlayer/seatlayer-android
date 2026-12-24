@@ -3029,6 +3029,48 @@ of it carries `suiteId`. The words arrive in the page's language.
 
 Dart file: `lib/src/picker/picker_suites.dart`.
 
+#### 3.13.18 A ticket offer
+
+An early bird, or any offer the organizer runs for a time. The page reads it and
+counts it down. The picker prints `snapshot.offer` and `onOffer` as they are and
+works nothing out.
+
+- **Banner** `SeatLayerPickerOfferBanner`, while `snapshot.offer` is there:
+  `kicker` (11 / w700, the accent's readable ink), the mark and `name` (14 /
+  w800), `line` (12, muted, tabular figures). Padding `size.offerPad`, corner
+  `radius.peekButton`. A hairline border of the accent at 34 per cent over a
+  ground of the accent at 8 per cent on `color.*.surface`.
+  - `earlyBird`: the ground is `color.*.offerGold` at 14 per cent fading to 4,
+    from the top start to the bottom end, over `color.light.background` or
+    `color.dark.surface`, and the border the same gold at 58 per cent.
+  - `detail` stands behind an "i" of 18 at the top end, in a reach of
+    `size.minimumHitTarget`, named `detailLabel`, with its expanded state. It
+    opens under the words, behind a hairline, and a new minute keeps it open.
+  - Without `kicker` the offer is on some ticket types only: one row, the mark
+    and `name` at the start and `line` at the end, on two lines where it does
+    not fit.
+  - It is read as one: `kicker`, `name`, `line`. It is not announced again with
+    each minute.
+  - On wide it is the first thing in the panel, over "Ticket prices". On a phone
+    it is the first thing in the open sheet, and the collapsed sheet has none.
+- **Mark.** An ordinary offer: a ticket tag, stroked in the accent's readable
+  ink. An early bird: the orange tag with a per cent sign, filled from
+  `color.*.offerGoldDeep` to `color.*.offerGold`. `size.offerMarkSize`, in the
+  banner `size.offerMarkLargeSize` for the early bird. The path data is the web's.
+- **Prices.** `onOffer` on a category or a ticket type is there only while an
+  offer sets that price.
+  - Chip: `previousPrice` struck through before the amount, w500, muted. No mark.
+  - Wide row: the mark after the name, `previousPrice` (11, muted, struck
+    through) before the amount.
+  - Ticket type on the seat card: the mark (13) and the offer's name (11 / w700)
+    under the type's name.
+  - Cart card: the mark after the name.
+  - Each of them reads out the offer's name. A sold-out price shows neither the
+    mark nor the price before.
+
+Dart files: `lib/src/picker/picker_offer.dart`,
+`lib/src/picker/picker_offer_banner.dart`.
+
 ### 3.14 3D chrome
 
 **Name** `SeatLayerVenue3D` · **slot** `pillStyle` · **file**
@@ -3580,6 +3622,8 @@ from the wrong one.
 | `host-pricing-v1` | the host's own category and tier prices (`pricing.categories`) and, from runtime 1.0.0, single-seat and table prices by label (`pricing.objects`: a number, or `{ tiers }`) on the rail, the seat card, the cart and the handoff, sent in `init.config.pricing` and changed live with `picker.setPricing`; a category the host leaves out keeps the chart's price, a seat listed in `objects` wins over its category, and an older runtime keeps the chart's prices for all |
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
+| `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, `onOffer` on categories and their ticket types (§3.13.18) |
+| `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `"chart"` (the default: what the chart's author chose), `"map"` or `"venue3d"`; left out where the app switched 3D off |
 | `hold-mark-booked-v1` | `picker.markBooked { holdId? }`: the host's server booked the hold; the runtime settles it and the booked state follows (§3.13) |
 
 A capability the runtime does not advertise is a feature that is **not offered**,

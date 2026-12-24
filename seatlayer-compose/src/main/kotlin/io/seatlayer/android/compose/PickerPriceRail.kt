@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,15 +121,20 @@ public fun SeatLayerPriceLegend(
                             currency = currency,
                             formatter = scope.moneyFormatter,
                         )
+                        // What nobody can buy any more is on no offer.
+                        val before = pickerPriceBefore(category.onOffer, currency, scope.moneyFormatter)
+                            .takeIf { amount != null && !(counted && category.free == 0) }
                         PickerLegendChip(
                             // The phone chip is the PRICE alone; the wide chip is
                             // name · price. A category with no configured price
                             // wears its name on both.
                             label = when {
                                 amount == null -> category.label
-                                compact -> amount
+                                compact || before != null -> amount
                                 else -> "${category.label} · $amount"
                             },
+                            before = before,
+                            lead = "${category.label} ·".takeIf { before != null && !compact },
                             // The NAME is spoken even where only the price is drawn.
                             spoken = pickerCategorySpoken(category, amount, counted),
                             dot = parseColor(category.color) ?: scope.theme.accent,
@@ -209,7 +216,8 @@ internal fun pickerCategorySpoken(
     amount: String?,
     counted: Boolean,
 ): String {
-    val head = if (amount == null) category.label else "${category.label} — $amount"
+    val price = if (amount == null) category.label else "${category.label} — $amount"
+    val head = listOfNotNull(price, category.onOffer?.name).joinToString(", ")
     // Absent is not zero. Only a runtime that counts, and that has actually
     // counted this category, may say how many places are left.
     val free = category.free.takeIf { counted } ?: return head
@@ -224,9 +232,16 @@ private fun PickerLegendChip(
     selected: Boolean,
     compact: Boolean,
     naming: Boolean,
+    /** The price before a ticket offer, struck through before [label]. */
+    before: String? = null,
+    /** What stands before both prices. */
+    lead: String? = null,
     onClick: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    val weight = FontWeight(
+        if (naming) SeatLayerTypeTokens.LEGEND_CHIP_WEIGHT else LEGEND_WAY_OUT_WEIGHT,
+    )
     // The whole band answers, not just the pill: the strip above and below a
     // 24 dp chip is dead space that a thumb lands in constantly.
     Box(
@@ -279,16 +294,35 @@ private fun PickerLegendChip(
                     )
                     Spacer(Modifier.width(SeatLayerSizeTokens.ACCESS_STEP_GAP.dp))
                 }
+                if (lead != null) {
+                    Text(
+                        text = lead,
+                        fontSize = pickerLegendFontSize(compact),
+                        fontWeight = weight,
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.width(LEGEND_BEFORE_GAP))
+                }
+                if (before != null) {
+                    Text(
+                        text = before,
+                        color = if (selected) {
+                            scope.theme.onAccent.copy(alpha = LEGEND_BEFORE_ALPHA)
+                        } else {
+                            scope.theme.mutedText
+                        },
+                        fontSize = pickerLegendFontSize(compact),
+                        fontWeight = FontWeight.W500,
+                        textDecoration = TextDecoration.LineThrough,
+                        maxLines = 1,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = TABULAR_FIGURES),
+                    )
+                    Spacer(Modifier.width(LEGEND_BEFORE_GAP))
+                }
                 Text(
                     text = label,
                     fontSize = pickerLegendFontSize(compact),
-                    fontWeight = FontWeight(
-                        if (naming) {
-                            SeatLayerTypeTokens.LEGEND_CHIP_WEIGHT
-                        } else {
-                            LEGEND_WAY_OUT_WEIGHT
-                        },
-                    ),
+                    fontWeight = weight,
                     maxLines = 1,
                 )
             }
@@ -347,6 +381,10 @@ private const val LEGEND_UNAVAILABLE_WASH = 0.45f
 private const val LEGEND_UNAVAILABLE_WEIGHT = 650
 private const val LEGEND_WAY_OUT_WEIGHT = 750
 private const val LEGEND_WIDE_DOT_GROWTH = 3f
+
+/** How strong the struck price is on a chosen chip. */
+private const val LEGEND_BEFORE_ALPHA = 0.7f
+private val LEGEND_BEFORE_GAP: Dp = 4.dp
 private val LEGEND_WIDE_HEIGHT: Dp = 40.dp
 
 /**

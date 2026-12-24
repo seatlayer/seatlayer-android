@@ -580,6 +580,12 @@ your own, collect `stateHolder.waitingLine`. It has the page's words (`button`,
 `stateHolder.state`. `controller.joinLine()` joins, and `stateHolder.notices`
 has the page's short messages, such as "It's your turn".
 
+**A ticket offer,** such as an early bird, needs no code either. A banner says
+its name, its price, how many tickets are left and when it ends. Each price it
+sets has the offer's mark, with the price before it struck through. For your own
+layout: the composable `SeatLayerPickerOfferBanner`, `snapshot.offer` for its
+words, and `snapshot.priceOfferOf(categoryKey, tierId)` for one price.
+
 **A section sold as one whole suite** needs no code either: one card, one cart
 card and one price for all of its seats. In a layout of your own, a seat of
 `snapshot.selection` that has a `suite` stands for the whole of it.
@@ -686,7 +692,8 @@ The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
 colorblind and limited-view actions, `SeatLayerPickerConnectionStatus` (what the map
 says about the connection), `SeatLayerPickerLineNote` (what an event's
-waiting line says above the cart), plus `SeatLayerPickerUndoNotice`. The detailed
+waiting line says above the cart), `SeatLayerPickerOfferBanner` (the ticket
+offer that runs, or the next one), plus `SeatLayerPickerUndoNotice`. The detailed
 [native-picker guide](docs/native-picker.md) documents the options, builders,
 headless commands, lifecycle duties, and capability matrix.
 

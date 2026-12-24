@@ -47,6 +47,7 @@ import io.seatlayer.android.SeatLayerPickerProjections
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.priceOfferOf
 import io.seatlayer.android.seatLayerPickerSeatNotes
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -120,6 +121,8 @@ public fun SeatLayerCartCard(
         suite.told == null -> ""
         else -> scope.moneyFormatter.format(suite.told.price, suite.told.currency)
     }
+    // A whole suite has a price of its own, which no category's offer sets.
+    val offer = snapshot?.priceOfferOf(line.categoryKey, line.tierId).takeIf { suite == null }
     val held = snapshot?.hold?.owner == "host"
     val removable = !scope.options.readOnly
     val undo = scope.state.presentation.removalUndo
@@ -150,6 +153,7 @@ public fun SeatLayerCartCard(
         amount = amount,
         notes = notes,
         strings = scope.strings,
+        offer = offer?.name,
     )
 
     // Swipe travel is kept in pixels: it is compared against the card's own
@@ -264,6 +268,7 @@ public fun SeatLayerCartCard(
                 PickerCartCardLines(
                     words = words,
                     amount = amount,
+                    offer = offer,
                     mark = {
                         PickerCardMark(
                             held = held,

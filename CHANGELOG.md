@@ -4,6 +4,18 @@
 
 **Added**
 
+- **Ticket offers,** with a page that names `ticket-offer-v1`. While an early
+  bird or another offer runs, a banner says its name, its price, how many
+  tickets are left and the time left. It stands over the prices beside the map,
+  and at the top of the phone's open cart. A price on offer has the offer's
+  mark, and the price before it is struck through beside it: in the price chips
+  and in the price list. A ticket type on offer says so on the seat card, and a
+  ticket in the cart has the mark. All words come from the page, in its
+  language. Before, only the new price was shown.
+- **For your own layout with an offer:** `SeatLayerPickerOfferBanner`,
+  `SeatLayerPickerSnapshot.offer` (`SeatLayerTicketOffer`), `priceOfferOf()`,
+  and `SeatLayerPickerCategory.onOffer` and `SeatLayerPickerCategoryTier.onOffer`
+  (`SeatLayerPriceOffer`).
 - **The picker opens in 3D where the chart says so,** with a page that names
   `first-view-v1`. A chart whose author chose "Opens in 3D" always opened on the
   map in an app. `SeatLayerPickerOptions(initialBuyerView = ...)` takes

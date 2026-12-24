@@ -84,6 +84,9 @@ private fun PickerPanelParts(builders: SeatLayerPickerBuilders) {
                 holdsTickets = holdsTickets,
                 modifier = Modifier.weight(1f),
                 above = {
+                    SeatLayerPickerOfferBanner(
+                        inset.padding(top = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp),
+                    )
                     if (!ticketsOnly) PickerPanelChoices(builders)
                     PickerPanelHeading(
                         words = scope.strings.yourSeats,
