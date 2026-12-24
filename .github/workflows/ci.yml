@@ -33,10 +33,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
+      - uses: ./.github/actions/java
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -80,10 +77,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
+      - uses: ./.github/actions/java
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
