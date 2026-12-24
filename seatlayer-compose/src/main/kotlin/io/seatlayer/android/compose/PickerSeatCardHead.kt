@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +26,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -99,6 +103,7 @@ internal fun pickerWordInSentence(word: String): String =
 /**
  * The card's name for a seat, and the category's colour and name with it. Read
  * out in the order of the question: the seat, its price, then its category.
+ * [priceWords] stands after the category where no [price] is shown.
  */
 @Composable
 internal fun SeatLayerSeatCardHead(
@@ -108,6 +113,7 @@ internal fun SeatLayerSeatCardHead(
     category: String?,
     modifier: Modifier = Modifier,
     price: String? = null,
+    priceWords: String? = null,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val name = pickerCardNameStyle()
@@ -135,18 +141,7 @@ internal fun SeatLayerSeatCardHead(
                     traversalIndex = 0f
                 },
             )
-            if (category != null) {
-                SeatLayerPickerText(
-                    category,
-                    modifier = Modifier
-                        .semantics { traversalIndex = 2f }
-                        .padding(top = SeatLayerSizeTokens.CONFIRM_META_GAP.dp),
-                    color = scope.theme.mutedText,
-                    fontSize = SeatLayerSizeTokens.CONFIRM_META_FONT_SIZE.sp,
-                    fontWeight = FontWeight.W600,
-                    style = LocalTextStyle.current.copy(lineHeight = 1.3.em),
-                )
-            }
+            PickerCategoryLine(category, priceWords)
         }
         if (price != null) {
             Spacer(Modifier.width(PRICE_GAP))
@@ -165,6 +160,39 @@ internal fun SeatLayerSeatCardHead(
                 ),
             )
         }
+    }
+}
+
+/** The category, then what stands for a price in the ink of one; nothing without either. */
+@Composable
+private fun PickerCategoryLine(category: String?, priceWords: String?) {
+    val theme = LocalSeatLayerPickerScope.current.theme
+    val modifier = Modifier
+        .semantics { traversalIndex = 2f }
+        .padding(top = SeatLayerSizeTokens.CONFIRM_META_GAP.dp)
+    val style = LocalTextStyle.current.copy(lineHeight = 1.3.em)
+    if (!priceWords.isNullOrEmpty()) {
+        Text(
+            text = buildAnnotatedString {
+                if (!category.isNullOrEmpty()) append(category + PICKER_FACT_SEPARATOR)
+                withStyle(SpanStyle(color = theme.text)) { append(priceWords) }
+            },
+            modifier = modifier,
+            color = theme.mutedText,
+            fontSize = SeatLayerSizeTokens.CONFIRM_META_FONT_SIZE.sp,
+            fontWeight = FontWeight.W600,
+            fontFamily = theme.fontFamily,
+            style = style,
+        )
+    } else if (category != null) {
+        SeatLayerPickerText(
+            category,
+            modifier = modifier,
+            color = theme.mutedText,
+            fontSize = SeatLayerSizeTokens.CONFIRM_META_FONT_SIZE.sp,
+            fontWeight = FontWeight.W600,
+            style = style,
+        )
     }
 }
 

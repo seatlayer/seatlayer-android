@@ -5,15 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -103,6 +101,10 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     modifier: Modifier,
     builders: SeatLayerPickerBuilders,
 ) {
+    // Read when the page opens, which the map below starts.
+    SideEffect {
+        stateHolder.layoutAsksForSuites = options.suiteRequestsFor(readyMadeLayout = true)
+    }
     var reloadGeneration by remember { mutableIntStateOf(0) }
     var topChromePixels by remember { mutableIntStateOf(0) }
     var rightChromePixels by remember { mutableIntStateOf(0) }
@@ -184,16 +186,21 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     // technology. The toast band, the prompts and the cart stay audible —
     // they are the answer, the question and what the seat is added to.
     val covered = pickerDecisionSurfaceUp()
+    val suiteForm = rememberPickerSuiteForm(this)
+    val still = pickerStandsStill(suiteForm.open)
 
     CompositionLocalProvider(
         LocalPickerBlockedRegions provides blockedRegions,
         LocalPickerPresses provides remember(controller) { PickerPresses() },
+        LocalPickerMapReader provides remember(controller) { PickerMapReader() },
+        LocalPickerSuiteForm provides suiteForm,
     ) {
     BoxWithConstraints(
         modifier = modifier
+            .pickerStillSize(still)
             .fillMaxSize()
             .background(theme.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+            .pickerSafeDrawing(still),
     ) {
         val wide = when (options.layout) {
             SeatLayerPickerLayoutMode.Compact -> false
@@ -235,6 +242,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             Box(
                                 Modifier
                                     .matchParentSize()
+                                    .pickerLeavesSuiteOnPress()
                                     .pickerVenueMapRegion()
                                     .pickerMapFocusReturn(covered),
                             ) {
@@ -247,7 +255,10 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             Modifier
                                 .matchParentSize()
                                 .pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
-                        ) { WideSeatCard(builders) }
+                        ) {
+                            WideSeatCard(builders)
+                            PickerSuiteRequestLayer(builders, bottomBand = 0.dp)
+                        }
                         CommonOverlays(
                             builders = builders,
                             wide = true,
@@ -310,6 +321,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                         Modifier
                             .matchParentSize()
                             .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP)
+                            .pickerLeavesSuiteOnPress()
                             .pickerVenueMapRegion()
                             .pickerMapFocusReturn(covered)
                             .pickerHiddenFromAccessibility(covered),

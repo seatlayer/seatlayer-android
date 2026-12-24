@@ -97,6 +97,7 @@ internal class SeatLayerPickerSession(
                     configuration = stateHolder.configuration,
                     bundle = bundle,
                     pricing = stateHolder.hostPricing,
+                    askForSuites = stateHolder.asksForSuites,
                 ),
             )
         } catch (error: SeatLayerException) {
@@ -140,6 +141,7 @@ internal class SeatLayerPickerSession(
             )
             "telemetry.chartLoad" -> handleChartLoad(payload)
             "ga.click" -> stateHolder.acceptGeneralAdmissionCandidate(payload)
+            SUITE_ASK_EVENT -> stateHolder.acceptSuiteAsk(payload)
             "access.token.request" -> provideBuyerAccessToken(payload)
             "error" -> stateHolder.acceptError(
                 SeatLayerException.Bridge(BridgeErrorDetails.decode(payload)),

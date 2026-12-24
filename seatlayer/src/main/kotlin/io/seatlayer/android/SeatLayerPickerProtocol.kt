@@ -74,6 +74,7 @@ internal data class SeatLayerPickerBridgeProfile(
         configuration: SeatLayerConfiguration,
         bundle: BundleInfo? = null,
         pricing: SeatLayerHostPricing? = null,
+        askForSuites: Boolean = false,
     ): JsonObject {
         val fields = configuration.initPayload().toMutableMap()
         fields["protocol"] = protocolRange.toJson()
@@ -84,6 +85,7 @@ internal data class SeatLayerPickerBridgeProfile(
         if (bundle?.supportsCapability(HOST_PRICING_CAPABILITY) == true) {
             pricing?.toBridge()?.let { mergedConfig["pricing"] = it }
         }
+        if (askForSuites) mergedConfig["askForSuites"] = JsonPrimitive(true)
         val chrome = (fields["chrome"] as? JsonObject).orEmpty().toMutableMap().apply {
             put("owner", JsonPrimitive("native"))
             put("seatTooltip", JsonPrimitive(false))
@@ -212,6 +214,7 @@ internal data class SeatLayerPickerBridgeProfile(
                     WHOLE_SUITES_CAPABILITY,
                     TICKET_OFFER_CAPABILITY,
                     VENUE_PLACES_CAPABILITY,
+                    SUITE_ASK_CAPABILITY,
                 ),
                 config = config,
             )

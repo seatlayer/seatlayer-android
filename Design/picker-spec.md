@@ -3111,6 +3111,74 @@ works nothing out.
 Dart files: `lib/src/picker/picker_offer.dart`,
 `lib/src/picker/picker_offer_banner.dart`.
 
+#### 3.13.19 A suite without a price
+
+An organizer can let buyers ask for a suite instead of selling it at a price
+(capability `suite-ask-v1`). A press on one puts nothing in the cart: the page
+lights all of its seats and sends `evt suite.ask { suite }`, and the picker shows
+a card and a form for it.
+
+- **Who asks.** The page sends the event only to a picker that says
+  `init.config.askForSuites: true`. The ready-made layout says so, unless
+  `showConfirmCard` is off; a layout of the host's own says so on its request
+  (`suiteRequests: true`). A read-only picker never does.
+- **What arrives.** `{ id, name, guests, guestsText, kindText, placeText,
+  includedText, priceText, askText, categoryKey, seatId, seatIds, form { title,
+  about, name, email, phone, message, back, send, sent, done, limits { name, email,
+  phone, message } } }`. All words are ready to print. Null is left out.
+- **Card** `SeatLayerSuiteRequestCard`: the phone's seat card (§3.8) in its box, its
+  type and its motion.
+  - First line: the dot of the category, `name · guestsText`. No price at its end.
+    Second line: `kindText · priceText`, the last in `color.*.text`.
+  - `placeText` and `includedText` as on a suite's card (§3.13.17). No photograph.
+  - Answers: ×, one way to look, and `askText` without a tick. The way to look is
+    "See it in 3D" and flies to `seatId`; without 3D, and in the 3D view, it is "View
+    from here", from `seatId`.
+  - It stands at the foot of the map on every width, also beside the wide panel,
+    because the page reports no point for its seats. The map is panned clear of it
+    (`picker.frameSeat` with `seatId`, §3.8.2). No glass and no wash.
+  - It leaves by ×, by a press beside it, by a push down, by Back and by a press on
+    another place. All of them send `picker.deselectObjects` with `seatId`, which
+    takes the light off the suite. Another suite without a price replaces it with no
+    word to the page. On a new page it is gone.
+  - It is no question about the cart: `confirmSelection` does not switch it off.
+- **Form.** `askText` opens it over the whole picker, as a modal of its own.
+  - A sheet at the foot, 640 wide at most, with a handle. In a window at least 600 wide
+    and 600 high a dialog 440 wide in the middle. Corners `radius.card`, side padding
+    18, ground `color.*.surface`.
+  - `title` (18 / w800) over `about` (13, muted), then the four fields 14 apart: the
+    name of the field over it (13 / w600, muted), a box at least 48 high, corner
+    `radius.control`, text 16, a border of the muted ink at 60 per cent, 2 points of the
+    accent while it is typed in. `message` shows two lines and grows to five.
+  - Each field has its keyboard and what the system fills in: a name, an email address,
+    a phone number. It takes no more than `limits` says.
+  - `name` has the focus when the form opens, except with a screen reader, which starts
+    at the title.
+  - `back` and `send` stand under the fields, 48 high, and stay while the fields scroll.
+    Where the keyboard leaves less than 300 they scroll too.
+  - The form stands over the keyboard. The picker behind it keeps its size, or the map
+    would fit itself anew.
+  - Back, the system's Back and a press beside it bring the card again. What was typed
+    is there the next time, as long as the card is.
+- **Sending.** `cmd picker.requestSuite { suiteId, name, email, phone, message }`. The
+  page checks the answers. While it asks, `send` turns a ring and takes no second press.
+  - `{ sent: false, fields { name?, email? }, messageText? }`: each line of `fields`
+    stands under its field (13 / w600, `color.*.error`), whose border takes the same
+    colour, and the first of them gets the focus. Typing in a field takes its line away.
+    `messageText` stands over the buttons and is read out. No answer from the page:
+    `strings.checkConnection` there.
+  - `{ sent: true }`: in the form's place a tick on a disc of 52 of the accent at 14 per
+    cent, `name`, `sent`, and `done` as wide as the form. `sent` is read out. The haptic
+    is the one of "Add seat". `done`, Back and a press beside it all close the form and
+    the card, for the organizer has the request. A buyer who had gone back to the card
+    meanwhile sees it too.
+- A layout of the host's own may draw both itself, from the controller:
+  `suiteRequest`, `sendSuiteRequest`, `dismissSuiteRequest`.
+
+Dart files: `lib/src/picker/picker_suite_request.dart`,
+`lib/src/picker/picker_suite_request_card.dart`,
+`lib/src/picker/picker_suite_request_form.dart`.
+
 ### 3.14 3D chrome
 
 **Name** `SeatLayerVenue3D` · **slot** `pillStyle` · **file**
@@ -3669,6 +3737,7 @@ from the wrong one.
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
 | `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, `onOffer` on categories and their ticket types (§3.13.18) |
+| `suite-ask-v1` | a suite buyers ask the organizer for: `init.config.askForSuites`, `evt suite.ask`, `picker.requestSuite` (§3.13.19) |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `"chart"` (the default: what the chart's author chose), `"map"` or `"venue3d"`; left out where the app switched 3D off |
 | `hold-mark-booked-v1` | `picker.markBooked { holdId? }`: the host's server booked the hold; the runtime settles it and the booked state follows (§3.13) |
 

@@ -127,16 +127,16 @@ internal fun Modifier.pickerHiddenFromAccessibility(hidden: Boolean): Modifier =
     if (!hidden) this else semantics { hideFromAccessibility() }
 
 /**
- * Names this subtree as the venue map: one region, honest about being a canvas.
+ * Names this subtree as the venue map.
  *
- * The runtime does not report seat rectangles or answer a list-seats-in-view
- * command, so there are no per-seat nodes to publish and none are invented: a
- * fabricated seat list read over a map that does not match it is worse than a
- * region that says it cannot be explored. The hint says the seats are picked
- * with the controls around it.
+ * The page puts a button over every section and seat for a screen reader, and
+ * names their group after the venue. Where it has none (an older page, 3D),
+ * the map is one region, honest about being a canvas, and the hint says that
+ * the seats are picked with the controls around it.
  */
 @Composable
 internal fun Modifier.pickerVenueMapRegion(): Modifier {
+    if (pickerMapReadable(LocalPickerMapReader.current)) return pickerReadingOrderGroup()
     val scope = LocalSeatLayerPickerScope.current
     val venue = scope.state.snapshot?.event?.venue.orEmpty()
     val name = scope.strings.venueMap(venue)
@@ -152,17 +152,23 @@ internal fun Modifier.pickerVenueMapRegion(): Modifier {
  *
  * Accepted or cancelled, the answer leaves the buyer where they were rather
  * than at the top of the tree — the map is the thing they came back to, and a
- * screen reader dropped at the header has to be walked down to it again.
+ * screen reader dropped at the header has to be walked down to it again. With
+ * the page's own buttons up it is the page that takes the focus, and puts it on
+ * the seat that was pressed.
  */
 @Composable
 internal fun Modifier.pickerMapFocusReturn(covered: Boolean): Modifier {
     val requester = remember { FocusRequester() }
+    val reader = LocalPickerMapReader.current
+    val readable = pickerMapReadable(reader)
     var wasCovered by remember { mutableStateOf(covered) }
     LaunchedEffect(covered) {
-        if (wasCovered && !covered) runCatching { requester.requestFocus() }
+        if (wasCovered && !covered) {
+            runCatching { if (readable) reader?.surface?.requestFocus() else requester.requestFocus() }
+        }
         wasCovered = covered
     }
-    return focusRequester(requester).focusable()
+    return if (readable) this else focusRequester(requester).focusable()
 }
 
 /**
@@ -180,9 +186,7 @@ internal fun pickerDecisionSurfaceUp(): Boolean {
     val presentation = state.presentation
     val panorama = state.seatView != null
     val immersive = panorama || state.snapshot?.map?.isVenue3D == true
-    val cardUp = presentation.candidateSeat != null &&
-        options.chrome.showConfirmCard &&
-        !panorama
+    val cardUp = scope.cardOverMap && !panorama
     val promptUp = presentation.activePrompt != null
     val bookedUp = options.showBookedOverlay && presentation.bookedHandoff != null
     val soldOut = state.isReady && !immersive && seatLayerPickerIsSoldOut(state)
@@ -260,8 +264,8 @@ internal fun pickerReducedMotion(): Boolean {
 /**
  * Whether a screen reader is on, followed while it changes.
  *
- * It is asked for one thing only: to draw a list that a sighted buyer does not
- * need, because the map beside it cannot be explored by touch.
+ * It is asked for two things: the page's buttons over the map, and a list of
+ * the sections beside it that a sighted buyer does not need.
  */
 @Composable
 internal fun pickerScreenReaderOn(): Boolean {

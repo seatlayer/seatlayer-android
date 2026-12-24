@@ -1,14 +1,12 @@
 package io.seatlayer.android
 
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Typed headless API for one protocol-2 picker.
@@ -23,11 +21,9 @@ import kotlinx.serialization.json.JsonObject
  */
 public class SeatLayerPickerController internal constructor(
     internal val stateHolder: SeatLayerPickerStateHolder,
-    private val revisionWaitMillis: Long = 2_000,
+    internal val revisionWaitMillis: Long = 2_000,
 ) {
     private val mutationMutex = Mutex()
-    private val checkoutLock = Any()
-    private val availabilityLock = Any()
     private val presentationCoordinator =
         SeatLayerPickerPresentationCoordinator(stateHolder, this)
 
@@ -37,9 +33,10 @@ public class SeatLayerPickerController internal constructor(
     @Volatile
     private var bundleInfo: BundleInfo? = null
 
-    private var checkoutFlight: CompletableDeferred<SeatLayerPickerCheckoutHandoff>? = null
-    private var availabilityFlight: CompletableDeferred<SeatLayerPickerLifecycleResult?>? = null
+    private val checkoutFlight = SeatLayerSharedFlight<SeatLayerPickerCheckoutHandoff>()
+    private val availabilityFlight = SeatLayerSharedFlight<SeatLayerPickerLifecycleResult?>()
     private val lineFlight = SeatLayerJoinLineFlight(this)
+    internal val suiteAsking = SeatLayerSuiteAsking(this)
 
     public val snapshot: SeatLayerPickerSnapshot?
         get() = stateHolder.state.value.snapshot
@@ -126,6 +123,14 @@ public class SeatLayerPickerController internal constructor(
     public val supportsMarkBooked: Boolean
         get() = supportsCapabilityAndCommand(MARK_BOOKED_CAPABILITY, MARK_BOOKED_COMMAND)
 
+    /** Whether the page has buttons over the map for a screen reader; see [setScreenReaderEnabled]. */
+    public val supportsScreenReader: Boolean
+        get() = supportsCapabilityAndCommand(SCREEN_READER_CAPABILITY, SCREEN_READER_COMMAND)
+
+    /** Whether the page hands the picker a suite buyers ask for; see [suiteRequest]. */
+    public val supportsSuiteRequests: Boolean
+        get() = supportsCapabilityAndCommand(SUITE_ASK_CAPABILITY, REQUEST_SUITE_COMMAND)
+
     /** Whether the page says how its line to the server is; see [connection]. */
     public val supportsConnectionState: Boolean
         get() = supportsCapability(CONNECTION_STATE_CAPABILITY)
@@ -185,6 +190,45 @@ public class SeatLayerPickerController internal constructor(
         quantity: Int,
         ttlMillis: Int? = null,
     ): SeatLayerPickerSnapshot? = performSetTableQuantity(label, quantity, ttlMillis)
+
+    /**
+     * The suite the buyer may ask the organizer for, whose card is up.
+     *
+     * Set by a press on a suite that shows no price, where the picker asks for
+     * it (`SeatLayerPickerOptions.suiteRequests`). Null again after
+     * [dismissSuiteRequest], after a press on another place, and on a new page.
+     * It is [SeatLayerPickerPresentationState.suiteRequest], so [SeatLayerPickerState]
+     * tells of every change.
+     */
+    public val suiteRequest: SeatLayerPickerSuiteRequest?
+        get() = presentation.suiteRequest
+
+    /**
+     * Asks the organizer for [suiteRequest] with what the buyer typed.
+     *
+     * The page checks the answers: a name and an email address are needed. It
+     * says what is wrong in [SeatLayerSuiteRequestAnswer], in the buyer's
+     * language. Sending does not take the card down; [dismissSuiteRequest] does.
+     * Throws a [SeatLayerException] when the page gives no answer.
+     */
+    public suspend fun sendSuiteRequest(
+        name: String,
+        email: String,
+        phone: String = "",
+        message: String = "",
+    ): SeatLayerSuiteRequestAnswer = suiteAsking.send(name, email, phone, message)
+
+    /** Takes the card of [suiteRequest] down and the light off its seats. */
+    public suspend fun dismissSuiteRequest(): Unit = suiteAsking.dismiss()
+
+    /**
+     * [dismissSuiteRequest] for a press on the map beside the card.
+     *
+     * The page answers that press too, with another place or with the same suite
+     * again. This waits a moment for it, and then takes the card down only if it
+     * is still the one that was up. The ready-made picker calls it itself.
+     */
+    public suspend fun leaveSuiteRequest(): Unit = suiteAsking.leave()
 
     public suspend fun setSelectableObjects(
         objects: List<String>?,
@@ -355,7 +399,7 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun setMapInteractionEnabled(enabled: Boolean) {
         presentation(
             "picker.setInteractionEnabled",
-            jsonObject("enabled" to kotlinx.serialization.json.JsonPrimitive(enabled)),
+            jsonObject("enabled" to JsonPrimitive(enabled)),
         )
     }
 
@@ -365,6 +409,25 @@ public class SeatLayerPickerController internal constructor(
     )
     public suspend fun setInteractionEnabled(enabled: Boolean): Unit =
         setMapInteractionEnabled(enabled)
+
+    /**
+     * Tells the page that TalkBack is on, or off again.
+     *
+     * While it is on, every section, standing area and free seat of the map is
+     * a button inside the web view, with its row, its price and its notes in
+     * its name; pressing one is a tap on the map. Returns once they are there.
+     * `SeatLayerPickerMap` calls this itself. For a map view of your own, call
+     * it from `AccessibilityManager`'s touch exploration listener, and leave
+     * the view important for accessibility. A page without
+     * [supportsScreenReader] is sent nothing.
+     */
+    public suspend fun setScreenReaderEnabled(enabled: Boolean) {
+        if (!supportsScreenReader) return
+        presentation(
+            SCREEN_READER_COMMAND,
+            jsonObject("on" to JsonPrimitive(enabled)),
+        )
+    }
 
     public suspend fun setViewportInsets(insets: SeatLayerPickerViewportInsets?): Unit =
         performSetViewportInsets(insets)
@@ -436,26 +499,9 @@ public class SeatLayerPickerController internal constructor(
         ttlMillis: Int? = null,
     ): SeatLayerPickerCheckoutHandoff {
         ttlMillis?.let { requirePositiveValue(it, "ttlMillis") }
-        val (flight, leader) = synchronized(checkoutLock) {
-            checkoutFlight?.let { it to false }
-                ?: CompletableDeferred<SeatLayerPickerCheckoutHandoff>().also {
-                    checkoutFlight = it
-                }.let { it to true }
-        }
-        if (!leader) return flight.await()
-
-        try {
-            val handoff = answering("picker.continue") {
+        return checkoutFlight.share {
+            answering("picker.continue") {
                 mutationMutex.withLock { performCheckout(ttlMillis) }
-            }
-            flight.complete(handoff)
-            return handoff
-        } catch (error: Throwable) {
-            flight.completeExceptionally(error)
-            throw error
-        } finally {
-            synchronized(checkoutLock) {
-                if (checkoutFlight === flight) checkoutFlight = null
             }
         }
     }
@@ -615,26 +661,7 @@ public class SeatLayerPickerController internal constructor(
     /** Asks the runtime what is still free, and what the hold still covers. */
     public suspend fun refreshAccess(): SeatLayerPickerLifecycleResult? {
         if (!supportsAvailabilityRefresh) return null
-        val (flight, leader) = synchronized(availabilityLock) {
-            availabilityFlight?.let { it to false }
-                ?: CompletableDeferred<SeatLayerPickerLifecycleResult?>().also {
-                    availabilityFlight = it
-                }.let { it to true }
-        }
-        if (!leader) return flight.await()
-
-        try {
-            val result = performRefreshAccess()
-            flight.complete(result)
-            return result
-        } catch (error: Throwable) {
-            flight.completeExceptionally(error)
-            throw error
-        } finally {
-            synchronized(availabilityLock) {
-                if (availabilityFlight === flight) availabilityFlight = null
-            }
-        }
+        return availabilityFlight.share { performRefreshAccess() }
     }
 
     public fun dismissHoldLapse() {
@@ -669,16 +696,11 @@ public class SeatLayerPickerController internal constructor(
     }
 
     internal fun resetForLoad() {
-        synchronized(checkoutLock) {
-            checkoutFlight?.cancel()
-            checkoutFlight = null
-        }
+        checkoutFlight.cancel()
         presentationCoordinator.reset()
         lineFlight.reset()
-        synchronized(availabilityLock) {
-            availabilityFlight?.cancel()
-            availabilityFlight = null
-        }
+        suiteAsking.reset()
+        availabilityFlight.cancel()
         disconnect()
     }
 
@@ -723,7 +745,10 @@ public class SeatLayerPickerController internal constructor(
         mutationMutex.withLock { send(command, payload) }
     }
 
-    /** Sends one command with the mutation lock already held by the caller. */
+    /**
+     * Sends one command out of turn: its caller holds the mutation lock already,
+     * or asks for something that the map does not wait for.
+     */
     internal suspend fun command(
         name: String,
         payload: JsonElement? = null,
@@ -766,32 +791,5 @@ public class SeatLayerPickerController internal constructor(
             )
         }
         return activeTransport.command(command, payload)
-    }
-
-    internal suspend fun applyMutationResult(
-        result: JsonElement?,
-    ): SeatLayerPickerSnapshot? {
-        val root = result as? JsonObject
-        stateHolder.acceptSnapshot(root?.get("snapshot") ?: result)
-        val targetRevision = exactPickerInteger(root?.get("revision"))
-            ?: return snapshot
-        if ((snapshot?.revision ?: -1) >= targetRevision) return snapshot
-
-        withTimeoutOrNull(revisionWaitMillis) {
-            stateHolder.state.first { state ->
-                (state.snapshot?.revision ?: -1) >= targetRevision
-            }
-        }
-        if ((snapshot?.revision ?: -1) >= targetRevision) return snapshot
-
-        val refreshed = send("picker.getSnapshot")
-        val refreshedRoot = refreshed as? JsonObject
-        stateHolder.acceptSnapshot(refreshedRoot?.get("snapshot") ?: refreshed)
-        if ((snapshot?.revision ?: -1) < targetRevision) {
-            throw pickerDecodingFailure(
-                "picker.getSnapshot did not reach revision $targetRevision",
-            )
-        }
-        return snapshot
     }
 }

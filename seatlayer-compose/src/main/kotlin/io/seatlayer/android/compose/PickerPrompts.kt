@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -267,11 +271,20 @@ private fun QuantityStepper(
     }
 }
 
+/**
+ * The way out and the answer of a prompt or a form.
+ *
+ * [waiting] is whether the answer of a form is on its way: it turns a ring then
+ * and takes no second press. Null is a prompt, which never waits.
+ */
 @Composable
 internal fun PromptActions(
     confirmLabel: String,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
+    cancelLabel: String = LocalSeatLayerPickerScope.current.strings.cancel,
+    enabled: Boolean = !LocalSeatLayerPickerScope.current.state.presentation.actionInFlight,
+    waiting: Boolean? = null,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val cancel: @Composable (Modifier) -> Unit = { modifier ->
@@ -279,22 +292,32 @@ internal fun PromptActions(
             onClick = onCancel,
             modifier = modifier.heightIn(min = 48.dp),
             shape = RoundedCornerShape(scope.styles.buttonRadius),
-        ) { Text(scope.strings.cancel, textAlign = TextAlign.Center) }
+        ) { Text(cancelLabel, textAlign = TextAlign.Center) }
     }
     val confirm: @Composable (Modifier) -> Unit = { modifier ->
         Button(
-            onClick = onConfirm,
-            enabled = !scope.state.presentation.actionInFlight,
+            onClick = { if (waiting != true) onConfirm() },
+            enabled = enabled,
             modifier = modifier.heightIn(min = 48.dp),
             shape = RoundedCornerShape(scope.styles.buttonRadius),
-        ) { Text(confirmLabel, textAlign = TextAlign.Center) }
+        ) {
+            if (waiting == true) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(PROMPT_RING),
+                    color = LocalContentColor.current,
+                    strokeWidth = 2.dp,
+                )
+                Spacer(Modifier.width(PROMPT_RING_GAP))
+            }
+            Text(confirmLabel, textAlign = TextAlign.Center)
+        }
     }
     // Two words may stand on two lines, but a word broken in the middle cannot be
     // read: where the widest does not fit half the row, the answers stack.
     val word = pickerWidestWord(
-        listOf(scope.strings.cancel, confirmLabel),
+        listOf(cancelLabel, confirmLabel),
         MaterialTheme.typography.labelLarge,
-    )
+    ) + if (waiting == null) 0.dp else PROMPT_RING + PROMPT_RING_GAP
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (word > (maxWidth - PROMPT_ANSWER_GAP) / 2 - PROMPT_ANSWER_PADDING * 2) {
             Column(verticalArrangement = Arrangement.spacedBy(PROMPT_ANSWER_GAP)) {
@@ -322,3 +345,5 @@ private val PROMPT_ANSWER_GAP = 8.dp
 
 /** What a filled button keeps clear at each of its sides. */
 private val PROMPT_ANSWER_PADDING = 24.dp
+private val PROMPT_RING = 16.dp
+private val PROMPT_RING_GAP = 8.dp

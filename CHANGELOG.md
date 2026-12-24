@@ -29,8 +29,28 @@
 - **For your own layout in 3D:** `SeatLayerPickerMapState.view3DPlaces`
   (`SeatLayerPickerVenuePlaces`), and `SeatLayerVenue3D(modifier,
   showSceneControls = false)` to leave out its own zoom buttons.
+- **Choosing seats with TalkBack,** with a page that names
+  `screen-reader-map-v1`. Every section, standing area and free seat of the map is
+  a button inside it, and every row a heading: "Row A, Seat 12, Standard, €45,
+  Wheelchair space". A press opens the section or the seat card, and afterwards
+  the reader is back on the seat. Before, the map was one node that named the
+  venue, and a buyer who does not see it could only take the best seats.
+  For a map view of your own: `SeatLayerPickerController.supportsScreenReader`
+  and `setScreenReaderEnabled(enabled)`.
 - `SeatLayerPickerOptions(enable3DCrowd = false)` draws no people in the standing
   areas of the 3D venue.
+- **Asking for a suite without a price,** with a page that names `suite-ask-v1`.
+  An organizer can sell a suite on request. A press on one opens a card with its
+  guests, where it is, what comes with it and "Price on request", and a form for a
+  name, an email address, a phone number and a message. The organizer answers by
+  email. Before, such a press did nothing.
+  `SeatLayerPickerOptions(suiteRequests = false)` switches it off.
+- **For your own layout with such a suite:**
+  `SeatLayerPickerOptions(suiteRequests = true)`, the composable
+  `SeatLayerSuiteRequestCard`, and `SeatLayerPickerController.suiteRequest`
+  (`SeatLayerPickerSuiteRequest`), `sendSuiteRequest()`, `dismissSuiteRequest()`
+  and `leaveSuiteRequest()`. `SeatLayerPickerBuilders(suiteRequest = ...)` replaces
+  the card in the ready-made layout.
 
 **Changed**
 

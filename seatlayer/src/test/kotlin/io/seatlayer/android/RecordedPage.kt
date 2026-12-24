@@ -24,6 +24,7 @@ internal object RecordedPayloads {
 internal class RecordedPage(
     capabilities: Set<String> = setOf(WAITING_LINE_CAPABILITY, WHOLE_SUITES_CAPABILITY),
     behavior: SeatLayerPickerBehavior = SeatLayerPickerBehavior(),
+    layoutAsksForSuites: Boolean = false,
     private val answer: (command: String, payload: JsonElement?) -> Answer? = { _, _ -> Answer.Res() },
 ) {
     sealed interface Answer {
@@ -32,6 +33,10 @@ internal class RecordedPage(
     }
 
     val commands = mutableListOf<Pair<String, JsonObject?>>()
+
+    /** What the page was opened with. */
+    var opened: JsonObject? = null
+        private set
     val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev_demo"), behavior)
     val controller: SeatLayerPickerController = holder.controller
     val presentation: SeatLayerPickerPresentationState
@@ -39,6 +44,7 @@ internal class RecordedPage(
     private val session = SeatLayerPickerSession(holder)
 
     init {
+        holder.layoutAsksForSuites = layoutAsksForSuites
         val profile = holder.bridgeProfile
         session.beginHandshake { envelope -> hear(envelope) }
         session.ingest(
@@ -53,7 +59,8 @@ internal class RecordedPage(
                         "events" to strings(profile.requiredEvents + "seat.retap"),
                         "commands" to strings(
                             profile.requiredCommands + JOIN_LINE_COMMAND + "picker.holdSelection" +
-                                SET_PRICING_COMMAND + MARK_BOOKED_COMMAND,
+                                SET_PRICING_COMMAND + MARK_BOOKED_COMMAND + SCREEN_READER_COMMAND +
+                                REQUEST_SUITE_COMMAND,
                         ),
                     ),
                 ),
@@ -92,6 +99,7 @@ internal class RecordedPage(
     private var lastCommand: Envelope? = null
 
     private fun hear(envelope: Envelope) {
+        if (envelope.kind == "init") opened = envelope.payload as? JsonObject
         if (envelope.kind != "cmd") return
         lastCommand = envelope
         commands += envelope.type to envelope.payload as? JsonObject

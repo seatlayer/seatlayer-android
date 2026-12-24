@@ -3,24 +3,35 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import io.seatlayer.android.SeatLayerPickerState
 
-/** Draws the whole ready-made picker of [scope] over the still picture of [scenario]. */
+/**
+ * Draws the whole ready-made picker of [scope] over the still picture of [scenario].
+ * With [live] it follows the picker's own state, as an app's does.
+ */
 internal fun ComposeContentTestRule.showWholePicker(
     scope: SeatLayerPickerScope,
     scenario: PickerEvidenceScenario,
     fontScale: Float = 1f,
     direction: LayoutDirection = LayoutDirection.Ltr,
+    live: Boolean = false,
+    builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
 ) {
-    val builders = SeatLayerPickerBuilders(map = { _, _ -> PickerEvidenceRenderer(scenario) })
+    val parts = builders.copy(map = { _, _ -> PickerEvidenceRenderer(scenario) })
     setContent {
         val density = LocalDensity.current.density
+        val shown = if (live) scope.following() else scope
         SeatLayerPickerThemeProvider(
             mode = scope.themeMode,
             explicitTheme = scope.theme,
@@ -29,19 +40,30 @@ internal fun ComposeContentTestRule.showWholePicker(
             CompositionLocalProvider(
                 LocalDensity provides Density(density, fontScale),
                 LocalLayoutDirection provides direction,
-                LocalSeatLayerPickerScope provides scope,
+                LocalSeatLayerPickerScope provides shown,
                 LocalSeatLayerPickerClock provides { SEATLAYER_EVIDENCE_NOW_MILLIS.toLong() },
                 LocalSeatLayerPickerCapture provides true,
             ) {
                 Box(Modifier.fillMaxSize().background(scope.theme.background)) {
-                    with(scope) {
-                        SeatLayerReadyMadePicker(Modifier.fillMaxSize(), builders)
+                    with(shown) {
+                        SeatLayerReadyMadePicker(Modifier.fillMaxSize(), parts)
                     }
                 }
             }
         }
     }
     settle()
+}
+
+/** This scope over the newest state of its picker. */
+@Composable
+internal fun SeatLayerPickerScope.following(): SeatLayerPickerScope {
+    val now by stateHolder.state.collectAsState()
+    return remember(this, now) {
+        object : SeatLayerPickerScope by this {
+            override val state: SeatLayerPickerState = now
+        }
+    }
 }
 
 /** Past every entrance and every delay before the first frame that stays. */

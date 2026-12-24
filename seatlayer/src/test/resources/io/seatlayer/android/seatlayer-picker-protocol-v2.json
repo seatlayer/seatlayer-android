@@ -37,7 +37,8 @@
     "waiting-line-v1",
     "whole-suites-v1",
     "ticket-offer-v1",
-    "venue-3d-places-v1"
+    "venue-3d-places-v1",
+    "suite-ask-v1"
   ],
   "requiredCommands": [
     "picker.getSnapshot",
