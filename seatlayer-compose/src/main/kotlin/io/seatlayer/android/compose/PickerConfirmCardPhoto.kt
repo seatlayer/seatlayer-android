@@ -133,22 +133,7 @@ internal fun SeatLayerConfirmPhotoStrip(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = SeatLayerSizeTokens.CONFIRM_PHOTO_HEIGHT.dp)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        pickerWash(
-                            scope.theme.accent,
-                            ConfirmPhotoLiterals.GRADIENT_ACCENT_WASH,
-                            scope.theme.surface,
-                        ),
-                        pickerWash(
-                            scope.theme.text,
-                            ConfirmPhotoLiterals.GRADIENT_INK_WASH,
-                            scope.theme.surface,
-                        ),
-                    ),
-                ),
-            ),
+            .background(seatLayerViewGround()),
     ) {
         val bitmap = image
         if (bitmap != null) {
@@ -200,6 +185,18 @@ internal fun SeatLayerConfirmPhotoStrip(
             )
         }
     }
+}
+
+/** What a view's frame shows until its picture is there. */
+@Composable
+internal fun seatLayerViewGround(): Brush {
+    val theme = LocalSeatLayerPickerScope.current.theme
+    return Brush.linearGradient(
+        listOf(
+            pickerWash(theme.accent, ConfirmPhotoLiterals.GRADIENT_ACCENT_WASH, theme.surface),
+            pickerWash(theme.text, ConfirmPhotoLiterals.GRADIENT_INK_WASH, theme.surface),
+        ),
+    )
 }
 
 /** The measured line, where there is a photograph to print it on. */
@@ -261,24 +258,31 @@ private fun SeatLayerPhotoPill(
         color = ConfirmPhotoLiterals.plate(),
         contentColor = ink,
     ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = ConfirmPhotoLiterals.PILL_PAD_X,
-                vertical = ConfirmPhotoLiterals.PILL_PAD_Y,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SeatLayerPickerIcon(glyph, ink, Modifier.size(ConfirmPhotoLiterals.PILL_GLYPH))
-            Spacer(Modifier.width(ConfirmPhotoLiterals.PILL_GAP))
-            SeatLayerPickerText(
-                label,
-                color = ink,
-                fontSize = ConfirmPhotoLiterals.PILL_FONT.sp,
-                fontWeight = FontWeight.W800,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
+        SeatLayerPhotoPillFace(glyph, label)
+    }
+}
+
+/** What stands on a pill's plate: its glyph and its words. */
+@Composable
+internal fun SeatLayerPhotoPillFace(glyph: SeatLayerPickerGlyph, label: String) {
+    val ink = ConfirmPhotoLiterals.plateInk()
+    Row(
+        modifier = Modifier.padding(
+            horizontal = ConfirmPhotoLiterals.PILL_PAD_X,
+            vertical = ConfirmPhotoLiterals.PILL_PAD_Y,
+        ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SeatLayerPickerIcon(glyph, ink, Modifier.size(ConfirmPhotoLiterals.PILL_GLYPH))
+        Spacer(Modifier.width(ConfirmPhotoLiterals.PILL_GAP))
+        SeatLayerPickerText(
+            label,
+            color = ink,
+            fontSize = ConfirmPhotoLiterals.PILL_FONT.sp,
+            fontWeight = FontWeight.W800,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 

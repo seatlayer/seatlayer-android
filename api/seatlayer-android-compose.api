@@ -1059,14 +1059,26 @@ public final class io.seatlayer.android.compose.PickerConfirmCardPhotoKt {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSeatViewThumbnail;ZLjava/lang/Double;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerConfirmPhotoStrip(io.seatlayer.android.SeatLayerPickerSeatViewThumbnail, java.lang.Double, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSeatViewThumbnail;Ljava/lang/Double;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final androidx.compose.ui.graphics.Brush seatLayerViewGround(androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/graphics/Brush;
   public static final java.lang.String seatLayerSightlineFigure(double);
     descriptor: (D)Ljava/lang/String;
+  public static final void SeatLayerPhotoPillFace(io.seatlayer.android.compose.SeatLayerPickerGlyph, java.lang.String, androidx.compose.runtime.Composer, int);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerGlyph;Ljava/lang/String;Landroidx/compose/runtime/Composer;I)V
   public static final androidx.compose.ui.graphics.ImageBitmap seatLayerDecodeImage(byte[]);
     descriptor: ([B)Landroidx/compose/ui/graphics/ImageBitmap;
   public static final io.seatlayer.android.compose.SeatLayerBuyerAssetLoader rememberSeatLayerBuyerAssetLoader(androidx.compose.runtime.Composer, int);
     descriptor: (Landroidx/compose/runtime/Composer;I)Lio/seatlayer/android/compose/SeatLayerBuyerAssetLoader;
   public static final androidx.compose.runtime.ProvidableCompositionLocal<io.seatlayer.android.compose.SeatLayerBuyerAssetLoader> getLocalSeatLayerBuyerAssets();
     descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+public final class io.seatlayer.android.compose.PickerConfirmCardViewKt {
+  public static final java.lang.String PICKER_SEAT_VIEW_TAG = "seatlayer-seat-view";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String PICKER_SEAT_PICTURE_TAG = "seatlayer-seat-picture";
+    descriptor: Ljava/lang/String;
+  public static final void SeatLayerSeatViewSlot(java.lang.String, io.seatlayer.android.compose.SeatLayerCardView, boolean, io.seatlayer.android.SeatLayerPickerSeatViewThumbnail, kotlin.jvm.functions.Function0<kotlin.Unit>, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Ljava/lang/String;Lio/seatlayer/android/compose/SeatLayerCardView;ZLio/seatlayer/android/SeatLayerPickerSeatViewThumbnail;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.PickerConnectionStatusKt$WhenMappings {
   public static final int[] $EnumSwitchMapping$0;
@@ -2375,6 +2387,24 @@ public final class io.seatlayer.android.compose.SeatLayerCardLook {
     descriptor: ()I
   public boolean equals(java.lang.Object);
     descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.compose.SeatLayerCardView {
+  public static final int $stable;
+    descriptor: I
+  public io.seatlayer.android.compose.SeatLayerCardView();
+    descriptor: ()V
+  public final androidx.compose.ui.graphics.ImageBitmap getPicture();
+    descriptor: ()Landroidx/compose/ui/graphics/ImageBitmap;
+  public final void setPicture(androidx.compose.ui.graphics.ImageBitmap);
+    descriptor: (Landroidx/compose/ui/graphics/ImageBitmap;)V
+  public final boolean getMissed();
+    descriptor: ()Z
+  public final void setMissed(boolean);
+    descriptor: (Z)V
+  public final boolean getFits();
+    descriptor: ()Z
+  public final void setFits(boolean);
+    descriptor: (Z)V
 }
 public final class io.seatlayer.android.compose.SeatLayerCategoryPricing {
   public static final int $stable;

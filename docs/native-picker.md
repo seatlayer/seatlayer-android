@@ -848,7 +848,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Categories and access | `selectCategories`, `deselectCategories`, `setCategoryFilter`, `setAccessibilityFilter`, `setLimitedViewHidden`, `setColorblindSafe`, `focusAccessibilityFilter`, `focusNextAccessibleSection` |
 | Venue navigation | `focusSection`, `overview`, `setRung`, `setFloor`, `showAllFloors`, `setViewMode`, `zoomIn`, `zoomOut`, `zoomToFit`, `frameSeat`, `setSelectionFocus`, `forgetSelectionFocus`, `setBlockedRegions` |
 | GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `bestAvailable`, `holdSelection` |
-| Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView` |
+| Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView`, `seatStill` |
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets`, `setScreenReaderEnabled` |
 | Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
@@ -864,8 +864,9 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsViewportInsets`, `supportsHoldSelection`, `supportsAccessNeeds`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
 `supportsSeatViewThumbnail`, `supportsWaitingLine`, `supportsHostPricing`,
-`supportsMarkBooked`, `supportsScreenReader`, `supportsSuiteRequests`, and
-`supportsAvailabilityRefresh` combine the required capability and command.
+`supportsMarkBooked`, `supportsScreenReader`, `supportsSuiteRequests`,
+`supportsSeatStill`, and `supportsAvailabilityRefresh` combine the required
+capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.
 

@@ -11,8 +11,8 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * Typed headless API for one protocol-2 picker.
  *
- * Every public entry lives here, so a host reading the class reads the whole
- * offer in one place; the work behind each one lives in `PickerController*.kt`
+ * Every public entry but [seatStill] lives here, so a host reading the class reads
+ * the offer in one place; the work behind each one lives in `PickerController*.kt`
  * beside this file, grouped by what the buyer is doing — picking, holding,
  * looking, or filtering.
  *

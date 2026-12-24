@@ -19,6 +19,7 @@ import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.seatNotes
+import io.seatlayer.android.supportsSeatStill
 import kotlinx.coroutines.launch
 
 /**
@@ -149,6 +150,18 @@ internal fun SeatLayerConfirmCardBody(
     // action AND an authored photograph both exist.
     val realPhoto = thumbnail != null && hasSeatView
     var photoMissed by remember(seat.id, thumbnail?.reference) { mutableStateOf(false) }
+    // In 3D the card opens with what the seat sees: the venue's own photograph of
+    // it, or else the picture the scene draws. The buyer who already looks from the
+    // seat has the view itself.
+    val map = scope.state.snapshot?.map
+    val inScene = map?.isVenue3D == true
+    val sceneView = inScene && scope.state.seatView == null && suite == null && hasSeatView &&
+        map?.view3DTargetSeatId != seat.id
+    // Kept here, so a buyer back from the seat finds the picture on the card.
+    val view = remember(seat.id) { SeatLayerCardView() }
+    val scenePhoto = thumbnail.takeIf { sceneView && !photoMissed }
+    val sceneStill = sceneView && hasVenue3D && scope.controller.supportsSeatStill && !view.missed
+    val viewUp = view.fits && (scenePhoto != null || sceneStill)
     // The sight line rides the strip. With no photograph the strip leaves the
     // card, and a lone measured line is not worth a row of its own.
     val sightlineMetres = if (thumbnails) seat.sightlineMetres else null
@@ -211,7 +224,7 @@ internal fun SeatLayerConfirmCardBody(
     } else {
         null
     }
-    val photoUp = !immersive && realPhoto && !photoMissed
+    val photoUp = !immersive && realPhoto && !photoMissed && !viewUp
     val open3D: () -> Unit = {
         coroutineScope.launch {
             scope.performAction {
@@ -228,19 +241,22 @@ internal fun SeatLayerConfirmCardBody(
         Unit
     }
     // The way to look first. The venue in 3D from the flat map, the view from
-    // the seat inside the venue. A photograph carries both on itself.
+    // the seat inside the venue. A photograph carries both on itself, and the
+    // picture in 3D is itself the way to the seat.
     val seatLook = SeatLayerCardLook(
         glyph = SeatLayerPickerGlyph.Eye,
         label = scope.strings.viewFromHere,
         spoken = scope.strings.viewFromThisSeat,
         onClick = openSeatView.takeIf { !busy },
-    ).takeIf { hasSeatView && !photoUp && (wide || immersive) && onPassport == null }
+    ).takeIf {
+        hasSeatView && !photoUp && !viewUp && (wide || immersive) && onPassport == null
+    }
     val venueLook = SeatLayerCardLook(
         glyph = SeatLayerPickerGlyph.Cube,
         label = scope.strings.seeItIn3D,
         spoken = scope.strings.seeItIn3D,
         onClick = open3D.takeIf { !busy },
-    ).takeIf { hasVenue3D && !photoUp && !immersive }
+    ).takeIf { hasVenue3D && !photoUp && !viewUp && !immersive }
 
     val scroll = rememberScrollState()
     // A ticket type out of view says no price, so the first line does.
@@ -267,6 +283,18 @@ internal fun SeatLayerConfirmCardBody(
         style = resolvedStyle,
         modifier = modifier,
     ) {
+        if (inScene) {
+            SeatLayerSeatViewSlot(
+                seatId = seat.id,
+                view = view,
+                shown = viewUp,
+                photograph = scenePhoto,
+                onPhotographMissed = { photoMissed = true },
+                short = tiers.size > 1,
+                onPress = (if (scenePhoto != null) openSeatView else open3D)
+                    .takeIf { viewUp && !busy },
+            )
+        }
         SeatLayerSeatCardHead(
             place = pickerSeatPlace(
                 seat,
@@ -281,7 +309,7 @@ internal fun SeatLayerConfirmCardBody(
             price = shownPrice?.takeIf { tiers.size < 2 || typesScroll }
                 ?.let { scope.pickerMoney(it, shownCurrency) },
         )
-        if (!immersive && realPhoto && thumbnail != null) {
+        if (!immersive && realPhoto && thumbnail != null && !viewUp) {
             if (photoUp) Spacer(Modifier.height(PICKER_CARD_PART_GAP))
             SeatLayerConfirmPhotoSlot(
                 thumbnail = thumbnail,
@@ -338,7 +366,7 @@ internal fun SeatLayerConfirmCardBody(
         if (onPassport != null) {
             SeatLayerInspectionRow(
                 onPassport = onPassport,
-                onViewFromSeat = openSeatView.takeIf { hasSeatView && !busy },
+                onViewFromSeat = openSeatView.takeIf { hasSeatView && !viewUp && !busy },
                 modifier = Modifier.padding(
                     start = PICKER_CARD_GUTTER,
                     end = PICKER_CARD_GUTTER,

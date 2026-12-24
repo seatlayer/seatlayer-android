@@ -612,6 +612,12 @@ beside a field or that it was sent, and `controller.dismissSuiteRequest()` takes
 the light off the suite. `suiteRequests = false` switches it off: a press on such a
 suite then does nothing.
 
+**The view from a seat** opens its card in 3D without any code: the venue's own
+photograph, or else the picture the 3D view draws. On a card of your own,
+`controller.seatStill(seatId)` answers that picture as a JPEG, or null where there
+is none, and `controller.openSeatView(seatId)` opens the view itself. `seatStill`
+and `supportsSeatStill` are extensions: import them from `io.seatlayer.android`.
+
 **A lost connection** is said on the map ("You’re offline", "Updating…", "Back
 online"), once your app has [`ACCESS_NETWORK_STATE`](#requirements). In a layout
 of your own, collect `controller.connectionShown` or draw
