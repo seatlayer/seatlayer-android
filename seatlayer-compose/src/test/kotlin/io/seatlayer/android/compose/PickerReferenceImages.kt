@@ -1,5 +1,8 @@
 package io.seatlayer.android.compose
 
+import android.view.View
+import android.view.ViewGroup
+import android.view.inspector.WindowInspector
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -18,12 +21,26 @@ internal fun ComposeTestRule.captureReference(name: String) {
     onRoot().captureRoboImage(referencePath(name))
 }
 
-/** The same with every window on the screen, for a list that opens in its own. */
+/**
+ * The same with every window on the screen, for a list that opens in its own.
+ *
+ * A dialog as high as the screen is first measured one pixel higher, which tells it
+ * to fill the screen. Now and then it keeps that height until its next layout.
+ */
 @OptIn(ExperimentalRoborazziApi::class)
 internal fun ComposeTestRule.captureScreenReference(name: String) {
     val path = referencePath(name)
     waitForIdle()
+    WindowInspector.getGlobalWindowViews().forEach { it.layOutAgain() }
+    waitForIdle()
     captureScreenRoboImage(path)
+}
+
+/** Measures this window and all it holds anew, whatever they answered before. */
+private fun View.layOutAgain() {
+    forceLayout()
+    if (this is ViewGroup) for (index in 0 until childCount) getChildAt(index).layOutAgain()
+    if (parent !is View) requestLayout()
 }
 
 private fun referencePath(name: String): String {

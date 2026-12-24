@@ -41,6 +41,13 @@ jobs:
         with:
           node-version: "22"
       - uses: gradle/actions/setup-gradle@v6
+      # Robolectric fetches Android itself while the tests run, past Gradle and its
+      # cache. One failed download there fails every test class that waits for it.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('seatlayer-compose/build.gradle.kts', 'seatlayer-compose/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-
 
       # The reference images are rendered by the JVM harness, so they are
       # pinned to the Robolectric configuration AND to the toolchain that drew
