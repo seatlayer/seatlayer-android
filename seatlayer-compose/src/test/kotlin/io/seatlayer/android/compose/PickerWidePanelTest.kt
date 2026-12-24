@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -98,6 +99,17 @@ public class PickerWidePanelTest {
     }
 
     @Test
+    public fun theBestSeatsCardLeavesItsPlaceToTheTickets() {
+        show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart)
+
+        composeRule.onAllNodesWithText(strings.findSeatsTogether).assertCountEquals(0)
+        val heading = bounds(strings.yourSeats)
+        val ticket = composeRule.onAllNodesWithText("Seat\u00a012", substring = true, useUnmergedTree = true)
+            .onFirst().getUnclippedBoundsInRoot()
+        assertTrue("$ticket follows $heading", ticket.top - heading.bottom < 60.dp)
+    }
+
+    @Test
     public fun theButtonAsksForSeatsWhereNoneAreFoundForTheBuyer() {
         show(SeatLayerPickerOptions(enableBestAvailable = false))
 
@@ -141,6 +153,8 @@ public class PickerWidePanelTest {
 
     @Test
     public fun atALargeTextSizeEverythingOverTheFootScrollsTogether() {
+        // A low tablet, where the tickets need more height than there is.
+        RuntimeEnvironment.setQualifiers("+w1024dp-h600dp-land")
         show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart, fontScale = 1.6f)
 
         composeRule.onNodeWithText(strings.continueToCheckout).assertIsDisplayed()

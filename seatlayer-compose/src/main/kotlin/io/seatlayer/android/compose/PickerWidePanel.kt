@@ -89,7 +89,8 @@ private fun PickerPanelParts(builders: SeatLayerPickerBuilders) {
                         words = scope.strings.yourSeats,
                         above = SeatLayerSizeTokens.WIDE_PANEL_SEATS_HEADING_PAD_TOP,
                     )
-                    if (!ticketsOnly && scope.options.enableBestAvailable) {
+                    // The empty cart's way to seats: a ticket takes its place.
+                    if (!holdsTickets && scope.options.enableBestAvailable) {
                         SeatLayerPickerPart(
                             SeatLayerPickerPart.BestAvailable,
                             builders[SeatLayerPickerPart.BestAvailable],
@@ -104,8 +105,8 @@ private fun PickerPanelParts(builders: SeatLayerPickerBuilders) {
                         builders[SeatLayerPickerPart.CartList],
                     ) {
                         SeatLayerPickerCartList(
-                            // As far from the best-seats card as the cards are
-                            // from each other, and clear of the foot.
+                            // As far from what stands over them as the cards
+                            // are from each other, and clear of the foot.
                             inset.padding(
                                 top = SeatLayerSizeTokens.CART_CARD_GAP.dp,
                                 bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp,
