@@ -36,6 +36,12 @@ internal fun SeatLayerPickerStateHolder.showConnection(shown: SeatLayerConnectio
         .value = shown
 }
 
+/** What `picker.venueShown` says, or that a new page has no venue yet. */
+internal fun SeatLayerPickerStateHolder.showVenue(shown: Boolean = true) {
+    @Suppress("UNCHECKED_CAST")
+    (field("mutableVenueShown") as MutableStateFlow<Boolean>).value = shown
+}
+
 private fun SeatLayerPickerStateHolder.field(name: String): Any = part(name)
 
 private fun Any.part(name: String): Any = javaClass.getDeclaredField(name).run {

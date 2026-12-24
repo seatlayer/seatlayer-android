@@ -1,6 +1,7 @@
 package io.seatlayer.android
 
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /*
@@ -101,18 +102,17 @@ internal suspend fun SeatLayerPickerController.performSetViewportInsets(
     insets: SeatLayerPickerViewportInsets?,
 ) {
     if (!supportsViewportInsets) return
-    val payload = if (insets == null) {
-        jsonObject("insets" to JsonNull)
-    } else {
-        jsonObject(
-            "top" to JsonPrimitive(insets.top),
-            "right" to JsonPrimitive(insets.right),
-            "bottom" to JsonPrimitive(insets.bottom),
-            "left" to JsonPrimitive(insets.left),
-        )
-    }
+    val payload = insets?.toBridge() ?: jsonObject("insets" to JsonNull)
     presentation("picker.setViewportInsets", payload)
 }
+
+internal fun SeatLayerPickerViewportInsets.toBridge(): JsonObject = jsonObject(
+    "top" to JsonPrimitive(top),
+    "right" to JsonPrimitive(right),
+    "bottom" to JsonPrimitive(bottom),
+    "left" to JsonPrimitive(left),
+)
+
 /**
  * Replaces the whole list of rectangles the map must not answer taps through.
  *

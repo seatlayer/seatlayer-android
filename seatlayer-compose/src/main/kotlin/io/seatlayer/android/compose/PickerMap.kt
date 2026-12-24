@@ -4,6 +4,7 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import io.seatlayer.android.SeatLayerPickerMapView
+import io.seatlayer.android.SeatLayerPickerStateHolder
+import io.seatlayer.android.SeatLayerPickerViewportInsets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +28,40 @@ public fun SeatLayerPickerMap(
     modifier: Modifier = Modifier,
     reloadKey: Any? = Unit,
 ) {
+    PickerMapSurface(modifier, reloadKey, showVenueWhileLoading = false)
+}
+
+/**
+ * The same map, which may show the venue's own blocks while it is built.
+ *
+ * With [showVenueWhileLoading], a page with `venue-sketch-v1` draws them in the
+ * place the map will take. The ready-made picker does this. In a layout of your
+ * own, a cover over the map has to go once
+ * [SeatLayerPickerStateHolder.venueShown] is true, or nobody sees them;
+ * [SeatLayerPickerLoadingView] goes by itself. The value is read when the page
+ * loads. A theme whose map ground is see-through shows no blocks.
+ */
+@Composable
+public fun SeatLayerPickerMap(
+    showVenueWhileLoading: Boolean,
+    modifier: Modifier = Modifier,
+    reloadKey: Any? = Unit,
+) {
+    PickerMapSurface(modifier, reloadKey, showVenueWhileLoading)
+}
+
+/** The map. [venueInsets3D] is what a Map/3D control covers of it. */
+@Composable
+internal fun PickerMapSurface(
+    modifier: Modifier,
+    reloadKey: Any?,
+    showVenueWhileLoading: Boolean,
+    venueInsets3D: SeatLayerPickerViewportInsets? = null,
+) {
     val scope = LocalSeatLayerPickerScope.current
+    val venue = if (showVenueWhileLoading) pickerVenueSketch(scope.theme, venueInsets3D) else null
+    // The page reads it once, when it opens. Another theme does not load it again.
+    SideEffect { scope.stateHolder.venueSketch = venue }
     val regions = LocalPickerBlockedRegions.current
     val reader = LocalPickerMapReader.current ?: remember(scope.stateHolder) { PickerMapReader() }
     val readable = pickerMapReadable(reader)

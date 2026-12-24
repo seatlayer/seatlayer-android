@@ -43,6 +43,7 @@ public class SeatLayerPickerStateHolder(
         extraBufferCapacity = 8,
     )
     private val mutableSelectionLimits = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+    private val mutableVenueShown = MutableStateFlow(false)
     private var presentationSessionId: String? = null
 
     @Volatile
@@ -65,6 +66,17 @@ public class SeatLayerPickerStateHolder(
 
     internal val asksForSuites: Boolean
         get() = !behavior.readOnly && (behavior.suiteRequests ?: layoutAsksForSuites)
+
+    /**
+     * Asks the page to draw the venue's own blocks while it builds the map.
+     *
+     * Null, the default, asks for nothing. The page reads it once, when it opens:
+     * set it before the map loads, and a change after that is for the next page.
+     * `SeatLayerPickerMap` sets it itself. For a map view of your own, take the
+     * cover off the map once [venueShown] is true, or nobody sees the blocks.
+     */
+    @Volatile
+    public var venueSketch: SeatLayerVenueSketch? = null
 
     internal val bridgeProfile: SeatLayerPickerBridgeProfile =
         SeatLayerPickerBridgeProfile.create(
@@ -104,6 +116,15 @@ public class SeatLayerPickerStateHolder(
 
     /** Whether a [SeatLayerPickerController.joinLine] still waits for its answer. */
     public val joiningLine: StateFlow<Boolean> = lineFeed.joining
+
+    /**
+     * Whether the venue's own blocks stand on the page while it builds the map.
+     *
+     * Only where [venueSketch] asks for them, and on a page with
+     * `venue-sketch-v1`. Take the cover off your own loading picture then;
+     * `SeatLayerPickerLoadingView` gives way by itself. False again on a new page.
+     */
+    public val venueShown: StateFlow<Boolean> = mutableVenueShown.asStateFlow()
 
     /**
      * Messages the page asks the picker to show for a moment, such as "It’s your
@@ -157,6 +178,7 @@ public class SeatLayerPickerStateHolder(
         focusPoints.reset()
         lineFeed.reset()
         connectionWatch.reset()
+        mutableVenueShown.value = false
         replace(
             SeatLayerPickerState(
                 phase = SeatLayerPickerPhase.Loading,
@@ -305,6 +327,11 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptConnection(value: JsonElement?) {
         if (!controller.supportsCapability(CONNECTION_STATE_CAPABILITY)) return
         connectionWatch.hear(decodeConnectionState(value))
+    }
+
+    /** A `picker.venueShown` from the page, which only a page that still loads sends. */
+    internal fun acceptVenueShown() {
+        if (state.value.phase is SeatLayerPickerPhase.Loading) mutableVenueShown.value = true
     }
 
     internal fun setJoiningLine(joining: Boolean) = lineFeed.setJoining(joining)

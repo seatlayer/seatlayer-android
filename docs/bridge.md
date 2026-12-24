@@ -114,6 +114,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
 | `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, and `onOffer` on categories and their ticket types |
 | `suite-ask-v1` | a suite buyers ask the organizer for: `init.config.askForSuites`, `suite.ask` and `picker.requestSuite` |
+| `venue-sketch-v1` | the venue's own blocks on the page while it builds the map: `init.config.venueSketch` and `picker.venueShown` |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 | `venue-3d-places-v1` | the levels and zones of the 3D view: `snapshot.map.view3dPlaces`, and `picker.setFloor`, `picker.focusSection` and `picker.overview` in 3D |
 
@@ -180,6 +181,7 @@ buyer's language. It does not wait for other commands, and they do not wait for 
 | `selection.limit` | `{ maxSelection }`: a tap went past the ticket limit and selected nothing |
 | `connection.changed` | `{ state }`: `live`, `reconnecting`, `polling` or `offline`, on each change, with `connection-state-v1`; run and Season pages send it too |
 | `suite.ask` | `{ suite }`: a press on a suite that shows no price, with `suite-ask-v1` |
+| `picker.venueShown` | nothing: the venue's own blocks stand on the page, once and before `sys.ready`, with `venue-sketch-v1` |
 | `picker.focusPoint` | `{ seatId, x, y }`: where the seat `picker.setSelectionFocus` names is on screen, with `seat-focus-point-v1` |
 
 `seat.retap` is read only when the runtime advertises it. Without it, a tap on
@@ -204,6 +206,13 @@ to print. The page sends it only to a picker that says
 `SeatLayerPickerPresentationState.suiteRequest` holds the newest one until
 `dismissSuiteRequest`, a press on another place or a new page.
 `picker.deselectObjects` with its `seatId` takes the light off.
+
+`picker.venueShown` comes only to a picker that says `init.config.venueSketch` at its
+start: `{ ground, ink, insets3D }`, the colour under the map and the colour of the
+text as `#rrggbb`, and what a Map/3D control covers of the map, left out where none
+stands on it. `SeatLayerPickerStateHolder.venueShown` is true from then until a new
+page. The page takes the blocks away with the first `picker.setViewportInsets` after
+`sys.ready`, or half a second after `sys.ready` without one.
 
 `picker.focusPoint` comes once when the focus is set, then on every camera
 frame while it stands, in the space of `selection[].screenPoint`. It is read

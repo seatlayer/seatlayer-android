@@ -62,6 +62,14 @@
   types and in the cart. Where everything is free the prices name the categories
   only, under "Seat categories". An app with its own price formatter still writes 0
   itself. The words are `SeatLayerPickerStrings.free` and `seatCategories`.
+- **The venue's own blocks while the map loads,** with a page that names
+  `venue-sketch-v1`. The loading picture was the same for every venue. Now it
+  gives way to this venue's blocks, in the place the map will take, a second or
+  more before a large map is there. A loading picture of your own
+  (`SeatLayerPickerBuilders(loading = ...)`) stays as it is. For your own layout:
+  `SeatLayerPickerMap(showVenueWhileLoading = true)` and
+  `SeatLayerPickerStateHolder.venueShown`. For a map view of your own:
+  `SeatLayerPickerStateHolder.venueSketch` (`SeatLayerVenueSketch`).
 
 **Changed**
 
@@ -82,6 +90,9 @@
   fraction, for example 804.9. They are rounded.
 - TalkBack says "Sold out" on a price chip with nothing left, as in the list beside
   the map. It said "0".
+- After "Try again" the new map hears what the picker's buttons cover of it, as the
+  first one does. It heard of it only when that had changed.
+- A tap on the loading picture no longer reaches the map under it.
 
 ## 0.6.0
 
