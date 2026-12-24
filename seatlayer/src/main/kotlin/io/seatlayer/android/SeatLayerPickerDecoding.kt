@@ -310,17 +310,39 @@ private fun decodePickerCategory(value: JsonElement): SeatLayerPickerCategory? {
     val tiers = decodePickerList(root["tiers"], ::decodePickerTier)
     val prices = tiers.map(SeatLayerPickerCategoryTier::price)
     val base = finitePickerDouble(root["price"]) ?: prices.firstOrNull() ?: 0.0
+    val counted = finitePickerDouble(root["priceMin"])
+    val lowest = counted ?: prices.minOrNull() ?: base
+    val highest = finitePickerDouble(root["priceMax"]) ?: prices.maxOrNull() ?: base
     return SeatLayerPickerCategory(
         key = key,
         label = root.string("label") ?: key,
         color = root.string("color") ?: "#6e7bff",
-        priceMin = finitePickerDouble(root["priceMin"]) ?: prices.minOrNull() ?: base,
-        priceMax = finitePickerDouble(root["priceMax"]) ?: prices.maxOrNull() ?: base,
+        priceMin = lowest,
+        priceMax = highest,
         available = exactPickerInteger(root["available"]) ?: 0,
         notForSale = root.boolean("notForSale") ?: false,
         tiers = tiers,
         free = exactPickerInteger(root["free"])?.coerceAtLeast(0),
         onOffer = decodeSeatLayerPriceOffer(root["onOffer"]),
+        // An older page writes 0 for a category without a price.
+        hasPrice = counted != null || lowest > 0 || highest > 0,
+        wholeSuites = decodePickerCategorySuites(root["wholeSuites"]),
+    )
+}
+
+/** Null without a name for them, and without both a price and words for one. */
+private fun decodePickerCategorySuites(value: JsonElement?): SeatLayerCategorySuites? {
+    val root = value as? JsonObject ?: return null
+    val label = root.words("label") ?: return null
+    val lowest = finitePickerDouble(root["priceMin"])
+    val text = root.words("priceText")
+    if (lowest == null && text == null) return null
+    return SeatLayerCategorySuites(
+        label = label,
+        beside = root.boolean("beside") ?: false,
+        priceMin = lowest,
+        priceMax = finitePickerDouble(root["priceMax"]) ?: lowest,
+        priceText = text,
     )
 }
 

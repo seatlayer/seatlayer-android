@@ -117,9 +117,9 @@ public fun SeatLayerCartCard(
     // A line of a suite carries a part of the price, so until the page has said
     // the whole of it the card says none.
     val amount = when {
-        suite == null -> scope.moneyFormatter.format(line.total, line.currency)
+        suite == null -> scope.pickerMoney(line.total, line.currency)
         suite.told == null -> ""
-        else -> scope.moneyFormatter.format(suite.told.price, suite.told.currency)
+        else -> scope.pickerMoney(suite.told.price, suite.told.currency)
     }
     // A whole suite has a price of its own, which no category's offer sets.
     val offer = snapshot?.priceOfferOf(line.categoryKey, line.tierId).takeIf { suite == null }

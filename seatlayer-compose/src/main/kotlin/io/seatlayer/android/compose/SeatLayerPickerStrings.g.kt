@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 230b9a53b7cc338a7e0ca7e5d6a87beafc0cc142223e4e3d95f3279d28a7b241
-// locale_strings.json SHA-256: 1f55b5f7e00a247db9599eff166aaad213a39021078bffc311a84ff07b6c5fdb
-// components.md       SHA-256: 994c46da8e6abb06bb964fc2d0fab39b788870474bc44784b0c31e34959d4607
-// picker-spec.md      SHA-256: cd4b65795dd1d93d739eaeb89297a1541a72175a79a75c34519c50784b4f2d01
+// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
+// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
+// components.md       SHA-256: f9c99513350ebfa1d2ba90069be083cd89bedd381d778aab9c358f928562529f
+// picker-spec.md      SHA-256: 360d13deb83f47f2a7abe513b69ab74edc63e965851072f931fb21d3f6d1b313
 
 package io.seatlayer.android.compose
 
@@ -274,6 +274,7 @@ public data class SeatLayerPickerStrings(
     public val couldNotReachCheckout: String get() = more.couldNotReachCheckout
     public val dismissError: String get() = more.dismissError
     public val floorWord: String get() = more.floorWord
+    public val free: String get() = more.free
     public val holdLapsedBodyOne: String get() = more.holdLapsedBodyOne
     public val holdLapsedBodyOther: String get() = more.holdLapsedBodyOther
     public val loadingTakingLonger: String get() = more.loadingTakingLonger
@@ -283,6 +284,7 @@ public data class SeatLayerPickerStrings(
     public val openInteractive3dVenue: String get() = more.openInteractive3dVenue
     public val placesAvailableOne: String get() = more.placesAvailableOne
     public val placesAvailableOther: String get() = more.placesAvailableOther
+    public val seatCategories: String get() = more.seatCategories
     public val seatsNotRecoveredOne: String get() = more.seatsNotRecoveredOne
     public val seatsNotRecoveredOther: String get() = more.seatsNotRecoveredOther
     public val showSeatsFor: String get() = more.showSeatsFor
@@ -714,6 +716,7 @@ public data class SeatLayerPickerStrings(
                     couldNotReachCheckout = text("couldNotReachCheckout", defaults.couldNotReachCheckout),
                     dismissError = text("dismissError", defaults.dismissError),
                     floorWord = text("floorWord", defaults.floorWord),
+                    free = text("free", defaults.free),
                     holdLapsedBodyOne = text("holdLapsedBody.one", text("holdLapsedBody.other", defaults.holdLapsedBodyOne)),
                     holdLapsedBodyOther = text("holdLapsedBody.other", defaults.holdLapsedBodyOther),
                     loadingTakingLonger = text("loadingTakingLonger", defaults.loadingTakingLonger),
@@ -723,6 +726,7 @@ public data class SeatLayerPickerStrings(
                     openInteractive3dVenue = text("openInteractive3dVenue", defaults.openInteractive3dVenue),
                     placesAvailableOne = text("placesAvailable.one", text("placesAvailable.other", defaults.placesAvailableOne)),
                     placesAvailableOther = text("placesAvailable.other", defaults.placesAvailableOther),
+                    seatCategories = text("seatCategories", defaults.seatCategories),
                     seatsNotRecoveredOne = text("seatsNotRecovered.one", text("seatsNotRecovered.other", defaults.seatsNotRecoveredOne)),
                     seatsNotRecoveredOther = text("seatsNotRecovered.other", defaults.seatsNotRecoveredOther),
                     showSeatsFor = text("showSeatsFor", defaults.showSeatsFor),

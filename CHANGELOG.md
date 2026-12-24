@@ -51,6 +51,17 @@
   (`SeatLayerPickerSuiteRequest`), `sendSuiteRequest()`, `dismissSuiteRequest()`
   and `leaveSuiteRequest()`. `SeatLayerPickerBuilders(suiteRequest = ...)` replaces
   the card in the ready-made layout.
+- **Prices as the web picker lists them,** with a page that names
+  `category-prices-v1`. A category's price now covers the seats that have a price
+  of their own, private channels and whole suites, and follows what is still on
+  sale. The list beside the map prints both ends, "€30–€40"; a chip keeps "€30+".
+  Whole suites have a line of their own where single seats of their category sell
+  too, and read "On request" while buyers ask the organizer. For your own layout:
+  `SeatLayerPickerCategory.wholeSuites` (`SeatLayerCategorySuites`) and `hasPrice`.
+- **A price of 0 reads "Free",** in the prices, on the seat card, in the ticket
+  types and in the cart. Where everything is free the prices name the categories
+  only, under "Seat categories". An app with its own price formatter still writes 0
+  itself. The words are `SeatLayerPickerStrings.free` and `seatCategories`.
 
 **Changed**
 
@@ -69,6 +80,8 @@
   ready. A failed one still comes at once.
 - `bootMs`, `documentMs` and `handshakeMs` were null when the page measured a
   fraction, for example 804.9. They are rounded.
+- TalkBack says "Sold out" on a price chip with nothing left, as in the list beside
+  the map. It said "0".
 
 ## 0.6.0
 

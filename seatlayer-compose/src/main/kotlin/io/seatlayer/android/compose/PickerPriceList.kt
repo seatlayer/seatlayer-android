@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -31,10 +32,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.seatlayer.android.SeatLayerPickerCategory
-import io.seatlayer.android.SeatLayerPriceOffer
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -49,13 +50,10 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun PickerPriceList(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    val snapshot = scope.state.snapshot ?: return
-    val categories = snapshot.categories.filterNot(SeatLayerPickerCategory::notForSale)
-    if (categories.isEmpty()) return
+    val lines = scope.pickerPriceLines()
+    if (lines.isEmpty()) return
     val style = scope.styles[SeatLayerPickerPart.Legend]
-    // Only a page that counts can say that nothing is left.
-    val counted = scope.controller.supportsCapability("category-availability-v1")
-    val chosen = snapshot.map.categoryFilter
+    val chosen = scope.state.snapshot?.map?.categoryFilter.orEmpty()
     val coroutineScope = rememberCoroutineScope()
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -76,25 +74,15 @@ internal fun PickerPriceList(modifier: Modifier = Modifier) {
                     vertical = style.verticalPadding ?: 0.dp,
                 ),
         ) {
-            categories.forEach { category ->
-                val amount = pickerCategoryAmount(category, snapshot.currency, scope.moneyFormatter)
-                val soldOut = counted && category.free == 0
+            lines.forEach { line ->
+                val category = line.category
                 val selected = category.key in chosen
                 PriceRow(
-                    name = category.label,
-                    amount = amount,
-                    spoken = pickerPriceRowSpoken(category, amount, counted, scope.strings.soldOutTitle),
+                    line = line,
+                    spoken = line.spoken(line.range, scope.strings.soldOutTitle),
                     color = parseColor(category.color) ?: scope.theme.accent,
                     ink = style.contentColor ?: scope.theme.text,
                     selected = selected,
-                    soldOut = soldOut,
-                    // What nobody can buy any more is on no offer.
-                    offer = category.onOffer.takeUnless { soldOut },
-                    before = pickerPriceBefore(
-                        category.onOffer.takeUnless { soldOut || amount == null },
-                        snapshot.currency,
-                        scope.moneyFormatter,
-                    ),
                 ) {
                     coroutineScope.launch {
                         scope.performAction {
@@ -112,40 +100,20 @@ internal fun PickerPriceList(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * What a screen reader says for a row: the name, the price, the offer that sets
- * it and how many are left.
- */
-internal fun pickerPriceRowSpoken(
-    category: SeatLayerPickerCategory,
-    amount: String?,
-    counted: Boolean,
-    soldOut: String,
-): String = if (counted && category.free == 0) {
-    listOfNotNull(
-        listOfNotNull(category.label, amount).joinToString(" — "),
-        category.onOffer?.name,
-        soldOut,
-    ).joinToString(", ")
-} else {
-    pickerCategorySpoken(category, amount, counted)
-}
-
 @Composable
 private fun PriceRow(
-    name: String,
-    amount: String?,
+    line: PickerPriceLine,
     spoken: String,
     color: Color,
     ink: Color,
     selected: Boolean,
-    soldOut: Boolean,
-    /** The ticket offer that sets the price. */
-    offer: SeatLayerPriceOffer?,
-    /** The price before it. */
-    before: String?,
     onClick: () -> Unit,
 ) {
+    val amount = line.range
+    val before = line.before
+    val soldOut = line.soldOut
+    // What nobody can buy any more is on no offer.
+    val offer = line.offer.takeUnless { soldOut }
     val theme = LocalSeatLayerPickerScope.current.theme
     val ground = pickerWash(theme.accent, CHOSEN_WASH, theme.surface)
     val words = when {
@@ -175,50 +143,81 @@ private fun PriceRow(
             .padding(horizontal = SeatLayerSizeTokens.WIDE_PRICE_ROW_PAD_X.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .size(SeatLayerSizeTokens.WIDE_PRICE_DOT_SIZE.dp)
-                .alpha(if (soldOut) SeatLayerOpacityTokens.LEGEND_SOLD_OUT else 1f)
-                .clip(CircleShape)
-                .background(if (soldOut) theme.mutedText else color),
-        )
-        Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            SeatLayerPickerText(
-                name,
-                modifier = Modifier.weight(1f, fill = false),
-                fontWeight = FontWeight.W600,
-                maxLines = 1,
-                style = style,
-            )
-            if (offer?.name != null) {
-                Spacer(Modifier.width(MARK_GAP))
-                PickerOfferMark(
-                    earlyBird = offer.earlyBird,
-                    color = pickerOfferInk(theme, if (selected) ground else theme.surface),
+        NameAndPrice(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(SeatLayerSizeTokens.WIDE_PRICE_DOT_SIZE.dp)
+                        .alpha(if (soldOut) SeatLayerOpacityTokens.LEGEND_SOLD_OUT else 1f)
+                        .clip(CircleShape)
+                        .background(if (soldOut) theme.mutedText else color),
                 )
+                Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
+                SeatLayerPickerText(
+                    line.label,
+                    modifier = Modifier.weight(1f, fill = false),
+                    fontWeight = FontWeight.W600,
+                    maxLines = 1,
+                    style = style,
+                )
+                if (offer?.name != null) {
+                    Spacer(Modifier.width(MARK_GAP))
+                    PickerOfferMark(
+                        earlyBird = offer.earlyBird,
+                        color = pickerOfferInk(theme, if (selected) ground else theme.surface),
+                    )
+                }
+            }
+            if (amount != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (before != null) {
+                        SeatLayerPickerText(
+                            before,
+                            color = theme.mutedText,
+                            fontSize = BEFORE_SIZE,
+                            maxLines = 1,
+                            softWrap = false,
+                            style = style.copy(textDecoration = TextDecoration.LineThrough),
+                        )
+                        Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
+                    }
+                    SeatLayerPickerText(
+                        amount,
+                        fontWeight = FontWeight.W800,
+                        style = if (soldOut) style.copy(textDecoration = TextDecoration.LineThrough) else style,
+                    )
+                }
             }
         }
-        if (before != null) {
-            Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
-            SeatLayerPickerText(
-                before,
-                color = theme.mutedText,
-                fontSize = BEFORE_SIZE,
-                maxLines = 1,
-                softWrap = false,
-                style = style.copy(textDecoration = TextDecoration.LineThrough),
-            )
-        }
-        if (amount != null) {
-            Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
-            SeatLayerPickerText(
-                amount,
-                fontWeight = FontWeight.W800,
-                maxLines = 1,
-                softWrap = false,
-                style = if (soldOut) style.copy(textDecoration = TextDecoration.LineThrough) else style,
-            )
+    }
+}
+
+/**
+ * The name, and its price at the end of the same line. Where large text and a
+ * long price leave the name too little of the line, the price goes under it: a
+ * price says nothing without its name.
+ */
+@Composable
+private fun NameAndPrice(modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { parts, constraints ->
+        val width = constraints.maxWidth
+        val name = parts[0]
+        val price = parts.getOrNull(1)?.measure(Constraints(maxWidth = width))
+        val taken = if (price == null) 0 else price.width + SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp.roundToPx()
+        val needed = minOf(name.maxIntrinsicWidth(Constraints.Infinity), (width * NAME_LEAST_SHARE).roundToInt())
+        if (price == null || width - taken >= needed) {
+            val named = name.measure(Constraints(maxWidth = width - taken))
+            val height = maxOf(named.height, price?.height ?: 0)
+            layout(width, height) {
+                named.placeRelative(0, (height - named.height) / 2)
+                price?.placeRelative(width - price.width, (height - price.height) / 2)
+            }
+        } else {
+            val named = name.measure(Constraints(maxWidth = width))
+            layout(width, named.height + price.height) {
+                named.placeRelative(0, 0)
+                price.placeRelative(width - price.width, named.height)
+            }
         }
     }
 }
@@ -226,3 +225,6 @@ private fun PriceRow(
 private const val CHOSEN_WASH = 0.09f
 private val MARK_GAP = 5.dp
 private val BEFORE_SIZE = 11.sp
+
+/** What a long name and its colour keep of the line before the price goes under them. */
+private const val NAME_LEAST_SHARE = 0.4f

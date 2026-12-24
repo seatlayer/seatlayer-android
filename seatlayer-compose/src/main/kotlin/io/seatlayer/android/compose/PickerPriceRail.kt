@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.seatlayer.android.SeatLayerPickerCategory
 import kotlinx.coroutines.launch
 
 /**
@@ -60,15 +59,9 @@ public fun SeatLayerPriceLegend(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.Legend]
-    // A category nobody can buy is not a price.
-    val categories = scope.state.snapshot?.categories.orEmpty().filterNot { it.notForSale }
-    if (categories.isEmpty()) return
+    val lines = scope.pickerPriceLines()
+    if (lines.isEmpty()) return
     val active = scope.state.snapshot?.map?.categoryFilter.orEmpty().toSet()
-    val currency = scope.state.snapshot?.currency ?: DEFAULT_LEGEND_CURRENCY
-    // Free counts are a present-only read: a runtime that does not report them
-    // has not said the category is sold out, and a rail that greys a price from
-    // an absent count invents a sold-out event.
-    val counted = scope.controller.supportsCapability("category-availability-v1")
     val coroutineScope = rememberCoroutineScope()
 
     val content: @Composable () -> Unit = {
@@ -114,29 +107,23 @@ public fun SeatLayerPriceLegend(
                     ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    items(categories, key = SeatLayerPickerCategory::key) { category ->
+                    items(lines, key = PickerPriceLine::key) { line ->
+                        val category = line.category
                         val selected = category.key in active
-                        val amount = pickerCategoryAmount(
-                            category = category,
-                            currency = currency,
-                            formatter = scope.moneyFormatter,
-                        )
-                        // What nobody can buy any more is on no offer.
-                        val before = pickerPriceBefore(category.onOffer, currency, scope.moneyFormatter)
-                            .takeIf { amount != null && !(counted && category.free == 0) }
+                        val amount = line.floor
                         PickerLegendChip(
                             // The phone chip is the PRICE alone; the wide chip is
                             // name · price. A category with no configured price
                             // wears its name on both.
                             label = when {
-                                amount == null -> category.label
-                                compact || before != null -> amount
-                                else -> "${category.label} · $amount"
+                                amount == null -> line.label
+                                compact || line.before != null -> amount
+                                else -> "${line.label} · $amount"
                             },
-                            before = before,
-                            lead = "${category.label} ·".takeIf { before != null && !compact },
+                            before = line.before,
+                            lead = "${line.label} ·".takeIf { line.before != null && !compact },
                             // The NAME is spoken even where only the price is drawn.
-                            spoken = pickerCategorySpoken(category, amount, counted),
+                            spoken = line.spoken(amount, scope.strings.soldOutTitle),
                             dot = parseColor(category.color) ?: scope.theme.accent,
                             selected = selected,
                             compact = compact,
@@ -189,39 +176,6 @@ public fun SeatLayerPriceLegend(
             shape = RoundedCornerShape(resolvedStyle.cornerRadius ?: 0.dp),
         ) { content() }
     }
-}
-
-/**
- * The price a chip wears.
- *
- * A spread cannot fit a chip, so it becomes a floor: `{min}+`.
- */
-internal fun pickerCategoryAmount(
-    category: SeatLayerPickerCategory,
-    currency: String,
-    formatter: SeatLayerMoneyFormatter,
-): String? {
-    val min = category.priceMin
-    val max = category.priceMax
-    if (!min.isFinite() || min <= 0) return null
-    return if (min == max) {
-        formatter.format(min, currency)
-    } else {
-        "${formatter.format(min, currency)}+"
-    }
-}
-
-internal fun pickerCategorySpoken(
-    category: SeatLayerPickerCategory,
-    amount: String?,
-    counted: Boolean,
-): String {
-    val price = if (amount == null) category.label else "${category.label} — $amount"
-    val head = listOfNotNull(price, category.onOffer?.name).joinToString(", ")
-    // Absent is not zero. Only a runtime that counts, and that has actually
-    // counted this category, may say how many places are left.
-    val free = category.free.takeIf { counted } ?: return head
-    return "$head · $free"
 }
 
 @Composable
@@ -376,7 +330,6 @@ private fun pickerLegendFontSize(compact: Boolean) =
         LEGEND_WIDE_FONT_SIZE
     }
 
-private const val DEFAULT_LEGEND_CURRENCY = "USD"
 private const val LEGEND_UNAVAILABLE_WASH = 0.45f
 private const val LEGEND_UNAVAILABLE_WEIGHT = 650
 private const val LEGEND_WAY_OUT_WEIGHT = 750

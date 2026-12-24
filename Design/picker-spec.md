@@ -149,7 +149,8 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
 └────────────────────────────────────────┘└──────────────────────────────┘
 ```
 
-- **Panel headings.** `strings.ticketPrices` over the price legend, drawn only
+- **Panel headings.** `strings.ticketPrices` over the price legend
+  (`strings.seatCategories` where everything is free, §3.2), drawn only
   while the chart has a for-sale category; `strings.yourSeats` over the
   best-seats card and the cart, drawn in every phase but the first load.
   `size.widePanelHeadingFontSize` at w700 in `color.*.mutedText`, padded
@@ -434,8 +435,8 @@ the room to name every price, so under the `strings.ticketPrices` heading each
 for-sale category is a row: a disc of its colour at `size.widePriceDotSize`,
 `size.widePriceDotGap`, its name (`size.widePriceFontSize`, w600, one line,
 ellipsized, flexible), `size.widePriceDotGap`, and its price at the end
-(`size.widePriceFontSize`, w800, tabular figures; a spread is written as its
-floor with `+`, as on a chip). Rows are at least `size.widePriceRowHeight`
+(`size.widePriceFontSize`, w800, tabular figures; a spread has both ends,
+`{min}–{max}`, because a row has the room a chip has not). Rows are at least `size.widePriceRowHeight`
 tall, padded `size.widePriceRowPadX`, so the words line up with the headings at
 `size.widePanelPadX`. A row is the chip's toggle: pressed, the map shows only
 that category (with focus); pressed again, everything. The selected row takes
@@ -466,6 +467,25 @@ Dark keeps the flat dot. This is a fixed recipe, not a token.
 **Amount rule.** A single price prints as itself; equal minimum and maximum
 print once; otherwise `{min}+` via `strings.fromPrice`'s sibling formatting. A
 category with no configured price shows its **name** instead of an amount.
+`priceMin` and `priceMax` are what the page counted over the places a buyer can
+take now (`category-prices-v1`); without them they are the category's own price,
+or the lowest and highest of its ticket types.
+
+**Free.** An amount of exactly 0 reads `strings.free`, here and on every surface
+that prints one: the seat card, the ticket types, the cart and its total. An app
+that formats amounts itself writes that amount too. On an older page a category
+at 0 may be one without a price, so there it shows its name. Where nothing on
+sale costs anything, the chips and the rows show **names only** and no offer, and
+the panel's heading reads `strings.seatCategories`.
+
+**Whole suites.** `wholeSuites` on a category is there only where its two prices
+are not the whole answer. With `beside`, single seats of the category sell too:
+the suites get a line of their own right after the category's, with the
+category's colour, `wholeSuites.label` as its name and the suites' prices. Without
+it, the suites' prices stand in the place of the category's. Both prices are null
+while buyers ask for all of them, and `priceText` ("On request", in the page's
+words) stands there. Every line of a category is the same toggle, and an offer's
+mark and struck price belong to the category's line alone.
 
 **All prices.** Always the first chip, pinned so it never scrolls away, and
 inset a further 1 pt inside the rail's own margin. The way out of a filter wears
@@ -530,7 +550,7 @@ category name and amount, plus a sold-out suffix where it applies. The rail is
 a single group named for ticket prices.
 
 **Snapshot.** `categories[]` (`key`, `label`, `color`, `priceMin`, `priceMax`,
-`available`, `notForSale`), `map.categoryFilter`, `event.currency`. Live free
+`wholeSuites`, `available`, `notForSale`), `map.categoryFilter`, `event.currency`. Live free
 counts are the runtime's `category-availability-v1` reporting, sent per category
 only once it is counted (`free`); `available`, which reads zero before counts
 arrive, is never taken as sold out, because a figure the buyer cannot trust is
@@ -3737,6 +3757,7 @@ from the wrong one.
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
 | `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, `onOffer` on categories and their ticket types (§3.13.18) |
+| `category-prices-v1` | what the places on sale cost: `priceMin` and `priceMax` on categories, and `wholeSuites` (§3.2) |
 | `suite-ask-v1` | a suite buyers ask the organizer for: `init.config.askForSuites`, `evt suite.ask`, `picker.requestSuite` (§3.13.19) |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `"chart"` (the default: what the chart's author chose), `"map"` or `"venue3d"`; left out where the app switched 3D off |
 | `hold-mark-booked-v1` | `picker.markBooked { holdId? }`: the host's server booked the hold; the runtime settles it and the booked state follows (§3.13) |

@@ -172,21 +172,13 @@ public class PickerMapChromeTest {
 
     @Test
     public fun aSpreadBecomesAFloorPrice() {
-        val formatter = SeatLayerMoneyFormatter { amount, currency -> "$currency$amount" }
-        assertEquals(
-            "USD54.0+",
-            pickerCategoryAmount(category(min = 54.0, max = 92.0), "USD", formatter),
-        )
-        assertEquals(
-            "USD54.0",
-            pickerCategoryAmount(category(min = 54.0, max = 54.0), "USD", formatter),
-        )
+        assertEquals("USD54.0+", priceLine(category(min = 54.0, max = 92.0)).floor)
+        assertEquals("USD54.0", priceLine(category(min = 54.0, max = 54.0)).floor)
     }
 
     @Test
     public fun aCategoryWithNoPriceWearsItsName() {
-        val formatter = SeatLayerMoneyFormatter { amount, currency -> "$currency$amount" }
-        assertNull(pickerCategoryAmount(category(min = 0.0, max = 0.0), "USD", formatter))
+        assertNull(priceLine(category(min = 0.0, max = 0.0)).floor)
     }
 
     @Test
@@ -286,6 +278,9 @@ private fun mapState(
     floorLabelStyle = null,
     viewportInsets = null,
 )
+
+private fun priceLine(category: SeatLayerPickerCategory): PickerPriceLine =
+    pickerPriceLines(listOf(category), counted = false) { "USD$it" }.single()
 
 private fun category(min: Double, max: Double) = SeatLayerPickerCategory(
     key = "standard",

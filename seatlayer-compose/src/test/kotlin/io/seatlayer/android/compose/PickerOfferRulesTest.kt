@@ -27,18 +27,12 @@ class PickerOfferRulesTest {
     fun aPriceNamesItsOfferAfterItsAmount() {
         val standard = category(SeatLayerPriceOffer("Early bird", earlyBird = true, previousPrice = 75.0))
 
-        assertEquals("Standard — €60, Early bird", pickerCategorySpoken(standard, "€60", counted = false))
-        assertEquals(
-            "Standard — €60, Early bird · 12",
-            pickerCategorySpoken(standard.copy(free = 12), "€60", counted = true),
-        )
-        assertEquals(
-            "Standard — €60, Early bird, Sold out",
-            pickerPriceRowSpoken(standard.copy(free = 0), "€60", counted = true, soldOut = "Sold out"),
-        )
+        assertEquals("Standard — €60, Early bird", spoken(standard, counted = false))
+        assertEquals("Standard — €60, Early bird · 12", spoken(standard.copy(free = 12)))
+        assertEquals("Standard — €60, Early bird, Sold out", spoken(standard.copy(free = 0)))
         // An offer the organizer gave no name says nothing.
         val unnamed = category(SeatLayerPriceOffer(previousPrice = 75.0))
-        assertEquals("Standard — €60", pickerCategorySpoken(unnamed, "€60", counted = false))
+        assertEquals("Standard — €60", spoken(unnamed, counted = false))
     }
 
     @Test
@@ -56,11 +50,9 @@ class PickerOfferRulesTest {
 
     @Test
     fun thePriceBeforeIsWrittenLikeEveryOther() {
-        val money = SeatLayerMoneyFormatter { amount, currency -> "$currency ${amount.toInt()}" }
-
-        assertEquals("EUR 75", pickerPriceBefore(SeatLayerPriceOffer(previousPrice = 75.0), "EUR", money))
-        assertNull(pickerPriceBefore(SeatLayerPriceOffer("Early bird"), "EUR", money))
-        assertNull(pickerPriceBefore(null, "EUR", money))
+        assertEquals("€75", line(category(SeatLayerPriceOffer(previousPrice = 75.0))).before)
+        assertNull(line(category(SeatLayerPriceOffer("Early bird"))).before)
+        assertNull(line(category(null)).before)
     }
 
     @Test
@@ -112,6 +104,12 @@ class PickerOfferRulesTest {
         // Two holes with their dots, the tag, the line between them and its corner.
         assertEquals(7, closed(EARLY_BIRD_DATA))
     }
+
+    private fun spoken(category: SeatLayerPickerCategory, counted: Boolean = true): String =
+        line(category, counted).let { it.spoken(it.range, "Sold out") }
+
+    private fun line(category: SeatLayerPickerCategory, counted: Boolean = false): PickerPriceLine =
+        pickerPriceLines(listOf(category), counted) { "€${it.toInt()}" }.single()
 
     private fun category(offer: SeatLayerPriceOffer?) = SeatLayerPickerCategory(
         key = "standard",

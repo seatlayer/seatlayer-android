@@ -117,13 +117,14 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 | `venue-3d-places-v1` | the levels and zones of the 3D view: `snapshot.map.view3dPlaces`, and `picker.setFloor`, `picker.focusSection` and `picker.overview` in 3D |
 
-**Present-only reads.** Two capabilities gate no command at all. They say only
+**Present-only reads.** Three capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
 when it arrives:
 
 | Capability | Snapshot field it announces |
 | --- | --- |
 | `category-availability-v1` | `categories[].available` |
+| `category-prices-v1` | `categories[].priceMin` and `categories[].priceMax` over the places on sale, and `categories[].wholeSuites` |
 | `seat-screen-point-v1` | `selection[].screenPoint` |
 
 `supportsCapability`, `supportsCommand`, and `supportsEvent` expose all three
@@ -239,6 +240,8 @@ when it does not:
 | `cart.countText` | "1 suite · 12 guests", in the place of the ticket count |
 | `offer` | the ticket offer that runs, or the next one, in the page's words |
 | `categories[].onOffer` and `categories[].tiers[].onOffer` | the offer that sets the price: its name, its mark and the price before it |
+| `categories[].priceMin` and `categories[].priceMax` | the lowest and the highest price of the places a buyer can take now. Absent on an older page: then the category's own price, or those of its ticket types |
+| `categories[].wholeSuites` | what the whole suites of a category cost, or that buyers ask, on a line of their own or in the place of the category's price |
 | `cartCompletedFromSelection` | a cart the runtime completed from the current selection |
 | error `code` `hold_selection_mismatch` | the hold no longer matches the cart, so Continue replaces it |
 
