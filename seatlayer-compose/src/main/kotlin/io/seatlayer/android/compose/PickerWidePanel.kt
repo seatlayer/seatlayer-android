@@ -141,8 +141,8 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
     val inScene = snapshot?.map?.scenePlaces != null
     val inset = Modifier.padding(horizontal = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp)
     // The map's own column of controls has Map | 3D and the accessibility
-    // button. The panel has them only where that column is not drawn, or is the
-    // app's own.
+    // button, or what the app draws for it. The panel has them only where that
+    // column is not drawn, or is the app's own.
     val onMap = chrome.showMapControls && builders[SeatLayerPickerPart.MapControls] == null
     if (flatMap && scope.options.enable3D && chrome.showViewModeControl && !onMap) {
         SeatLayerPickerViewModeControl(
@@ -189,9 +189,7 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
             }
         }
     }
-    if ((flatMap || inScene) && chrome.showAccessibilityControl &&
-        (!onMap || builders[SeatLayerPickerPart.AccessibilityFilters] != null)
-    ) {
+    if ((flatMap || inScene) && chrome.showAccessibilityControl && !onMap) {
         SeatLayerPickerPart(
             SeatLayerPickerPart.AccessibilityFilters,
             builders[SeatLayerPickerPart.AccessibilityFilters],

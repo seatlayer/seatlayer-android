@@ -1,5 +1,6 @@
 package io.seatlayer.android
 
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -30,7 +31,11 @@ public class SeatLayerPickerStateHolder(
     private val mutableHapticCues = MutableSharedFlow<SeatLayerPickerHapticCue>(
         extraBufferCapacity = 8,
     )
-    private val mutableReloadRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    // A listener that is busy must not keep a request from the map.
+    private val mutableReloadRequests = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
     private val mutableHoldExpiries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val mutableUnavailableSelections = MutableSharedFlow<List<String>>(
         extraBufferCapacity = 1,
@@ -93,7 +98,13 @@ public class SeatLayerPickerStateHolder(
     public val hapticCues: SharedFlow<SeatLayerPickerHapticCue> =
         mutableHapticCues.asSharedFlow()
 
-    /** Requests to load the map again after a failure. */
+    /**
+     * Requests to load the map again, from [SeatLayerPickerController.retry].
+     *
+     * The ready-made picker and `SeatLayerPickerMap` answer them. A
+     * [SeatLayerPickerMapView] of your own does not: collect them, and call its
+     * [load][SeatLayerPickerMapView.load] for each.
+     */
     public val reloadRequests: SharedFlow<Unit> = mutableReloadRequests.asSharedFlow()
 
     /**

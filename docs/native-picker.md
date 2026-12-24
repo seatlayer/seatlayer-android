@@ -277,10 +277,10 @@ TalkBack state.
 ## Replace individual parts
 
 `SeatLayerPickerBuilders` has one independent replacement point for each of the
-26 canonical parts. A builder receives current state, snapshot, presentation,
+29 canonical parts. A builder receives current state, snapshot, presentation,
 controller, resolved theme, strings, options, and the part style. Calling
 `defaultContent()` decorates the stock component; omitting it replaces that
-part.
+part, and a builder that draws nothing removes it.
 
 ```kotlin
 val builders = SeatLayerPickerBuilders(
@@ -310,45 +310,107 @@ SeatLayerPicker(
 Test-event disclosure is intentionally outside the replacement catalogue in the
 ready-made tree.
 
-### All 26 replacement parts
+### All 29 replacement parts
 
 The enum, builder property, stock implementation, state and style slot stay
-one-to-one. This table is also the custom-host checklist:
+one-to-one. This table is also the custom-host checklist. A part is in both
+layouts unless the last column says otherwise:
 
-| `SeatLayerPickerPart` | Builder property | Stock public implementation |
+| `SeatLayerPickerPart` | Builder property | Stock public implementation | Where it is drawn |
+| --- | --- | --- | --- |
+| `Header` | `header` | `SeatLayerPickerHeader` | On top of both layouts |
+| `Legend` | `legend` | `SeatLayerPriceLegend` | Phone: chips on the map. Wide: the list in the side panel |
+| `FloorSelector` | `floorSelector` | `SeatLayerPickerFloorSelector` | On the map of a venue with levels. Wide: in 3D, beside a `floorStrip` of your own, and with `showFloorStrip = false` |
+| `FloorStrip` | `floorStrip` | `SeatLayerFloorStrip` | Wide: in the side panel. Phone: with `showFloorStripOnPhone = true`, or when it is your own |
+| `SectionNavigator` | `sectionNavigator` | `SeatLayerPickerSectionNavigator` | **Wide layout only**, in the side panel |
+| `DockBar` | `dockBar` | `SeatLayerDockBar` | **Phone only**, with `showDockBar = true` |
+| `AccessibilityFilters` | `accessibilityFilters` | `SeatLayerPickerAccessibilityFilters` | In the map's column of buttons. With `mapControls` of your own: in the side panel, and nowhere on a phone |
+| `Map` | `map` | `SeatLayerPickerMap` | Both |
+| `MapControls` | `mapControls` | `SeatLayerPickerMapControls` / `SeatLayerPickerZoomInButton` / `SeatLayerPickerZoomOutButton` | On the map |
+| `BestAvailable` | `bestAvailable` | `SeatLayerBestSeatsForm` | Phone: in the open cart sheet. Wide: in the side panel |
+| `SeatConfirmation` | `seatConfirmation` | `SeatLayerPickerSeatConfirmation`, tier selector and tier choices | **Wide layout only**, on the map |
+| `ConfirmCard` | `confirmCard` | `SeatLayerConfirmCard` | **Phone only**, on the map |
+| `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` | Both, in a window over the picker |
+| `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` | Both, in a window over the picker |
+| `CartList` | `cartList` | `SeatLayerPickerCartList` | Phone: in the open cart sheet. Wide: in the side panel |
+| `CartSheet` | `cartSheet` | `SeatLayerPickerCartSheet` | **Phone only**: the whole cart |
+| `Venue3D` | `venue3D` | `SeatLayerVenue3D` | Over the 3D venue |
+| `SeatViewChrome` | `seatViewChrome` | `SeatLayerSeatViewChrome` | Over the view from a seat |
+| `HoldCountdown` | `holdCountdown` | `SeatLayerPickerHoldCountdown` | In the header |
+| `HoldLapse` | `holdLapse` | `SeatLayerHoldLapseNotice` | Over the checkout button, when a hold ran out |
+| `ActionError` | `actionError` | `SeatLayerPickerActionError` | Over the checkout button, when an action was refused |
+| `CheckoutBar` | `checkoutBar` | `SeatLayerPickerCheckoutBar` / `SeatLayerBookButton` | Phone: the button under the cart. Wide: the whole foot of the side panel, with the total and with `holdLapse` and `actionError` |
+| `Loading` | `loading` | `SeatLayerPickerLoadingView` | Over the map |
+| `Error` | `error` | `SeatLayerPickerErrorView` | Over the map |
+| `Empty` | `empty` | `SeatLayerPickerEmptyView` | Over the map |
+| `SuiteRequest` | `suiteRequest` | `SeatLayerSuiteRequestCard` | Over the picker, for a suite without a price |
+| `AccessPanel` | `accessPanel` | `SeatLayerPickerAccessPanel` | Over the map, while this buyer may not see the seats or sales are paused |
+| `BookedOverlay` | `bookedOverlay` | `SeatLayerPickerBookedOverlay` | Over the map, after `markBooked()` |
+| `Toast` | `toast` | `SeatLayerPickerToastLayer` | The short messages at the foot of the map |
+
+A builder whose part comes and goes is called only while there is something to
+show. `holdCountdown`, `venue3D`, `seatViewChrome`, `generalAdmissionPrompt` and
+`tablePrompt` are called at other times too: read the context's state in them, and
+draw nothing where it has nothing for them.
+
+What a part of your own calls in place of the stock buttons:
+
+| Builder | Reads | Calls |
 | --- | --- | --- |
-| `Header` | `header` | `SeatLayerPickerHeader` |
-| `Legend` | `legend` | `SeatLayerPriceLegend` |
-| `FloorSelector` | `floorSelector` | `SeatLayerPickerFloorSelector` |
-| `FloorStrip` | `floorStrip` | `SeatLayerFloorStrip` |
-| `SectionNavigator` | `sectionNavigator` | `SeatLayerPickerSectionNavigator` |
-| `DockBar` | `dockBar` | `SeatLayerDockBar` |
-| `AccessibilityFilters` | `accessibilityFilters` | `SeatLayerPickerAccessibilityFilters` |
-| `Map` | `map` | `SeatLayerPickerMap` |
-| `MapControls` | `mapControls` | `SeatLayerPickerMapControls` / `SeatLayerPickerZoomInButton` / `SeatLayerPickerZoomOutButton` |
-| `BestAvailable` | `bestAvailable` | `SeatLayerBestSeatsForm` |
-| `SeatConfirmation` | `seatConfirmation` | `SeatLayerPickerSeatConfirmation`, tier selector and tier choices |
-| `ConfirmCard` | `confirmCard` | `SeatLayerConfirmCard` |
-| `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` |
-| `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` |
-| `CartList` | `cartList` | `SeatLayerPickerCartList` |
-| `CartSheet` | `cartSheet` | `SeatLayerPickerCartSheet` |
-| `Venue3D` | `venue3D` | `SeatLayerVenue3D` |
-| `SeatViewChrome` | `seatViewChrome` | `SeatLayerSeatViewChrome` |
-| `HoldCountdown` | `holdCountdown` | `SeatLayerPickerHoldCountdown` |
-| `HoldLapse` | `holdLapse` | `SeatLayerHoldLapseNotice` |
-| `ActionError` | `actionError` | `SeatLayerPickerActionError` |
-| `CheckoutBar` | `checkoutBar` | `SeatLayerPickerCheckoutBar` / `SeatLayerBookButton` |
-| `Loading` | `loading` | `SeatLayerPickerLoadingView` |
-| `Error` | `error` | `SeatLayerPickerErrorView` |
-| `Empty` | `empty` | `SeatLayerPickerEmptyView` |
-| `SuiteRequest` | `suiteRequest` | `SeatLayerSuiteRequestCard` |
+| `holdLapse` | `state.holdLapse` | `reselectLapsedSeats()`, `dismissHoldLapse()` |
+| `actionError` | `presentation.lastActionError` | `dismissError()` |
+| `error` | `state.lastError` | `retry()` |
+| `accessPanel` | `snapshot.accessReason` | `refreshAccess()`; `retry()` where the reason is `paused` or the refresh failed |
+| `bookedOverlay` | `controller.bookedHandoff` | `dismissBookedOverlay()` |
+| `suiteRequest` | `controller.suiteRequest` | `sendSuiteRequest()`, `dismissSuiteRequest()` |
+
+A `toast` builder can wrap the message or remove it. The text itself is not handed
+over. A message that you remove is not said by TalkBack either.
 
 `SeatLayerPickerPartContext` gives every builder the same immutable
 `SeatLayerPickerState`, accepted snapshot, presentation state, typed
 controller, resolved theme mode/theme, localized strings, options, global
 styles, and per-part style. A custom part must use those semantic values rather
 than reverse-engineering UI text or renderer pixels.
+
+### Load the map again
+
+`SeatLayerPickerController.retry()` loads the map again, as the stock "Try again"
+does. Each call is one load:
+
+```kotlin
+val builders = SeatLayerPickerBuilders(
+    error = { context, _ ->
+        MyErrorView(context.state.lastError, onRetry = context.controller::retry)
+    },
+    accessPanel = { context, _ ->
+        MyAccessPanel(
+            reason = context.snapshot?.accessReason,
+            onRetry = context.controller::retry,
+        )
+    },
+)
+```
+
+It works in the ready-made picker and with `SeatLayerPickerMap` in a layout of
+your own. An app that collects `stateHolder.reloadRequests` and changes the map's
+`reloadKey` at once still gets one load; a key that changes later loads the map
+once more. A `SeatLayerPickerMapView` of your own does not hear it, so load the
+page yourself:
+
+```kotlin
+lifecycleScope.launch {
+    stateHolder.reloadRequests.collectLatest {
+        try {
+            mapView.load(stateHolder)
+        } catch (error: SeatLayerException) {
+            reportPickerError(error)
+        }
+    }
+}
+```
+
+### Controls outside the catalogue
 
 Standalone public controls outside the builder catalogue include
 `SeatLayerPickerFitControl`, `SeatLayerPickerOverviewControl`,
@@ -403,8 +465,8 @@ Public components include the map, header, legend, floor selector/strip,
 section navigator, dock, accessibility filters, map and individual camera/view
 controls, best-available form, seat/tier confirmation, GA/table prompts, the
 cart list and ticket sheet, checkout actions, 3D and seat-view chrome, hold
-countdown and lapse recovery, undo/error notices, and all loading/error/empty
-disclosures.
+countdown and lapse recovery, undo/error notices, the short messages, the access
+panel, the booked overlay, and all loading/error/empty disclosures.
 
 ## View and XML applications
 

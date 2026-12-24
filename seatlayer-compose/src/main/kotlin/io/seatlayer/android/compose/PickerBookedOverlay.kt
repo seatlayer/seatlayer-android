@@ -50,6 +50,18 @@ import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
  */
 @Composable
 public fun SeatLayerPickerBookedOverlay(modifier: Modifier = Modifier) {
+    PickerBookedOverlay(modifier, builder = null)
+}
+
+/**
+ * The same overlay, which the app may draw with [builder]. That is called only
+ * while there is a sale to tell; the count of the tickets is kept from before it.
+ */
+@Composable
+internal fun PickerBookedOverlay(
+    modifier: Modifier = Modifier,
+    builder: SeatLayerPickerPartBuilder?,
+) {
     val scope = LocalSeatLayerPickerScope.current
     // A host with its own confirmation screen turns the telling off; the sale
     // is still known, through `onBooked`.
@@ -58,6 +70,19 @@ public fun SeatLayerPickerBookedOverlay(modifier: Modifier = Modifier) {
     val handoff = scope.state.presentation.bookedHandoff ?: return
     var dismissed by remember(scope.stateHolder) { mutableStateOf<String?>(null) }
     if (dismissed == handoff.holdId) return
+    SeatLayerPickerPart(SeatLayerPickerPart.BookedOverlay, builder) {
+        BookedTelling(handoff, counted, modifier, onBack = { dismissed = handoff.holdId })
+    }
+}
+
+@Composable
+private fun BookedTelling(
+    handoff: SeatLayerPickerCheckoutHandoff,
+    counted: String?,
+    modifier: Modifier,
+    onBack: () -> Unit,
+) {
+    val scope = LocalSeatLayerPickerScope.current
     val tickets = handoff.lineItems.sumOf { it.quantity }
     // A buyer-facing state owns the screen and grows with the platform text
     // setting to the state ceiling: past it the layout breaks, and a clipped
@@ -113,7 +138,7 @@ public fun SeatLayerPickerBookedOverlay(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(BOOKED_GAP.dp))
                 OutlinedButton(
-                    onClick = { dismissed = handoff.holdId },
+                    onClick = onBack,
                     modifier = Modifier.sizeIn(
                         minHeight = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp,
                     ),

@@ -73,6 +73,19 @@
 
 **Changed**
 
+- **Your app can replace every part of the picker.** The builders `holdLapse` and
+  `actionError` did nothing, unless `showTicketPanel` was off. They work now.
+  `accessPanel`, `bookedOverlay` and `toast` are new. `toast` can wrap or remove
+  the short messages; their text is not handed over.
+  `SeatLayerPickerController.retry()` did nothing either. It loads the map again
+  now, in the ready-made picker and with `SeatLayerPickerMap`, once for each call:
+  use it in an error view or an access panel of your own. The picker's own "Try
+  again" for paused sales did nothing, and access that could not be refreshed did
+  not load the map again. Both work now.
+  `mapControls` and `dockBar` keep their place when you wrap them.
+  On a tablet your own `accessibilityFilters` stands in the map's column of
+  buttons, in place of the ready-made button. It stood in the side panel beside it.
+  Passing other builders while the picker is open no longer loads the map anew.
 - **One finger moves the 3D venue** in every direction, as on the map. It turned
   the venue, and a small button at the top changed that to moving. Now a pinch
   zooms, a two-finger twist turns the venue and a two-finger drag tilts it, as on

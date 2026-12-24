@@ -42,6 +42,10 @@ internal fun SeatLayerPickerStateHolder.showVenue(shown: Boolean = true) {
     (field("mutableVenueShown") as MutableStateFlow<Boolean>).value = shown
 }
 
+/** How many load the map again on `retry()`. */
+internal fun SeatLayerPickerStateHolder.reloadListeners(): Int =
+    (field("mutableReloadRequests") as MutableSharedFlow<*>).subscriptionCount.value
+
 private fun SeatLayerPickerStateHolder.field(name: String): Any = part(name)
 
 private fun Any.part(name: String): Any = javaClass.getDeclaredField(name).run {

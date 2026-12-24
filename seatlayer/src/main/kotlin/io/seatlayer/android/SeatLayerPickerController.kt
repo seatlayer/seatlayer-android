@@ -620,7 +620,11 @@ public class SeatLayerPickerController internal constructor(
     /** Asks the chrome to play one cue. */
     public fun emitHaptic(cue: SeatLayerPickerHapticCue): Unit = stateHolder.emitHaptic(cue)
 
-    /** Asks the chrome to load the map again after a failure. */
+    /**
+     * Loads the map again, once for each call, as the picker's own "Try again" does.
+     * The ready-made picker and `SeatLayerPickerMap` answer it. For a map view of
+     * your own see [SeatLayerPickerStateHolder.reloadRequests].
+     */
     public fun retry(): Unit = stateHolder.requestReload()
 
     public fun dismissError(): Unit = presentationCoordinator.dismissError()

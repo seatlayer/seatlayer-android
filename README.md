@@ -236,7 +236,7 @@ handoff used by the ready-made picker.
 | Level | You want | You use | You keep |
 | --- | --- | --- | --- |
 | **1** | The complete buyer flow | `SeatLayerPicker` | Adaptive Compose UI and everything below |
-| **2** | The flow in your brand | Theme, strings, styles, options, or one of 26 builders | Stock layout, state, and hold ownership |
+| **2** | The flow in your brand | Theme, strings, styles, options, or one of 29 builders | Stock layout, state, and hold ownership |
 | **3** | Your own Compose screen | `SeatLayerPickerScope` plus public components | Inventory, controller, snapshots, lifecycle, checkout |
 | **4** | A View/XML screen | `SeatLayerPickerView` | The same ready-made native picker without a Compose host screen |
 | **5** | Your own Android Views | `SeatLayerPickerStateHolder` plus `SeatLayerPickerMapView` | The complete headless contract and map renderer |
@@ -290,8 +290,8 @@ Three layers can be mixed without forking the SDK:
    removes the standing crowd from 3D, and
    `touchNavigation3D = SeatLayer3DTouchNavigation.Classic` keeps the earlier 3D
    gestures with their button.
-2. Use `SeatLayerPickerBuilders` to decorate or replace any of 26 independent
-   parts.
+2. Use `SeatLayerPickerBuilders` to decorate, replace or remove any of 29
+   independent parts.
 3. Use `SeatLayerPickerScope` and public components such as
    `SeatLayerPickerMap`, `SeatLayerPickerHeader`, `SeatLayerPriceLegend`,
    `SeatLayerConfirmCard`, and `SeatLayerPickerCartSheet` in a host-owned
@@ -702,6 +702,14 @@ part.
 | `Error` | `SeatLayerPickerErrorView` |
 | `Empty` | `SeatLayerPickerEmptyView` |
 | `SuiteRequest` | `SeatLayerSuiteRequestCard` |
+| `AccessPanel` | `SeatLayerPickerAccessPanel` |
+| `BookedOverlay` | `SeatLayerPickerBookedOverlay` |
+| `Toast` | `SeatLayerPickerToastLayer` |
+
+`DockBar`, `ConfirmCard` and `CartSheet` are parts of a phone.
+`SectionNavigator` and `SeatConfirmation` are parts of the wide layout. All
+others are in both. A view of your own for `Error` or `AccessPanel` loads the map
+again with `controller.retry()`.
 
 The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
@@ -823,7 +831,7 @@ and a colorblind-safe palette, and keeps clear of system bars.
 - [Follow the Android seat-map integration guide](https://docs.seatlayer.io/buyer-sdk/android/)
   for setup, lifecycle, commands, events, and runtime requirements.
 - [Read the native Android picker guide](docs/native-picker.md) for the ready
-  widget, customization ladder, all 26 builders, public components, headless
+  widget, customization ladder, all 29 builders, public components, headless
   controller, adaptive UI, and capability behavior.
 - [Read the command and event reference](docs/bridge.md) for snapshots, command
   availability, lifecycle, checkout ownership and security.

@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -157,8 +158,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
                 builders[SeatLayerPickerPart.MapControls],
             ) {
                 SeatLayerPickerMapControls(
+                    // It fills the map itself, so that it keeps its places in a
+                    // wrapper of the app's own too.
                     modifier = Modifier
-                        .matchParentSize()
+                        .fillMaxSize()
                         .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
                         .pickerFadeUnderCard(cardUp),
                     compact = true,
@@ -182,12 +185,16 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
                 SeatLayerPickerPart.DockBar,
                 builders[SeatLayerPickerPart.DockBar],
             ) {
-                PickerMapChromeRegion(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .pickerReadingOrder(SeatLayerPickerReadingOrder.DOCK)
-                        .onGloballyPositioned { onBottomMeasured(it.size.height) },
-                ) { SeatLayerDockBar() }
+                // In a box as large as the map, a wrapper of the app's own leaves
+                // it at the foot.
+                Box(Modifier.fillMaxSize()) {
+                    PickerMapChromeRegion(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .pickerReadingOrder(SeatLayerPickerReadingOrder.DOCK)
+                            .onGloballyPositioned { onBottomMeasured(it.size.height) },
+                    ) { SeatLayerDockBar() }
+                }
             }
         }
     }
@@ -331,18 +338,27 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
             SeatLayerPickerPart.MapControls,
             builders[SeatLayerPickerPart.MapControls],
         ) {
-            PickerRailControls(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(
-                        end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                        bottom = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                    )
-                    .pickerFadeUnderCard(cardUp),
-                accessibilityControl = null,
-                // The scene has its own button for that in the corner over the rail.
-                dragModes = false,
-            )
+            // In a box as large as the map, a wrapper of the app's own leaves the
+            // rail in its corner.
+            Box(Modifier.fillMaxSize()) {
+                PickerRailControls(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(
+                            end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                            bottom = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                        )
+                        .pickerFadeUnderCard(cardUp),
+                    accessibilityControl = {
+                        SeatLayerPickerPart(
+                            SeatLayerPickerPart.AccessibilityFilters,
+                            builders[SeatLayerPickerPart.AccessibilityFilters],
+                        ) { SeatLayerPickerAccessibilityFilters(compact = true) }
+                    },
+                    // The scene has its own button for that in the corner over the rail.
+                    dragModes = false,
+                )
+            }
         }
     }
 }
@@ -417,7 +433,6 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
     compact: Boolean,
     bottomPadding: androidx.compose.ui.unit.Dp,
     framing: Boolean = false,
-    onRetry: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val panorama = scope.state.seatView != null
@@ -502,14 +517,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
                 .padding(end = if (wide) scope.styles.panelWidth else 0.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.HoldLapse,
-                builders[SeatLayerPickerPart.HoldLapse],
-            ) { SeatLayerHoldLapseNotice(Modifier.width(360.dp)) }
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.ActionError,
-                builders[SeatLayerPickerPart.ActionError],
-            ) { SeatLayerPickerActionError(Modifier.width(360.dp)) }
+            PickerHoldLapsePart(Modifier.width(360.dp))
+            PickerActionErrorPart(Modifier.width(360.dp))
         }
         // ONE surface owns transient speech. The toast band is it, so anything
         // that would otherwise announce for itself — the extend-hold card among
@@ -519,7 +528,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
         val cardUp = !panorama && (
             scope.cardOverMap || (!venue3D && scope.state.presentation.candidateSeat != null)
             )
-        SeatLayerPickerToastLayer(
+        PickerToastLayer(
             modifier = Modifier.align(Alignment.BottomCenter),
             bottomInset = if (cardUp) {
                 bottomPadding
@@ -528,6 +537,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             },
             lifted = cardUp,
             queue = toasts,
+            builder = builders[SeatLayerPickerPart.Toast],
         )
     }
 
@@ -560,8 +570,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
                 }
             }
         }
-        SeatLayerPickerAccessPanel()
-        SeatLayerPickerBookedOverlay()
+        if (scope.state.pickerAccessUnavailable()) {
+            SeatLayerPickerPart(
+                SeatLayerPickerPart.AccessPanel,
+                builders[SeatLayerPickerPart.AccessPanel],
+            ) { SeatLayerPickerAccessPanel() }
+        }
+        PickerBookedOverlay(builder = builders[SeatLayerPickerPart.BookedOverlay])
 
         when (scope.state.phase) {
             SeatLayerPickerPhase.Idle,
@@ -573,7 +588,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             is SeatLayerPickerPhase.Failed -> SeatLayerPickerPart(
                 SeatLayerPickerPart.Error,
                 builders[SeatLayerPickerPart.Error],
-            ) { SeatLayerPickerErrorView(onRetry) }
+            ) { SeatLayerPickerErrorView(onRetry = scope.controller::retry) }
             // Ready, but the runtime has not been told what the chrome covers
             // yet: revealing the map now shows it at one framing and then
             // re-fits it in front of the buyer.
