@@ -1,5 +1,6 @@
 package io.seatlayer.android.compose
 
+import android.content.pm.ApplicationInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -96,6 +97,17 @@ public class SeatLayerPickerSuiteAskGoldenTest {
         composeRule.captureScreenReference("suite-ask-sent-light")
     }
 
+    /** The form's window takes these from the device and the app, not from the picker around it. */
+    private fun device(fontScale: Float, direction: LayoutDirection) {
+        RuntimeEnvironment.setFontScale(fontScale)
+        if (direction == LayoutDirection.Rtl) {
+            RuntimeEnvironment.setQualifiers("+ldrtl")
+            RuntimeEnvironment.getApplication().applicationInfo.apply {
+                flags = flags or ApplicationInfo.FLAG_SUPPORTS_RTL
+            }
+        }
+    }
+
     private fun tablet() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
 
     private fun faults() {
@@ -112,6 +124,7 @@ public class SeatLayerPickerSuiteAskGoldenTest {
         fontScale: Float = 1f,
         direction: LayoutDirection = LayoutDirection.Ltr,
     ) {
+        device(fontScale, direction)
         val scope = suiteRequestScope(suite, scenario, themeMode) { name, _ ->
             answer.takeIf { name == "picker.requestSuite" }
         }
