@@ -47,7 +47,7 @@ internal fun pickerCartSummary(): PickerCartSummary {
         // The lines of a suite carry parts of its price. Until the page has said
         // the whole of it, no total is true.
         confirmed.items.any { pickerSuiteBehind(it, snapshot)?.untold == true } -> ""
-        else -> scope.moneyFormatter.format(
+        else -> scope.pickerMoney(
             totals.total,
             totals.currency ?: snapshot?.currency.orEmpty(),
         )

@@ -150,9 +150,14 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
         )
     }
     if (chrome.showPriceRail) {
-        if (snapshot?.categories.orEmpty().any { !it.notForSale }) {
+        val forSale = snapshot?.categories.orEmpty().filterNot { it.notForSale }
+        if (forSale.isNotEmpty()) {
             PickerPanelHeading(
-                words = scope.strings.ticketPrices,
+                words = if (pickerAllFree(forSale)) {
+                    scope.strings.seatCategories
+                } else {
+                    scope.strings.ticketPrices
+                },
                 above = SeatLayerSizeTokens.WIDE_PANEL_HEADING_PAD_TOP,
             )
         }

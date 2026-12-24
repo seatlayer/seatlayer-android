@@ -194,7 +194,7 @@ internal fun SeatLayerConfirmCardBody(
     val spokenName = listOfNotNull(
         identity,
         categoryName,
-        shownPrice?.let { scope.moneyFormatter.format(it, shownCurrency) },
+        shownPrice?.let { scope.pickerMoney(it, shownCurrency) },
     ).joinToString(separator = " \u00b7 ")
 
     val loneTierNote = tiers.singleOrNull()?.let { tier ->
@@ -279,7 +279,7 @@ internal fun SeatLayerConfirmCardBody(
             category = categoryName,
             // Ticket types with a price each say it themselves.
             price = shownPrice?.takeIf { tiers.size < 2 || typesScroll }
-                ?.let { scope.moneyFormatter.format(it, shownCurrency) },
+                ?.let { scope.pickerMoney(it, shownCurrency) },
         )
         if (!immersive && realPhoto && thumbnail != null) {
             if (photoUp) Spacer(Modifier.height(PICKER_CARD_PART_GAP))

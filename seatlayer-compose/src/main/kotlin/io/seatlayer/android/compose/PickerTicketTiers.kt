@@ -104,7 +104,7 @@ internal fun TierChoices(
         tiers.forEach { tier ->
             TierRow(
                 tier = tier,
-                price = scope.moneyFormatter.format(tier.price, tier.currency ?: currency),
+                price = scope.pickerMoney(tier.price, tier.currency ?: currency),
                 offer = offerOf(tier.id),
                 selected = tier.id == selectedTierId,
                 enabled = enabled,

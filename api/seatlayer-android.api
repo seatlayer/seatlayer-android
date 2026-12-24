@@ -1146,6 +1146,42 @@ public final class io.seatlayer.android.SeatLayerBookedHolds {
   public final io.seatlayer.android.SeatLayerPickerCheckoutHandoff tell(io.seatlayer.android.SeatLayerPickerCheckoutHandoff);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerCheckoutHandoff;)Lio/seatlayer/android/SeatLayerPickerCheckoutHandoff;
 }
+public final class io.seatlayer.android.SeatLayerCategorySuites {
+  public io.seatlayer.android.SeatLayerCategorySuites(java.lang.String, boolean, java.lang.Double, java.lang.Double, java.lang.String);
+    descriptor: (Ljava/lang/String;ZLjava/lang/Double;Ljava/lang/Double;Ljava/lang/String;)V
+  public io.seatlayer.android.SeatLayerCategorySuites(java.lang.String, boolean, java.lang.Double, java.lang.Double, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;ZLjava/lang/Double;Ljava/lang/Double;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final java.lang.String getLabel();
+    descriptor: ()Ljava/lang/String;
+  public final boolean getBeside();
+    descriptor: ()Z
+  public final java.lang.Double getPriceMin();
+    descriptor: ()Ljava/lang/Double;
+  public final java.lang.Double getPriceMax();
+    descriptor: ()Ljava/lang/Double;
+  public final java.lang.String getPriceText();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final boolean component2();
+    descriptor: ()Z
+  public final java.lang.Double component3();
+    descriptor: ()Ljava/lang/Double;
+  public final java.lang.Double component4();
+    descriptor: ()Ljava/lang/Double;
+  public final java.lang.String component5();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerCategorySuites copy(java.lang.String, boolean, java.lang.Double, java.lang.Double, java.lang.String);
+    descriptor: (Ljava/lang/String;ZLjava/lang/Double;Ljava/lang/Double;Ljava/lang/String;)Lio/seatlayer/android/SeatLayerCategorySuites;
+  public static io.seatlayer.android.SeatLayerCategorySuites copy$default(io.seatlayer.android.SeatLayerCategorySuites, java.lang.String, boolean, java.lang.Double, java.lang.Double, java.lang.String, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerCategorySuites;Ljava/lang/String;ZLjava/lang/Double;Ljava/lang/Double;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerCategorySuites;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
 public final class io.seatlayer.android.SeatLayerChartLoad {
   public io.seatlayer.android.SeatLayerChartLoad(io.seatlayer.android.SeatLayerChartLoadTrace, java.lang.Long, io.seatlayer.android.ReadyInfo, io.seatlayer.android.SeatLayerPickerReadyTiming);
     descriptor: (Lio/seatlayer/android/SeatLayerChartLoadTrace;Ljava/lang/Long;Lio/seatlayer/android/ReadyInfo;Lio/seatlayer/android/SeatLayerPickerReadyTiming;)V
@@ -2701,10 +2737,10 @@ public final class io.seatlayer.android.SeatLayerPickerCartTotals {
     descriptor: (Ljava/lang/Object;)Z
 }
 public final class io.seatlayer.android.SeatLayerPickerCategory {
-  public io.seatlayer.android.SeatLayerPickerCategory(java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;)V
-  public io.seatlayer.android.SeatLayerPickerCategory(java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer, int, kotlin.jvm.internal.DefaultConstructorMarker);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public io.seatlayer.android.SeatLayerPickerCategory(java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer, boolean, io.seatlayer.android.SeatLayerCategorySuites);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;ZLio/seatlayer/android/SeatLayerCategorySuites;)V
+  public io.seatlayer.android.SeatLayerPickerCategory(java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer, boolean, io.seatlayer.android.SeatLayerCategorySuites, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;ZLio/seatlayer/android/SeatLayerCategorySuites;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final java.lang.String getKey();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String getLabel();
@@ -2725,6 +2761,10 @@ public final class io.seatlayer.android.SeatLayerPickerCategory {
     descriptor: ()Ljava/lang/Integer;
   public final io.seatlayer.android.SeatLayerPriceOffer getOnOffer();
     descriptor: ()Lio/seatlayer/android/SeatLayerPriceOffer;
+  public final boolean getHasPrice();
+    descriptor: ()Z
+  public final io.seatlayer.android.SeatLayerCategorySuites getWholeSuites();
+    descriptor: ()Lio/seatlayer/android/SeatLayerCategorySuites;
   public final boolean isSoldOut();
     descriptor: ()Z
   public final java.lang.String component1();
@@ -2747,10 +2787,14 @@ public final class io.seatlayer.android.SeatLayerPickerCategory {
     descriptor: ()Ljava/lang/Integer;
   public final io.seatlayer.android.SeatLayerPriceOffer component10();
     descriptor: ()Lio/seatlayer/android/SeatLayerPriceOffer;
-  public final io.seatlayer.android.SeatLayerPickerCategory copy(java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;)Lio/seatlayer/android/SeatLayerPickerCategory;
-  public static io.seatlayer.android.SeatLayerPickerCategory copy$default(io.seatlayer.android.SeatLayerPickerCategory, java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerCategory;
+  public final boolean component11();
+    descriptor: ()Z
+  public final io.seatlayer.android.SeatLayerCategorySuites component12();
+    descriptor: ()Lio/seatlayer/android/SeatLayerCategorySuites;
+  public final io.seatlayer.android.SeatLayerPickerCategory copy(java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer, boolean, io.seatlayer.android.SeatLayerCategorySuites);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;ZLio/seatlayer/android/SeatLayerCategorySuites;)Lio/seatlayer/android/SeatLayerPickerCategory;
+  public static io.seatlayer.android.SeatLayerPickerCategory copy$default(io.seatlayer.android.SeatLayerPickerCategory, java.lang.String, java.lang.String, java.lang.String, double, double, int, boolean, java.util.List, java.lang.Integer, io.seatlayer.android.SeatLayerPriceOffer, boolean, io.seatlayer.android.SeatLayerCategorySuites, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DDIZLjava/util/List;Ljava/lang/Integer;Lio/seatlayer/android/SeatLayerPriceOffer;ZLio/seatlayer/android/SeatLayerCategorySuites;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerCategory;
   public java.lang.String toString();
     descriptor: ()Ljava/lang/String;
   public int hashCode();

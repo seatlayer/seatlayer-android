@@ -76,7 +76,7 @@ Snapshot fields the catalogue refers to:
 | `map.isVenue3D` | whether the immersive scene is up |
 | `map.categoryFilter` | the active price-chip filter |
 | `sections[]` | `id`, `label`, `displayLabel`, `color`, `seatsLeft`, `priceMin`, `priceMax`, `zoneId` |
-| `categories[]` | `key`, `label`, `color`, `priceMin` |
+| `categories[]` | `key`, `label`, `color`, `priceMin`, `priceMax`, `wholeSuites` |
 | `selection[]` | `SelectedSeat`: `label`, `sectionLabel`, `rowLabel`, `seatNumber`, `price`, `currency`, `objectType`, `tiers`, `screenPoint` |
 | `cart` | `lines[]`, `ticketCount`, `cartTotal` |
 | `hold` | `holdId`, `expiresAt`, `owner` |
@@ -143,7 +143,8 @@ Header   name over "date · venue"        sales-closed pill · HoldPill · close
 ```
 
 **Wide panel headings** (`picker_wide_panel.dart`, not exported):
-`strings.ticketPrices` over the prices, only while a for-sale category exists,
+`strings.ticketPrices` over the prices (`strings.seatCategories` where everything
+is free), only while a for-sale category exists,
 and `strings.yourSeats` over the best-seats card and the cart, except while the
 picker is still loading. `size.widePanelHeadingFontSize` at w700 in
 `color.*.mutedText`, padded `size.widePanelPadX` at the sides,
@@ -153,8 +154,9 @@ screen readers. The checkout bar closes the panel, and the device's
 bottom inset is taken once, under it.
 
 **Wide price list** (`SeatLayerWidePriceList`, `picker_price_list.dart`, not
-exported): one row per for-sale category — colour disc, name, price at the end
-— each a filter toggle like a chip, sold out struck through and still a toggle,
+exported): one row per for-sale category, and one for its whole suites where
+single seats sell too — colour disc, name, price at the end, a spread with both
+ends — each a filter toggle like a chip, sold out struck through and still a toggle,
 scrolling inside `size.widePriceListMaxHeight`. **Wide checkout foot**
 (`SeatLayerWideCheckoutFoot`): the cart foot's summary line over one
 full-width button on the checkout ladder; with an empty cart it reads

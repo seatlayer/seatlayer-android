@@ -125,7 +125,7 @@ class SeatLayerPickerDesignTokensTest {
     @Test
     fun everyDesignTokenReachedAGeneratedConstant() {
         assertEquals(242, group("size").size)
-        assertEquals(265, group("strings").size)
+        assertEquals(267, group("strings").size)
         assertEquals(11, group("opacity").size)
         // Retired with the staged accessibility "Apply" button; a stale copy of
         // this token is how a deleted surface stays half-built.

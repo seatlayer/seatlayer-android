@@ -55,7 +55,7 @@ public class SeatLayerSeatPricing private constructor(
 @Immutable
 public data class SeatLayerPickerPricing(
     val categories: Map<String, SeatLayerCategoryPricing> = emptyMap(),
-    /** How every amount in the native chrome is rendered. */
+    /** How every amount in the native chrome is rendered, 0 too. Without one 0 reads "Free". */
     val formatter: SeatLayerMoneyFormatter? = null,
     /**
      * Prices of single seats and tables, by `SeatLayerPickerSelectedSeat.label`,
