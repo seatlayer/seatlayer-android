@@ -136,6 +136,9 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
     val chrome = scope.options.chrome
     val snapshot = scope.state.snapshot
     val flatMap = snapshot?.map?.isVenue3D != true
+    // A 3D view that names its places has the level button for them, and its
+    // seats can be filtered as on the map.
+    val inScene = snapshot?.map?.scenePlaces != null
     val inset = Modifier.padding(horizontal = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp)
     // The map's own column of controls has Map | 3D and the accessibility
     // button. The panel has them only where that column is not drawn, or is the
@@ -158,7 +161,7 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
             builders[SeatLayerPickerPart.Legend],
         ) { PickerPriceList() }
     }
-    if (pickerFloorStripWanted(chrome, builders, phone = false) &&
+    if (!inScene && pickerFloorStripWanted(chrome, builders, phone = false) &&
         snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
     ) {
         SeatLayerPickerPart(
@@ -181,7 +184,7 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
             }
         }
     }
-    if (flatMap && chrome.showAccessibilityControl &&
+    if ((flatMap || inScene) && chrome.showAccessibilityControl &&
         (!onMap || builders[SeatLayerPickerPart.AccessibilityFilters] != null)
     ) {
         SeatLayerPickerPart(

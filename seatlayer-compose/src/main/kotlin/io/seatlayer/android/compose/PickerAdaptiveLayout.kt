@@ -34,6 +34,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
     val panorama = scope.state.seatView != null
     val venue3D = snapshot?.map?.isVenue3D == true
     val regularMap = !panorama && !venue3D
+    // The 3D view names its places: the map's own buttons stand over it.
+    val inScene = !panorama && snapshot?.map?.scenePlaces != null
     // The dock bar is off unless a host asks for it: the section it names is
     // already on the map, under the buyer's thumb.
     val dockVisible = regularMap &&
@@ -141,7 +143,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
         // moves under a thumb already reaching for one.
         val cardUp = scope.state.presentation.candidateSeat != null &&
             scope.options.chrome.showConfirmCard
-        if (scope.state.isReady && regularMap) {
+        if (scope.state.isReady && (regularMap || inScene)) {
             PickerMapLevels(
                 builders = builders,
                 phone = true,
@@ -271,24 +273,28 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
     val panorama = scope.state.seatView != null
     val venue3D = scope.state.snapshot?.map?.isVenue3D == true
     val regularMap = !panorama && !venue3D
-    if (!regularMap) return
+    // The 3D view names its places: the map's own buttons stand over it.
+    val inScene = !panorama && scope.state.snapshot?.map?.scenePlaces != null
+    if (!regularMap && !inScene) return
 
-    val topLine = remember { PickerMapTopLine() }
-    Box(
-        Modifier.align(Alignment.TopStart).onSizeChanged {
-            topLine.start = it.width
-            topLine.below = it.height
-        },
-    ) {
-        SeatLayerPickerTestModeIndicator(
-            modifier = Modifier.padding(
-                start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-            ),
-            compact = false,
-        )
+    if (regularMap) {
+        val topLine = remember { PickerMapTopLine() }
+        Box(
+            Modifier.align(Alignment.TopStart).onSizeChanged {
+                topLine.start = it.width
+                topLine.below = it.height
+            },
+        ) {
+            SeatLayerPickerTestModeIndicator(
+                modifier = Modifier.padding(
+                    start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                    top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                ),
+                compact = false,
+            )
+        }
+        PickerConnectionStatusOnMap(line = topLine, maxWidth = CONNECTION_STATUS_WIDE_MAX.dp)
     }
-    PickerConnectionStatusOnMap(line = topLine, maxWidth = CONNECTION_STATUS_WIDE_MAX.dp)
     // The controls leave while a card asks, as on the phone: the card may stand
     // where they are.
     val cardUp = scope.state.presentation.candidateSeat != null &&
@@ -301,7 +307,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
             SeatLayerPickerPart.MapControls,
             builders[SeatLayerPickerPart.MapControls],
         ) {
-            SeatLayerPickerMapControls(
+            PickerRailControls(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(
@@ -309,7 +315,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
                         bottom = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
                     )
                     .pickerFadeUnderCard(cardUp),
-                compact = false,
+                accessibilityControl = null,
+                // The scene has its own button for that in the corner over the rail.
+                dragModes = false,
             )
         }
     }
@@ -391,6 +399,11 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
     val panorama = scope.state.seatView != null
     val venue3D = scope.state.snapshot?.map?.isVenue3D == true
     val immersive = panorama || venue3D
+    // The map's own column stands over the scene, so the scene leaves its row of
+    // zoom buttons out. On a wide map the column has the way back to the map too.
+    val sceneColumn = !panorama && scope.options.chrome.showMapControls &&
+        scope.state.snapshot?.map?.scenePlaces != null
+    val switchInColumn = sceneColumn && wide && builders[SeatLayerPickerPart.MapControls] == null
     val sceneFoot = remember { PickerSceneFoot() }
     // The overlays are grouped by the rung they are READ at, in the order they
     // are PAINTED. A stack's paint order is not a reading order, and a group
@@ -404,7 +417,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
     ) {
         // The way back to the flat map stands in the corner the flat map has it.
         val switchHere = venue3D && !panorama && scope.options.enable3D &&
-            scope.options.chrome.showViewModeControl
+            scope.options.chrome.showViewModeControl && !switchInColumn
         sceneFoot.top = if (switchHere) {
             (SeatLayerSizeTokens.MAP_CONTROL_SIZE + SeatLayerSizeTokens.MAP_ANCHOR_GAP).dp
         } else {
@@ -421,7 +434,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             SeatLayerPickerPart(
                 SeatLayerPickerPart.Venue3D,
                 builders[SeatLayerPickerPart.Venue3D],
-            ) { SeatLayerVenue3D() }
+            ) { SeatLayerVenue3D(Modifier, showSceneControls = !sceneColumn) }
             SeatLayerPickerPart(
                 SeatLayerPickerPart.SeatViewChrome,
                 builders[SeatLayerPickerPart.SeatViewChrome],

@@ -111,6 +111,6 @@ class SeatLayerPickerNeutralProtocolTest {
         const val FIXTURE_RESOURCE =
             "/io/seatlayer/android/seatlayer-picker-protocol-v2.json"
         const val FIXTURE_SHA256 =
-            "80ab2ccee2ee1d6696eda03c4e3710c657d6524597400e941a9cf2566d73d494"
+            "f32c84bb2eda993d749787489c99da18f7340bca52404e1bf403e017ebe261d6"
     }
 }

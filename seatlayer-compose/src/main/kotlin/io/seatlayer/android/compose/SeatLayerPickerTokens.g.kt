@@ -4,19 +4,19 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: 98dd4ea64c899b808c2ec87a0c6223a593480251ca4f0d9035b29f9d71a3bac4
-// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
-// components.md       SHA-256: 291fa2dc08a6d57f27194db0458c1b1e9c9d9ffd75a1b856831caf3ac8b4fdb4
-// picker-spec.md      SHA-256: 0eb93bbe05e12ae15b7818bd49206beeeefb1e46f839bc9b52c65338002ce026
+// tokens.json         SHA-256: 230b9a53b7cc338a7e0ca7e5d6a87beafc0cc142223e4e3d95f3279d28a7b241
+// locale_strings.json SHA-256: 1f55b5f7e00a247db9599eff166aaad213a39021078bffc311a84ff07b6c5fdb
+// components.md       SHA-256: 82e268c33af155484cf9871f4edaf151c415d193653172a3e605cea40f94963f
+// picker-spec.md      SHA-256: 2f918d1a2c71958b55837b45d1948d240963ae8d366c7115d3cf57eb38cae0a0
 
 package io.seatlayer.android.compose
 
 /** Every generated constant carries the digest of the design file above. */
 internal object SeatLayerDesignSource {
-    internal const val TOKENS_SHA256: String = "98dd4ea64c899b808c2ec87a0c6223a593480251ca4f0d9035b29f9d71a3bac4"
-    internal const val LOCALE_STRINGS_SHA256: String = "c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b"
-    internal const val COMPONENTS_SHA256: String = "291fa2dc08a6d57f27194db0458c1b1e9c9d9ffd75a1b856831caf3ac8b4fdb4"
-    internal const val PICKER_SPEC_SHA256: String = "0eb93bbe05e12ae15b7818bd49206beeeefb1e46f839bc9b52c65338002ce026"
+    internal const val TOKENS_SHA256: String = "230b9a53b7cc338a7e0ca7e5d6a87beafc0cc142223e4e3d95f3279d28a7b241"
+    internal const val LOCALE_STRINGS_SHA256: String = "1f55b5f7e00a247db9599eff166aaad213a39021078bffc311a84ff07b6c5fdb"
+    internal const val COMPONENTS_SHA256: String = "82e268c33af155484cf9871f4edaf151c415d193653172a3e605cea40f94963f"
+    internal const val PICKER_SPEC_SHA256: String = "2f918d1a2c71958b55837b45d1948d240963ae8d366c7115d3cf57eb38cae0a0"
 }
 
 internal object SeatLayerLightTokens {
