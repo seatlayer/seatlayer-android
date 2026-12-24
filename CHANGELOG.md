@@ -110,11 +110,12 @@
 - **A calmer side panel on tablets.** "Ticket prices" stands over a list with one
   price on each line: the category's dot, its name and its price. A press on a
   line shows that category on the map, as the chips did. "Your seats" stands over
-  the best-seats card and the tickets. The panel always ends with the count, the
-  total and the button, also before the first seat, when the button is off. The
-  list of sections is gone from it unless you ask for it with
-  `showSectionNavigator`. While the map loads the panel shows its shape in grey.
-  Your own builders and styles work as before.
+  the best-seats card, and over the tickets once there are any: the card is
+  there while the cart is empty, as on a phone and on the web. The panel always
+  ends with the count, the total and the button, also before the first seat, when
+  the button is off. The list of sections is gone from it unless you ask for it
+  with `showSectionNavigator`. While the map loads the panel shows its shape in
+  grey. Your own builders and styles work as before.
 - **The map's buttons on a tablet** stand in the lower corner by the side panel,
   with the way back at the top of the column and the zoom at its foot.
 - **For your own styles:** the seat card is up to 330 dp wide (was 310) and up
@@ -205,7 +206,7 @@
 **Fixed**
 
 - **The tickets in the tablet's side panel** stand in line with the rest of the
-  panel, with a small gap under the best-seats card. They touched that card.
+  panel, with a small gap over them. They touched what stood there.
 - **The ticket type chosen on the seat card is the one that is bought.** The
   card showed the price of the chosen type, and the seat went into the cart with
   the type it came with.
@@ -226,8 +227,8 @@
   form, the floors and the cards touched them.
 - **Large text in the tablet's side panel.** The checkout button and the
   best-seats button show all their words on two lines. They were cut. Above a
-  text size of 1.3 the prices, the best-seats card and the tickets scroll
-  together over the button, because the tickets had no room left.
+  text size of 1.3 the prices and the tickets scroll together over the button,
+  because the tickets had no room left.
 - **The 3D venue on a narrow phone** always shows the whole seat, for example
   "Golden Circle · Row B · Seat 4", and keeps its buttons on the screen at a
   large text size. The seat was cut and the last button was pushed off the edge.
