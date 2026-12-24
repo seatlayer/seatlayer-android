@@ -71,7 +71,16 @@ public data class SeatLayerPickerCategory(
     val key: String,
     val label: String,
     val color: String,
+    /**
+     * The lowest price of the places a buyer can take now, every ticket type of
+     * them.
+     *
+     * A page that names `category-prices-v1` counts seats with a price of their
+     * own, private channels and whole suites. An older one gives the category's
+     * own price here.
+     */
     val priceMin: Double,
+    /** The highest price of those places. */
     val priceMax: Double,
     val available: Int,
     val notForSale: Boolean,
@@ -86,10 +95,44 @@ public data class SeatLayerPickerCategory(
     val free: Int? = null,
     /** The ticket offer that sets this price, or one of its ticket types' prices. */
     val onOffer: SeatLayerPriceOffer? = null,
+    /**
+     * Whether the category has a price at all. One at 0 is free; one without a
+     * price has nothing to print.
+     */
+    val hasPrice: Boolean = priceMin > 0 || priceMax > 0,
+    /**
+     * What a price list says of the whole suites of this category, where
+     * [priceMin] and [priceMax] are not the whole answer; null otherwise.
+     */
+    val wholeSuites: SeatLayerCategorySuites? = null,
 ) {
     /** True only on affirmative evidence that nothing is left. */
     public val isSoldOut: Boolean get() = free != null && free <= 0
 }
+
+/**
+ * What a price list says of a category's whole suites: suites that are sold to
+ * one buyer, all seats together.
+ */
+public data class SeatLayerCategorySuites(
+    /** What they are, for a line of their own: "Whole suite". */
+    val label: String,
+    /**
+     * Single seats of the category sell too, so the suites have a line of their
+     * own under the category's. Otherwise this stands in the place of the
+     * category's price.
+     */
+    val beside: Boolean = false,
+    /** The lowest price of a suite; null while buyers ask for all of them. */
+    val priceMin: Double? = null,
+    /** The highest price of a suite; null while buyers ask for all of them. */
+    val priceMax: Double? = null,
+    /**
+     * What stands in the place of a price while buyers ask for all of them:
+     * "On request", in the page's language.
+     */
+    val priceText: String? = null,
+)
 
 /** Where a seat is on screen right now, in map-view pixels. */
 public data class SeatLayerPickerScreenPoint(

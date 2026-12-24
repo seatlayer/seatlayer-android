@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: 230b9a53b7cc338a7e0ca7e5d6a87beafc0cc142223e4e3d95f3279d28a7b241
-// locale_strings.json SHA-256: 1f55b5f7e00a247db9599eff166aaad213a39021078bffc311a84ff07b6c5fdb
-// components.md       SHA-256: 994c46da8e6abb06bb964fc2d0fab39b788870474bc44784b0c31e34959d4607
-// picker-spec.md      SHA-256: cd4b65795dd1d93d739eaeb89297a1541a72175a79a75c34519c50784b4f2d01
+// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
+// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
+// components.md       SHA-256: f9c99513350ebfa1d2ba90069be083cd89bedd381d778aab9c358f928562529f
+// picker-spec.md      SHA-256: af1025bba7025c59304b695b863ba5479db3cef96a4bccfd753a84ee857d7df2
 
 package io.seatlayer.android.compose
 
@@ -113,6 +113,7 @@ internal object SeatLayerStringTokens {
     internal const val FIT_WHOLE_VENUE: String = "Show whole venue"
     internal const val FLAT2D_MAP: String = "Flat 2D map"
     internal const val FLOOR_WORD: String = "Floor"
+    internal const val FREE: String = "Free"
     internal const val FROM_PRICE: String = "From {price}"
     internal const val GENERAL_ADMISSION: String = "General admission"
     internal const val GUEST_CHOICE_CLOSED: String = "Seat choice isn’t open right now."
@@ -211,6 +212,7 @@ internal object SeatLayerStringTokens {
     internal const val SALES_CLOSED_PILL: String = "Sales are closed"
     internal const val SALES_CLOSED_TOAST: String = "Sales are closed for this event."
     internal const val SAVED_SEATS_NOT_RESTORED: String = "Your earlier seats could not be restored. Please choose again."
+    internal const val SEAT_CATEGORIES: String = "Seat categories"
     internal const val SEAT_HELD_FOR_RENEWAL: String = "One of these seats is kept for a season ticket holder who can still renew it. Choose another seat."
     internal const val SEAT_IDENTITY: String = "{parts}"
     internal const val SEAT_JUST_TAKEN_BY_ANOTHER: String = "Seat {label} was just taken by another buyer."

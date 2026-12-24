@@ -583,6 +583,28 @@ contract does not.
   one, and a new minute is not announced again.
 - A price that is sold out shows neither the mark nor the price before.
 
+### What a category costs
+
+- `category.priceMin` and `category.priceMax` are the lowest and the highest price
+  of the places a buyer can take now, every ticket type of them. With
+  `category-prices-v1` they count seats with a price of their own, private channels
+  and whole suites, and follow what is still on sale. An older page gives the
+  category's own price.
+- `category.hasPrice` is false for a category without a price, which has nothing to
+  print. One at 0 has a price and is free.
+- `category.wholeSuites` is there only where those two prices are not the whole
+  answer. With `beside`, single seats of the category sell too: give the suites a
+  line of their own, with their `label`. Without it, their price stands in the place
+  of the category's. While buyers ask for all of them, both prices are null and
+  `priceText` stands there.
+- The ready-made list prints both ends, "€30–€40", and a chip its lowest, "€30+".
+  Both lines of a category filter the map by it.
+- Exactly 0 reads `strings.free` everywhere in the ready-made picker. A formatter
+  of your own writes that amount too, and so does
+  `SeatLayerMoneyFormatter.localized()` where you call it yourself.
+- Where nothing on sale costs anything, the prices are names only, under
+  `strings.seatCategories`.
+
 ### Whole suites
 
 - With `whole-suites-v1`, an event can sell a section as one suite, all of its

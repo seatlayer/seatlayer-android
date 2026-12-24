@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import io.seatlayer.android.SeatLayerPriceOffer
 import io.seatlayer.android.SeatLayerTicketOffer
 import kotlin.math.max
 
@@ -71,13 +70,6 @@ internal const val PICKER_OFFER_MARK_TAG: String = "seatlayer-offer-mark"
 /** The accent, or the shade of it that reads as words on the surface and on [ground]. */
 internal fun pickerOfferInk(theme: SeatLayerPickerTheme, ground: Color = theme.surface): Color =
     pickerReadableAccent(theme.accent, theme.text, theme.surface, ground)
-
-/** The price before [offer], written as the picker writes money; null for none. */
-internal fun pickerPriceBefore(
-    offer: SeatLayerPriceOffer?,
-    currency: String,
-    formatter: SeatLayerMoneyFormatter,
-): String? = offer?.previousPrice?.let { formatter.format(it, currency) }
 
 /**
  * The mark of an offer: a ticket tag in [color], or the early bird's orange tag

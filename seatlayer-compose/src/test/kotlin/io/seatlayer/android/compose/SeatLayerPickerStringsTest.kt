@@ -63,6 +63,8 @@ class SeatLayerPickerStringsTest {
                 strings.loadingTakingLonger,
                 strings.couldNotReachCheckout,
                 strings.ticketPrices,
+                strings.seatCategories,
+                strings.free,
                 strings.yourSeats,
                 strings.showSeatsFor,
                 strings.dismissError,
