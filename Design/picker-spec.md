@@ -436,7 +436,9 @@ for-sale category is a row: a disc of its colour at `size.widePriceDotSize`,
 `size.widePriceDotGap`, its name (`size.widePriceFontSize`, w600, one line,
 ellipsized, flexible), `size.widePriceDotGap`, and its price at the end
 (`size.widePriceFontSize`, w800, tabular figures; a spread has both ends,
-`{min}–{max}`, because a row has the room a chip has not). Rows are at least `size.widePriceRowHeight`
+`{min}–{max}`, because a row has the room a chip has not; where large text and a
+long price would leave the name under 40 per cent of the row, the price goes
+under the name, still at the end). Rows are at least `size.widePriceRowHeight`
 tall, padded `size.widePriceRowPadX`, so the words line up with the headings at
 `size.widePanelPadX`. A row is the chip's toggle: pressed, the map shows only
 that category (with focus); pressed again, everything. The selected row takes
