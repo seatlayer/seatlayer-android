@@ -3,11 +3,14 @@ package io.seatlayer.android.compose
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SEATLAYER_ALL_FLOORS
+import io.seatlayer.android.SeatLayer3DTouchNavigation
 import io.seatlayer.android.SeatLayerInitialBuyerView
 import io.seatlayer.android.SeatLayerPickerFloorInfo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeatLayerPickerCustomizationTest {
@@ -51,6 +54,20 @@ class SeatLayerPickerCustomizationTest {
                 SeatLayerPickerOptions(initialBuyerView = view).behavior().initialBuyerView,
             )
         }
+    }
+
+    @Test
+    fun the3DChoicesReachTheCore() {
+        val own = SeatLayerPickerOptions().behavior()
+        assertEquals(SeatLayer3DTouchNavigation.Map, own.touchNavigation3D)
+        assertTrue(own.enable3DCrowd)
+
+        val chosen = SeatLayerPickerOptions(
+            touchNavigation3D = SeatLayer3DTouchNavigation.Classic,
+            enable3DCrowd = false,
+        ).behavior()
+        assertEquals(SeatLayer3DTouchNavigation.Classic, chosen.touchNavigation3D)
+        assertFalse(chosen.enable3DCrowd)
     }
 
     @Test

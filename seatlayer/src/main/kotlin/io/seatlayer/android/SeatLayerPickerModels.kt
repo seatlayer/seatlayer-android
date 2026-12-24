@@ -495,6 +495,10 @@ public data class SeatLayerPickerBehavior(
     val pricing: SeatLayerHostPricing? = null,
     /** What the picker opens on. Not sent where [enable3D] is off: the map is all there is. */
     val initialBuyerView: SeatLayerInitialBuyerView = SeatLayerInitialBuyerView.Chart,
+    /** How fingers move the 3D venue. */
+    val touchNavigation3D: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,
+    /** Whether the 3D venue draws people in its standing areas. */
+    val enable3DCrowd: Boolean = true,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

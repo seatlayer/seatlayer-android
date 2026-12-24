@@ -10,6 +10,7 @@ import io.seatlayer.android.ReadyInfo
 import io.seatlayer.android.SeatLayerChartLoad
 import io.seatlayer.android.SeatLayerPickerHold
 import io.seatlayer.android.SeatLayerException
+import io.seatlayer.android.SeatLayer3DTouchNavigation
 import io.seatlayer.android.SeatLayerInitialBuyerView
 import io.seatlayer.android.SeatLayerPickerBehavior
 import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
@@ -227,6 +228,13 @@ public data class SeatLayerPickerOptions(
      * without `first-view-v1` opens on the map.
      */
     val initialBuyerView: SeatLayerInitialBuyerView = SeatLayerInitialBuyerView.Chart,
+    /**
+     * How fingers move the 3D venue. [SeatLayer3DTouchNavigation.Classic] keeps
+     * the earlier gestures, with the button they need.
+     */
+    val touchNavigation3D: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,
+    /** Whether the 3D venue draws people in its standing areas. */
+    val enable3DCrowd: Boolean = true,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D
@@ -250,6 +258,8 @@ public data class SeatLayerPickerOptions(
         languages = languages,
         pricing = pricing?.forPage(),
         initialBuyerView = initialBuyerView,
+        touchNavigation3D = touchNavigation3D,
+        enable3DCrowd = enable3DCrowd,
     )
 }
 
