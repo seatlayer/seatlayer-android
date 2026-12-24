@@ -164,11 +164,14 @@ public class PickerWidePanelTest {
     }
 
     @Test
-    public fun theByLineIsClearOfTheBottomEdge() {
+    public fun thePanelEndsWithItsButtonClearOfTheBottomEdge() {
         show(SeatLayerPickerOptions())
 
-        val line = bounds(strings.poweredBy)
-        assertTrue("$line", 768.dp - line.bottom >= SeatLayerSizeTokens.FOOT_MIN_INSET.dp - ROUNDING)
+        composeRule.onAllNodesWithText(strings.poweredBy, useUnmergedTree = true).assertCountEquals(0)
+        val button = composeRule.onNodeWithText(strings.findBestSeatsCta).getUnclippedBoundsInRoot()
+        val room = 768.dp - button.bottom
+        assertTrue("$button", room >= SeatLayerSizeTokens.FOOT_MIN_INSET.dp - ROUNDING)
+        assertTrue("$button", room <= SeatLayerSizeTokens.FOOT_MIN_INSET.dp + ROUNDING)
     }
 
     @Test

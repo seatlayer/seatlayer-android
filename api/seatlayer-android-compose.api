@@ -1,31 +1,3 @@
-final class io.seatlayer.android.compose.AttributionLiterals {
-  public static final io.seatlayer.android.compose.AttributionLiterals INSTANCE;
-    descriptor: Lio/seatlayer/android/compose/AttributionLiterals;
-  public static final float OPACITY = 0.72f;
-    descriptor: F
-  public static final float MARK_GAP = 5.0f;
-    descriptor: F
-  public static final float MARK_SIZE = 16.0f;
-    descriptor: F
-  public static final float MARK_RADIUS = 4.0f;
-    descriptor: F
-  public static final float MARK_INSET_RATIO = 0.19f;
-    descriptor: F
-  public static final float BAR_HEIGHT_RATIO = 0.18f;
-    descriptor: F
-  public static final float BAR_ONE = 1.0f;
-    descriptor: F
-  public static final float BAR_TWO = 0.7f;
-    descriptor: F
-  public static final float BAR_THREE = 0.4f;
-    descriptor: F
-  public static final float LETTER_SPACING = 0.22f;
-    descriptor: F
-  public final long plate-0d7_KjU();
-    descriptor: ()J
-  public final long ink-0d7_KjU();
-    descriptor: ()J
-}
 final class io.seatlayer.android.compose.BestSeatsLiterals {
   public static final io.seatlayer.android.compose.BestSeatsLiterals INSTANCE;
     descriptor: Lio/seatlayer/android/compose/BestSeatsLiterals;
@@ -589,8 +561,6 @@ public final class io.seatlayer.android.compose.PickerAdaptiveLayoutKt {
 public final class io.seatlayer.android.compose.PickerAttributionKt {
   public static final void SeatLayerPickerAttribution(androidx.compose.ui.Modifier, boolean, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
-  public static final void PickerByLine(androidx.compose.ui.Modifier, androidx.compose.ui.Alignment, androidx.compose.runtime.Composer, int);
-    descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Alignment;Landroidx/compose/runtime/Composer;I)V
 }
 public final class io.seatlayer.android.compose.PickerBesideSeatKt {
   public static final long pickerBesideSeat--NWSz60(long, long, androidx.compose.ui.geometry.Offset, int, int);
@@ -2153,9 +2123,9 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String LOCALE_STRINGS_SHA256 = "c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String COMPONENTS_SHA256 = "3295ca83c1e2850519bdd9228e1f8860e320629f0f9918458877acc4bff04553";
+  public static final java.lang.String COMPONENTS_SHA256 = "229f6f412c87ad88036a78dc5fffdd937fa52c29cb78025b35eb734a1f9298c3";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "a2227c2e0a8eac01bff987f73dd1f930eea269adac1b3fd1ba41fe878904885d";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "d9a85d6c88c23e297a4ffb8022b87bd92d9dc8f8f69ce43aa2662462cff6362a";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I

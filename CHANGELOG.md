@@ -92,6 +92,10 @@
 
 **Changed**
 
+- **No "Powered by SeatLayer".** The line is gone from the foot of the cart, the
+  tablet's side panel and the map, on every plan. `SeatLayerPickerAttribution`
+  is deprecated and draws nothing, and `showAttribution` has no effect. Remove
+  them from your app when it suits you.
 - **A calmer seat card.** One compact card: "Stalls D · Row D · Seat 6" after
   the category's dot, the price at the end, the category small under it, and one
   row with a square to close it, "See it in 3D" and "Add seat". The three
@@ -150,8 +154,8 @@
   and the cart do, and only the scene's own controls are dark glass. Map | 3D
   is there too, in the upper corner, so one press goes back to the map; the
   ready-made picker had it on the flat map only.
-- **Very large text fits where it was cut:** the letter in the header's mark,
-  the words on Map | 3D and "Powered by SeatLayer".
+- **Very large text fits where it was cut:** the letter in the header's mark and
+  the words on Map | 3D.
 - **"All levels"** names the view of all levels at once, in all 43 languages, as
   on the web. It read "All floors" (`allFloors`).
 - **A hold or a search for seats that takes long says so.** After ten seconds
@@ -250,7 +254,6 @@
 - **Map | 3D and the accessibility button are drawn once on tablets,** on the
   map with the other controls. They were in the side panel too. An app that
   hides or replaces the map's controls keeps them in the panel.
-- "Powered by SeatLayer" no longer touches the bottom edge.
 - After a whole suite was removed the message says its name, beside "Undo". It
   said that one ticket was removed.
 

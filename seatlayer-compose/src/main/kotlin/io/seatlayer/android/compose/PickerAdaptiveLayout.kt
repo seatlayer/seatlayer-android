@@ -488,24 +488,6 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
         )
     }
 
-    if (!wide && !immersive && (!compact || !scope.options.chrome.showTicketPanel)) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME),
-        ) {
-            SeatLayerPickerAttribution(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(
-                        end = 8.dp,
-                        bottom = bottomPadding + SeatLayerSizeTokens.FOOT_MIN_INSET.dp,
-                    ),
-                compact = compact,
-            )
-        }
-    }
-
     // Every map-level state, in the order one may cover another. Each renders
     // nothing when its own condition is false.
     Box(

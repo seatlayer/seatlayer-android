@@ -67,8 +67,8 @@ public data class SeatLayerPickerChromeOptions(
     val showVenue3DChrome: Boolean = true,
     val showSeatViewChrome: Boolean = true,
     val showHoldPill: Boolean = true,
-    // Retained for source compatibility. Built-in layouts intentionally ignore
-    // this value; API branding is authoritative for attribution visibility.
+    // Kept so an app that sets it still builds. The picker draws no SeatLayer
+    // credit, whatever this says.
     val showAttribution: Boolean = true,
     /** The strip of levels at the top of a phone's map, in place of the level button. */
     val showFloorStripOnPhone: Boolean = false,

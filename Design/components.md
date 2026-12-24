@@ -149,8 +149,8 @@ picker is still loading. `size.widePanelHeadingFontSize` at w700 in
 `color.*.mutedText`, padded `size.widePanelPadX` at the sides,
 `size.widePanelHeadingPadTop` above (`size.widePanelSeatsHeadingPadTop` above
 "Your seats") and `size.widePanelHeadingPadBottom` below. Drawn as given (never upper-cased in code) and exposed as headings to
-screen readers. The credit closes the panel, under the checkout bar, and the
-device's bottom inset is taken once, under the credit.
+screen readers. The checkout bar closes the panel, and the device's
+bottom inset is taken once, under it.
 
 **Wide price list** (`SeatLayerWidePriceList`, `picker_price_list.dart`, not
 exported): one row per for-sale category — colour disc, name, price at the end
@@ -594,11 +594,10 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
     also carries the closed-sales statement and, on an empty cart, the
     best-seats form. The extras stay laid out offstage while shut, so the sheet
     opens straight to its height.
-  - **Foot** the lapse notice, the inline action error, the row and the centred
-    attribution, `size.footMinInset` (10) over the bottom edge. A hairline above
-    it **only when the sheet is open with tickets** — collapsed, the sheet's own
-    top edge is the only edge there is. The attribution is absent entirely on a
-    white-labelled account.
+  - **Foot** the lapse notice, the inline action error and the row,
+    `size.footMinInset` (10) over the bottom edge. A hairline above it **only
+    when the sheet is open with tickets** — collapsed, the sheet's own top edge
+    is the only edge there is.
   - **The wide panel's foot** the same news over the count at
     `type.footTotalLabel` (13 / w600) with the total at `type.footTotalAmount`
     (17 / w700) on the trailing edge, the names of the seats at 12 / w600 under

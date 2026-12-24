@@ -186,7 +186,7 @@ public class CustomPickerViewExample(
         setPadding(dp(16), dp(8), dp(8), dp(8))
         setBackgroundColor(Color.WHITE)
         minimumHeight = dp(64)
-        status.text = "Powered by SeatLayer"
+        status.text = "0 tickets"
         addView(status, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         continueButton.text = "Continue"
         continueButton.isEnabled = false
@@ -202,7 +202,7 @@ public class CustomPickerViewExample(
             ?.raw
             ?.let { "$it · " }
             .orEmpty()
-        status.text = "${modeDisclosure}Powered by SeatLayer · $count tickets"
+        status.text = "$modeDisclosure$count tickets"
         continueButton.isEnabled = stateHolder.controller.canCheckout &&
             !state.presentation.actionInFlight
         if (state.phase is SeatLayerPickerPhase.Ready) {

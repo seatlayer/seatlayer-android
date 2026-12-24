@@ -60,8 +60,8 @@ private const val DISC_REACH =
     (SeatLayerSizeTokens.MINIMUM_HIT_TARGET - SeatLayerSizeTokens.CART_BAR_DISC) / 2f
 
 /**
- * The phone's foot, in both states of the sheet: what the buyer has to be told,
- * the cart's row and the by-line.
+ * The phone's foot, in both states of the sheet: what the buyer has to be told
+ * and the cart's row.
  *
  * The hairline above it appears only when there are tickets above it to separate.
  */
@@ -95,12 +95,6 @@ internal fun PickerCartBarFoot(
                 SeatLayerPickerActionError(above)
             }
             PickerCartBar(open = open, asking = asking, onToggle = onToggle, button = button)
-            SeatLayerPickerAttribution(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = SeatLayerSizeTokens.FOOT_PAD_TOP.dp),
-                compact = true,
-            )
         }
     }
 }

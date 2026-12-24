@@ -230,31 +230,14 @@ public class PickerCartSheetTest {
     }
 
     @Test
-    public fun theByLineIsAbsentEntirelyOnAWhiteLabelledAccount() {
-        val branded = pickerEvidenceScope(
-            PickerEvidenceScenario.Cart,
-            SeatLayerPickerThemeMode.Light,
-        )
-        render(branded)
-        composeRule.onNodeWithText("Powered by SeatLayer").assertIsDisplayed()
-    }
-
-    @Test
-    public fun whiteLabelledAccountsSayNothing() {
+    public fun theFootNamesNobodyWhateverTheBrandingSays() {
         val scope = pickerEvidenceScope(
             PickerEvidenceScenario.Cart,
             SeatLayerPickerThemeMode.Light,
         )
-        mutate(scope) { state ->
-            val snapshot = state.snapshot ?: return@mutate state
-            state.copy(
-                snapshot = snapshot.copy(
-                    branding = snapshot.branding.copy(attributionRequired = false),
-                ),
-            )
-        }
+        assertTrue(scope.state.snapshot?.branding?.attributionRequired == true)
         render(scope)
-        composeRule.onAllNodesWithText("Powered by SeatLayer").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Powered by SeatLayer", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test
