@@ -56,7 +56,14 @@ import io.seatlayer.android.SeatLayerPickerZone
 import io.seatlayer.android.SeatLayerSeatView
 import io.seatlayer.android.TransportName
 import java.lang.reflect.Proxy
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import kotlin.coroutines.intrinsics.intercepted
+import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -69,6 +76,9 @@ import kotlinx.serialization.json.JsonObject
  */
 internal const val SEATLAYER_EVIDENCE_NOW_MILLIS: Double = 1_800_000_000_000.0
 
+
+/** What the page answers to a command and its payload; null is an empty answer. */
+internal typealias PickerEvidenceAnswer = suspend (String, JsonElement?) -> JsonElement?
 
 internal enum class PickerEvidenceScenario {
     Overview,
@@ -95,6 +105,8 @@ internal fun pickerEvidenceScope(
     extraCapabilities: List<String> = emptyList(),
     presentationOverride: SeatLayerPickerPresentationState? = null,
     onCommand: (String) -> Unit = {},
+    extraCommands: List<String> = emptyList(),
+    answer: PickerEvidenceAnswer = { _, _ -> null },
     snapshotEdit: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot = { it },
 ): SeatLayerPickerScope {
     val holder = SeatLayerPickerStateHolder(
@@ -142,7 +154,7 @@ internal fun pickerEvidenceScope(
             "picker.lifecycle",
             "picker.abort",
             "picker.destroy",
-        ),
+        ) + extraCommands,
     )
     val snapshot = if (scenario == PickerEvidenceScenario.Loading ||
         scenario == PickerEvidenceScenario.Error
@@ -196,7 +208,7 @@ internal fun pickerEvidenceScope(
         presentation = presentation,
         bundleInfo = bundle,
     )
-    installEvidenceState(holder, state, bundle, onCommand)
+    installEvidenceState(holder, state, bundle, onCommand, answer)
     return EvidenceScope(holder, themeMode, options, callbacks ?: SeatLayerPickerCallbacks())
 }
 
@@ -245,15 +257,28 @@ private fun evidencePresentation(
 }
 
 @Suppress("UNCHECKED_CAST")
+private fun evidenceState(
+    holder: SeatLayerPickerStateHolder,
+): MutableStateFlow<SeatLayerPickerState> {
+    val stateField = SeatLayerPickerStateHolder::class.java.getDeclaredField("mutableState")
+    stateField.isAccessible = true
+    return stateField.get(holder) as MutableStateFlow<SeatLayerPickerState>
+}
+
+/** Changes the picker's state, as an event of the page does. */
+internal fun SeatLayerPickerScope.changeEvidence(
+    change: (SeatLayerPickerState) -> SeatLayerPickerState,
+) = evidenceState(stateHolder).update(change)
+
+@Suppress("UNCHECKED_CAST")
 private fun installEvidenceState(
     holder: SeatLayerPickerStateHolder,
     state: SeatLayerPickerState,
     bundle: BundleInfo,
     onCommand: (String) -> Unit,
+    answer: PickerEvidenceAnswer,
 ) {
-    val stateField = SeatLayerPickerStateHolder::class.java.getDeclaredField("mutableState")
-    stateField.isAccessible = true
-    (stateField.get(holder) as MutableStateFlow<SeatLayerPickerState>).value = state
+    evidenceState(holder).value = state
 
     val controller = holder.controller
     val bundleField = controller.javaClass.getDeclaredField("bundleInfo")
@@ -269,8 +294,20 @@ private fun installEvidenceState(
     ) { proxy, method, arguments ->
         when (method.name) {
             "command" -> {
-                onCommand(arguments.first() as String)
-                JsonObject(emptyMap())
+                val name = arguments.first() as String
+                onCommand(name)
+                val asked: suspend () -> JsonElement = {
+                    answer(name, arguments[1] as JsonElement?) ?: JsonObject(emptyMap())
+                }
+                val asker = arguments.last() as Continuation<JsonElement>
+                try {
+                    asked.startCoroutineUninterceptedOrReturn(asker)
+                } catch (refusal: SeatLayerException) {
+                    // A proxy wraps a checked exception in one of its own. Handed to the
+                    // asker, it arrives as the page's refusal does.
+                    asker.intercepted().resumeWithException(refusal)
+                    COROUTINE_SUSPENDED
+                }
             }
             "toString" -> "VisualEvidenceTransport"
             "hashCode" -> System.identityHashCode(proxy)

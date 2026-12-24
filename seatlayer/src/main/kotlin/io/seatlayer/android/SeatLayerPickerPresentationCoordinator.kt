@@ -207,6 +207,9 @@ internal class SeatLayerPickerPresentationCoordinator(
                 null -> Unit
             }
             SeatLayerPickerBackStep.Cart -> setCartSheetExpanded(false)
+            SeatLayerPickerBackStep.SuiteRequest -> runAction {
+                controller.dismissSuiteRequest()
+            }
             // New runtimes can expose a close command. Older ones safely no-op,
             // preserving the target/session for the runtime-owned close control.
             SeatLayerPickerBackStep.Panorama -> runAction {

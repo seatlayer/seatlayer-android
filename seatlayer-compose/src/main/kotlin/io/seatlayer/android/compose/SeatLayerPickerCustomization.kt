@@ -235,12 +235,30 @@ public data class SeatLayerPickerOptions(
     val touchNavigation3D: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,
     /** Whether the 3D venue draws people in its standing areas. */
     val enable3DCrowd: Boolean = true,
+    /**
+     * Whether the buyer may ask the organizer for a suite that shows no price.
+     *
+     * An event can sell a suite on request (runtime capability `suite-ask-v1`).
+     * With this on, a press on one raises `SeatLayerPickerController.suiteRequest`
+     * and the picker shows [SeatLayerSuiteRequestCard] with a form behind its
+     * button. With this off, such a press does nothing.
+     *
+     * Null is on in the ready-made picker while its
+     * [SeatLayerPickerChromeOptions.showConfirmCard] is on, and off in a layout
+     * of your own: place the card there and pass true. A read-only picker never
+     * asks. The page reads this when it opens.
+     */
+    val suiteRequests: Boolean? = null,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D
 
     @Deprecated("Renamed to holdTtl, which takes a Duration.", ReplaceWith("holdTtl"))
     val holdTtlMillis: Int? get() = holdTtl?.inWholeMilliseconds?.toInt()
+
+    /** Resolves [suiteRequests] for the ready-made picker, or for a layout of your own. */
+    public fun suiteRequestsFor(readyMadeLayout: Boolean): Boolean =
+        !readOnly && (suiteRequests ?: (readyMadeLayout && chrome.showConfirmCard))
 
     internal fun behavior(): SeatLayerPickerBehavior = SeatLayerPickerBehavior(
         readOnly = readOnly,
@@ -260,6 +278,7 @@ public data class SeatLayerPickerOptions(
         initialBuyerView = initialBuyerView,
         touchNavigation3D = touchNavigation3D,
         enable3DCrowd = enable3DCrowd,
+        suiteRequests = suiteRequests,
     )
 }
 
@@ -366,6 +385,8 @@ public enum class SeatLayerPickerPart {
     Loading,
     Error,
     Empty,
+    /** The card of a suite without a price. Unstyled, it takes the look of [ConfirmCard]. */
+    SuiteRequest,
 }
 
 @Immutable
@@ -414,6 +435,13 @@ public data class SeatLayerPickerBuilders(
     val loading: SeatLayerPickerPartBuilder? = null,
     val error: SeatLayerPickerPartBuilder? = null,
     val empty: SeatLayerPickerPartBuilder? = null,
+    /**
+     * The card of a suite that buyers ask the organizer for.
+     *
+     * Read `SeatLayerPickerController.suiteRequest`, send the answers with
+     * `sendSuiteRequest` and take it down with `dismissSuiteRequest`.
+     */
+    val suiteRequest: SeatLayerPickerPartBuilder? = null,
 ) {
     internal operator fun get(part: SeatLayerPickerPart): SeatLayerPickerPartBuilder? =
         when (part) {
@@ -442,5 +470,6 @@ public data class SeatLayerPickerBuilders(
             SeatLayerPickerPart.Loading -> loading
             SeatLayerPickerPart.Error -> error
             SeatLayerPickerPart.Empty -> empty
+            SeatLayerPickerPart.SuiteRequest -> suiteRequest
         }
 }

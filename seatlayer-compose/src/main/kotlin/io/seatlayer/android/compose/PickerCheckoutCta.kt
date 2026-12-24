@@ -238,7 +238,7 @@ internal fun rememberCheckoutCtaState(
         canCheckout = scope.controller.canCheckout,
         salesClosed = snapshot?.event?.salesClosed == true,
         promptUnanswered = presentation.activePrompt != null,
-        seatCardOpen = presentation.candidateSeat != null,
+        seatCardOpen = scope.cartWaitsForCard(),
         busy = busy,
         selectionValidity = snapshot?.selectionValidity,
         ticketCount = confirmed.totals.quantity,
@@ -292,7 +292,7 @@ internal fun PickerBookButton(
         button = lineButton,
         holdActive = scope.state.snapshot?.hold?.active == true,
         joining = joining,
-        seatCardOpen = scope.state.presentation.candidateSeat != null,
+        seatCardOpen = scope.cartWaitsForCard(),
     )
     if (waiting != null) {
         SeatLayerPickerCtaButton(

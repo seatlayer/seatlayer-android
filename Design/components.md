@@ -757,6 +757,7 @@ specification. Names, slots and files:
 | `SeatLayerPickerSalesClosedStatement` / `…SalesClosedPill` | — | §3.13.4; neither while a waiting line speaks (§3.13.15) |
 | `SeatLayerPickerLineNote` | — | §3.13.15 — the waiting line's box above the cart, on the statement's card; only with the page's `waiting-line-v1` |
 | `SeatLayerPickerOfferBanner` | — | §3.13.18 — the ticket offer over the wide panel's prices and at the top of the phone's open sheet; only with the page's `ticket-offer-v1` |
+| `SeatLayerSuiteRequestCard` | `confirmCardStyle`, `primaryButtonStyle`, `secondaryButtonStyle` | §3.13.19 — a suite buyers ask the organizer for, at the foot of the map on every width, and the form its button opens; only with the page's `suite-ask-v1` |
 | `SeatLayerPickerSoldOutOverlay` | — | §3.13.5 |
 | `SeatLayerPickerExtendHoldPrompt` | one named `+5 min` step, once per hold, dismissable; **phone: off by default**, host opt-in via `SeatLayerPickerChromeOptions(showExtendHoldPrompt: true)`; wide keeps it | §3.13.8 |
 | `SeatLayerPickerBookedOverlay` | — | §3.13.10; a whole suite is one pill, §3.13.17 |

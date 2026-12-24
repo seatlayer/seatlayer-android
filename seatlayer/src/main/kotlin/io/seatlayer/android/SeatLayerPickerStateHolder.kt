@@ -53,6 +53,19 @@ public class SeatLayerPickerStateHolder(
     @Volatile
     internal var hostPricing: SeatLayerHostPricing? = behavior.pricing
 
+    /**
+     * Whether the layout around this picker shows [SeatLayerPickerController.suiteRequest].
+     *
+     * It decides where [SeatLayerPickerBehavior.suiteRequests] is null. The
+     * ready-made picker sets it itself. The page is told when it opens, so set it
+     * before the map loads.
+     */
+    @Volatile
+    public var layoutAsksForSuites: Boolean = false
+
+    internal val asksForSuites: Boolean
+        get() = !behavior.readOnly && (behavior.suiteRequests ?: layoutAsksForSuites)
+
     internal val bridgeProfile: SeatLayerPickerBridgeProfile =
         SeatLayerPickerBridgeProfile.create(
             enable3D = behavior.enable3D,
@@ -196,6 +209,9 @@ public class SeatLayerPickerStateHolder(
             val candidate = reported.spokenWith(controller::supportsCapability)
             val currentState = mutableState.value
             val current = currentState.snapshot
+            val asked = currentState.presentation.suiteRequest
+            val presentation = currentState.presentation
+                .makingRoomFor(current?.selection.orEmpty(), candidate.selection)
             if (
                 current != null &&
                 (candidate.sessionId != current.sessionId ||
@@ -207,12 +223,10 @@ public class SeatLayerPickerStateHolder(
                 currentState.copy(
                     snapshot = candidate,
                     holdLapse = if (candidate.hold.active) null else currentState.holdLapse,
-                    presentation = presentationForSnapshot(
-                        currentState.presentation,
-                        candidate,
-                    ),
+                    presentation = presentationForSnapshot(presentation, candidate),
                 ),
             )
+            if (presentation.suiteRequest == null) asked?.let(controller.suiteAsking::giveBackLater)
             lineFeed.accept(candidate.line)
             if (controller.supportsCapability(CONNECTION_STATE_CAPABILITY)) {
                 connectionWatch.hear(candidate.map.connection)
@@ -233,15 +247,41 @@ public class SeatLayerPickerStateHolder(
         val root = value as? kotlinx.serialization.json.JsonObject
         val seat = decodeSeatLayerPickerRetappedSeat(root?.get("seat") ?: value) ?: return
         if (!seat.mayBeAskedAbout(state.value.snapshot?.hold?.active == true)) return
-        update { current ->
-            if (current.presentation.candidateSeat != null) current
-            else current.copy(
-                presentation = current.presentation.copy(
-                    candidateSeat = seat,
-                    cardIntent = SeatLayerPickerCardIntent.Remove,
-                ),
+        updateWithoutSuite { presentation ->
+            if (presentation.candidateSeat != null) presentation
+            else presentation.copy(
+                candidateSeat = seat,
+                cardIntent = SeatLayerPickerCardIntent.Remove,
             )
         }
+    }
+
+    /** A `suite.ask` from the page: a press on a suite that shows no price. */
+    internal fun acceptSuiteAsk(value: JsonElement?) {
+        if (!controller.supportsCapability(SUITE_ASK_CAPABILITY)) return
+        if (behavior.readOnly || !state.value.isReady) return
+        val suite = decodeSeatLayerSuiteRequest(value) ?: return
+        controller.suiteAsking.heard()
+        update { it.copy(presentation = it.presentation.askingFor(suite)) }
+    }
+
+    /** Takes the suite's card down, and answers which suite it was. */
+    internal fun clearSuiteRequest(): SeatLayerPickerSuiteRequest? = synchronized(lock) {
+        val before = mutableState.value
+        before.presentation.suiteRequest?.also {
+            write(before, before.copy(presentation = before.presentation.copy(suiteRequest = null)))
+        }
+    }
+
+    /** An update for a press on another place, which gives a suite without a price back. */
+    private fun updateWithoutSuite(
+        transform: (SeatLayerPickerPresentationState) -> SeatLayerPickerPresentationState,
+    ) = synchronized(lock) {
+        val before = mutableState.value
+        val asked = before.presentation.suiteRequest
+        val rest = before.presentation.copy(suiteRequest = null)
+        write(before, before.copy(presentation = transform(rest)))
+        asked?.let(controller.suiteAsking::giveBackLater)
     }
 
     /** The seat the card now asks about, or none; see [focusPoint]. */
@@ -302,12 +342,10 @@ public class SeatLayerPickerStateHolder(
             (value as? kotlinx.serialization.json.JsonObject)?.get("area") ?: value,
         ) ?: return
         if (state.value.isReady) {
-            update { current ->
-                if (current.presentation.activePrompt != null) current
-                else current.copy(
-                    presentation = current.presentation.copy(
-                        activePrompt = SeatLayerPickerPrompt.GeneralAdmission(area),
-                    ),
+            updateWithoutSuite { presentation ->
+                if (presentation.activePrompt != null) presentation
+                else presentation.copy(
+                    activePrompt = SeatLayerPickerPrompt.GeneralAdmission(area),
                 )
             }
         }
@@ -334,6 +372,7 @@ public class SeatLayerPickerStateHolder(
             it.copy(
                 phase = SeatLayerPickerPhase.Failed(error),
                 lastError = error,
+                presentation = it.presentation.copy(suiteRequest = null),
             )
         }
     }
@@ -396,6 +435,7 @@ public class SeatLayerPickerStateHolder(
                     actionInFlight = false,
                     seatLift = null,
                     cartLanding = SeatLayerPickerCartLanding.Idle,
+                    suiteRequest = null,
                 ),
             )
         }

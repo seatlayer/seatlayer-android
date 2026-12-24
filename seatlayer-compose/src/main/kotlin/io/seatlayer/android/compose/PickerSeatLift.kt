@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -75,7 +76,8 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     val scope = LocalSeatLayerPickerScope.current
     val flightState = LocalSeatLayerPickerFlight.current
     val presentation = scope.state.presentation
-    val candidate = presentation.candidateSeat
+    val suiteAsked = scope.suiteOnCard != null
+    val candidate = presentation.candidateSeat.takeIf { !suiteAsked }
     val snapshot = scope.state.snapshot
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
     val answers = rememberSeatCardAnswers()
@@ -98,13 +100,14 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     val answered = candidate == null && departing != null
 
     // The lift is given back only once nothing is standing on it: a map moving
-    // under a chip still in flight reads as two motions fighting.
+    // under a chip still in flight reads as two motions fighting. The card of a
+    // suite without a price borrows a lift of its own.
     LaunchedEffect(
-        shownSeat == null,
+        shownSeat == null && !suiteAsked,
         presentation.cartLanding,
         presentation.seatLift != null,
     ) {
-        if (shownSeat != null) return@LaunchedEffect
+        if (shownSeat != null || suiteAsked) return@LaunchedEffect
         if (presentation.cartLanding == SeatLayerPickerCartLanding.Flying) return@LaunchedEffect
         if (presentation.cartLanding == SeatLayerPickerCartLanding.Landed) return@LaunchedEffect
         scope.controller.restoreSeatLift()
@@ -138,34 +141,8 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
     var cardHeightPx by remember(shownSeat.id) { mutableFloatStateOf(0f) }
     var mapHeightPx by remember { mutableFloatStateOf(0f) }
     var anchorDy by remember(snapshot?.revision) { mutableFloatStateOf(0f) }
-    val density = LocalDensity.current
-
-    // Re-asked the frame after the card is measured, again shortly after (the
-    // map surface resizes a frame or two after layout), and after every snapshot
-    // the runtime publishes, so a glide that lands with the card up is followed.
-    LaunchedEffect(shownSeat.id, cardHeightPx, mapHeightPx, snapshot?.revision, immersive) {
-        if (immersive) return@LaunchedEffect
-        if (cardHeightPx <= 0f || mapHeightPx <= 0f) return@LaunchedEffect
-        val bottomPx = with(density) { bottomBand.toPx() }
-        val restPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_REST_INSET.dp.toPx() }
-        val gapPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp.toPx() }
-        val fraction = seatLayerSheetLiftFraction(
-            mapHeight = mapHeightPx.toDouble(),
-            cardHeight = cardHeightPx.toDouble(),
-            bottomBand = bottomPx.toDouble(),
-            restInset = restPx.toDouble(),
-            seatGap = gapPx.toDouble(),
-        ) ?: return@LaunchedEffect
-        listOf(0L, RE_ASK_EARLY, RE_ASK_LATE).forEach { wait ->
-            if (wait > 0) delay(wait)
-            val before = scope.state.presentation.seatLift?.dy ?: 0.0
-            val after = runCatching {
-                scope.controller.liftSeat(shownSeat.id, fraction)
-            }.getOrNull() ?: return@forEach
-            // `dy: 0` is the runtime saying the seat is already in place. It is
-            // a normal answer, never an error.
-            anchorDy += (after.dy - before).toFloat()
-        }
+    PickerLiftOverCard(shownSeat.id, cardHeightPx, mapHeightPx, bottomBand, immersive) { moved ->
+        anchorDy += moved
     }
 
     val cancel: () -> Unit = {
@@ -238,6 +215,52 @@ internal fun BoxScope.SeatLayerConfirmCardLayer(
 }
 
 /**
+ * Pans the map until the seat [seatId] stands clear of a card over the map's foot.
+ *
+ * Re-asked the frame after the card is measured, again shortly after (the map
+ * surface resizes a frame or two after layout), and after every snapshot the
+ * runtime publishes, so a glide that lands with the card up is followed. A map the
+ * buyer has dragged since stays where they put it. [onMoved] hears each pan, in dp.
+ * In the scene ([immersive]) there is no map to pan.
+ */
+@Composable
+internal fun PickerLiftOverCard(
+    seatId: String,
+    cardHeight: Float,
+    mapHeight: Float,
+    bottomBand: Dp,
+    immersive: Boolean,
+    onMoved: (Float) -> Unit = {},
+) {
+    val scope = LocalSeatLayerPickerScope.current
+    val density = LocalDensity.current
+    LaunchedEffect(seatId, cardHeight, mapHeight, scope.state.snapshot?.revision, immersive) {
+        if (immersive) return@LaunchedEffect
+        if (cardHeight <= 0f || mapHeight <= 0f) return@LaunchedEffect
+        val bottomPx = with(density) { bottomBand.toPx() }
+        val restPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_REST_INSET.dp.toPx() }
+        val gapPx = with(density) { SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp.toPx() }
+        val fraction = seatLayerSheetLiftFraction(
+            mapHeight = mapHeight.toDouble(),
+            cardHeight = cardHeight.toDouble(),
+            bottomBand = bottomPx.toDouble(),
+            restInset = restPx.toDouble(),
+            seatGap = gapPx.toDouble(),
+        ) ?: return@LaunchedEffect
+        listOf(0L, RE_ASK_EARLY, RE_ASK_LATE).forEach { wait ->
+            if (wait > 0) delay(wait)
+            val before = scope.state.presentation.seatLift?.dy ?: 0.0
+            val after = runCatching {
+                scope.controller.liftSeat(seatId, fraction)
+            }.getOrNull() ?: return@forEach
+            // `dy: 0` is the runtime saying the seat is already in place. It is
+            // a normal answer, never an error.
+            onMoved((after.dy - before).toFloat())
+        }
+    }
+}
+
+/**
  * How far into the clear band the seat is asked to sit, or null with no room.
  *
  * The sheet is folded into the FRACTION rather than reported as an inset,
@@ -270,9 +293,13 @@ private const val RE_ASK_LATE = 450L
  * with it, and the chrome around the map should not reflow because a question
  * was asked about one seat. Every touch is taken on the initial pass, so a
  * thumb already travelling towards a disc cannot press one on the way out.
+ *
+ * Under the card of a suite without a price the map stays live, so there the
+ * touches go on to it and the controls take no more of them once they have faded.
  */
 @Composable
 internal fun Modifier.pickerFadeUnderCard(cardUp: Boolean): Modifier {
+    val mapLive = LocalSeatLayerPickerScope.current.suiteOnCard != null
     val reducedMotion = pickerReducedMotion()
     val alpha by animateFloatAsState(
         targetValue = if (cardUp) 0f else 1f,
@@ -281,5 +308,11 @@ internal fun Modifier.pickerFadeUnderCard(cardUp: Boolean): Modifier {
         animationSpec = if (reducedMotion) snap() else tween(SeatLayerMotionTokens.CROSSFADE),
         label = "seatlayer-map-controls-fade",
     )
-    return this.alpha(alpha).pickerSwallowTouches(cardUp)
+    if (!mapLive) return this.alpha(alpha).pickerSwallowTouches(cardUp)
+    return this.alpha(alpha).layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {
+            if (alpha > 0f) placeable.place(0, 0)
+        }
+    }
 }

@@ -84,7 +84,7 @@ internal fun BoxScope.WideSeatCard(builders: SeatLayerPickerBuilders) {
     val scope = LocalSeatLayerPickerScope.current
     if (!scope.options.chrome.showConfirmCard || scope.state.seatView != null) return
     val venue3D = scope.state.snapshot?.map?.isVenue3D == true
-    val seat = scope.state.presentation.candidateSeat
+    val seat = scope.state.presentation.candidateSeat.takeIf { scope.suiteOnCard == null }
 
     // Naming the seat to the page marks it among the others, and has the page say
     // where it stands on every camera frame. The scene's card names its own; back

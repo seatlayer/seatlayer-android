@@ -119,12 +119,10 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
             }
         }
 
-        // The ready-made picker's seat card rests where these stand. They are
+        // The ready-made picker's card rests where these stand. They are
         // drawn after it, so they leave: they would take the presses on its
         // answers even where nobody sees them.
-        val cardUp = corner != null &&
-            scope.options.chrome.showConfirmCard &&
-            scope.state.presentation.candidateSeat != null
+        val cardUp = corner != null && scope.cardOverMap
         if (!cardUp && (seated || showSceneControls || map.scenePlaces == null)) Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

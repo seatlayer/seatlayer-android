@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -69,6 +71,9 @@ private val EASE_ENTER = CubicBezierEasing(
  * with its own ink from the leading edge under a mark that draws itself, and
  * the label turns to the past tense. Nothing here waits for the inventory
  * command: the cart has already been told.
+ *
+ * Without [mark] the primary answer is its word alone: it opens something and
+ * settles nothing.
  */
 @Composable
 internal fun SeatLayerConfirmActions(
@@ -86,6 +91,7 @@ internal fun SeatLayerConfirmActions(
     look: SeatLayerCardLook? = null,
     extra: SeatLayerCardLook? = null,
     primaryFocus: FocusRequester? = null,
+    mark: Boolean = true,
 ) {
     SeatLayerCardAnswers(
         cancelLabel = cancelLabel,
@@ -95,6 +101,7 @@ internal fun SeatLayerConfirmActions(
         modifier = modifier,
         look = look,
         extra = extra,
+        primaryChrome = if (mark) SEATLAYER_PRIMARY_CHROME else SEATLAYER_PRIMARY_CHROME_BARE,
     ) { box, wordScale ->
         SeatLayerPrimaryAnswerButton(
             label = primaryLabel,
@@ -107,6 +114,7 @@ internal fun SeatLayerConfirmActions(
             focusRequester = primaryFocus,
             wordScale = wordScale,
             modifier = box,
+            marked = mark,
         )
     }
 }
@@ -123,6 +131,7 @@ private fun SeatLayerPrimaryAnswerButton(
     focusRequester: FocusRequester?,
     wordScale: Float,
     modifier: Modifier,
+    marked: Boolean,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val ground = if (destructive) scope.theme.error else scope.theme.accent
@@ -186,7 +195,7 @@ private fun SeatLayerPrimaryAnswerButton(
                     )
                     if (destructive) {
                         SeatLayerPickerIcon(SeatLayerPickerGlyph.Bin, ink, mark)
-                    } else {
+                    } else if (marked) {
                         // Whole at rest; a press writes it again.
                         SeatLayerAnswerMark(
                             progress = if (answered) sweep else 1f,
@@ -194,15 +203,21 @@ private fun SeatLayerPrimaryAnswerButton(
                             modifier = mark,
                         )
                     }
-                    Spacer(Modifier.width(PRIMARY_MARK_GAP))
+                    if (marked) Spacer(Modifier.width(PRIMARY_MARK_GAP))
                     SeatLayerPickerText(
                         label,
+                        modifier = if (marked) {
+                            Modifier
+                        } else {
+                            Modifier.padding(horizontal = (SEATLAYER_PRIMARY_CHROME_BARE / 2).dp)
+                        },
                         color = ink,
-                        maxLines = 1,
-                        softWrap = false,
+                        // Without a mark it is a sentence, which may need two lines.
+                        maxLines = if (marked) 1 else 2,
+                        softWrap = !marked,
                         style = pickerCardActionStyle(
                             SeatLayerSizeTokens.CONFIRM_PRIMARY_FONT_SIZE * wordScale,
-                        ),
+                        ).let { if (marked) it else it.copy(textAlign = TextAlign.Center) },
                     )
                 }
             }

@@ -141,8 +141,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
         // out beside the card asking about a seat read as clutter, and none of them
         // may be pressed while it asks. They FADE rather than unmount, so nothing
         // moves under a thumb already reaching for one.
-        val cardUp = scope.state.presentation.candidateSeat != null &&
-            scope.options.chrome.showConfirmCard
+        val cardUp = scope.cardOverMap
         if (scope.state.isReady && (regularMap || inScene)) {
             PickerMapLevels(
                 builders = builders,
@@ -217,6 +216,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
                 )
             }
         }
+    }
+    if (regularMap || venue3D) {
+        PickerSuiteRequestLayer(
+            builders = builders,
+            bottomBand = if (dockVisible) bottomPadding else 0.dp,
+            modifier = Modifier.pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
+        )
     }
 }
 
@@ -316,8 +322,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
     }
     // The controls leave while a card asks, as on the phone: the card may stand
     // where they are.
-    val cardUp = scope.state.presentation.candidateSeat != null &&
-        scope.options.chrome.showConfirmCard
+    val cardUp = scope.cardOverMap
     if (scope.state.isReady) {
         PickerMapLevels(builders, phone = false, bottomBand = 0.dp, cardUp = cardUp)
     }
@@ -511,9 +516,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
         // them — says its sentence through this same queue. A press inside the
         // 3D venue or the view from a seat is answered there too, above the
         // controls that stand at the foot of it.
-        val cardUp = !panorama &&
-            scope.state.presentation.candidateSeat != null &&
-            (!venue3D || scope.options.chrome.showConfirmCard)
+        val cardUp = !panorama && (
+            scope.cardOverMap || (!venue3D && scope.state.presentation.candidateSeat != null)
+            )
         SeatLayerPickerToastLayer(
             modifier = Modifier.align(Alignment.BottomCenter),
             bottomInset = if (cardUp) {

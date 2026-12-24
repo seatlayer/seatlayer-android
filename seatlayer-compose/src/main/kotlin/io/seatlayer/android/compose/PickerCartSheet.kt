@@ -73,7 +73,7 @@ public fun SeatLayerPickerCartSheet(
     val snapshot = scope.state.snapshot
     val confirmed = presentation.confirmedCart(snapshot)
     val hasTickets = confirmed.items.isNotEmpty()
-    val confirming = presentation.candidateSeat != null
+    val confirming = scope.cartWaitsForCard()
     val reducedMotion = pickerReducedMotion()
     val density = LocalDensity.current.density
     val screenHeight = LocalConfiguration.current.screenHeightDp.toFloat()

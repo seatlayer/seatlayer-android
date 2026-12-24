@@ -236,7 +236,7 @@ handoff used by the ready-made picker.
 | Level | You want | You use | You keep |
 | --- | --- | --- | --- |
 | **1** | The complete buyer flow | `SeatLayerPicker` | Adaptive Compose UI and everything below |
-| **2** | The flow in your brand | Theme, strings, styles, options, or one of 25 builders | Stock layout, state, and hold ownership |
+| **2** | The flow in your brand | Theme, strings, styles, options, or one of 26 builders | Stock layout, state, and hold ownership |
 | **3** | Your own Compose screen | `SeatLayerPickerScope` plus public components | Inventory, controller, snapshots, lifecycle, checkout |
 | **4** | A View/XML screen | `SeatLayerPickerView` | The same ready-made native picker without a Compose host screen |
 | **5** | Your own Android Views | `SeatLayerPickerStateHolder` plus `SeatLayerPickerMapView` | The complete headless contract and map renderer |
@@ -290,7 +290,7 @@ Three layers can be mixed without forking the SDK:
    removes the standing crowd from 3D, and
    `touchNavigation3D = SeatLayer3DTouchNavigation.Classic` keeps the earlier 3D
    gestures with their button.
-2. Use `SeatLayerPickerBuilders` to decorate or replace any of 25 independent
+2. Use `SeatLayerPickerBuilders` to decorate or replace any of 26 independent
    parts.
 3. Use `SeatLayerPickerScope` and public components such as
    `SeatLayerPickerMap`, `SeatLayerPickerHeader`, `SeatLayerPriceLegend`,
@@ -601,6 +601,17 @@ On an event that sells whole suites, the handoff keeps one line per seat, each
 with its part of the price and the `suite` it belongs to (`id`, `name`,
 `seats`): group the lines by `suiteId` to show the order as the picker does.
 
+**A suite sold on request** needs no code in the ready-made picker: a press on it
+opens a card that says "Price on request" and a form, and the organizer answers by
+email. Nothing joins the cart. In a layout of your own, set
+`SeatLayerPickerOptions(suiteRequests = true)` and put a
+`SeatLayerSuiteRequestCard` over the map. Or draw it yourself:
+`controller.suiteRequest` has every word of the card and the form,
+`controller.sendSuiteRequest(name = ..., email = ...)` answers with what is wrong
+beside a field or that it was sent, and `controller.dismissSuiteRequest()` takes
+the light off the suite. `suiteRequests = false` switches it off: a press on such a
+suite then does nothing.
+
 **A lost connection** is said on the map ("You’re offline", "Updating…", "Back
 online"), once your app has [`ACCESS_NETWORK_STATE`](#requirements). In a layout
 of your own, collect `controller.connectionShown` or draw
@@ -621,8 +632,8 @@ one hold-lapse recovery message. **Select them again** reselects only seats that
 remain available; it never pretends an unavailable seat was recovered.
 
 Hardware and predictive Back consume one semantic layer at a time: quantity
-prompt → expanded cart → panorama → venue 3D → seat confirmation → focused
-section → host close. Custom Compose hosts install `SeatLayerPickerLifecycle`,
+prompt → expanded cart → panorama → a suite sold on request → venue 3D → seat
+confirmation → focused section → host close. Custom Compose hosts install `SeatLayerPickerLifecycle`,
 `SeatLayerPickerBackHandler`, and `SeatLayerPickerHapticEffects`, or provide
 equivalent behavior around the same controller.
 
@@ -690,6 +701,7 @@ part.
 | `Loading` | `SeatLayerPickerLoadingView` |
 | `Error` | `SeatLayerPickerErrorView` |
 | `Empty` | `SeatLayerPickerEmptyView` |
+| `SuiteRequest` | `SeatLayerSuiteRequestCard` |
 
 The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
@@ -811,7 +823,7 @@ and a colorblind-safe palette, and keeps clear of system bars.
 - [Follow the Android seat-map integration guide](https://docs.seatlayer.io/buyer-sdk/android/)
   for setup, lifecycle, commands, events, and runtime requirements.
 - [Read the native Android picker guide](docs/native-picker.md) for the ready
-  widget, customization ladder, all 25 builders, public components, headless
+  widget, customization ladder, all 26 builders, public components, headless
   controller, adaptive UI, and capability behavior.
 - [Read the command and event reference](docs/bridge.md) for snapshots, command
   availability, lifecycle, checkout ownership and security.

@@ -50,6 +50,8 @@ public value class SeatLayerPickerBackStep(public val raw: String) {
     public companion object {
         public val Prompt: SeatLayerPickerBackStep = SeatLayerPickerBackStep("prompt")
         public val Cart: SeatLayerPickerBackStep = SeatLayerPickerBackStep("cart")
+        /** Takes the card of a suite without a price down, also in the 3D view. */
+        public val SuiteRequest: SeatLayerPickerBackStep = SeatLayerPickerBackStep("suiteRequest")
         /** Panorama close never changes selection; native Back uses it when advertised. */
         public val Panorama: SeatLayerPickerBackStep = SeatLayerPickerBackStep("panorama")
         public val Venue3D: SeatLayerPickerBackStep = SeatLayerPickerBackStep("venue3d")
@@ -102,6 +104,11 @@ public data class SeatLayerPickerPresentationState(
      * from before it opened.
      */
     val cartCountText: String? = null,
+    /**
+     * The suite without a price whose card is up; see
+     * [SeatLayerPickerController.suiteRequest].
+     */
+    val suiteRequest: SeatLayerPickerSuiteRequest? = null,
 ) {
     /** The seat a card is asking about. */
     @Deprecated("Renamed to candidateSeat.", ReplaceWith("candidateSeat"))
@@ -173,6 +180,7 @@ public data class SeatLayerPickerPresentationState(
             activePrompt != null -> SeatLayerPickerBackStep.Prompt
             cartExpanded -> SeatLayerPickerBackStep.Cart
             seatView != null -> SeatLayerPickerBackStep.Panorama
+            suiteRequest != null -> SeatLayerPickerBackStep.SuiteRequest
             snapshot?.map?.buyerView == "venue3d" -> SeatLayerPickerBackStep.Venue3D
             candidateSeat != null -> SeatLayerPickerBackStep.Confirmation
             snapshot?.map?.buyerView != null && snapshot.map.buyerView != "map" ->
