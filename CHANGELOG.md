@@ -2,9 +2,9 @@
 
 ## 0.7.0
 
-**The map: 1.7.9 to 1.7.12**
+**The map: 1.7.9 to 1.7.14**
 
-Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.12/`.
+Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.14/`.
 
 - **3D says as much as the map.** A zone has its name and what it starts at, a
   row with room its letter, and every free chair its number up close. Areas,
@@ -13,12 +13,26 @@ Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.12/`.
 - **3D moves with less work.** While the hall moves, only the chairs in the
   picture are drawn, and of a far chair only the sides that face the eye. On a
   slow phone the light is filtered in a cheaper way.
+- **3D stands on the ground its map has.** A light map has a light hall and a
+  dark one a dark hall, also when the theme changes while 3D is open. Before, 3D
+  did not follow the colours of the app.
+- **A taken seat in 3D** is folded and dark grey, and a free one stands open in
+  the full colour of its ticket. A seat somebody else takes while the buyer
+  looks gets the ring it has on the map.
 - **A press in 3D** takes a booth anywhere on it, and a whole suite on its room.
   A press while the camera flies to a seat is not lost.
 - **On the map** a tap beside a block opens it, and a phone turned on its side
   and back shows the part it showed before.
 - **"Find best seats"** offers only the zones the event sells from, and a
-  balcony right over the stalls too.
+  balcony right over the stalls too. It looks for the needs the buyer chose
+  under accessibility, and gives wheelchair spaces and companion seats to others
+  last.
+- **The page's advice reaches the buyer** as a short message: that the seats
+  found include a wheelchair space nobody asked for, that some seats are no
+  longer theirs, or that a companion ticket needs the place beside it. Before,
+  the picker showed none of them.
+- **Sports fields and race tracks** are drawn on the map and in 3D, with the
+  names of their stands.
 - **Sofas for two** are drawn as such, and the chairs at a rectangular table
   face the table.
 - **The price of a buyer's private channel** shows before the hold too, not only
@@ -68,13 +82,6 @@ Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.12/`.
   types and in the cart. Where everything is free the prices name the categories
   only, under "Seat categories". An app with its own price formatter still writes 0
   itself. The words are `SeatLayerPickerStrings.free` and `seatCategories`.
-
-**Ready for the next map**
-
-These three are built in and switch on by themselves with a map after 1.7.12,
-which the next version of this SDK brings. With 1.7.12 nothing changes for
-them.
-
 - **Asking for a suite without a price,** with a page that names `suite-ask-v1`.
   An organizer can sell a suite on request. A press on one opens a card with its
   guests, where it is, what comes with it and "Price on request", and a form for a
