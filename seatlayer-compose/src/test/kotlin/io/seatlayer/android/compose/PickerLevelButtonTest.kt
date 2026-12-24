@@ -61,6 +61,26 @@ public class PickerLevelButtonTest {
     }
 
     @Test
+    public fun theListOpensAgainAfterAChoiceAndAfterAPressBesideIt() {
+        show()
+        button().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Upper").performClick()
+        composeRule.waitForIdle()
+
+        button().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Upper").assertIsDisplayed()
+
+        composeRule.pressBesideTheList()
+        composeRule.onAllNodesWithText("Upper").assertCountEquals(0)
+
+        button().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Upper").assertIsDisplayed()
+    }
+
+    @Test
     public fun theLevelOnTheMapIsNotAskedForAgain() {
         show()
         button().performClick()

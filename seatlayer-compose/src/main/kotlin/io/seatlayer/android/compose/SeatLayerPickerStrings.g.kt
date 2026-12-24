@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 98dd4ea64c899b808c2ec87a0c6223a593480251ca4f0d9035b29f9d71a3bac4
-// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
-// components.md       SHA-256: 291fa2dc08a6d57f27194db0458c1b1e9c9d9ffd75a1b856831caf3ac8b4fdb4
-// picker-spec.md      SHA-256: 0eb93bbe05e12ae15b7818bd49206beeeefb1e46f839bc9b52c65338002ce026
+// tokens.json         SHA-256: 230b9a53b7cc338a7e0ca7e5d6a87beafc0cc142223e4e3d95f3279d28a7b241
+// locale_strings.json SHA-256: 1f55b5f7e00a247db9599eff166aaad213a39021078bffc311a84ff07b6c5fdb
+// components.md       SHA-256: 82e268c33af155484cf9871f4edaf151c415d193653172a3e605cea40f94963f
+// picker-spec.md      SHA-256: 2f918d1a2c71958b55837b45d1948d240963ae8d366c7115d3cf57eb38cae0a0
 
 package io.seatlayer.android.compose
 
@@ -58,6 +58,7 @@ public data class SeatLayerPickerStrings(
     val allSetTitle: String = SeatLayerStringTokens.ALL_SET_TITLE,
     val anyTicketType: String = SeatLayerStringTokens.ANY_TICKET_TYPE,
     val anyVenueZone: String = SeatLayerStringTokens.ANY_VENUE_ZONE,
+    val areas: String = SeatLayerStringTokens.AREAS,
     val backToMap: String = SeatLayerStringTokens.BACK_TO_MAP,
     val backToVenue: String = SeatLayerStringTokens.BACK_TO_VENUE,
     val bestSeats: String = SeatLayerStringTokens.BEST_SEATS,
@@ -135,6 +136,8 @@ public data class SeatLayerPickerStrings(
     val interactive3dVenueView: String = SeatLayerStringTokens.INTERACTIVE3D_VENUE_VIEW,
     val labelNoLongerAvailable: String = SeatLayerStringTokens.LABEL_NO_LONGER_AVAILABLE,
     val labelsNoLongerAvailable: String = SeatLayerStringTokens.LABELS_NO_LONGER_AVAILABLE,
+    val levels: String = SeatLayerStringTokens.LEVELS,
+    val levelsAndAreas: String = SeatLayerStringTokens.LEVELS_AND_AREAS,
     val loading: String = SeatLayerStringTokens.LOADING,
     val maintenancePausedOne: String = SeatLayerStringTokens.MAINTENANCE_PAUSED_ONE,
     val maintenancePausedOther: String = SeatLayerStringTokens.MAINTENANCE_PAUSED_OTHER,
@@ -519,6 +522,7 @@ public data class SeatLayerPickerStrings(
                 allSetTitle = text("allSetTitle", defaults.allSetTitle),
                 anyTicketType = text("anyTicketType", defaults.anyTicketType),
                 anyVenueZone = text("anyVenueZone", defaults.anyVenueZone),
+                areas = text("areas", defaults.areas),
                 backToMap = text("backToMap", defaults.backToMap),
                 backToVenue = text("backToVenue", defaults.backToVenue),
                 bestSeats = text("bestSeats", defaults.bestSeats),
@@ -586,6 +590,8 @@ public data class SeatLayerPickerStrings(
                 interactive3dVenueView = text("interactive3dVenueView", defaults.interactive3dVenueView),
                 labelNoLongerAvailable = text("labelNoLongerAvailable", defaults.labelNoLongerAvailable),
                 labelsNoLongerAvailable = text("labelsNoLongerAvailable", defaults.labelsNoLongerAvailable),
+                levels = text("levels", defaults.levels),
+                levelsAndAreas = text("levelsAndAreas", defaults.levelsAndAreas),
                 loading = text("loading", defaults.loading),
                 maintenancePausedOne = text("maintenancePaused.one", text("maintenancePaused.other", defaults.maintenancePausedOne)),
                 maintenancePausedOther = text("maintenancePaused.other", defaults.maintenancePausedOther),

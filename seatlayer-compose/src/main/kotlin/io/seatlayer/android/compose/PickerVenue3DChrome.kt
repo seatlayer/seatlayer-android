@@ -44,6 +44,18 @@ import kotlinx.coroutines.launch
  */
 @Composable
 public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
+    SeatLayerVenue3D(modifier, showSceneControls = true)
+}
+
+/**
+ * The same controls where the map's own buttons may stand over the scene.
+ *
+ * With [showSceneControls] false the row of zoom buttons at the foot is left out
+ * while no seat is the target. Pass it where [SeatLayerPickerMapControls] is
+ * drawn too and the page names `venue-3d-places-v1`.
+ */
+@Composable
+public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
     val scope = LocalSeatLayerPickerScope.current
     if (scope.state.seatView != null) return
     val snapshot = scope.state.snapshot ?: return
@@ -105,7 +117,7 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
         val cardUp = LocalPickerSceneFoot.current != null &&
             scope.options.chrome.showConfirmCard &&
             scope.state.presentation.candidateSeat != null
-        if (!cardUp) Column(
+        if (!cardUp && (seated || showSceneControls)) Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .pickerSceneFoot()

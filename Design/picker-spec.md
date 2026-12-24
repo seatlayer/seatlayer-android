@@ -754,6 +754,13 @@ the corner and the dimmed `+` keeps its slot. A map shorter than one disc
 (`size.mapControlSize`), as under an open cart sheet on a small phone at a
 large text size, draws no column at all rather than a sliver of one.
 
+**Over the 3D scene the same column stands**, where the page names the scene's
+places (§3.7.3) and no seat is the target: ♿ with its stepper, `+` and the
+whole-venue disc on the phone, with `−` under `+` on wide, where the
+whole-venue disc takes the head of the column. `+` and `−` are always live
+there: the scene has no rungs. The filters dim the seats they leave out in 3D as
+on the map, and the camera goes to the rest, so the disc has the same work to do.
+
 **A disabled disc looks disabled, and keeps its place.** These controls dim in
 place rather than disappearing, which only works as an answer if the buyer can
 see that it is one. The whole disc is drawn at `opacity.mapControlDisabled`
@@ -796,9 +803,10 @@ colourblind toggle is **off by default on both widths** — the palette is a
 switch in the accessibility sheet — and `showColorblindControl: true` adds it
 last, under `−`. The column has **no fit control of its own**. It carried a plain fit-to-screen
 button until then; two ways to frame the same flat venue on one composition is
-one too many, and the one that went is the one a pinch already does. The
-immersive scene keeps its own Fit chip (§3.14), which frames a camera rather
-than a map, and says `strings.fitWholeVenue` like the phone's disc.
+one too many, and the one that went is the one a pinch already does. Over the
+3D scene the whole-venue disc stands at its head; on a page that does not name
+the scene's places, the scene keeps its own Fit chip (§3.14), which says
+`strings.fitWholeVenue` like the disc.
 `SeatLayerPickerZoomToFitButton` stays a public component for a host that wants
 it back in a composition of its own.
 
@@ -1188,8 +1196,9 @@ A venue with two or more floors has **one level selector**:
 | `showFloorSelector: false` | the floor rail, unless it is off as well | the floor rail, unless it is off as well |
 
 A host's own `builders.floorStrip` is drawn on every width, with the level
-button beside it. Neither is drawn in the immersive scene, whose own controls
-own the corner; with `showVenue3DChrome` off the level button stands there.
+button beside it. In the immersive scene the rail is not drawn, and the level
+button lists the scene's places (§3.7.3) on both widths; on a page that does not
+name them it is drawn there only with `showVenue3DChrome` off.
 A host that wants both places `SeatLayerPickerFloorSelector` itself.
 
 #### 3.7.1 Level button
@@ -1267,6 +1276,37 @@ state.
 two or more levels, each `selection.seats[]` entry carries `floorId` and, when
 the level is named, `levelName` (runtime 1.0.0+).
 **Command** `picker.setFloor`.
+
+#### 3.7.3 Levels and zones in 3D
+
+While the 3D scene is up without a seat as its target, the level button says
+where the buyer is in it and lists where they can go: `map.view3dPlaces`, from a
+page that names `venue-3d-places-v1`. A venue can have levels, zones (or its
+sections, where it has no zones), or both. A list the page sends empty is no
+choice and is left out; with both empty there is no button. `showFloorSelector:
+false` takes it away here too.
+
+**The button** says the area the camera was sent to last, else the level on
+show, else what there is to choose: `strings.levelsAndAreas` ("Levels & zones"),
+`strings.levels` ("Levels") or `strings.areas` ("Zones"). It keeps its glyph, its
+place and its plate, and it is the same button that stands on the map.
+
+**The list** is that of §3.7.1 with up to two groups: the levels,
+`strings.allFloors` first, then the areas. With both there, each group has its
+title, `strings.levels` and `strings.areas`, in `color.*.mutedText` at
+`size.levelButtonFontSize` less 2, and a hairline of `color.*.divider` stands
+between them. An area's `note` ("From €140") stands at the end of its row in
+`color.*.mutedText`, in the page's words; a long name wraps before the note does.
+A section on another level than the one on show is left out. The level on show and
+the area the camera was sent to last each have the accent and the check.
+
+A press on a level sends `picker.setFloor` with its id, or with `all`. A press on
+an area sends `picker.focusSection` with its id, a zone's id too. Every press
+sends, also on the chosen row: the buyer may have turned the scene since, and the
+press brings the place back. The list closes on the press.
+
+**Accessibility.** The button is named by what there is to choose and the place it
+shows; a title is a heading; a row reads its name and its note.
 
 ### 3.8 Seat card
 
@@ -3102,6 +3142,12 @@ is `size.immersiveNavCloseSize`. Every one keeps a `size.minimumHitTarget`
 reach. Copy `strings.previousSeat`, `strings.nextSeat`, `strings.recentre`.
 The stepper is disabled in venue mode. The chip with a word shrinks its word a
 little where the row is wider than the screen, before the row scrolls.
+
+**Without a target the deck is not drawn** where the page names the scene's
+places (`venue-3d-places-v1`) and the map's own column stands over the scene
+(§3.5): two sets of zoom buttons are one too many. The deck's row of `−`,
+`strings.fitWholeVenue` and `+` stays on an older page and in a layout that draws
+no column.
 
 **Caption** — `size.immersiveCaptionFontSize` on the caption glass at
 `radius.chip`, naming the seat and `strings.viewFromYourSeat`. Short of room it

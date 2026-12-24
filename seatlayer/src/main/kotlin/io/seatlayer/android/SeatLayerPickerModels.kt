@@ -381,6 +381,11 @@ public data class SeatLayerPickerMapState(
     val reportsView3DPosition: Boolean = false,
     /** The page's line to the server; null on a page that does not say it. */
     val connection: SeatLayerConnectionState? = null,
+    /**
+     * The levels and areas of the 3D view. Null while the map is up, and on a
+     * page without `venue-3d-places-v1`.
+     */
+    val view3DPlaces: SeatLayerPickerVenuePlaces? = null,
 ) {
     public val isVenue3D: Boolean get() = buyerView == "venue3d"
     public val showsAllFloors: Boolean get() = floorMode == SEATLAYER_ALL_FLOORS

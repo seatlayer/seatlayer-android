@@ -82,9 +82,11 @@ private fun PickerCornerControls(
     val scope = LocalSeatLayerPickerScope.current
     val chrome = scope.options.chrome
     val snapshot = scope.state.snapshot
-    // While the immersive scene is up there is no flat map to fit, filter or
-    // pan, and the 3D chrome owns that corner. Only the way back stays.
+    // Inside a 3D scene that does not name its places there is nothing to
+    // filter and the 3D chrome owns that corner. Only the way back stays.
     val onMap = snapshot?.map?.isVenue3D != true
+    val columnShown = onMap ||
+        (scope.state.seatView == null && snapshot?.map?.scenePlaces != null)
     val has3D = includeViewModeControl &&
         chrome.showViewModeControl &&
         scope.options.enable3D &&
@@ -95,7 +97,7 @@ private fun PickerCornerControls(
                 SeatLayerPickerViewModeControl(compact = true)
             }
         }
-        if (onMap && chrome.colorblindControlFor(phone = true)) {
+        if (columnShown && chrome.colorblindControlFor(phone = true)) {
             PickerMapAnchorRegion(
                 anchor = PickerMapAnchor.BottomStart,
                 inset = edgeInset,
@@ -109,7 +111,7 @@ private fun PickerCornerControls(
                 ) { SeatLayerPickerColorblindControl() }
             }
         }
-        if (onMap) {
+        if (columnShown) {
             PickerMapAnchorRegion(
                 anchor = PickerMapAnchor.BottomEnd,
                 inset = edgeInset,
@@ -168,11 +170,16 @@ private fun PickerCornerControls(
     }
 }
 
-/** The wide placement: one vertical rail, which has room for `−` as well. */
+/**
+ * The wide placement: one vertical rail, which has room for `−` as well.
+ *
+ * [dragModes] is false where the scene has its own button for what a drag does.
+ */
 @Composable
-private fun PickerRailControls(
+internal fun PickerRailControls(
     modifier: Modifier,
     accessibilityControl: (@Composable () -> Unit)?,
+    dragModes: Boolean = true,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val chrome = scope.options.chrome
@@ -183,8 +190,11 @@ private fun PickerRailControls(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(PICKER_RAIL_GAP),
     ) {
-        // The way back joins the top, so nothing under it moves.
-        if (chrome.overviewControlFor(phone = false) && map?.focusedSection != null) {
+        // The way back joins the top, so nothing under it moves. In 3D the
+        // whole-venue disc stands there: the scene has no depths to step through.
+        if (map?.scenePlaces != null) {
+            if (chrome.zoomToFitControlFor(phone = false)) SeatLayerPickerShowWholeVenueButton()
+        } else if (chrome.overviewControlFor(phone = false) && map?.focusedSection != null) {
             SeatLayerPickerOverviewButton()
         }
         if (
@@ -194,7 +204,7 @@ private fun PickerRailControls(
         ) {
             SeatLayerPickerViewModeControl(compact = true)
         }
-        if (map?.isVenue3D == true) {
+        if (dragModes && map?.isVenue3D == true) {
             SeatLayerPicker3DNavigationControl()
         }
         if (chrome.colorblindControlFor(phone = false)) {
@@ -261,7 +271,8 @@ public fun SeatLayerPickerOverviewButton(modifier: Modifier = Modifier) {
  * Among the seats or at the zoom ceiling it has nothing to do: it fades and
  * keeps its place, so the column above it never moves under a reaching thumb.
  * [keepsSlotWhenRetired] stays for apps that already pass it; the button keeps
- * its place either way.
+ * its place either way. Over a 3D scene that names its places it is always
+ * live: the scene has no rungs.
  */
 @Composable
 public fun SeatLayerPickerZoomInButton(
@@ -275,7 +286,7 @@ public fun SeatLayerPickerZoomInButton(
         modifier = modifier,
         label = scope.strings.zoomIn,
         glyph = SeatLayerPickerGlyph.Plus,
-        enabled = map?.rung != "seats" && map?.canZoomIn != false,
+        enabled = map?.scenePlaces != null || (map?.rung != "seats" && map?.canZoomIn != false),
     ) {
         coroutineScope.launch { scope.performAction { scope.controller.zoomIn() } }
     }
@@ -285,7 +296,8 @@ public fun SeatLayerPickerZoomInButton(
  * One rung out — the wide rail only.
  *
  * Live only once the buyer is in among the seats: at a section's own frame the
- * only step back is the whole venue, and that is a different control.
+ * only step back is the whole venue, and that is a different control. Over a 3D
+ * scene that names its places it is always live, as `+` is.
  */
 @Composable
 public fun SeatLayerPickerZoomOutButton(modifier: Modifier = Modifier) {
@@ -296,7 +308,8 @@ public fun SeatLayerPickerZoomOutButton(modifier: Modifier = Modifier) {
         modifier = modifier,
         label = scope.strings.zoomOut,
         glyph = SeatLayerPickerGlyph.Minus,
-        enabled = map != null && map.canStepBack && map.rung == "seats",
+        enabled = map != null &&
+            (map.scenePlaces != null || (map.canStepBack && map.rung == "seats")),
     ) {
         coroutineScope.launch { scope.performAction { scope.controller.zoomOut() } }
     }
