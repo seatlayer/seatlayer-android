@@ -150,6 +150,7 @@ runtime fails clearly instead of showing controls that cannot work.
 | `confirmSelection` | Keeps reserved seats pending until native confirmation |
 | `enableBestAvailable` | Negotiates and exposes the Best Available flow |
 | `enable3D` / `enableSeatView` | Negotiates and exposes supported immersive experiences |
+| `initialBuyerView` | What the picker opens on: the view the chart's author chose (`Chart`, the default), `Map` or `Venue3D`. Needs `first-view-v1`; not sent with `enable3D = false` |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
 | `initialHoldId` | Restores an opaque host-owned hold into a new session |
 | `max3DSeats` | Caps the selected-seat set offered to venue 3D |

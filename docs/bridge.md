@@ -112,6 +112,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `hold-mark-booked-v1` | `picker.markBooked`: the host's server has booked the hold |
 | `waiting-line-v1` | the waiting line of a big on-sale: `snapshot.line`, `picker.line`, `picker.notice` and `picker.joinLine` |
 | `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
+| `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 
 **Present-only reads.** Two capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field

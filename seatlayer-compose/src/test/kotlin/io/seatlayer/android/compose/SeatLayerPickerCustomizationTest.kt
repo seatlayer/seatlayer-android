@@ -3,6 +3,7 @@ package io.seatlayer.android.compose
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SEATLAYER_ALL_FLOORS
+import io.seatlayer.android.SeatLayerInitialBuyerView
 import io.seatlayer.android.SeatLayerPickerFloorInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,6 +37,20 @@ class SeatLayerPickerCustomizationTest {
 
         assertEquals(checkout, styles[SeatLayerPickerPart.CheckoutBar])
         assertEquals(SeatLayerPickerPartStyle(), styles[SeatLayerPickerPart.CartSheet])
+    }
+
+    @Test
+    fun theFirstViewReachesTheCoreAndIsTheChartsOwnUntilAHostSaysSo() {
+        assertEquals(
+            SeatLayerInitialBuyerView.Chart,
+            SeatLayerPickerOptions().behavior().initialBuyerView,
+        )
+        SeatLayerInitialBuyerView.entries.forEach { view ->
+            assertEquals(
+                view,
+                SeatLayerPickerOptions(initialBuyerView = view).behavior().initialBuyerView,
+            )
+        }
     }
 
     @Test

@@ -284,6 +284,9 @@ Three layers can be mixed without forking the SDK:
 1. Pass `SeatLayerPickerOptions`, `SeatLayerPickerTheme`, localized
    `SeatLayerPickerStrings`, and `SeatLayerPickerStyles` to configure the
    ready-made picker. `SeatLayerPickerOptions(max3DSeats = ...)`: 3D opens for venues up to 60,000 seats; on a touch screen the default is 30,000 unless you set this option.
+   A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
+   `initialBuyerView = SeatLayerInitialBuyerView.Map` or `.Venue3D` to decide it
+   in the app. Where 3D cannot be shown the map stays.
 2. Use `SeatLayerPickerBuilders` to decorate or replace any of 25 independent
    parts.
 3. Use `SeatLayerPickerScope` and public components such as

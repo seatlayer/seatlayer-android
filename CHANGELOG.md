@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Added**
+
+- **The picker opens in 3D where the chart says so,** with a page that names
+  `first-view-v1`. A chart whose author chose "Opens in 3D" always opened on the
+  map in an app. `SeatLayerPickerOptions(initialBuyerView = ...)` takes
+  `SeatLayerInitialBuyerView.Chart` (the default), `.Map` or `.Venue3D`.
+
 **Fixed**
 
 - **`onChartLoad` has its times.** `tapToReadyMs`, `hostMs`, `ready` and

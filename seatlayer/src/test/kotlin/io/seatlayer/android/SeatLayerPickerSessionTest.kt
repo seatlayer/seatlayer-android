@@ -55,15 +55,30 @@ class SeatLayerPickerSessionTest {
 
     @Test
     fun pickerInitAsksForTheClassic3DGestures() = runTest {
-        val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))
-        val outbound = mutableListOf<Envelope>()
-        val session = SeatLayerPickerSession(holder)
-        session.beginHandshake(BridgeChannel(outbound::add))
-        session.ingest(
-            Envelope(kind = "hello", type = "hello", payload = hello(holder)).encode(),
+        assertEquals("classic", initConfig(SeatLayerPickerBehavior()).string("touchNavigation3D"))
+    }
+
+    @Test
+    fun pickerInitSaysWhatThePickerOpensOn() = runTest {
+        fun sent(view: SeatLayerInitialBuyerView) =
+            initConfig(SeatLayerPickerBehavior(initialBuyerView = view)).string("initialBuyerView")
+
+        assertEquals("chart", initConfig(SeatLayerPickerBehavior()).string("initialBuyerView"))
+        assertEquals("chart", sent(SeatLayerInitialBuyerView.Chart))
+        assertEquals("map", sent(SeatLayerInitialBuyerView.Map))
+        assertEquals("venue3d", sent(SeatLayerInitialBuyerView.Venue3D))
+    }
+
+    @Test
+    fun anAppWithout3DDoesNotSayWhatThePickerOpensOn() = runTest {
+        val config = initConfig(
+            SeatLayerPickerBehavior(
+                enable3D = false,
+                initialBuyerView = SeatLayerInitialBuyerView.Venue3D,
+            ),
         )
-        val config = (outbound.single().payload as JsonObject).objectValue("config")
-        assertEquals("classic", config?.string("touchNavigation3D"))
+
+        assertFalse("initialBuyerView" in config)
     }
 
     @Test
@@ -313,6 +328,18 @@ class SeatLayerPickerSessionTest {
         assertEquals(false, isAllowedSeatLayerPage("https://cdn.seatlayer.io/mobile.html"))
         assertEquals(false, isAllowedSeatLayerPage("https://example.com"))
         assertEquals(false, isAllowedSeatLayerPage(null))
+    }
+
+    /** The config the page is started with. */
+    private fun initConfig(behavior: SeatLayerPickerBehavior): JsonObject {
+        val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"), behavior)
+        val outbound = mutableListOf<Envelope>()
+        val session = SeatLayerPickerSession(holder)
+        session.beginHandshake(BridgeChannel(outbound::add))
+        session.ingest(
+            Envelope(kind = "hello", type = "hello", payload = hello(holder)).encode(),
+        )
+        return requireNotNull((outbound.single().payload as JsonObject).objectValue("config"))
     }
 
     private fun hello(holder: SeatLayerPickerStateHolder): JsonObject = JsonObject(
