@@ -184,10 +184,14 @@ public class PickerPriceLinesTest {
     @Test
     public fun atALargeTextSizeALongPriceOfTheWideListGoesUnderItsName() {
         tablet()
-        composeRule.showWholePicker(pickerPriceScope(), PickerEvidenceScenario.SectionFocus, fontScale = 2f)
+        val hall = listOf(
+            pricedCategory("stalls", "Stalls", from = 30.0, to = 40.0),
+            pricedCategory("boxes", "Season boxes", from = 1_900_000.0, to = 2_400_000.0),
+        )
+        composeRule.showWholePicker(pickerPriceScope(hall), PickerEvidenceScenario.SectionFocus, fontScale = 2f)
 
-        val name = texts("Whole suite").onFirst().getUnclippedBoundsInRoot()
-        val price = texts("€9,000–€12,000").onFirst().getUnclippedBoundsInRoot()
+        val name = texts("Season boxes").onFirst().getUnclippedBoundsInRoot()
+        val price = texts("€1,900,000–€2,400,000").onFirst().getUnclippedBoundsInRoot()
         assertTrue("$price is not under $name", price.top >= name.bottom)
         // A short one stays beside its name.
         val short = texts("Stalls").onFirst().getUnclippedBoundsInRoot()
