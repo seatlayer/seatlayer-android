@@ -201,9 +201,7 @@ internal class SeatLayerPickerSession(
         // The page reports the load it drew just before it says it is ready.
         // The wait is known only then, so a successful load waits for it.
         if (trace.succeeded && readyInfo == null) {
-            if (chartLoadsBeforeReady.size == MAX_CHART_LOADS_BEFORE_READY) {
-                chartLoadsBeforeReady.removeFirst()
-            }
+            if (chartLoadsBeforeReady.size == 4) chartLoadsBeforeReady.removeFirst()
             chartLoadsBeforeReady.addLast(trace)
             return
         }
@@ -265,8 +263,6 @@ internal class SeatLayerPickerSession(
     }
 
     private companion object {
-        const val MAX_CHART_LOADS_BEFORE_READY = 4
-
         val PICKER_FAILABLE_COMMANDS = setOf(
             "picker.holdGA",
             "picker.holdSelection",
