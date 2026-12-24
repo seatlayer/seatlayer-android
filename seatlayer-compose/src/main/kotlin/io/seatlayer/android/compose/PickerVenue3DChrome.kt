@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.seatlayer.android.SeatLayer3DTouchNavigation
 import io.seatlayer.android.SeatLayerPickerImmersive
 import io.seatlayer.android.SeatLayerPickerVenue3DAction
 import kotlinx.coroutines.launch
@@ -53,7 +54,8 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
  *
  * With [showSceneControls] false the row of zoom buttons at the foot is left out
  * while no seat is the target. Pass it where [SeatLayerPickerMapControls] is
- * drawn too and the page names `venue-3d-places-v1`.
+ * drawn too. With a page that does not name the scene's places, those buttons
+ * stay on the map, and the row stays here.
  */
 @Composable
 public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
@@ -74,7 +76,8 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
     // The deck is the runtime's to advertise; without it there is a scene and
     // no navigation, which is a state rather than a failure.
     val deck = scope.controller.supportsCapability("venue-3d-controls-v1")
-    val canSetMode = deck && scope.controller.supportsCommand("picker.setVenue3DNavigationMode")
+    val canSetMode = deck && scope.choosesWhatADragDoes &&
+        scope.controller.supportsCommand("picker.setVenue3DNavigationMode")
     val panning = map.view3DNavigationMode == "pan"
     val corner = LocalPickerSceneFoot.current
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -122,7 +125,7 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
         val cardUp = corner != null &&
             scope.options.chrome.showConfirmCard &&
             scope.state.presentation.candidateSeat != null
-        if (!cardUp && (seated || showSceneControls)) Column(
+        if (!cardUp && (seated || showSceneControls || map.scenePlaces == null)) Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .pickerSceneFoot()
@@ -273,12 +276,22 @@ public fun SeatLayerPickerViewModeControl(
     }
 }
 
-/** What a drag does inside the 3D venue. It belongs to the scene, on its dark glass. */
+/** Only the earlier gestures ask the buyer what a finger does. */
+private val SeatLayerPickerScope.choosesWhatADragDoes: Boolean
+    get() = options.touchNavigation3D == SeatLayer3DTouchNavigation.Classic
+
+/**
+ * What a drag does inside the 3D venue. It belongs to the scene, on its dark glass.
+ *
+ * It draws nothing unless [SeatLayerPickerOptions.touchNavigation3D] is
+ * [SeatLayer3DTouchNavigation.Classic]: otherwise a finger always moves the view
+ * and a two-finger twist turns the venue.
+ */
 @Composable
 public fun SeatLayerPicker3DNavigationControl(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map ?: return
-    if (!map.isVenue3D || !scope.controller.supportsVenue3D) return
+    if (!map.isVenue3D || !scope.controller.supportsVenue3D || !scope.choosesWhatADragDoes) return
     val coroutineScope = rememberCoroutineScope()
     val glass = pickerControlGlass()
     PickerGlassSurface(

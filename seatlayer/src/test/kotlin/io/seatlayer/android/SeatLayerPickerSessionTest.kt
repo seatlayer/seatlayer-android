@@ -54,8 +54,19 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
-    fun pickerInitAsksForTheClassic3DGestures() = runTest {
-        assertEquals("classic", initConfig(SeatLayerPickerBehavior()).string("touchNavigation3D"))
+    fun pickerInitSaysHowFingersMoveTheVenue() = runTest {
+        val classic = SeatLayerPickerBehavior(touchNavigation3D = SeatLayer3DTouchNavigation.Classic)
+
+        assertEquals("map", initConfig(SeatLayerPickerBehavior()).string("touchNavigation3D"))
+        assertEquals("classic", initConfig(classic).string("touchNavigation3D"))
+    }
+
+    @Test
+    fun pickerInitSaysWhetherTheStandingAreasHavePeople() = runTest {
+        val none = initConfig(SeatLayerPickerBehavior(enable3DCrowd = false))
+
+        assertEquals("true", initConfig(SeatLayerPickerBehavior())["enable3DCrowd"].toString())
+        assertEquals("false", none["enable3DCrowd"].toString())
     }
 
     @Test

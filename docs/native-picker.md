@@ -151,6 +151,8 @@ runtime fails clearly instead of showing controls that cannot work.
 | `enableBestAvailable` | Negotiates and exposes the Best Available flow |
 | `enable3D` / `enableSeatView` | Negotiates and exposes supported immersive experiences |
 | `initialBuyerView` | What the picker opens on: the view the chart's author chose (`Chart`, the default), `Map` or `Venue3D`. Needs `first-view-v1`; not sent with `enable3D = false` |
+| `touchNavigation3D` | How fingers move the 3D venue. `Map`, the default: one finger moves it, a pinch zooms, a two-finger twist turns it and a two-finger drag tilts it. `Classic` keeps the earlier gestures: one finger turns it until the buyer presses the move button |
+| `enable3DCrowd` | Whether the 3D venue draws people in its standing areas. On by default |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
 | `initialHoldId` | Restores an opaque host-owned hold into a new session |
 | `max3DSeats` | Caps the selected-seat set offered to venue 3D |
@@ -642,7 +644,8 @@ contract does not.
   That button says "Levels & zones", then where the buyer is. With an older page
   the 3D view keeps its own row of buttons at the foot.
 - In your own layout, `SeatLayerVenue3D(modifier, showSceneControls = false)`
-  leaves that row out, for example where your own buttons stand over the scene.
+  leaves that row out where `SeatLayerPickerMapControls` stands over the scene.
+  With an older page the row stays.
 
 ### Adaptive layout, system UI, and accessibility
 

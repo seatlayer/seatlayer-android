@@ -1,5 +1,10 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -17,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.seatlayer.android.SeatLayer3DTouchNavigation
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerSnapshot
 import io.seatlayer.android.SeatLayerPickerThemeMode
@@ -145,15 +151,31 @@ public class PickerSceneLevelsTest {
     public fun onAPhoneHeldSidewaysTheDragButtonStandsClearOfTheColumn() {
         // Wide enough for the side panel, and as low as the phone is broad.
         RuntimeEnvironment.setQualifiers("+w844dp-h390dp-land")
-        show()
+        show(gestures = SeatLayer3DTouchNavigation.Classic)
         theDragButtonStandsAtTheStartOver(strings.fitWholeVenue)
     }
 
     @Test
     public fun onASmallPhoneHeldSidewaysTheDragButtonStandsClearOfTheColumn() {
         RuntimeEnvironment.setQualifiers("+w740dp-h360dp-land")
-        show()
+        show(gestures = SeatLayer3DTouchNavigation.Classic)
         theDragButtonStandsAtTheStartOver(strings.accessibility)
+    }
+
+    @Test
+    public fun aFingerMovesTheVenueSoThereIsNoDragButton() {
+        show()
+
+        composeRule.onNodeWithContentDescription(strings.moveVenue).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(strings.rotateVenue).assertDoesNotExist()
+    }
+
+    @Test
+    public fun theEarlierGesturesHaveTheirDragButton() {
+        show(gestures = SeatLayer3DTouchNavigation.Classic)
+
+        press(strings.moveVenue)
+        assertTrue("$commands", "picker.setVenue3DNavigationMode" in commands)
     }
 
     @Test
@@ -190,6 +212,23 @@ public class PickerSceneLevelsTest {
         composeRule.onNodeWithContentDescription("Levels & zones").assertIsDisplayed()
     }
 
+    @Test
+    public fun anAppsOwnLayoutKeepsTheRowOnlyWithAnOlderPage() {
+        var places by mutableStateOf<SeatLayerPickerVenuePlaces?>(null)
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalSeatLayerPickerScope provides sceneScope { it.inTheScene(places = places) },
+            ) {
+                SeatLayerVenue3D(Modifier, showSceneControls = false)
+            }
+        }
+        composeRule.onNodeWithText(strings.fitWholeVenue, useUnmergedTree = true).assertIsDisplayed()
+
+        places = evidencePlaces()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(strings.fitWholeVenue, useUnmergedTree = true).assertDoesNotExist()
+    }
+
     private fun theDragButtonStandsAtTheStartOver(columnHead: String) {
         val drag = composeRule.onNodeWithContentDescription(strings.moveVenue)
             .assertIsDisplayed().getUnclippedBoundsInRoot()
@@ -218,20 +257,27 @@ public class PickerSceneLevelsTest {
 
     private fun show(
         chrome: SeatLayerPickerChromeOptions = SeatLayerPickerChromeOptions(),
+        gestures: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,
         edit: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot = { it.inTheScene() },
     ) {
         composeRule.showWholePicker(
-            pickerEvidenceScope(
-                scenario = PickerEvidenceScenario.Venue3D,
-                themeMode = SeatLayerPickerThemeMode.Light,
-                options = SeatLayerPickerOptions(chrome = chrome),
-                presentationOverride = SeatLayerPickerPresentationState(),
-                onCommand = commands::add,
-                snapshotEdit = edit,
-            ),
+            sceneScope(chrome, gestures, edit),
             PickerEvidenceScenario.Venue3D,
         )
     }
+
+    private fun sceneScope(
+        chrome: SeatLayerPickerChromeOptions = SeatLayerPickerChromeOptions(),
+        gestures: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,
+        edit: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot,
+    ) = pickerEvidenceScope(
+        scenario = PickerEvidenceScenario.Venue3D,
+        themeMode = SeatLayerPickerThemeMode.Light,
+        options = SeatLayerPickerOptions(chrome = chrome, touchNavigation3D = gestures),
+        presentationOverride = SeatLayerPickerPresentationState(),
+        onCommand = commands::add,
+        snapshotEdit = edit,
+    )
 
     private companion object {
         val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
