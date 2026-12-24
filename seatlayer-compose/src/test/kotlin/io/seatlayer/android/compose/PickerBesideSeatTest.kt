@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,6 +41,42 @@ class PickerBesideSeatTest {
     }
 
     @Test
+    fun onAMapTooShortForBothTheCardStandsAtTheSideWithMoreRoom() {
+        val low = IntSize(800, 260)
+        val left = pickerBesideSeat(CARD, low, Offset(300f, 130f), GAP, EDGE)
+        val right = pickerBesideSeat(CARD, low, Offset(500f, 130f), GAP, EDGE)
+
+        assertEquals(IntOffset(300 + GAP, 50), left)
+        assertEquals(IntOffset(500 - GAP - CARD.width, 50), right)
+        val lower = IntSize(800, 200)
+        assertEquals("inside the map", EDGE, pickerBesideSeat(CARD, lower, Offset(300f, 5f), GAP, EDGE).y)
+    }
+
+    @Test
+    fun theCardStandsInTheMiddleWhereNothingHasRoom() {
+        val small = IntSize(420, 260)
+
+        assertEquals(IntOffset(24, 50), pickerBesideSeat(CARD, small, Offset(210f, 130f), GAP, EDGE))
+    }
+
+    @Test
+    fun aTallCardIsAsTallAsTheLargerRoomBesideItsSeat() {
+        assertEquals(500 - GAP - EDGE, room(Offset(400f, 500f)))
+        assertEquals(500 - GAP - EDGE, room(Offset(400f, 100f)))
+        val limited = IntSize(CARD.width, room(Offset(400f, 420f))!!)
+        assertEquals("clear of the seat", EDGE, pickerBesideSeat(limited, MAP, Offset(400f, 420f), GAP, EDGE).y)
+    }
+
+    @Test
+    fun aCardKeepsItsHeightWhereTheRoomIsTooLittleOrTheSeatIsAway() {
+        assertNull(pickerRoomBesideSeat(Offset(400f, 150f), IntSize(800, 300), GAP, EDGE, LEAST))
+        assertNull(room(null))
+        assertNull(room(Offset(400f, 700f)))
+    }
+
+    private fun room(seat: Offset?) = pickerRoomBesideSeat(seat, MAP, GAP, EDGE, LEAST)
+
+    @Test
     fun theCardNeverCoversTheSeatItAsksAbout() {
         for (x in 0..MAP.width step 40) {
             for (y in 0..MAP.height step 40) {
@@ -57,5 +94,6 @@ class PickerBesideSeatTest {
         val MAP = IntSize(800, 600)
         const val GAP = 56
         const val EDGE = 16
+        const val LEAST = 240
     }
 }

@@ -1,15 +1,18 @@
 package io.seatlayer.android.compose
 
 import android.animation.ValueAnimator
+import android.content.Context
 import android.os.Build
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.focusable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -252,4 +255,28 @@ internal fun pickerReducedMotion(): Boolean {
             !ValueAnimator.areAnimatorsEnabled()
         scaleIsZero || animatorsOff
     }
+}
+
+/**
+ * Whether a screen reader is on, followed while it changes.
+ *
+ * It is asked for one thing only: to draw a list that a sighted buyer does not
+ * need, because the map beside it cannot be explored by touch.
+ */
+@Composable
+internal fun pickerScreenReaderOn(): Boolean {
+    val context = LocalContext.current
+    val manager = remember(context) {
+        runCatching {
+            context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+        }.getOrNull()
+    }
+    var on by remember(manager) { mutableStateOf(manager?.isTouchExplorationEnabled == true) }
+    DisposableEffect(manager) {
+        val listener = AccessibilityManager.TouchExplorationStateChangeListener { on = it }
+        manager?.addTouchExplorationStateChangeListener(listener)
+        on = manager?.isTouchExplorationEnabled == true
+        onDispose { manager?.removeTouchExplorationStateChangeListener(listener) }
+    }
+    return on
 }

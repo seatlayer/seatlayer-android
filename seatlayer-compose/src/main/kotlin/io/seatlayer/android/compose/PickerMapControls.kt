@@ -183,19 +183,9 @@ private fun PickerRailControls(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(PICKER_RAIL_GAP),
     ) {
-        if (chrome.showAccessibilityControl) {
-            if (accessibilityControl != null) {
-                accessibilityControl()
-            } else {
-                SeatLayerPickerAccessibilityFilters(compact = true)
-            }
-        }
+        // The way back joins the top, so nothing under it moves.
         if (chrome.overviewControlFor(phone = false) && map?.focusedSection != null) {
             SeatLayerPickerOverviewButton()
-        }
-        if (chrome.zoomControlsFor(phone = false)) {
-            SeatLayerPickerZoomInButton()
-            SeatLayerPickerZoomOutButton()
         }
         if (
             chrome.showViewModeControl &&
@@ -209,6 +199,17 @@ private fun PickerRailControls(
         }
         if (chrome.colorblindControlFor(phone = false)) {
             SeatLayerPickerColorblindControl()
+        }
+        if (chrome.showAccessibilityControl) {
+            if (accessibilityControl != null) {
+                accessibilityControl()
+            } else {
+                SeatLayerPickerAccessibilityFilters(compact = true)
+            }
+        }
+        if (chrome.zoomControlsFor(phone = false)) {
+            SeatLayerPickerZoomInButton()
+            SeatLayerPickerZoomOutButton()
         }
     }
 }

@@ -280,6 +280,7 @@ private fun decodePickerEvent(value: JsonElement?): SeatLayerPickerEventDetails?
         locale = root.string("locale"),
         posterUrl = root.string("posterUrl"),
         salesClosed = root.boolean("salesClosed") ?: false,
+        startsAtLabel = root.string("startsAtLabel")?.takeIf(String::isNotBlank),
     )
 }
 

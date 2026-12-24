@@ -413,7 +413,7 @@ override** `style:`
      at `size.confirmNameFontSize`, the price at `size.confirmPriceFontSize` at
      the end. A sentence that does not fit moves "Row D · Seat 6" whole to the
      next line; nothing is cut. No price here where the ticket types each say
-     their own.
+     their own, unless some of them are scrolled out of view.
   2. The category's name under it at `size.confirmMetaFontSize` in muted ink —
      **and no remaining count**; the legend keeps that. No colour band.
   3. Photo strip, `size.confirmPhotoHeight`, only where the seat names an

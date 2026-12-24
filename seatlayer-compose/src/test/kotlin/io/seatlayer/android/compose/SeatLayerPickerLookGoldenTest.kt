@@ -52,6 +52,17 @@ public class SeatLayerPickerLookGoldenTest {
     }
 
     @Test
+    public fun cardWithTicketTypesInLargeText() {
+        card(LIGHT, notedSeat(), "seat-card-types-large-text", fontScale = LARGE)
+    }
+
+    @Test
+    public fun cardOnAShortScreen() {
+        RuntimeEnvironment.setQualifiers("+w360dp-h560dp")
+        card(LIGHT, notedSeat(), "seat-card-short-screen", fontScale = LARGE)
+    }
+
+    @Test
     public fun cardFromRightToLeft() {
         card(LIGHT, longSeat(), "seat-card-rtl", direction = LayoutDirection.Rtl)
     }
@@ -76,6 +87,60 @@ public class SeatLayerPickerLookGoldenTest {
     public fun tabletCardDark() {
         tablet()
         card(DARK, notedSeat(TABLET_SEAT), "wide-seat-card-dark")
+    }
+
+    @Test
+    public fun tabletCardInLargeText() {
+        tablet()
+        card(LIGHT, notedSeat(TABLET_SEAT), "wide-seat-card-large-text", fontScale = LARGE)
+    }
+
+    @Test
+    public fun tabletCardOnAShortScreen() {
+        RuntimeEnvironment.setQualifiers("+w1024dp-h600dp-land")
+        // Near the top of the map, so the room under it is what the card gets.
+        val high = SeatLayerPickerScreenPoint(330.0, 90.0)
+        card(LIGHT, notedSeat(high), "wide-seat-card-short-screen", fontScale = LARGE)
+    }
+
+    @Test
+    public fun tabletEmptyLight() {
+        tablet()
+        show(PickerEvidenceScenario.SectionFocus, LIGHT, SeatLayerPickerPresentationState())
+        composeRule.captureReference("wide-empty-light")
+    }
+
+    @Test
+    public fun tabletEmptyDark() {
+        tablet()
+        show(PickerEvidenceScenario.SectionFocus, DARK, SeatLayerPickerPresentationState())
+        composeRule.captureReference("wide-empty-dark")
+    }
+
+    @Test
+    public fun tabletLoading() {
+        tablet()
+        show(PickerEvidenceScenario.Loading, LIGHT, SeatLayerPickerPresentationState())
+        composeRule.captureReference("wide-loading-light")
+    }
+
+    @Test
+    public fun tabletCartInLargeText() {
+        tablet()
+        show(PickerEvidenceScenario.Cart, LIGHT, SeatLayerPickerPresentationState(), LARGE)
+        composeRule.captureReference("wide-cart-large-text")
+    }
+
+    @Test
+    public fun tabletCartFromRightToLeft() {
+        tablet()
+        show(
+            PickerEvidenceScenario.Cart,
+            LIGHT,
+            SeatLayerPickerPresentationState(),
+            direction = LayoutDirection.Rtl,
+        )
+        composeRule.captureReference("wide-cart-rtl")
     }
 
     @Test
@@ -177,6 +242,7 @@ public class SeatLayerPickerLookGoldenTest {
     private companion object {
         val LIGHT = SeatLayerPickerThemeMode.Light
         val DARK = SeatLayerPickerThemeMode.Dark
+        const val LARGE = 1.6f
 
         /** Where the still map draws its chosen seats. */
         val PHONE_SEAT = SeatLayerPickerScreenPoint(185.0, 266.0)

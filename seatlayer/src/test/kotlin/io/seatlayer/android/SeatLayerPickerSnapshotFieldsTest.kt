@@ -22,6 +22,16 @@ class SeatLayerPickerSnapshotFieldsTest {
     }
 
     @Test
+    fun theDateOfTheEventIsThePagesOwnWords() {
+        val named = snapshot(event = """{"key":"ev","startsAtLabel":"Fri, 14 May, 19:30"}""")
+        assertEquals("Fri, 14 May, 19:30", named.event.startsAtLabel)
+
+        assertNull(snapshot(event = """{"key":"ev"}""").event.startsAtLabel)
+        assertNull(snapshot(event = """{"key":"ev","startsAtLabel":" "}""").event.startsAtLabel)
+        assertNull(snapshot(event = """{"key":"ev","startsAtLabel":7}""").event.startsAtLabel)
+    }
+
+    @Test
     fun accessibleSpacesAreCountedOnlyWhenTheRuntimeCountsThem() {
         val counted = snapshot(
             sections = """[{"id":"s1","accessibleFree":{"wheelchair":2,"companion":1}}]""",
@@ -263,12 +273,13 @@ class SeatLayerPickerSnapshotFieldsTest {
         sections: String = "[]",
         categories: String = "[]",
         selection: String = "[]",
+        event: String = """{"key":"ev"}""",
     ): SeatLayerPickerSnapshot = requireNotNull(
         decodeSeatLayerPickerSnapshot(
             bridgeJson.parseToJsonElement(
                 """
                 {"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"s","revision":1,
-                 "event":{"key":"ev"},"map":$map,
+                 "event":$event,"map":$map,
                  "catalog":{"sections":$sections,"categories":$categories},
                  "selection":{"seats":$selection}}
                 """.trimIndent(),

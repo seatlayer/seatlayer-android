@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
-// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
-// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
-// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
+// tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
+// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
+// components.md       SHA-256: 3295ca83c1e2850519bdd9228e1f8860e320629f0f9918458877acc4bff04553
+// picker-spec.md      SHA-256: a2227c2e0a8eac01bff987f73dd1f930eea269adac1b3fd1ba41fe878904885d
 
 package io.seatlayer.android.compose
 
@@ -307,7 +307,7 @@ internal object SeatLayerPickerLocaleDataB {
             "findingBestSeats" to "Αναζήτηση των καλύτερων θέσεων…", "fitVenue" to "Εμφάνιση όλου του χώρου",
             "fitWholeVenue" to "Εμφάνιση όλου του χώρου", "flat2dMap" to "Επίπεδος χάρτης 2D",
             "floorWord" to "Όροφος", "fromPrice" to "Από {price}",
-            "generalAdmission" to "Ελεύθερη είσοδος", "guestChoiceClosed" to "Η επιλογή θέσεων δεν είναι ανοιχτή αυτή τη στιγμή.",
+            "generalAdmission" to "Μη αριθμημένες θέσεις", "guestChoiceClosed" to "Η επιλογή θέσεων δεν είναι ανοιχτή αυτή τη στιγμή.",
             "guestsOnly" to "Αυτή η εκδήλωση είναι για προσκεκλημένους.", "guestsWord" to "Καλεσμένοι",
             "hideLimitedView" to "Απόκρυψη θέσεων με περιορισμένη θέα", "holdAlreadyHeldBody" to "Συνεχίστε στην πληρωμή για να τις κρατήσετε.",
             "holdAlreadyHeldTitle" to "Οι θέσεις σας είναι ήδη δεσμευμένες", "holdAndCheckout" to "Κράτηση θέσεων και πληρωμή",
@@ -676,7 +676,7 @@ internal object SeatLayerPickerLocaleDataB {
             "findingBestSeats" to "Otsime parimaid kohti…", "fitVenue" to "Näita kogu toimumiskohta",
             "fitWholeVenue" to "Näita kogu toimumiskohta", "flat2dMap" to "Lame 2D-plaan",
             "floorWord" to "Korrus", "fromPrice" to "Alates {price}",
-            "generalAdmission" to "Vaba sissepääs", "guestChoiceClosed" to "Kohtade valik ei ole praegu avatud.",
+            "generalAdmission" to "Nummerdamata kohad", "guestChoiceClosed" to "Kohtade valik ei ole praegu avatud.",
             "guestsOnly" to "See üritus on kutsutud külalistele.", "guestsWord" to "Külalised",
             "hideLimitedView" to "Peida piiratud vaatega kohad", "holdAlreadyHeldBody" to "Jätka maksmisega, et need endale jätta.",
             "holdAlreadyHeldTitle" to "Sinu kohad on juba broneeritud", "holdAndCheckout" to "Broneeri kohad ja maksa",

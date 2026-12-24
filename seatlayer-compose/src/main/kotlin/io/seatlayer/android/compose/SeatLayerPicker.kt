@@ -202,6 +202,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         }
         if (wide) {
             val coroutineScope = rememberCoroutineScope()
+            CompositionLocalProvider(LocalPickerWideLayout provides true) {
             Column(Modifier.fillMaxSize().pickerReadingOrderGroup()) {
                 if (!panorama) {
                     Box(
@@ -262,6 +263,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             .pickerReadingOrder(SeatLayerPickerReadingOrder.SHEET),
                     )
                 }
+            }
             }
         } else {
             val coroutineScope = rememberCoroutineScope()

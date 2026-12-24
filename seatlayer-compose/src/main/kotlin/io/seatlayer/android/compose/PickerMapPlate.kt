@@ -132,7 +132,12 @@ internal fun PickerMapControlDisc(
         animationSpec = if (still) snap() else tween(SeatLayerMotionTokens.POP),
         label = "seatlayer-map-plate-strength",
     )
-    val ink = if (active) theme.accent else theme.text
+    // The accent, or the shade of it that can be seen on its own tint.
+    val ink = if (active) {
+        pickerReadableAccent(theme.accent, theme.text, plate.ground, floor = PICKER_MARK_CONTRAST)
+    } else {
+        theme.text
+    }
     Surface(
         onClick = onClick,
         enabled = enabled,

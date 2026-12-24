@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
-// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
-// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
-// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
+// tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
+// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
+// components.md       SHA-256: 3295ca83c1e2850519bdd9228e1f8860e320629f0f9918458877acc4bff04553
+// picker-spec.md      SHA-256: a2227c2e0a8eac01bff987f73dd1f930eea269adac1b3fd1ba41fe878904885d
 
 package io.seatlayer.android.compose
 
@@ -297,7 +297,7 @@ internal object SeatLayerPickerLocaleDataG {
             "findSeats" to "Koltuk bul", "findSeatsTogether" to "Yan yana koltuk bul",
             "findingBestSeats" to "En iyi koltuklar aranıyor…", "fitVenue" to "Tüm mekânı göster",
             "fitWholeVenue" to "Tüm mekânı göster", "flat2dMap" to "Düz 2B plan",
-            "floorWord" to "Kat", "fromPrice" to "{price} den itibaren",
+            "floorWord" to "Kat", "fromPrice" to "{price} ve üzeri",
             "generalAdmission" to "Genel giriş", "guestChoiceClosed" to "Koltuk seçimi şu anda açık değil.",
             "guestsOnly" to "Bu etkinlik davetli konuklar içindir.", "guestsWord" to "Misafirler",
             "hideLimitedView" to "Kısıtlı manzaralı koltukları gizle", "holdAlreadyHeldBody" to "Koltukları korumak için ödemeye devam edin.",
@@ -656,7 +656,7 @@ internal object SeatLayerPickerLocaleDataG {
             "findingBestSeats" to "正在查找最佳座位…", "fitVenue" to "显示整个场馆",
             "fitWholeVenue" to "显示整个场馆", "flat2dMap" to "平面 2D 座位图",
             "floorWord" to "楼层", "fromPrice" to "{price} 起",
-            "generalAdmission" to "自由入场", "guestChoiceClosed" to "目前未开放选座。",
+            "generalAdmission" to "不对号入座", "guestChoiceClosed" to "目前未开放选座。",
             "guestsOnly" to "本活动仅向受邀嘉宾开放。", "guestsWord" to "宾客",
             "hideLimitedView" to "隐藏视野受限的座位", "holdAlreadyHeldBody" to "继续结算即可保留座位。",
             "holdAlreadyHeldTitle" to "您的座位已为您保留", "holdAndCheckout" to "锁定座位并结算",

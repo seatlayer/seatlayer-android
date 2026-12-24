@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 6c0bcce5a76155c492a6c271a04c00370870e26d669d34f72680d2e41b6fac2f
-// locale_strings.json SHA-256: adc39aca959c0309b7a10ec28d87f501d4986e6097f1e3d27755e1f4a5c25a94
-// components.md       SHA-256: c47bc1f397e55a520008cb3649a8653ccfe31d950dc70498ed92ef573a7afbb0
-// picker-spec.md      SHA-256: 15911b61b8c0d5acde54c49ca0d7117e30d65b467b11c413a8c79300954bfe9e
+// tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
+// locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
+// components.md       SHA-256: 3295ca83c1e2850519bdd9228e1f8860e320629f0f9918458877acc4bff04553
+// picker-spec.md      SHA-256: a2227c2e0a8eac01bff987f73dd1f930eea269adac1b3fd1ba41fe878904885d
 
 package io.seatlayer.android.compose
 
@@ -61,7 +61,7 @@ internal object SeatLayerPickerLocaleDataC {
             "findingBestSeats" to "در حال یافتن بهترین صندلی‌ها…", "fitVenue" to "نمایش کل مکان",
             "fitWholeVenue" to "نمایش کل مکان", "flat2dMap" to "نقشهٔ دوبعدی مسطح",
             "floorWord" to "طبقه", "fromPrice" to "از {price}",
-            "generalAdmission" to "ورود آزاد", "guestChoiceClosed" to "انتخاب صندلی در حال حاضر باز نیست.",
+            "generalAdmission" to "بدون شماره صندلی", "guestChoiceClosed" to "انتخاب صندلی در حال حاضر باز نیست.",
             "guestsOnly" to "این رویداد برای مهمانان دعوت‌شده است.", "guestsWord" to "مهمانان",
             "hideLimitedView" to "پنهان کردن صندلی‌های با دید محدود", "holdAlreadyHeldBody" to "برای حفظ آن‌ها به پرداخت ادامه دهید.",
             "holdAlreadyHeldTitle" to "صندلی‌های شما از قبل نگه داشته شده‌اند", "holdAndCheckout" to "نگه‌داشتن صندلی‌ها و پرداخت",
@@ -184,7 +184,7 @@ internal object SeatLayerPickerLocaleDataC {
             "findingBestSeats" to "Etsitään parhaita paikkoja…", "fitVenue" to "Näytä koko tapahtumapaikka",
             "fitWholeVenue" to "Näytä koko tapahtumapaikka", "flat2dMap" to "Litteä 2D-kartta",
             "floorWord" to "Kerros", "fromPrice" to "Alkaen {price}",
-            "generalAdmission" to "Vapaa sisäänpääsy", "guestChoiceClosed" to "Paikkojen valinta ei ole nyt auki.",
+            "generalAdmission" to "Numeroimattomat paikat", "guestChoiceClosed" to "Paikkojen valinta ei ole nyt auki.",
             "guestsOnly" to "Tämä tapahtuma on kutsutuille vieraille.", "guestsWord" to "Vieraat",
             "hideLimitedView" to "Piilota paikat, joissa on rajoitettu näkyvyys", "holdAlreadyHeldBody" to "Jatka kassalle, niin pidät ne.",
             "holdAlreadyHeldTitle" to "Paikkasi on jo varattu", "holdAndCheckout" to "Varaa paikat ja siirry kassalle",
@@ -430,7 +430,7 @@ internal object SeatLayerPickerLocaleDataC {
             "findingBestSeats" to "מחפשים את המושבים הטובים ביותר…", "fitVenue" to "הצג את כל המתחם",
             "fitWholeVenue" to "הצג את כל המתחם", "flat2dMap" to "מפת דו־ממד שטוחה",
             "floorWord" to "קומה", "fromPrice" to "החל מ-{price}",
-            "generalAdmission" to "כניסה חופשית", "guestChoiceClosed" to "בחירת המקומות לא פתוחה כרגע.",
+            "generalAdmission" to "מקומות לא מסומנים", "guestChoiceClosed" to "בחירת המקומות לא פתוחה כרגע.",
             "guestsOnly" to "האירוע הזה מיועד לאורחים מוזמנים.", "guestsWord" to "אורחים",
             "hideLimitedView" to "הסתרת מושבים עם נוף מוגבל", "holdAlreadyHeldBody" to "המשיכו לתשלום כדי לשמור עליהם.",
             "holdAlreadyHeldTitle" to "המושבים שלכם כבר מוחזקים", "holdAndCheckout" to "החזקת מושבים ומעבר לתשלום",
@@ -676,7 +676,7 @@ internal object SeatLayerPickerLocaleDataC {
             "findingBestSeats" to "Tražimo najbolja mjesta…", "fitVenue" to "Prikaži cijelo mjesto održavanja",
             "fitWholeVenue" to "Prikaži cijelo mjesto održavanja", "flat2dMap" to "Ravni 2D plan",
             "floorWord" to "Kat", "fromPrice" to "Od {price}",
-            "generalAdmission" to "Slobodan ulaz", "guestChoiceClosed" to "Odabir mjesta trenutačno nije otvoren.",
+            "generalAdmission" to "Nenumerirana mjesta", "guestChoiceClosed" to "Odabir mjesta trenutačno nije otvoren.",
             "guestsOnly" to "Ovaj događaj je za pozvane goste.", "guestsWord" to "Gosti",
             "hideLimitedView" to "Sakrij mjesta s ograničenim pogledom", "holdAlreadyHeldBody" to "Nastavite na plaćanje kako biste ih zadržali.",
             "holdAlreadyHeldTitle" to "Vaša su mjesta već rezervirana", "holdAndCheckout" to "Rezerviraj mjesta i plati",

@@ -458,6 +458,7 @@ private fun evidenceSnapshot(scenario: PickerEvidenceScenario): SeatLayerPickerS
             locale = "en-US",
             posterUrl = null,
             salesClosed = scenario == PickerEvidenceScenario.SalesClosed,
+            startsAtLabel = "Fri, 14 May, 19:30",
         ),
         branding = SeatLayerPickerBranding(
             brandName = "SeatLayer",

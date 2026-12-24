@@ -66,25 +66,34 @@ internal fun seatLayerPickerConfirmBandInk(band: Color): Color =
  * A host's accent is a brand colour, not a text colour. Where it already clears
  * 4.5:1 on the surface and on the tinted ground it is used as it is; otherwise
  * it is blended toward the body ink in small steps until it does, which keeps
- * the brand's hue while making the word legible.
+ * the brand's hue while making the word legible. [floor] is the contrast to
+ * reach: 4.5 for words, [PICKER_MARK_CONTRAST] for a glyph or an edge.
  */
 internal fun pickerReadableAccent(
     accent: Color,
     text: Color,
     surface: Color,
     ground: Color = surface,
+    floor: Float = READABLE,
 ): Color {
     var candidate = accent
     var step = 0
     while (step <= STEPS) {
-        val clears = pickerContrastRatio(candidate, surface) >= READABLE &&
-            pickerContrastRatio(candidate, ground) >= READABLE
+        val clears = pickerContrastRatio(candidate, surface) >= floor &&
+            pickerContrastRatio(candidate, ground) >= floor
         if (clears) return candidate
         step += 1
         candidate = lerp(accent, text, step.toFloat() / STEPS)
     }
     return text
 }
+
+/**
+ * The ink of a small word on the failure colour: white where white reaches
+ * 4.5:1, else the darker ink. The dark theme's failure colour is a pale red.
+ */
+internal fun pickerInkOnError(error: Color): Color =
+    if (pickerContrastRatio(Color.White, error) >= READABLE) Color.White else SEATLAYER_BAND_INK_DARK
 
 /** How far a muted ink is walked toward the body ink for a note's second line. */
 internal fun pickerNoteBodyInk(muted: Color, text: Color, fraction: Float): Color =
@@ -96,6 +105,9 @@ internal fun pickerColorsAgree(first: Color, second: Color): Boolean =
         abs(first.green - second.green) < TOLERANCE &&
         abs(first.blue - second.blue) < TOLERANCE &&
         abs(first.alpha - second.alpha) < TOLERANCE
+
+/** The least contrast of a glyph, a rail or an edge that says something is on. */
+internal const val PICKER_MARK_CONTRAST: Float = 3f
 
 private const val READABLE = 4.5f
 private const val STEPS = 20

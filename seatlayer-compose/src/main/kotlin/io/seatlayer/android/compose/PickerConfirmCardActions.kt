@@ -37,7 +37,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -123,7 +126,7 @@ private fun SeatLayerPrimaryAnswerButton(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val ground = if (destructive) scope.theme.error else scope.theme.accent
-    val ink = if (destructive) Color.White else scope.theme.onAccent
+    val ink = if (destructive) pickerInkOnError(ground) else scope.theme.onAccent
     val animate = !pickerReducedMotion()
     // The halo is drawn OUTSIDE the button's own clip: inside it, the growth
     // that is supposed to read as breathing is cut off at the corner radius
@@ -149,6 +152,7 @@ private fun SeatLayerPrimaryAnswerButton(
             enabled = enabled,
             modifier = Modifier
                 .fillMaxSize()
+                .semantics { role = Role.Button }
                 .then(
                     focusRequester?.let {
                         // A focus target of its own: the card asks for this

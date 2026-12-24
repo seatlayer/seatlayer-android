@@ -3,16 +3,10 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +18,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerPhase
 import kotlinx.coroutines.launch
 
@@ -313,149 +303,17 @@ internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
         ) {
             SeatLayerPickerMapControls(
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp)
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                        bottom = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                    )
                     .pickerFadeUnderCard(cardUp),
                 compact = false,
             )
         }
     }
 }
-
-@Composable
-internal fun WideSidePanel(
-    builders: SeatLayerPickerBuilders,
-    modifier: Modifier = Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val chrome = scope.options.chrome
-    val snapshot = scope.state.snapshot
-    val confirmed = scope.state.presentation.confirmedCart(snapshot)
-    val immersive = scope.state.seatView != null || snapshot?.map?.isVenue3D == true
-    // The map's own column of controls has Map | 3D and the accessibility
-    // button. The panel has them only where that column is not drawn, or is the
-    // app's own.
-    val onMap = chrome.showMapControls && builders[SeatLayerPickerPart.MapControls] == null
-    val viewModeHere = chrome.showViewModeControl && !onMap
-    val accessHere = chrome.showAccessibilityControl &&
-        (!onMap || builders[SeatLayerPickerPart.AccessibilityFilters] != null)
-    val inset = Modifier.padding(horizontal = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp)
-    Surface(
-        modifier = modifier.fillMaxHeight().width(scope.styles.panelWidth),
-        color = scope.theme.surface,
-        contentColor = scope.theme.text,
-        shadowElevation = 8.dp,
-    ) {
-        BoxWithConstraints {
-            val prioritiseCart = confirmed.items.isNotEmpty() && maxHeight < 520.dp
-            val choosing = !immersive && !prioritiseCart
-            Column {
-                if (!immersive && scope.options.enable3D && viewModeHere) {
-                    SeatLayerPickerViewModeControl(
-                        Modifier.align(Alignment.CenterHorizontally).padding(10.dp),
-                    )
-                }
-                if (choosing && chrome.showPriceRail) {
-                    if (snapshot?.categories.orEmpty().any { !it.notForSale }) {
-                        PickerPanelHeading(
-                            words = scope.strings.ticketPrices,
-                            above = SeatLayerSizeTokens.WIDE_PANEL_HEADING_PAD_TOP,
-                        )
-                    }
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.Legend,
-                        builders[SeatLayerPickerPart.Legend],
-                    ) { SeatLayerPriceLegend(compact = false) }
-                }
-                if (choosing && pickerFloorStripWanted(chrome, builders, phone = false) &&
-                    snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
-                ) {
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.FloorStrip,
-                        builders[SeatLayerPickerPart.FloorStrip],
-                    ) { SeatLayerFloorStrip(inset.padding(top = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp), compact = false) }
-                }
-                if (choosing) {
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.SectionNavigator,
-                        builders[SeatLayerPickerPart.SectionNavigator],
-                    ) {
-                        SeatLayerPickerSectionNavigator(
-                            // Its rows have a padding of their own.
-                            Modifier.weight(1f).padding(horizontal = PANEL_ROWS_INSET.dp),
-                        )
-                    }
-                } else if (immersive) {
-                    Spacer(Modifier.weight(1f))
-                }
-                if (choosing && accessHere) {
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.AccessibilityFilters,
-                        builders[SeatLayerPickerPart.AccessibilityFilters],
-                    ) { SeatLayerPickerAccessibilityFilters(inset) }
-                }
-                PickerPanelHeading(
-                    words = scope.strings.yourSeats,
-                    above = SeatLayerSizeTokens.WIDE_PANEL_SEATS_HEADING_PAD_TOP,
-                )
-                if (!immersive && scope.options.enableBestAvailable && confirmed.items.isEmpty()) {
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.BestAvailable,
-                        builders[SeatLayerPickerPart.BestAvailable],
-                    ) { SeatLayerBestSeatsForm(inset.padding(bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)) }
-                }
-                SeatLayerPickerLineNote(inset.padding(bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp))
-                if (confirmed.items.isNotEmpty()) {
-                    SeatLayerPickerPart(
-                        SeatLayerPickerPart.CartList,
-                        builders[SeatLayerPickerPart.CartList],
-                    ) {
-                        SeatLayerPickerCartList(
-                            // The last card stands clear of the foot under it.
-                            inset
-                                .padding(bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp)
-                                .then(
-                                    if (prioritiseCart) {
-                                        Modifier.weight(1f)
-                                    } else {
-                                        Modifier.heightIn(max = 280.dp)
-                                    },
-                                ),
-                        )
-                    }
-                }
-                SeatLayerPickerSalesClosedStatement(inset)
-                SeatLayerPickerPart(
-                    SeatLayerPickerPart.CheckoutBar,
-                    builders[SeatLayerPickerPart.CheckoutBar],
-                ) { SeatLayerPickerCheckoutBar() }
-            }
-        }
-    }
-}
-
-/** What a part of the panel is about, over it. */
-@Composable
-private fun PickerPanelHeading(words: String, above: Float) {
-    Text(
-        text = words,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
-                end = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
-                top = above.dp,
-                bottom = SeatLayerSizeTokens.WIDE_PANEL_HEADING_PAD_BOTTOM.dp,
-            )
-            .semantics { heading() },
-        color = LocalSeatLayerPickerScope.current.theme.mutedText,
-        fontSize = SeatLayerSizeTokens.WIDE_PANEL_HEADING_FONT_SIZE.sp,
-        fontWeight = FontWeight.Bold,
-    )
-}
-
-/** What the panel's inset is more than the padding of the section rows. */
-private const val PANEL_ROWS_INSET = SeatLayerSizeTokens.WIDE_PANEL_PAD_X - 12f
 
 @Composable
 internal fun PickerHeader(

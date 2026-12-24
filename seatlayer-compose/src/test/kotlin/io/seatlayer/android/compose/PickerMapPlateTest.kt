@@ -42,4 +42,39 @@ class PickerMapPlateTest {
         assertNotEquals(pickerMapPlate(theme).ground, pickerMapPlate(theme, active = true).ground)
         assertNotEquals(pickerMapPlate(theme).line, pickerMapPlate(theme, active = true).line)
     }
+
+    @Test
+    fun aPaleOrANavyBrandStillShowsWhatIsOn() {
+        val brands = listOf(Color(0xFFFFEB3B), Color(0xFFF2F2F2), Color(0xFF0B1B4D), Color(0xFF66509B))
+        listOf(SeatLayerPickerTheme.light(), SeatLayerPickerTheme.dark()).forEach { theme ->
+            brands.forEach { brand ->
+                val ground = pickerMapPlate(theme.copy(accent = brand), active = true).ground
+                val glyph = pickerReadableAccent(brand, theme.text, ground, floor = PICKER_MARK_CONTRAST)
+                val word = pickerReadableAccent(brand, theme.text, ground)
+                assertTrue("a glyph in $brand", pickerContrastRatio(glyph, ground) >= 3f)
+                assertTrue("a word in $brand", pickerContrastRatio(word, ground) >= 4.5f)
+            }
+        }
+    }
+
+    @Test
+    fun anAccentThatCanBeSeenIsLeftAsItIs() {
+        val theme = SeatLayerPickerTheme.light()
+        val amber = Color(0xFFB07A00)
+
+        assertEquals(
+            amber,
+            pickerReadableAccent(amber, theme.text, theme.surface, floor = PICKER_MARK_CONTRAST),
+        )
+        assertNotEquals(amber, pickerReadableAccent(amber, theme.text, theme.surface))
+    }
+
+    @Test
+    fun theWordOnTheRemoveButtonIsReadableInBothLooks() {
+        listOf(SeatLayerPickerTheme.light(), SeatLayerPickerTheme.dark()).forEach { theme ->
+            val ratio = pickerContrastRatio(pickerInkOnError(theme.error), theme.error)
+            assertTrue("the word measured $ratio", ratio >= 4.5f)
+        }
+        assertEquals(Color.White, pickerInkOnError(Color(0xFFB3261E)))
+    }
 }

@@ -109,7 +109,8 @@ internal fun TierChoices(
 
 /**
  * One ticket type and its price. The chosen one wears the accent on its edge, in
- * a rail at its start and in a tint, so it is told apart by more than a colour.
+ * a rail at its start and in a tint, so it is told apart by more than a colour. An
+ * accent too close to the card's colour marks the row in its readable shade.
  */
 @Composable
 private fun TierRow(
@@ -123,6 +124,8 @@ private fun TierRow(
     val theme = scope.theme
     val guidance = tier.buyerMessage?.takeIf(String::isNotBlank)
         ?: scope.strings.tierCompanionGuidance.takeIf { tier.restriction == "companion" }
+    val chosen = pickerWash(theme.accent, CHOSEN_WASH, theme.surface)
+    val mark = pickerReadableAccent(theme.accent, theme.text, chosen, floor = PICKER_MARK_CONTRAST)
     Surface(
         onClick = onSelected,
         enabled = enabled,
@@ -134,12 +137,12 @@ private fun TierRow(
             },
         shape = RoundedCornerShape(scope.styles.buttonRadius),
         color = if (selected) {
-            pickerWash(theme.accent, CHOSEN_WASH, theme.surface)
+            chosen
         } else {
             pickerWash(theme.background, ROW_WASH, theme.surface)
         },
         contentColor = theme.text,
-        border = BorderStroke(1.dp, if (selected) theme.accent else theme.divider),
+        border = BorderStroke(1.dp, if (selected) mark else theme.divider),
     ) {
         Row(
             modifier = Modifier
@@ -147,7 +150,7 @@ private fun TierRow(
                     if (!selected) return@drawBehind
                     val rail = RAIL_WIDTH.toPx()
                     val start = if (layoutDirection == LayoutDirection.Rtl) size.width - rail else 0f
-                    drawRect(theme.accent, Offset(start, 0f), Size(rail, size.height))
+                    drawRect(mark, Offset(start, 0f), Size(rail, size.height))
                 }
                 .heightIn(min = SeatLayerSizeTokens.CONFIRM_TIER_HEIGHT.dp)
                 .padding(horizontal = ROW_PAD_X, vertical = ROW_PAD_Y),

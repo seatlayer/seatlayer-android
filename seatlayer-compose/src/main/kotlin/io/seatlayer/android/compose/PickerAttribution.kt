@@ -41,6 +41,12 @@ public fun SeatLayerPickerAttribution(
     /** Retained for source compatibility: there is one by-line. */
     @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
 ) {
+    PickerByLine(modifier, Alignment.Center)
+}
+
+/** The by-line at [alignment] in the width it has. */
+@Composable
+internal fun PickerByLine(modifier: Modifier, alignment: Alignment) {
     val scope = LocalSeatLayerPickerScope.current
     if (scope.state.snapshot?.branding?.attributionRequired != true) return
     val ink = parseColor(scope.theme.mapTheme.text) ?: scope.theme.mutedText
@@ -49,7 +55,7 @@ public fun SeatLayerPickerAttribution(
             .fillMaxWidth()
             .heightIn(min = SeatLayerSizeTokens.ATTRIBUTION_HEIGHT.dp)
             .alpha(AttributionLiterals.OPACITY),
-        contentAlignment = Alignment.Center,
+        contentAlignment = alignment,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SeatLayerPickerPoweredMark()

@@ -65,11 +65,19 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
     val panning = map.view3DNavigationMode == "pan"
     Box(modifier.fillMaxSize()) {
         if (seated) {
-            PickerImmersiveBackPill(
-                modifier = Modifier
+            // The pill keeps its height, so its words stop growing where they
+            // still fit in it. So do the words of the chips below.
+            Box(
+                Modifier
                     .align(Alignment.TopStart)
                     .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
-            ) { scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back) }
+            ) {
+                SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_RAIL) {
+                    PickerImmersiveBackPill {
+                        scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back)
+                    }
+                }
+            }
         }
 
         if (canSetMode) {
@@ -107,17 +115,18 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
         ) {
             target?.let { seat ->
                 PickerImmersiveCaption(
-                    listOf(seat.buyerFacingLabel, scope.strings.viewFromYourSeat)
-                        .joinToString(" \u00b7 "),
+                    text = seat.buyerFacingLabel,
+                    after = scope.strings.viewFromYourSeat,
                 )
             }
             if (!deck) return@Column
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(
-                    SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp,
-                ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            val panorama = scope.options.enableSeatView &&
+                scope.controller.supportsSeatView &&
+                snapshot.capabilities.contains("seatView")
+            PickerImmersiveDeck(
+                glyphs = if (seated) SEATED_ROUND_CHIPS else 0,
+                words = if (seated && panorama) 2 else 1,
+            ) { word ->
                 if (seated) {
                     // Seat-to-seat travel along the authored row. Section-to-
                     // section travel is NOT offered: the snapshot carries no
@@ -129,14 +138,11 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
                         enabled = neighbours.previousSeatId != null,
                         showsLabel = false,
                     ) { scope.controller.venue3D(SeatLayerPickerVenue3DAction.Previous) }
-                    if (
-                        scope.options.enableSeatView &&
-                        scope.controller.supportsSeatView &&
-                        snapshot.capabilities.contains("seatView")
-                    ) {
+                    if (panorama) {
                         PickerImmersiveChip(
                             label = scope.strings.openVenue360,
                             glyph = SeatLayerPickerGlyph.Eye,
+                            modifier = word,
                         ) {
                             neighbours.targetSeatId?.let { scope.controller.openSeatView(it) }
                         }
@@ -159,6 +165,7 @@ public fun SeatLayerVenue3D(modifier: Modifier = Modifier) {
                 PickerImmersiveChip(
                     label = scope.strings.fitWholeVenue,
                     glyph = SeatLayerPickerGlyph.Fit,
+                    modifier = word,
                 ) { scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back) }
             }
         }
@@ -424,6 +431,8 @@ private fun PickerRoundAction(
     }
 }
 
+/** The seat before, the seat after and back to the middle. */
+private const val SEATED_ROUND_CHIPS = 3
 private val MODE_CHIP_OVERHANG = 4.dp
 private val SEGMENT_INSET = 4.dp
 private val SEGMENT_GAP = 2.dp

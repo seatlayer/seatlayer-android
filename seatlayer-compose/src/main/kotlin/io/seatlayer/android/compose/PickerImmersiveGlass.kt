@@ -1,15 +1,22 @@
 package io.seatlayer.android.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,15 +25,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.max
+import kotlin.math.min
 import kotlinx.coroutines.launch
 
 /*
@@ -154,12 +169,13 @@ internal fun PickerImmersiveChip(
                     if (glyph != null) Spacer(Modifier.width(IMMERSIVE_CHIP_GAP.dp))
                     Text(
                         label,
+                        modifier = Modifier.pickerShrinkToFit(),
                         color = ink,
                         fontSize = SeatLayerSizeTokens.IMMERSIVE_NAV_CHIP_FONT_SIZE.sp,
                         fontWeight = FontWeight.ExtraBold,
                         fontFamily = scope.theme.fontFamily,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
                     )
                 }
             }
@@ -167,12 +183,71 @@ internal fun PickerImmersiveChip(
     }
 }
 
-/** The caption plate naming what the camera is looking at. */
+/**
+ * The chips along the foot of the scene, in one row: [glyphs] round ones and
+ * [words] with a word, whose width is held by the modifier [content] is given.
+ *
+ * A chip with a word shrinks it a little before anything is pushed off the edge;
+ * where that is not enough the row scrolls.
+ */
+@Composable
+internal fun PickerImmersiveDeck(
+    glyphs: Int,
+    words: Int,
+    content: @Composable RowScope.(word: Modifier) -> Unit,
+) {
+    SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_RAIL) {
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            val room = pickerDeckWordRoom(maxWidth.value, glyphs, words)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { content(Modifier.widthIn(max = room.dp)) }
+        }
+    }
+}
+
+/**
+ * The width one of [words] chips with a word may take in a row [width] wide beside
+ * [glyphs] round ones, all in dp. Never so little that its word cannot be read.
+ */
+internal fun pickerDeckWordRoom(width: Float, glyphs: Int, words: Int): Float {
+    if (words == 0) return width
+    val gaps = (glyphs + words - 1) * SeatLayerSizeTokens.MAP_ANCHOR_GAP
+    val rest = width - gaps - glyphs * SeatLayerSizeTokens.MINIMUM_HIT_TARGET
+    return max(DECK_WORD_FLOOR, rest / words)
+}
+
+/** Draws one line of words smaller where it is wider than its room. */
+private fun Modifier.pickerShrinkToFit(): Modifier = layout { measurable, constraints ->
+    val words = measurable.measure(Constraints())
+    val width = min(words.width, constraints.maxWidth)
+    val scale = if (words.width == 0) 1f else width.toFloat() / words.width
+    layout(width, words.height) {
+        words.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0.5f)
+        }
+    }
+}
+
+/**
+ * The caption plate naming what the camera is looking at, with [after] as the words
+ * that follow the name.
+ *
+ * The name is what the caption is for. Short of room the words after it go first,
+ * then the name takes another line. A screen reader hears both.
+ */
 @Composable
 internal fun PickerImmersiveCaption(
     text: String,
     modifier: Modifier = Modifier,
+    after: String? = null,
 ) {
+    val sentence = listOfNotNull(text, after).filter(String::isNotEmpty)
+        .joinToString(PICKER_FACT_SEPARATOR)
     val scope = LocalSeatLayerPickerScope.current
     val glass = pickerCaptionGlass()
     PickerGlassSurface(
@@ -180,21 +255,32 @@ internal fun PickerImmersiveCaption(
         shape = RoundedCornerShape(SeatLayerRadiusTokens.CHIP.dp),
         modifier = modifier,
     ) {
-        Text(
-            text,
-            modifier = Modifier.padding(
-                horizontal = SeatLayerSizeTokens.IMMERSIVE_NAV_CHIP_PADDING_X.dp,
-                vertical = IMMERSIVE_CAPTION_PAD_Y.dp,
-            ),
+        val measurer = rememberTextMeasurer()
+        val style = LocalTextStyle.current.copy(
             color = glass.ink,
             fontSize = SeatLayerSizeTokens.IMMERSIVE_CAPTION_FONT_SIZE.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = scope.theme.fontFamily,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
+        BoxWithConstraints(
+            modifier = Modifier
+                .padding(
+                    horizontal = SeatLayerSizeTokens.IMMERSIVE_NAV_CHIP_PADDING_X.dp,
+                    vertical = IMMERSIVE_CAPTION_PAD_Y.dp,
+                )
+                .clearAndSetSemantics { this.text = AnnotatedString(sentence) },
+            contentAlignment = Alignment.Center,
+        ) {
+            val whole = measurer.measure(sentence, style, softWrap = false, maxLines = 1)
+                .size.width <= constraints.maxWidth
+            Text(if (whole || text.isEmpty()) sentence else text, style = style)
+        }
     }
 }
 
 private const val IMMERSIVE_CHIP_GAP: Float = 6f
+
+/** The least width of a chip with a word. Under it the row scrolls instead. */
+private const val DECK_WORD_FLOOR: Float = 112f
 private const val IMMERSIVE_CAPTION_PAD_Y: Float = 7f
