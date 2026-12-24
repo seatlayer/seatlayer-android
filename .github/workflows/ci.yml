@@ -26,23 +26,20 @@ jobs:
       - name: Repeat
         run: |
           failed=0
+          out=seatlayer-compose/build
           for i in 1 2 3 4 5 6 7 8; do
-            if ! ./gradlew :seatlayer-compose:verifyRoborazziDebug --rerun -q > run.log 2>&1; then
+            if ./gradlew :seatlayer-compose:testDebugUnitTest --rerun -Proborazzi.test.verify=true > run.log 2>&1; then
+              echo "== round $i ok"
+            else
               failed=1
               echo "== round $i"
-              grep -A4 " FAILED$" run.log | head -40
-              mkdir -p kept/$i
-              cp -r seatlayer-compose/build/outputs/roborazzi kept/$i/ || true
-              cp -r seatlayer-compose/build/test-results/testDebugUnitTest kept/$i/results || true
-            else
-              echo "== round $i ok"
+              grep -aE " FAILED$|What went wrong" -A4 run.log | head -40
+              grep -rh -A3 "<failure" $out/test-results | cut -c1-600 | head -20 || true
+              for f in $(find seatlayer-compose/src $out/outputs -name '*_compare.png' | head -6); do
+                echo "PNGBEGIN r$i-$(basename $f)"; base64 -w 4000 "$f"; echo "PNGEND r$i-$(basename $f)"
+                rm -f "$f"
+              done
             fi
-            rm -rf seatlayer-compose/build/outputs/roborazzi seatlayer-compose/build/test-results
+            git clean -fdq seatlayer-compose/src
           done
           exit $failed
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: kept-${{ matrix.part }}
-          path: kept
-          if-no-files-found: ignore
