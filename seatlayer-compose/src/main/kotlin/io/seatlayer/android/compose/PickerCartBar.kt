@@ -91,8 +91,8 @@ internal fun PickerCartBarFoot(
             Column(Modifier.padding(horizontal = SeatLayerSizeTokens.CART_BAR_PAD_X.dp)) {
                 val above = Modifier.padding(top = SeatLayerSizeTokens.CART_BAR_PAD_Y.dp)
                 SeatLayerPickerLineNote(above)
-                SeatLayerHoldLapseNotice(above)
-                SeatLayerPickerActionError(above)
+                PickerHoldLapsePart(above)
+                PickerActionErrorPart(above)
             }
             PickerCartBar(open = open, asking = asking, onToggle = onToggle, button = button)
         }

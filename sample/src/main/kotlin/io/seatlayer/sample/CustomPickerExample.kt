@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -83,7 +79,6 @@ public fun CustomPickerExample(
         ),
     ) {
         val resolvedPickerTheme = this.theme
-        var reloadGeneration by remember { mutableIntStateOf(0) }
         SeatLayerPickerLifecycle()
         SeatLayerPickerBackHandler()
         SeatLayerPickerHapticEffects()
@@ -110,10 +105,8 @@ public fun CustomPickerExample(
         ) {
             SeatLayerPickerHeader(onClose, compact = true)
             Box(Modifier.weight(1f)) {
-                SeatLayerPickerMap(
-                    modifier = Modifier.fillMaxSize(),
-                    reloadKey = reloadGeneration,
-                )
+                // It loads again by itself on `controller.retry()`.
+                SeatLayerPickerMap(Modifier.fillMaxSize())
                 if (regularMap) {
                     Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -174,7 +167,7 @@ public fun CustomPickerExample(
                     SeatLayerPickerPhase.Loading,
                     -> SeatLayerPickerLoadingView()
                     is SeatLayerPickerPhase.Failed -> SeatLayerPickerErrorView(
-                        onRetry = { reloadGeneration += 1 },
+                        onRetry = controller::retry,
                     )
                     is SeatLayerPickerPhase.Ready -> if (
                         SeatLayerPickerProjections.isProvenEmpty(state.snapshot)

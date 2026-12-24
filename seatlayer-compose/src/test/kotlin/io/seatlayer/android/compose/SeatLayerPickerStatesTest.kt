@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -152,19 +153,34 @@ public class SeatLayerPickerStatesTest {
     @Test
     public fun theBookedOverlayNamesTheTicketsAndHandsTheMapBack() {
         val strings = SeatLayerPickerStrings.localized("en")
-        show(
-            pickerAccessScope(
-                presentation = SeatLayerPickerPresentationState(
-                    bookedHandoff = fixtureHandoff(quantity = 2),
-                ),
-            ),
-        ) { SeatLayerPickerBookedOverlay() }
+        val scope = pickerEvidenceScope(
+            scenario = PickerEvidenceScenario.Overview,
+            themeMode = SeatLayerPickerThemeMode.Light,
+        )
+        composeRule.showWholePicker(scope, PickerEvidenceScenario.Overview, live = true)
+        scope.changeEvidence {
+            it.copy(
+                presentation = it.presentation.copy(bookedHandoff = fixtureHandoff(quantity = 2)),
+            )
+        }
+        composeRule.settle()
 
         composeRule.onNodeWithText(strings.allSetTitle).assertExists()
         composeRule.onNodeWithText("102 · A · 12").assertExists()
+        assertTrue(mapHiddenFromTalkBack())
         composeRule.onNodeWithText(strings.backToMap).performClick()
-        composeRule.waitForIdle()
+        composeRule.settle()
+
         composeRule.onAllNodesWithText(strings.allSetTitle).assertCountEquals(0)
+        assertNull(scope.controller.bookedHandoff)
+        assertFalse(mapHiddenFromTalkBack())
+    }
+
+    private fun mapHiddenFromTalkBack(): Boolean {
+        val zoomIn = SeatLayerPickerStrings.localized("en").zoomIn
+        val button = composeRule.onNodeWithContentDescription(zoomIn, useUnmergedTree = true)
+        return generateSequence(button.fetchSemanticsNode()) { it.parent }
+            .any { SemanticsProperties.HideFromAccessibility in it.config }
     }
 
     @Test

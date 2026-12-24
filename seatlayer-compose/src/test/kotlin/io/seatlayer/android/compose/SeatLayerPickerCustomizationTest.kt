@@ -15,8 +15,8 @@ import org.junit.Test
 
 class SeatLayerPickerCustomizationTest {
     @Test
-    fun exposesExactlyTheCanonicalTwentySixReplacementPoints() {
-        assertEquals(26, SeatLayerPickerPart.entries.size)
+    fun exposesExactlyTheCanonicalTwentyNineReplacementPoints() {
+        assertEquals(29, SeatLayerPickerPart.entries.size)
     }
 
     @Test

@@ -49,8 +49,8 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
                     bottom = SeatLayerSizeTokens.FOOT_MIN_INSET.dp,
                 ),
         ) {
-            SeatLayerHoldLapseNotice()
-            SeatLayerPickerActionError()
+            PickerHoldLapsePart()
+            PickerActionErrorPart()
             PickerTotalLine(names = !inPanel)
             Spacer(Modifier.height(SeatLayerSizeTokens.FOOT_TOTAL_GAP.dp))
             CompositionLocalProvider(LocalPickerCartBarRow provides false) {

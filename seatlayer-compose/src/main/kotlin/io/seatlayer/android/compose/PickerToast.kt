@@ -116,6 +116,21 @@ public fun SeatLayerPickerToastLayer(
     lifted: Boolean = false,
     queue: SeatLayerPickerToastQueue = rememberSeatLayerPickerToastQueue(),
 ) {
+    PickerToastLayer(modifier, bottomInset, lifted, queue, builder = null)
+}
+
+/**
+ * The same band, whose card the app may draw with [builder]. The band keeps its
+ * place, and a message its time, whatever is drawn.
+ */
+@Composable
+internal fun PickerToastLayer(
+    modifier: Modifier,
+    bottomInset: Dp,
+    lifted: Boolean,
+    queue: SeatLayerPickerToastQueue,
+    builder: SeatLayerPickerPartBuilder?,
+) {
     val scope = LocalSeatLayerPickerScope.current
     val reducedMotion = pickerReducedMotion()
     // The one consequence the picker itself raises: a removal the buyer can
@@ -176,14 +191,16 @@ public fun SeatLayerPickerToastLayer(
         // band is constrained to the height of what it is actually saying.
         contentAlignment = Alignment.BottomCenter,
     ) {
-        SeatLayerPickerToastCard(
-            toast = toast,
-            modifier = Modifier
-                .alpha(rise)
-                .graphicsLayer {
-                    translationY = (1f - rise) * ToastLiterals.RISE_DISTANCE * density
-                },
-        )
+        SeatLayerPickerPart(SeatLayerPickerPart.Toast, builder) {
+            SeatLayerPickerToastCard(
+                toast = toast,
+                modifier = Modifier
+                    .alpha(rise)
+                    .graphicsLayer {
+                        translationY = (1f - rise) * ToastLiterals.RISE_DISTANCE * density
+                    },
+            )
+        }
     }
 }
 
