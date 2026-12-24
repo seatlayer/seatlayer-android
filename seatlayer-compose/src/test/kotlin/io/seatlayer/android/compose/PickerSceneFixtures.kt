@@ -1,10 +1,12 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.ui.geometry.Offset
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performTouchInput
 import io.seatlayer.android.SeatLayerPickerFloorInfo
 import io.seatlayer.android.SeatLayerPickerSnapshot
 import io.seatlayer.android.SeatLayerPickerVenueArea
@@ -38,9 +40,12 @@ internal fun SeatLayerPickerSnapshot.inTheScene(
 
 /** A press outside the list, which is a window of its own. */
 internal fun ComposeContentTestRule.pressBesideTheList() {
-    onAllNodes(isRoot()).onLast().performTouchInput {
-        down(Offset(-20f, -20f))
-        up()
+    val list = onAllNodes(isRoot()).onLast().fetchSemanticsNode().root as ViewRootForTest
+    runOnUiThread {
+        val now = SystemClock.uptimeMillis()
+        val press = MotionEvent.obtain(now, now, MotionEvent.ACTION_OUTSIDE, -20f, -20f, 0)
+        (list.view.parent as View).dispatchTouchEvent(press)
+        press.recycle()
     }
     waitForIdle()
 }

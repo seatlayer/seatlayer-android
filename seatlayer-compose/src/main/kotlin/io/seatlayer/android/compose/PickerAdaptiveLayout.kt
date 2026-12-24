@@ -241,6 +241,25 @@ internal fun compactMapControlsRequiredHeight(controlCount: Int): androidx.compo
             ).dp
     }
 
+/** The same for the column over a 3D scene, on either width. */
+internal fun pickerSceneColumnHeight(
+    chrome: SeatLayerPickerChromeOptions,
+    wide: Boolean,
+): androidx.compose.ui.unit.Dp {
+    if (!wide) return compactMapControlsRequiredHeight(compactMapControlCount(chrome))
+    val count = listOf(
+        chrome.zoomToFitControlFor(phone = false),
+        chrome.showViewModeControl,
+        chrome.colorblindControlFor(phone = false),
+        chrome.showAccessibilityControl,
+    ).count { it } + if (chrome.zoomControlsFor(phone = false)) 2 else 0
+    return if (count == 0) {
+        0.dp
+    } else {
+        (count * SeatLayerSizeTokens.MAP_CONTROL_SIZE).dp + PICKER_RAIL_GAP * (count - 1)
+    }
+}
+
 /** Takes every touch inside, without moving the nodes underneath it. */
 internal fun Modifier.pickerSwallowTouches(swallow: Boolean): Modifier =
     if (!swallow) {
@@ -420,6 +439,12 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             scope.options.chrome.showViewModeControl && !switchInColumn
         sceneFoot.top = if (switchHere) {
             (SeatLayerSizeTokens.MAP_CONTROL_SIZE + SeatLayerSizeTokens.MAP_ANCHOR_GAP).dp
+        } else {
+            0.dp
+        }
+        sceneFoot.column = if (sceneColumn) {
+            pickerSceneColumnHeight(scope.options.chrome, wide) +
+                SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp
         } else {
             0.dp
         }

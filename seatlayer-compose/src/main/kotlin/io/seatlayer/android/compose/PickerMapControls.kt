@@ -225,7 +225,7 @@ internal fun PickerRailControls(
 }
 
 /** The gap the wide rail keeps between its controls. */
-private val PICKER_RAIL_GAP: Dp = 7.dp
+internal val PICKER_RAIL_GAP: Dp = 7.dp
 
 /**
  * The last rung of the ladder on its own, reached from any depth.
