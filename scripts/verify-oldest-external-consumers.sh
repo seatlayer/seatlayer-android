@@ -14,11 +14,15 @@ cp \
 cp \
   "$consumer_repo_dir/gradle/wrapper/gradle-wrapper.properties" \
   "$consumer_wrapper_dir/gradle/wrapper/gradle-wrapper.properties"
+# Checksum: https://services.gradle.org/versions/all, version 8.13.
 sed -i.bak \
-  's#gradle-9\.6\.1-bin\.zip#gradle-8.13-bin.zip#' \
+  -e 's#gradle-9\.6\.1-bin\.zip#gradle-8.13-bin.zip#' \
+  -e 's#^distributionSha256Sum=.*#distributionSha256Sum=20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78#' \
   "$consumer_wrapper_dir/gradle/wrapper/gradle-wrapper.properties"
 rm "$consumer_wrapper_dir/gradle/wrapper/gradle-wrapper.properties.bak"
 grep -q 'gradle-8.13-bin.zip' \
+  "$consumer_wrapper_dir/gradle/wrapper/gradle-wrapper.properties"
+grep -q '^distributionSha256Sum=20f1b117' \
   "$consumer_wrapper_dir/gradle/wrapper/gradle-wrapper.properties"
 chmod +x "$consumer_wrapper_dir/gradlew"
 

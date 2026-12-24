@@ -15,13 +15,17 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     environment: maven-central
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           ref: refs/tags/v${{ inputs.version }}
       - uses: ./.github/actions/java
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # A cached Gradle is already unpacked, so its checksum is not checked again.
+          # The signed build downloads Gradle and every dependency itself.
+          cache-disabled: true
       - name: Verify tag, package version, and hosted runtime
         env:
           RELEASE_VERSION: ${{ inputs.version }}
