@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
+// tokens.json         SHA-256: 98dd4ea64c899b808c2ec87a0c6223a593480251ca4f0d9035b29f9d71a3bac4
 // locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
-// components.md       SHA-256: 229f6f412c87ad88036a78dc5fffdd937fa52c29cb78025b35eb734a1f9298c3
-// picker-spec.md      SHA-256: d9a85d6c88c23e297a4ffb8022b87bd92d9dc8f8f69ce43aa2662462cff6362a
+// components.md       SHA-256: 291fa2dc08a6d57f27194db0458c1b1e9c9d9ffd75a1b856831caf3ac8b4fdb4
+// picker-spec.md      SHA-256: 0eb93bbe05e12ae15b7818bd49206beeeefb1e46f839bc9b52c65338002ce026
 
 package io.seatlayer.android.compose
 
@@ -209,6 +209,9 @@ internal object SeatLayerSizeTokens {
     internal const val NOTE_ICON_SIZE: Float = 17.0f
     internal const val NOTE_PAD_X: Float = 14.0f
     internal const val NOTE_PAD_Y: Float = 9.0f
+    internal const val OFFER_MARK_LARGE_SIZE: Float = 18.0f
+    internal const val OFFER_MARK_SIZE: Float = 14.0f
+    internal const val OFFER_PAD: Float = 12.0f
     internal const val PEEK_BUTTON_HEIGHT: Float = 48.0f
     internal const val PEEK_CLOCK_LIFT: Float = 8.0f
     internal const val PEEK_HEIGHT: Float = 58.0f

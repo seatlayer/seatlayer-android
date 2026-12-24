@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCategory
+import io.seatlayer.android.SeatLayerPriceOffer
 import kotlinx.coroutines.launch
 
 /**
@@ -87,6 +88,13 @@ internal fun PickerPriceList(modifier: Modifier = Modifier) {
                     ink = style.contentColor ?: scope.theme.text,
                     selected = selected,
                     soldOut = soldOut,
+                    // What nobody can buy any more is on no offer.
+                    offer = category.onOffer.takeUnless { soldOut },
+                    before = pickerPriceBefore(
+                        category.onOffer.takeUnless { soldOut || amount == null },
+                        snapshot.currency,
+                        scope.moneyFormatter,
+                    ),
                 ) {
                     coroutineScope.launch {
                         scope.performAction {
@@ -104,14 +112,21 @@ internal fun PickerPriceList(modifier: Modifier = Modifier) {
     }
 }
 
-/** What a screen reader says for a row: the name, the price and how many are left. */
+/**
+ * What a screen reader says for a row: the name, the price, the offer that sets
+ * it and how many are left.
+ */
 internal fun pickerPriceRowSpoken(
     category: SeatLayerPickerCategory,
     amount: String?,
     counted: Boolean,
     soldOut: String,
 ): String = if (counted && category.free == 0) {
-    listOfNotNull(category.label, amount).joinToString(" — ") + ", $soldOut"
+    listOfNotNull(
+        listOfNotNull(category.label, amount).joinToString(" — "),
+        category.onOffer?.name,
+        soldOut,
+    ).joinToString(", ")
 } else {
     pickerCategorySpoken(category, amount, counted)
 }
@@ -125,6 +140,10 @@ private fun PriceRow(
     ink: Color,
     selected: Boolean,
     soldOut: Boolean,
+    /** The ticket offer that sets the price. */
+    offer: SeatLayerPriceOffer?,
+    /** The price before it. */
+    before: String?,
     onClick: () -> Unit,
 ) {
     val theme = LocalSeatLayerPickerScope.current.theme
@@ -164,13 +183,33 @@ private fun PriceRow(
                 .background(if (soldOut) theme.mutedText else color),
         )
         Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
-        SeatLayerPickerText(
-            name,
-            modifier = Modifier.weight(1f),
-            fontWeight = FontWeight.W600,
-            maxLines = 1,
-            style = style,
-        )
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            SeatLayerPickerText(
+                name,
+                modifier = Modifier.weight(1f, fill = false),
+                fontWeight = FontWeight.W600,
+                maxLines = 1,
+                style = style,
+            )
+            if (offer?.name != null) {
+                Spacer(Modifier.width(MARK_GAP))
+                PickerOfferMark(
+                    earlyBird = offer.earlyBird,
+                    color = pickerOfferInk(theme, if (selected) ground else theme.surface),
+                )
+            }
+        }
+        if (before != null) {
+            Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
+            SeatLayerPickerText(
+                before,
+                color = theme.mutedText,
+                fontSize = BEFORE_SIZE,
+                maxLines = 1,
+                softWrap = false,
+                style = style.copy(textDecoration = TextDecoration.LineThrough),
+            )
+        }
         if (amount != null) {
             Spacer(Modifier.width(SeatLayerSizeTokens.WIDE_PRICE_DOT_GAP.dp))
             SeatLayerPickerText(
@@ -185,3 +224,5 @@ private fun PriceRow(
 }
 
 private const val CHOSEN_WASH = 0.09f
+private val MARK_GAP = 5.dp
+private val BEFORE_SIZE = 11.sp

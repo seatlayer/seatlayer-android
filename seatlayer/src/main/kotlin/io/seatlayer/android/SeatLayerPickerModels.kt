@@ -60,6 +60,11 @@ public data class SeatLayerPickerCategoryTier(
     val currency: String?,
     val restriction: String?,
     val buyerMessage: String?,
+    /**
+     * The ticket offer that sets [price], or null. Known on the types of a
+     * [SeatLayerPickerCategory]; a selected seat's own types never have it.
+     */
+    val onOffer: SeatLayerPriceOffer? = null,
 )
 
 public data class SeatLayerPickerCategory(
@@ -79,6 +84,8 @@ public data class SeatLayerPickerCategory(
      * category the buyer can still book.
      */
     val free: Int? = null,
+    /** The ticket offer that sets this price, or one of its ticket types' prices. */
+    val onOffer: SeatLayerPriceOffer? = null,
 ) {
     /** True only on affirmative evidence that nothing is left. */
     public val isSoldOut: Boolean get() = free != null && free <= 0
@@ -428,6 +435,11 @@ public data class SeatLayerPickerSnapshot(
      * [SeatLayerPickerStateHolder.waitingLine] is always the latest.
      */
     val line: SeatLayerWaitingLine? = null,
+    /**
+     * The ticket offer that runs, or the next one, in the page's words; null
+     * without one, and on a page without `ticket-offer-v1`.
+     */
+    val offer: SeatLayerTicketOffer? = null,
 )
 
 public data class SeatLayerSeatView(
@@ -476,6 +488,8 @@ public data class SeatLayerPickerBehavior(
     val languages: List<String> = emptyList(),
     /** Your own prices from the first picture on; see [SeatLayerPickerController.setPricing]. */
     val pricing: SeatLayerHostPricing? = null,
+    /** What the picker opens on. Not sent where [enable3D] is off: the map is all there is. */
+    val initialBuyerView: SeatLayerInitialBuyerView = SeatLayerInitialBuyerView.Chart,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

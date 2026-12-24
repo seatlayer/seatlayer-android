@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,10 +29,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
+import io.seatlayer.android.SeatLayerPriceOffer
 
 /*
  * The two lines of a cart card, what leads them and what ends them.
@@ -56,6 +63,7 @@ internal class PickerCartAction(
 internal fun PickerCartCardLines(
     words: PickerCartWords,
     amount: String,
+    offer: SeatLayerPriceOffer?,
     mark: @Composable () -> Unit,
     actions: List<PickerCartAction>,
 ) {
@@ -79,11 +87,11 @@ internal fun PickerCartCardLines(
             ) { mark() }
             Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = words.name,
-                    modifier = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp),
-                    color = theme.text,
+                PickerCartName(
+                    name = words.name,
+                    offer = offer,
                     style = name,
+                    modifier = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp),
                 )
                 Spacer(Modifier.height(SeatLayerSizeTokens.CART_CARD_LINE_GAP.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -121,6 +129,41 @@ internal fun PickerCartCardLines(
             }
         }
     }
+}
+
+/**
+ * A card's name, and after its last word the mark of the ticket offer that sets
+ * the price. A name of more than one line keeps the mark in its text.
+ */
+@Composable
+private fun PickerCartName(
+    name: String,
+    offer: SeatLayerPriceOffer?,
+    style: TextStyle,
+    modifier: Modifier,
+) {
+    val theme = LocalSeatLayerPickerScope.current.theme
+    val offerName = offer?.name
+    if (offerName == null) {
+        Text(text = name, modifier = modifier, color = theme.text, style = style)
+        return
+    }
+    val extent = with(LocalDensity.current) { SeatLayerSizeTokens.OFFER_MARK_SIZE.dp.toSp() }
+    Text(
+        text = buildAnnotatedString {
+            append(name)
+            append('\u00a0')
+            appendInlineContent(OFFER_MARK, offerName)
+        },
+        modifier = modifier,
+        color = theme.text,
+        style = style,
+        inlineContent = mapOf(
+            OFFER_MARK to InlineTextContent(
+                Placeholder(extent, extent, PlaceholderVerticalAlign.TextCenter),
+            ) { PickerOfferMark(offer.earlyBird, pickerOfferInk(theme)) },
+        ),
+    )
 }
 
 /** How tall a line of [height] draws at the text size in force here. */
@@ -225,6 +268,8 @@ private fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
         )
     }
 }
+
+private const val OFFER_MARK = "offer"
 
 /** The gap before a card's price. */
 private val AMOUNT_GAP = 8.dp

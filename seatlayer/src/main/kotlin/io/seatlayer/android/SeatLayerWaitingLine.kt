@@ -145,7 +145,8 @@ internal fun decodeSeatLayerPickerNotice(value: JsonElement?): SeatLayerPickerNo
 internal fun decodeSelectionLimit(value: JsonElement?): Int? =
     exactPickerInteger((value as? JsonObject)?.get("maxSelection"))?.takeIf { it > 0 }
 
-private fun JsonObject?.words(key: String): String? =
+/** The page's own words under [key]; null for none and for blank ones. */
+internal fun JsonObject?.words(key: String): String? =
     this?.string(key)?.trim()?.takeIf(String::isNotEmpty)
 
 /**

@@ -657,6 +657,7 @@ private fun SeatLayerPickerBehavior.bridgeConfig(): kotlinx.serialization.json.J
         "confirmSelection" to kotlinx.serialization.json.JsonPrimitive(confirmSelection),
         "enableBestAvailable" to kotlinx.serialization.json.JsonPrimitive(enableBestAvailable),
         "enable3D" to kotlinx.serialization.json.JsonPrimitive(enable3D),
+        "initialBuyerView" to jsonString(initialBuyerView.raw.takeIf { enable3D }),
         // The Orbit / Move toggle drives the classic 3D gestures.
         "touchNavigation3D" to kotlinx.serialization.json.JsonPrimitive("classic"),
         "enableSeatView" to kotlinx.serialization.json.JsonPrimitive(enableSeatView),

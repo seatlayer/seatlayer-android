@@ -210,6 +210,7 @@ internal data class SeatLayerPickerBridgeProfile(
                     SEAT_FOCUS_POINT_CAPABILITY,
                     WAITING_LINE_CAPABILITY,
                     WHOLE_SUITES_CAPABILITY,
+                    TICKET_OFFER_CAPABILITY,
                 ),
                 config = config,
             )

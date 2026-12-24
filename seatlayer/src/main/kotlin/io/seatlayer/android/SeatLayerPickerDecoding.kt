@@ -101,6 +101,7 @@ internal fun decodeSeatLayerPickerSnapshot(
         suites = suites,
         cartCountText = cart?.string("countText")?.trim()?.takeIf(String::isNotEmpty),
         line = decodeSeatLayerWaitingLine(root["line"]),
+        offer = decodeSeatLayerTicketOffer(root["offer"]),
     )
 }
 
@@ -319,6 +320,7 @@ private fun decodePickerCategory(value: JsonElement): SeatLayerPickerCategory? {
         notForSale = root.boolean("notForSale") ?: false,
         tiers = tiers,
         free = exactPickerInteger(root["free"])?.coerceAtLeast(0),
+        onOffer = decodeSeatLayerPriceOffer(root["onOffer"]),
     )
 }
 
@@ -331,6 +333,7 @@ private fun decodePickerTier(value: JsonElement): SeatLayerPickerCategoryTier? {
         currency = root.string("currency"),
         restriction = root.string("restriction"),
         buyerMessage = root.string("buyerMessage"),
+        onOffer = decodeSeatLayerPriceOffer(root["onOffer"]),
     )
 }
 

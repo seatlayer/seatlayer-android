@@ -4,19 +4,19 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91
+// tokens.json         SHA-256: 98dd4ea64c899b808c2ec87a0c6223a593480251ca4f0d9035b29f9d71a3bac4
 // locale_strings.json SHA-256: c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b
-// components.md       SHA-256: 229f6f412c87ad88036a78dc5fffdd937fa52c29cb78025b35eb734a1f9298c3
-// picker-spec.md      SHA-256: d9a85d6c88c23e297a4ffb8022b87bd92d9dc8f8f69ce43aa2662462cff6362a
+// components.md       SHA-256: 291fa2dc08a6d57f27194db0458c1b1e9c9d9ffd75a1b856831caf3ac8b4fdb4
+// picker-spec.md      SHA-256: 0eb93bbe05e12ae15b7818bd49206beeeefb1e46f839bc9b52c65338002ce026
 
 package io.seatlayer.android.compose
 
 /** Every generated constant carries the digest of the design file above. */
 internal object SeatLayerDesignSource {
-    internal const val TOKENS_SHA256: String = "ec4d65904d18cf6dff897060a42c49425e2466c92cf4fbc73fe7c77750f15f91"
+    internal const val TOKENS_SHA256: String = "98dd4ea64c899b808c2ec87a0c6223a593480251ca4f0d9035b29f9d71a3bac4"
     internal const val LOCALE_STRINGS_SHA256: String = "c59dde08a63e32b6097a3350205c9c7f315623db558f1e703ff3d7f7e5d36c0b"
-    internal const val COMPONENTS_SHA256: String = "229f6f412c87ad88036a78dc5fffdd937fa52c29cb78025b35eb734a1f9298c3"
-    internal const val PICKER_SPEC_SHA256: String = "d9a85d6c88c23e297a4ffb8022b87bd92d9dc8f8f69ce43aa2662462cff6362a"
+    internal const val COMPONENTS_SHA256: String = "291fa2dc08a6d57f27194db0458c1b1e9c9d9ffd75a1b856831caf3ac8b4fdb4"
+    internal const val PICKER_SPEC_SHA256: String = "0eb93bbe05e12ae15b7818bd49206beeeefb1e46f839bc9b52c65338002ce026"
 }
 
 internal object SeatLayerLightTokens {
@@ -34,6 +34,8 @@ internal object SeatLayerLightTokens {
     internal const val MAP_SELECTION: Long = 0xFF5B4B8A
     internal const val MAP_TEXT: Long = 0xFF172033
     internal const val MUTED_TEXT: Long = 0xFF667085
+    internal const val OFFER_GOLD: Long = 0xFFF8B302
+    internal const val OFFER_GOLD_DEEP: Long = 0xFFFD6D00
     internal const val ON_ACCENT: Long = 0xFFFFFFFF
     internal const val PREMIUM: Long = 0xFFE8C15A
     internal const val PREMIUM_TEXT: Long = 0xFF6C5E3F
@@ -65,6 +67,8 @@ internal object SeatLayerDarkTokens {
     internal const val MAP_SELECTION: Long = 0xFF9B8AFB
     internal const val MAP_TEXT: Long = 0xFFF4F7FB
     internal const val MUTED_TEXT: Long = 0xFFA5AEC2
+    internal const val OFFER_GOLD: Long = 0xFFF8B302
+    internal const val OFFER_GOLD_DEEP: Long = 0xFFFD6D00
     internal const val ON_ACCENT: Long = 0xFF110D20
     internal const val PREMIUM: Long = 0xFFE8C15A
     internal const val PREMIUM_TEXT: Long = 0xFFDCCBA5

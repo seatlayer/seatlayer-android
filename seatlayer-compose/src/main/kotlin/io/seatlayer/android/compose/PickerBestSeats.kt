@@ -488,7 +488,7 @@ private fun PickerSparkle(color: Color, modifier: Modifier = Modifier) {
 
 /** The disclosure's own glyph. */
 @Composable
-private fun PickerInfoGlyph(color: Color, modifier: Modifier = Modifier) {
+internal fun PickerInfoGlyph(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val stroke = size.minDimension * 0.09f
         drawCircle(

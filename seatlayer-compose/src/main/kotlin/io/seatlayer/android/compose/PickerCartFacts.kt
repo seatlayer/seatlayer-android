@@ -135,6 +135,8 @@ internal fun pickerCartSpokenLabel(
     amount: String,
     notes: List<SeatLayerPickerSeatNote>,
     strings: SeatLayerPickerStrings,
+    /** The name of the ticket offer that sets the price. */
+    offer: String? = null,
 ): String = buildList {
     // On a chart with no sections the category is the card's name already.
     categoryLabel
@@ -142,6 +144,7 @@ internal fun pickerCartSpokenLabel(
         ?.let(::add)
     add(strings.seatIdentity(listOf(words.name) + words.facts.map(PickerCartFact::text)))
     words.place?.let(::add)
+    offer?.let(::add)
     if (amount.isNotEmpty()) add(amount)
     notes.forEach { note ->
         val title = pickerSeatNoteTitle(strings, note.labelKey)

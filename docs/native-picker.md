@@ -150,6 +150,7 @@ runtime fails clearly instead of showing controls that cannot work.
 | `confirmSelection` | Keeps reserved seats pending until native confirmation |
 | `enableBestAvailable` | Negotiates and exposes the Best Available flow |
 | `enable3D` / `enableSeatView` | Negotiates and exposes supported immersive experiences |
+| `initialBuyerView` | What the picker opens on: the view the chart's author chose (`Chart`, the default), `Map` or `Venue3D`. Needs `first-view-v1`; not sent with `enable3D = false` |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
 | `initialHoldId` | Restores an opaque host-owned hold into a new session |
 | `max3DSeats` | Caps the selected-seat set offered to venue 3D |
@@ -347,7 +348,7 @@ Standalone public controls outside the builder catalogue include
 `SeatLayerPickerStepOutControl`, `SeatLayerPickerViewModeControl`,
 `SeatLayerPicker3DNavigationControl`, `SeatLayerPickerColorblindControl`,
 `SeatLayerPickerLimitedViewControl`, `SeatLayerPickerConnectionStatus`,
-`SeatLayerPickerLineNote`, and
+`SeatLayerPickerLineNote`, `SeatLayerPickerOfferBanner`, and
 `SeatLayerPickerUndoNotice`. Lifecycle,
 Back, haptic and test-mode components are public as well.
 
@@ -555,6 +556,25 @@ contract does not.
 - `stateHolder.notices` has the page's short messages with their tone. The
   ready-made picker shows each as a toast, and plays the hold haptic for
   `SeatLayerPickerNoticeTone.Success`.
+
+### A ticket offer
+
+- With `ticket-offer-v1`, `snapshot.offer` has an early bird, or another offer
+  of the organizer, in the page's words: `kicker`, `name`, `line` and `detail`.
+  The page counts it down, and a new snapshot comes with each minute. Show the
+  words as they are.
+- `kicker` and `detail` are null for an offer on some ticket types only: it says
+  its name and its end.
+- `onOffer` on a category or a ticket type is there only while an offer sets
+  that price. `previousPrice` is the price before it, to strike through. It is
+  null where the price was not higher, and on a category whose ticket types
+  alone are on offer.
+- `snapshot.priceOfferOf(categoryKey, tierId)` finds the offer of one price,
+  such as a cart line's. A whole suite has a price of its own, which no
+  category's offer sets.
+- `SeatLayerPickerOfferBanner` draws nothing without an offer. It is read as
+  one, and a new minute is not announced again.
+- A price that is sold out shows neither the mark nor the price before.
 
 ### Whole suites
 

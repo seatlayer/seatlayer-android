@@ -35,7 +35,8 @@
     "seat-screen-point-v1",
     "seat-focus-point-v1",
     "waiting-line-v1",
-    "whole-suites-v1"
+    "whole-suites-v1",
+    "ticket-offer-v1"
   ],
   "requiredCommands": [
     "picker.getSnapshot",

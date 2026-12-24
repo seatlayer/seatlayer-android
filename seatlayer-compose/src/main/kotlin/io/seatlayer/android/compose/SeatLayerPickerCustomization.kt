@@ -10,6 +10,7 @@ import io.seatlayer.android.ReadyInfo
 import io.seatlayer.android.SeatLayerChartLoad
 import io.seatlayer.android.SeatLayerPickerHold
 import io.seatlayer.android.SeatLayerException
+import io.seatlayer.android.SeatLayerInitialBuyerView
 import io.seatlayer.android.SeatLayerPickerBehavior
 import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
 import io.seatlayer.android.SeatLayerPickerController
@@ -218,6 +219,14 @@ public data class SeatLayerPickerOptions(
     /** Whether the picker takes over the status and navigation bars. */
     val manageSystemOverlays: Boolean = true,
     val pricing: SeatLayerPickerPricing? = null,
+    /**
+     * What the picker opens on: the view the chart's author chose, the map, or
+     * the venue in 3D.
+     *
+     * The map is drawn first, and the buyer can always go back to it. A runtime
+     * without `first-view-v1` opens on the map.
+     */
+    val initialBuyerView: SeatLayerInitialBuyerView = SeatLayerInitialBuyerView.Chart,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D
@@ -240,6 +249,7 @@ public data class SeatLayerPickerOptions(
         announceHoldLapse = announceHoldLapse,
         languages = languages,
         pricing = pricing?.forPage(),
+        initialBuyerView = initialBuyerView,
     )
 }
 

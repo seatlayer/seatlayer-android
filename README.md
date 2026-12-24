@@ -284,6 +284,9 @@ Three layers can be mixed without forking the SDK:
 1. Pass `SeatLayerPickerOptions`, `SeatLayerPickerTheme`, localized
    `SeatLayerPickerStrings`, and `SeatLayerPickerStyles` to configure the
    ready-made picker. `SeatLayerPickerOptions(max3DSeats = ...)`: 3D opens for venues up to 60,000 seats; on a touch screen the default is 30,000 unless you set this option.
+   A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
+   `initialBuyerView = SeatLayerInitialBuyerView.Map` or `.Venue3D` to decide it
+   in the app. Where 3D cannot be shown the map stays.
 2. Use `SeatLayerPickerBuilders` to decorate or replace any of 25 independent
    parts.
 3. Use `SeatLayerPickerScope` and public components such as
@@ -577,6 +580,12 @@ your own, collect `stateHolder.waitingLine`. It has the page's words (`button`,
 `stateHolder.state`. `controller.joinLine()` joins, and `stateHolder.notices`
 has the page's short messages, such as "It's your turn".
 
+**A ticket offer,** such as an early bird, needs no code either. A banner says
+its name, its price, how many tickets are left and when it ends. Each price it
+sets has the offer's mark, with the price before it struck through. For your own
+layout: the composable `SeatLayerPickerOfferBanner`, `snapshot.offer` for its
+words, and `snapshot.priceOfferOf(categoryKey, tierId)` for one price.
+
 **A section sold as one whole suite** needs no code either: one card, one cart
 card and one price for all of its seats. In a layout of your own, a seat of
 `snapshot.selection` that has a `suite` stands for the whole of it.
@@ -683,7 +692,8 @@ The test-mode label stays outside the replacement catalogue. Public standalone
 controls also include fit, overview, step-out, view-mode, 3D navigation,
 colorblind and limited-view actions, `SeatLayerPickerConnectionStatus` (what the map
 says about the connection), `SeatLayerPickerLineNote` (what an event's
-waiting line says above the cart), plus `SeatLayerPickerUndoNotice`. The detailed
+waiting line says above the cart), `SeatLayerPickerOfferBanner` (the ticket
+offer that runs, or the next one), plus `SeatLayerPickerUndoNotice`. The detailed
 [native-picker guide](docs/native-picker.md) documents the options, builders,
 headless commands, lifecycle duties, and capability matrix.
 

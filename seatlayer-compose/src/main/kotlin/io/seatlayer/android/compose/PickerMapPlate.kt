@@ -49,6 +49,10 @@ import androidx.compose.ui.unit.dp
 @Immutable
 internal data class PickerMapPlate(val ground: Color, val line: Color)
 
+/** Whether [theme] paints on a dark ground, the host's own colours included. */
+internal fun pickerDarkGround(theme: SeatLayerPickerTheme): Boolean =
+    theme.background.luminance() < DARK_GROUND_LUMINANCE
+
 /**
  * The plate in [theme]. [active] tints it with the accent, for a control that
  * turned something on. [moreContrast] draws the edge in the ink of the text.
@@ -58,7 +62,7 @@ internal fun pickerMapPlate(
     active: Boolean = false,
     moreContrast: Boolean = false,
 ): PickerMapPlate {
-    val dark = theme.background.luminance() < DARK_GROUND_LUMINANCE
+    val dark = pickerDarkGround(theme)
     val ground = Color(if (dark) SeatLayerDarkTokens.CHROME else SeatLayerLightTokens.CHROME)
     val line = Color(if (dark) SeatLayerDarkTokens.CHROME_LINE else SeatLayerLightTokens.CHROME_LINE)
     return PickerMapPlate(

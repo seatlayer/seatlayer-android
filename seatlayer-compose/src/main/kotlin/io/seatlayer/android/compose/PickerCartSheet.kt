@@ -80,6 +80,7 @@ public fun SeatLayerPickerCartSheet(
     val coroutineScope = rememberCoroutineScope()
 
     var footHeight by remember { mutableFloatStateOf(0f) }
+    var offerNatural by remember { mutableFloatStateOf(0f) }
     var cartNatural by remember { mutableFloatStateOf(0f) }
     var extrasNatural by remember { mutableFloatStateOf(0f) }
     var bodyValue by remember { mutableFloatStateOf(0f) }
@@ -92,6 +93,7 @@ public fun SeatLayerPickerCartSheet(
         cartNatural = cartNatural,
         extrasNatural = extrasNatural,
         hasTickets = hasTickets,
+        offerNatural = offerNatural,
     )
     // The finger, not the last published answer, decides whether the sheet reads
     // as open: a surface halfway up under a thumb is not shut.
@@ -203,6 +205,7 @@ public fun SeatLayerPickerCartSheet(
                     hasTickets = hasTickets,
                     cartList = cartList,
                     bestAvailable = bestAvailable,
+                    onOfferMeasured = { offerNatural = it },
                     onCartMeasured = { cartNatural = it },
                     onExtrasMeasured = { extrasNatural = it },
                 )
@@ -234,6 +237,7 @@ internal fun pickerSheetDetents(
     cartNatural: Float,
     extrasNatural: Float,
     hasTickets: Boolean,
+    offerNatural: Float = 0f,
 ): PickerSheetDetents {
     val fraction = if (hasTickets) {
         SeatLayerSizeTokens.SHEET_MAX_HEIGHT_FRACTION
@@ -253,7 +257,7 @@ internal fun pickerSheetDetents(
     } else {
         0f
     }
-    val openNatural =
+    val openNatural = offerNatural +
         min(cartNatural, SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT) + tray + extrasNatural
     val fullCeiling =
         (screenHeight * SeatLayerSizeTokens.SHEET_FULL_HEIGHT_FRACTION - footHeight)
@@ -267,9 +271,9 @@ internal fun pickerSheetDetents(
 /**
  * The scrolling window the cards live in.
  *
- * The extras stay laid out while the sheet is shut — offstage, not unmounted —
- * so the sheet always knows how tall it would open to and opens straight to it
- * rather than springing to a guess and correcting.
+ * The offer's banner and the extras stay laid out while the sheet is shut —
+ * offstage, not unmounted — so the sheet always knows how tall it would open to
+ * and opens straight to it rather than springing to a guess and correcting.
  */
 @Composable
 private fun PickerCartRegion(
@@ -278,6 +282,7 @@ private fun PickerCartRegion(
     hasTickets: Boolean,
     cartList: @Composable () -> Unit,
     bestAvailable: @Composable () -> Unit,
+    onOfferMeasured: (Float) -> Unit,
     onCartMeasured: (Float) -> Unit,
     onExtrasMeasured: (Float) -> Unit,
 ) {
@@ -293,6 +298,22 @@ private fun PickerCartRegion(
             .verticalScroll(scrollState),
     ) {
         Column(Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (open) 1f else 0f)
+                    .onGloballyPositioned { onOfferMeasured(it.size.height / density) },
+            ) {
+                SeatLayerPickerOfferBanner(
+                    Modifier.padding(
+                        start = SeatLayerSizeTokens.CART_TRAY_PAD_X.dp,
+                        end = SeatLayerSizeTokens.CART_TRAY_PAD_X.dp,
+                        top = SeatLayerSizeTokens.CART_TRAY_PAD_TOP.dp,
+                        // The tickets keep their own distance; the form has none.
+                        bottom = if (hasTickets) 0.dp else SeatLayerSizeTokens.CART_TRAY_PAD_TOP.dp,
+                    ),
+                )
+            }
             if (hasTickets) {
                 Box(
                     modifier = Modifier

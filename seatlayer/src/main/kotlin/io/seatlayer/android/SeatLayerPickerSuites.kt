@@ -121,7 +121,8 @@ internal fun pickerCartTotal(
 internal fun SeatLayerPickerSnapshot.spokenWith(
     supports: (String) -> Boolean,
 ): SeatLayerPickerSnapshot {
-    val heard = if (supports(WAITING_LINE_CAPABILITY)) this else copy(line = null)
+    val lined = if (supports(WAITING_LINE_CAPABILITY)) this else copy(line = null)
+    val heard = if (supports(TICKET_OFFER_CAPABILITY)) lined else lined.withoutOffers()
     if (supports(WHOLE_SUITES_CAPABILITY)) return heard
     return heard.copy(
         selection = selection.map { it.copy(suite = null) },

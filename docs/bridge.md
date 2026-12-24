@@ -112,6 +112,8 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `hold-mark-booked-v1` | `picker.markBooked`: the host's server has booked the hold |
 | `waiting-line-v1` | the waiting line of a big on-sale: `snapshot.line`, `picker.line`, `picker.notice` and `picker.joinLine` |
 | `whole-suites-v1` | sections sold as one suite: `snapshot.suites`, `cart.countText`, and the suite of a seat and of a cart line |
+| `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, and `onOffer` on categories and their ticket types |
+| `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 
 **Present-only reads.** Two capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
@@ -218,6 +220,8 @@ when it does not:
 | `suites[]` | each whole suite that is chosen or held, with its words and its price |
 | `selection[].suite` and `cart.items[].suiteId` | the seats and lines of one suite, drawn as one |
 | `cart.countText` | "1 suite · 12 guests", in the place of the ticket count |
+| `offer` | the ticket offer that runs, or the next one, in the page's words |
+| `categories[].onOffer` and `categories[].tiers[].onOffer` | the offer that sets the price: its name, its mark and the price before it |
 | `cartCompletedFromSelection` | a cart the runtime completed from the current selection |
 | error `code` `hold_selection_mismatch` | the hold no longer matches the cart, so Continue replaces it |
 
