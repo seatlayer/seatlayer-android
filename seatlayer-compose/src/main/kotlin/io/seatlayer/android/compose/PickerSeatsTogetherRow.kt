@@ -30,19 +30,20 @@ import androidx.compose.ui.unit.sp
 /**
  * "Seats together": how many seats beside each other the card asks about.
  *
- * [count] is what the buyer has asked for and [most] how many there can be. A null
- * [onCount] is a card that has been answered.
+ * [count] is what the buyer has asked for and [most] how many there can be. [onStep] hears
+ * of each press, 1 for one more and -1 for one less, and not of the number it makes: that
+ * can be ahead of [count]. Null, it is a card that has been answered.
  */
 @Composable
 internal fun PickerSeatsTogetherRow(
     count: Int,
     most: Int,
-    onCount: ((Int) -> Unit)?,
+    onStep: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalSeatLayerPickerScope.current.strings
-    fun to(next: Int): (() -> Unit)? =
-        if (onCount == null || next < 1 || next > most) null else ({ onCount(next) })
+    fun press(step: Int): (() -> Unit)? =
+        if (onStep == null || count + step !in 1..most) null else ({ onStep(step) })
     Row(
         modifier = modifier.fillMaxWidth().semantics { isTraversalGroup = true },
         horizontalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CONFIRM_STEP_GAP.dp),
@@ -53,7 +54,7 @@ internal fun PickerSeatsTogetherRow(
             modifier = Modifier.weight(1f),
             style = togetherStyle(SeatLayerSizeTokens.CONFIRM_TOGETHER_FONT_SIZE, FontWeight.W500),
         )
-        Step(SeatLayerPickerGlyph.Minus, strings.fewerSeats, to(count - 1))
+        Step(SeatLayerPickerGlyph.Minus, strings.fewerSeats, press(-1))
         SeatLayerPickerText(
             count.toString(),
             modifier = Modifier
@@ -64,7 +65,7 @@ internal fun PickerSeatsTogetherRow(
                 FontWeight.W700,
             ).copy(textAlign = TextAlign.Center),
         )
-        Step(SeatLayerPickerGlyph.Plus, strings.moreSeats, to(count + 1))
+        Step(SeatLayerPickerGlyph.Plus, strings.moreSeats, press(1))
     }
 }
 

@@ -409,7 +409,8 @@ override** `style:`
 - **Backdrop** the map goes behind glass: a soft blur at
   `size.confirmScrimBlur` under a light veil at `opacity.confirmScrim`, both
   clear to `size.confirmScrimClearRadius` around the tapped seat and reaching
-  full strength at `size.confirmScrimFeatherRadius`. Where the platform cannot
+  full strength at `size.confirmScrimFeatherRadius`. Where the card asks about
+  several seats, one hole is over all of them, with the same feather. Where the platform cannot
   blur around a round hole (iOS, over a platform view) the veil stands alone at
   `opacity.confirmScrimFlat`. A spotlight, not a curtain.
   Only drawn when there is a seat point to centre on, and never takes a

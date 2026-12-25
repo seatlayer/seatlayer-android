@@ -250,12 +250,20 @@ private fun pickerSeatCardParts(
                 PickerSeatsTogetherRow(
                     count = question.askedSeats ?: seatCount,
                     most = together.most,
-                    onCount = { count: Int -> question.askSeats(scope.controller, seat.id, count) }
+                    onStep = { step: Int -> scope.stepSeats(ask, step) }
                         .takeIf { !idle && !question.answering },
                 )
             }
         }
     }
+}
+
+/** A press on the plus or the minus of the card [ask], from what the page has said last. */
+private fun SeatLayerPickerScope.stepSeats(ask: PickerSeatAsk, step: Int) {
+    val now = stateHolder.state.value.snapshot
+    val most = now?.together?.takeIf { it.seatId == ask.seat.id }?.most ?: return
+    val told = pickerSeatsAsked(ask.seat, ask.intent, now).size
+    ask.question.stepSeats(controller, ask.seat.id, step, told, most)
 }
 
 /**

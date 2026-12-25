@@ -16,8 +16,9 @@
 - **Seats together.** With a page that names `seats-together-v1` the card has a
   count: a buyer who wants three seats presses plus twice, sees the free seats beside
   theirs light up on the map, and adds all three with one press. The card says which
-  seats they are and what they cost, and one ticket type counts for all of them.
-  Nothing is in the cart until the press on "Add".
+  seats they are and what they cost, and one ticket type counts for all of them. The
+  light on the map behind the card covers all the seats it asks about. Nothing is in
+  the cart until the press on "Add".
 - **Seats that their holders sell on.** With map 1.7.15 a resale seat has two arrows
   on the map, and the card and the cart say "Resale". Seats that one holder sells
   together are one question on the card, with their names, their price and "Add 2

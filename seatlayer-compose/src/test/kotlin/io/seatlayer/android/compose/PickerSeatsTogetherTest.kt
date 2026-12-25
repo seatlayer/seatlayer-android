@@ -1,5 +1,6 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -174,6 +175,39 @@ public class PickerSeatsTogetherTest {
     }
 
     @Test
+    public fun pressesThatComeBeforeTheCardIsDrawnAgainAllCount() {
+        open()
+        val ready = CompletableDeferred<Unit>()
+        slow = ready
+
+        // The page has yet to answer the first of them.
+        pressAtOnce(strings.moreSeats, times = 3)
+        composeRule.onNodeWithText("4").assertExists()
+        ready.complete(Unit)
+        composeRule.waitForIdle()
+        assertEquals(listOf<Int?>(1, 2, 3, 4), counts())
+        composeRule.onNodeWithText("Add 4 seats").assertExists()
+
+        // It has answered each, and the card has yet to show it.
+        slow = null
+        pressAtOnce(strings.fewerSeats, times = 2)
+        assertEquals(listOf<Int?>(1, 2, 3, 4, 3, 2), counts())
+        composeRule.onNodeWithText("Add 2 seats").assertExists()
+    }
+
+    @Test
+    public fun suchAPressPastTheMostOrTheFirstAsksForNothing() {
+        open(most = 2)
+
+        pressAtOnce(strings.moreSeats, times = 3)
+        assertEquals(listOf<Int?>(1, 2), counts())
+
+        pressAtOnce(strings.fewerSeats, times = 3)
+        assertEquals(listOf<Int?>(1, 2, 1), counts())
+        composeRule.onNodeWithText(strings.addSeat).assertExists()
+    }
+
+    @Test
     public fun aRefusedNumberGoesBackToTheSeatsThereAre() {
         open()
         slow = CompletableDeferred<Unit>().apply {
@@ -290,6 +324,14 @@ public class PickerSeatsTogetherTest {
 
     private fun press(name: String) {
         composeRule.onNodeWithContentDescription(name).performClick()
+        composeRule.waitForIdle()
+    }
+
+    /** Presses [name] as drawn now, with nothing drawn between one press and the next. */
+    private fun pressAtOnce(name: String, times: Int) {
+        val drawn = composeRule.onNodeWithContentDescription(name).fetchSemanticsNode()
+        val press = requireNotNull(drawn.config[SemanticsActions.OnClick].action)
+        composeRule.runOnUiThread { repeat(times) { press() } }
         composeRule.waitForIdle()
     }
 

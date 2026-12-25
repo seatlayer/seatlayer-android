@@ -134,7 +134,13 @@ private fun BoxScope.CardOverFoot(
         // seat's point on the flat map would cut the hole somewhere else.
         Box(Modifier.matchParentSize().then(around))
     } else {
-        SeatLayerSpotlightGlass(seat, anchorDy, Modifier.matchParentSize().then(around))
+        SeatLayerSpotlightGlass(
+            seat = seat,
+            // From the picker as the card knows it: on its way out the light stays as it was.
+            asked = pickerSeatsAsked(seat, card.ask.intent, card.scope.state.snapshot),
+            anchorDy = anchorDy,
+            modifier = Modifier.matchParentSize().then(around),
+        )
     }
     PickerCardAtFoot(place, card.leaving) {
         // The ticket leaves from the card's own centre: the box the buyer has

@@ -2217,8 +2217,8 @@ public final class io.seatlayer.android.compose.PickerSeatQuestion {
     descriptor: (Z)V
   public final java.lang.Integer getAskedSeats();
     descriptor: ()Ljava/lang/Integer;
-  public final void askSeats(io.seatlayer.android.SeatLayerPickerController, java.lang.String, int);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;I)V
+  public final void stepSeats(io.seatlayer.android.SeatLayerPickerController, java.lang.String, int, int, int);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;III)V
   public final java.lang.Object seatsAreKnown(kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -2341,10 +2341,36 @@ public final class io.seatlayer.android.compose.PickerSheetRest extends java.lan
     descriptor: ()Lkotlin/enums/EnumEntries;
 }
 public final class io.seatlayer.android.compose.PickerSpotlightKt {
-  public static final void SeatLayerSpotlightGlass(io.seatlayer.android.SeatLayerPickerSelectedSeat, float, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;FLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final void SeatLayerSpotlightGlass(io.seatlayer.android.SeatLayerPickerSelectedSeat, java.util.List<io.seatlayer.android.SeatLayerPickerSelectedSeat>, float, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Ljava/util/List;FLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final io.seatlayer.android.compose.PickerSpotlightReach seatLayerSpotlightReach(io.seatlayer.android.SeatLayerPickerScreenPoint, java.util.List<io.seatlayer.android.SeatLayerPickerScreenPoint>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerScreenPoint;Ljava/util/List;)Lio/seatlayer/android/compose/PickerSpotlightReach;
   public static final androidx.compose.ui.geometry.Offset seatLayerSpotlightCentre(io.seatlayer.android.SeatLayerPickerSelectedSeat, float, io.seatlayer.android.SeatLayerPickerFocusPoint);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;FLio/seatlayer/android/SeatLayerPickerFocusPoint;)Landroidx/compose/ui/geometry/Offset;
+}
+public final class io.seatlayer.android.compose.PickerSpotlightReach {
+  public static final int $stable;
+    descriptor: I
+  public final long getOffset-F1C5BW0();
+    descriptor: ()J
+  public final float getSpread();
+    descriptor: ()F
+  public final long component1-F1C5BW0();
+    descriptor: ()J
+  public final float component2();
+    descriptor: ()F
+  public final io.seatlayer.android.compose.PickerSpotlightReach copy-3MmeM6k(long, float);
+    descriptor: (JF)Lio/seatlayer/android/compose/PickerSpotlightReach;
+  public static io.seatlayer.android.compose.PickerSpotlightReach copy-3MmeM6k$default(io.seatlayer.android.compose.PickerSpotlightReach, long, float, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/PickerSpotlightReach;JFILjava/lang/Object;)Lio/seatlayer/android/compose/PickerSpotlightReach;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+  public io.seatlayer.android.compose.PickerSpotlightReach(long, float, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (JFLkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 public final class io.seatlayer.android.compose.PickerStatesKt {
   public static final boolean seatLayerPickerIsSoldOut(io.seatlayer.android.SeatLayerPickerState);
@@ -2871,9 +2897,9 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String LOCALE_STRINGS_SHA256 = "3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String COMPONENTS_SHA256 = "333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5";
+  public static final java.lang.String COMPONENTS_SHA256 = "3abdd9b41fe4a77ac9158ff371572349ebce4de910133c7b69c527d975c3a37e";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "38acc31faddfae8898174a6a4c6c04fade8e31b2137cc114d59113f96ac7a857";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
