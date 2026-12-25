@@ -16,6 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     environment: maven-central
     timeout-minutes: 30
+    env:
+      # This build downloads everything itself. A repository that answers "too many
+      # requests" is asked again for about two minutes, not for three seconds.
+      GRADLE_OPTS: >-
+        -Dorg.gradle.internal.repository.max.tentatives=8
+        -Dorg.gradle.internal.repository.initial.backoff=1000
     steps:
       - uses: actions/checkout@v7
         with:
