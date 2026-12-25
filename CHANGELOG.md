@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
-**The map: 1.7.14 to 1.7.15**
+**The map: 1.7.14 to 1.7.16**
 
 **Added**
 
@@ -55,6 +55,12 @@
 
 **Fixed**
 
+- **The ticket types on the seat card cost what the cart says.** While an offer ran,
+  the card listed each type at its price before the offer, and the cart had the
+  price to pay. With map 1.7.16 both say the price to pay, and so does a standing
+  area.
+- **Colour-blind-safe colours in 3D.** The venue in 3D takes the ticket colours of
+  the map when the setting is on.
 - **A light picker stays light over a chart with a dark ground.** The chart's own
   ground was painted behind the prices, the cart and the map, with the light side's
   dark words on it. As on the web, light or dark now decides the ground, its words
