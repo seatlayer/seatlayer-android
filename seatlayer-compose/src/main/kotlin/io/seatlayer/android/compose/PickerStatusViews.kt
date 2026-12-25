@@ -463,19 +463,23 @@ private fun VenueLoadingSilhouette(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    val animationsEnabled = !pickerReducedMotion()
-    val transition = rememberInfiniteTransition(label = "seatlayer-venue-loading")
-    val sweep by transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1_600),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "seatlayer-venue-loading-sweep",
-    )
-    val emphasis = if (animationsEnabled) sweep else 0.72f
+    // Read while drawing only: a frame of it composes nothing while the phone is
+    // busy with the map behind it.
+    val sweep = if (pickerReducedMotion()) {
+        null
+    } else {
+        rememberInfiniteTransition(label = "seatlayer-venue-loading").animateFloat(
+            initialValue = 0.45f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1_600),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "seatlayer-venue-loading-sweep",
+        )
+    }
     Canvas(modifier = modifier.clearAndSetSemantics { }) {
+        val emphasis = sweep?.value ?: 0.72f
         val scale = minOf(size.width / 200f, size.height / 140f)
         val left = (size.width - 200f * scale) / 2f
         val top = (size.height - 140f * scale) / 2f
