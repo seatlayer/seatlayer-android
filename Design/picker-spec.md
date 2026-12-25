@@ -1385,6 +1385,15 @@ this a spotlight rather than a curtain — the buyer is being asked about one se
 and can still see it. The feather is what stops the hole reading as a drawn
 circle.
 
+**Where the card asks about several seats, one hole is over all of them**
+(§3.8.3a). Its centre is the middle of the box round their `screenPoint`s, and
+both radii grow by the distance from there to the farthest one, so the feather
+is as wide as for one seat. Both are measured from the pressed seat, on one
+snapshot, and the hole keeps following the pressed seat (§3.8.2): a pan moves
+all of them by the same way. A seat without a point is left out. When the number
+changes the hole moves and grows over `motion.cardEnter`, and jumps under reduced
+motion.
+
 A platform that cannot mask a blur with a gradient draws it in rings that do not
 overlap, each stronger than the one inside it. The blur grows and clears on a
 clock of its own, outside the card's fade: inside a fading layer it would find
@@ -1683,8 +1692,9 @@ not. The price is what they cost together; where they all cost the same,
 `picker.setSeatTier` for the pressed seat.
 
 **The count answers the finger.** It shows what was pressed at once; the name and
-the price follow with the page's answer. An Add pressed in between waits for that
-answer, and takes the seats it names.
+the price follow with the page's answer. A step counts from the newest number
+asked for, not from the one drawn, so of several quick presses each one counts.
+An Add pressed in between waits for that answer, and takes the seats it names.
 
 **None is in the cart yet.** All of them are one question: they stay out of the
 count and the total, and the answer is the answer for all of them.
