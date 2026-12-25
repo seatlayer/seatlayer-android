@@ -10,6 +10,8 @@
   still asks for the panel.
 - **A message on a phone's map stands over the level button.** It covered the
   button's words.
+- **No wheelchair on the map of a venue without accessible seats.** The button
+  opens only how the map is drawn there, and has two sliders for a mark now.
 
 ## 0.8.0
 

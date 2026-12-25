@@ -58,7 +58,7 @@ internal fun AccessibilityLauncher(
         Box(modifier) {
             PickerMapControlDisc(
                 label = accessibilityControlLabel(scope, activeCount),
-                glyph = SeatLayerPickerGlyph.Accessibility,
+                glyph = accessibilityControlGlyph(scope),
                 enabled = enabled,
                 active = activeCount > 0,
                 onClick = onClick,
@@ -107,7 +107,7 @@ internal fun AccessibilityLauncher(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SeatLayerPickerIcon(
-                SeatLayerPickerGlyph.Accessibility,
+                accessibilityControlGlyph(scope),
                 if (activeCount > 0) scope.theme.accent else scope.theme.text,
                 Modifier.size(ACCESS_WIDE_GLYPH_SIZE).clearAndSetSemantics { },
             )
@@ -134,11 +134,14 @@ internal fun AccessibilityLauncher(
  * switches promises something the event does not have.
  */
 private fun accessibilityControlName(scope: SeatLayerPickerScope): String =
-    if (scope.state.snapshot?.map?.accessNeeds.orEmpty().isEmpty()) {
-        scope.strings.displayOptions
-    } else {
-        scope.strings.accessibility
-    }
+    if (offersAccessibleSeats(scope)) scope.strings.accessibility else scope.strings.displayOptions
+
+/** The mark says the same as the name: a wheelchair only where there is a seat for one. */
+private fun accessibilityControlGlyph(scope: SeatLayerPickerScope): SeatLayerPickerGlyph =
+    if (offersAccessibleSeats(scope)) SeatLayerPickerGlyph.Accessibility else SeatLayerPickerGlyph.Options
+
+private fun offersAccessibleSeats(scope: SeatLayerPickerScope): Boolean =
+    scope.state.snapshot?.map?.accessNeeds.orEmpty().isNotEmpty()
 
 /**
  * The disc's spoken name.

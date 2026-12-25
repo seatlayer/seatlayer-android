@@ -22,6 +22,7 @@ internal enum class SeatLayerPickerGlyph {
     Minus,
     Fit,
     Accessibility,
+    Options,
     Eye,
     Cube,
     Orbit,
@@ -134,6 +135,15 @@ internal fun SeatLayerPickerIcon(
                     size = Size(unit * 0.46f, unit * 0.46f),
                     style = stroke,
                 )
+            }
+            SeatLayerPickerGlyph.Options -> {
+                // Two sliders, one pushed each way.
+                val knob = 0.14f
+                listOf(0.3f to 0.64f, 0.7f to 0.36f).forEach { (y, x) ->
+                    drawLine(color, point(0.14f, y), point(x - knob, y), strokeWidth, StrokeCap.Round)
+                    drawLine(color, point(x + knob, y), point(0.86f, y), strokeWidth, StrokeCap.Round)
+                    drawCircle(color, radius = unit * knob, center = point(x, y), style = stroke)
+                }
             }
             SeatLayerPickerGlyph.Eye -> {
                 val path = Path().apply {
