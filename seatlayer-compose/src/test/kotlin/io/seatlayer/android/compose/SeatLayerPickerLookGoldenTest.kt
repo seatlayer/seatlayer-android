@@ -187,6 +187,21 @@ public class SeatLayerPickerLookGoldenTest {
         composeRule.captureScreenReference(name)
     }
 
+    @Test
+    public fun mapOfAVenueWithoutAccessibleSeats() {
+        val scenario = PickerEvidenceScenario.Overview
+        composeRule.showWholePicker(
+            pickerEvidenceScope(
+                scenario,
+                LIGHT,
+                snapshotEdit = { it.copy(map = it.map.copy(accessNeeds = emptyList())) },
+            ),
+            scenario,
+        )
+        composeRule.onNodeWithContentDescription("Display options").assertExists()
+        composeRule.captureReference("map-display-options-light")
+    }
+
     private fun card(
         mode: SeatLayerPickerThemeMode,
         seat: SeatLayerPickerSelectedSeat,
