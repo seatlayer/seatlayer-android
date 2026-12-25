@@ -381,7 +381,8 @@ internal fun SeatLayerConfirmCardBody(
             destructive = removing,
             answered = answered,
             sweep = sweep,
-            invite = !engaged && !answered,
+            // Nothing invites a buyer to remove a seat.
+            invite = !removing && !engaged && !answered,
             enabled = !answered,
             onCancel = onCancelAction,
             onPrimary = onPrimaryAction,
