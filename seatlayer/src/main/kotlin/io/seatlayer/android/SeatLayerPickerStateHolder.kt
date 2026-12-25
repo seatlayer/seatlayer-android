@@ -738,6 +738,7 @@ private fun SeatLayerPickerBehavior.bridgeConfig(): kotlinx.serialization.json.J
         "initialBuyerView" to jsonString(initialBuyerView.raw.takeIf { enable3D }),
         "touchNavigation3D" to kotlinx.serialization.json.JsonPrimitive(touchNavigation3D.raw),
         "enable3DCrowd" to kotlinx.serialization.json.JsonPrimitive(enable3DCrowd),
+        "prepare3D" to kotlinx.serialization.json.JsonPrimitive(enable3D && prepare3D),
         "enableSeatView" to kotlinx.serialization.json.JsonPrimitive(enableSeatView),
         "holdTtlMs" to jsonNumber(holdTtlMillis),
         "initialHoldId" to jsonString(initialHoldId),

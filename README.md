@@ -289,7 +289,9 @@ Three layers can be mixed without forking the SDK:
    in the app. Where 3D cannot be shown the map stays. `enable3DCrowd = false`
    removes the standing crowd from 3D, and
    `touchNavigation3D = SeatLayer3DTouchNavigation.Classic` keeps the earlier 3D
-   gestures with their button.
+   gestures with their button. While the buyer looks at the map the page makes 3D
+   ready, so that it opens at once; `prepare3D = false` waits for the press and
+   saves a download of about 330 kB for buyers who never open it.
 2. Use `SeatLayerPickerBuilders` to decorate, replace or remove any of 29
    independent parts.
 3. Use `SeatLayerPickerScope` and public components such as

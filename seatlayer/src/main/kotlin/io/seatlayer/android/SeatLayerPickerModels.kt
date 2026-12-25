@@ -571,6 +571,16 @@ public data class SeatLayerPickerBehavior(
      * [SeatLayerPickerStateHolder.layoutAsksForSuites]. A read-only picker never asks.
      */
     val suiteRequests: Boolean? = null,
+    /**
+     * Whether the venue in 3D is made ready while the buyer looks at the map, so
+     * that a press on 3D shows it at once.
+     *
+     * It begins a few seconds after the last touch on the map, never while seats
+     * are held, and is let go after three minutes. The first time it downloads
+     * about 330 kB, also for a buyer who never opens 3D; false waits for the
+     * press, as a page without `prepare-3d-v1` always does.
+     */
+    val prepare3D: Boolean = true,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

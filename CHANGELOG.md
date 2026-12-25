@@ -15,6 +15,9 @@
 
 **Improved**
 
+- **3D opens sooner.** With a page that names `prepare-3d-v1` the venue is built
+  while the buyer looks at the map, and a press on 3D only draws it.
+  `SeatLayerPickerOptions(prepare3D = false)` waits for the press.
 - **The whole venue stands clear of the map's buttons** where there is room above
   them, as on the web, and is as large as before. Your own layout can say what its
   buttons cover with `SeatLayerPickerViewportInsets.corner`.

@@ -70,6 +70,15 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitAsksFor3DMadeReadyUnlessTheAppSaysNo() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["prepare3D"].toString()
+
+        assertEquals("true", sent(SeatLayerPickerBehavior()))
+        assertEquals("false", sent(SeatLayerPickerBehavior(prepare3D = false)))
+        assertEquals("false", sent(SeatLayerPickerBehavior(enable3D = false)))
+    }
+
+    @Test
     fun pickerInitSaysWhatThePickerOpensOn() = runTest {
         fun sent(view: SeatLayerInitialBuyerView) =
             initConfig(SeatLayerPickerBehavior(initialBuyerView = view)).string("initialBuyerView")
