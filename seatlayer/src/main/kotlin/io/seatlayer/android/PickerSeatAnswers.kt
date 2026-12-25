@@ -40,27 +40,34 @@ internal fun SeatLayerPickerSelectedSeat.mayBeAskedAbout(ownHoldActive: Boolean)
  * The seat a new card stands over: the last one tapped that [mayAsk] allows.
  *
  * One tap on a whole suite selects all of its seats. They are one question, so
- * the card stands on the first of them.
+ * the card stands on the first of them. So are the seats [together], and theirs
+ * is asked of the one the buyer pressed.
  */
 internal fun List<SeatLayerPickerSelectedSeat>.seatToAskAbout(
+    together: SeatLayerSeatsTogether? = null,
     mayAsk: (SeatLayerPickerSelectedSeat) -> Boolean,
 ): SeatLayerPickerSelectedSeat? {
-    val tapped = lastOrNull(mayAsk) ?: return null
+    firstOrNull { it.id == together?.seatId }?.takeIf(mayAsk)?.let { return it }
+    // The others of a question the buyer has just answered were answered with it.
+    val tapped = lastOrNull { it.id !in together?.seatIds.orEmpty() && mayAsk(it) } ?: return null
     val suiteId = tapped.suite?.id ?: return tapped
     return first { it.suite?.id == suiteId && mayAsk(it) }
 }
 
 /**
- * The seats that count as answered: those in [answered], and the other seats of
- * a suite one of them belongs to.
+ * The seats that count as answered: those in [answered], the other seats of a
+ * suite one of them belongs to, and those chosen [together] with the pressed one.
  */
 internal fun List<SeatLayerPickerSelectedSeat>.answeredIdentities(
     answered: Set<String>,
+    together: SeatLayerSeatsTogether? = null,
 ): Set<String> {
     val seats = filter { SeatLayerPickerProjections.seatIdentity(it) in answered }
     val suiteIds = seats.mapNotNull { it.suite?.id }.toSet()
-    return (seats + filter { it.suite != null && it.suite.id in suiteIds })
-        .mapTo(linkedSetOf(), SeatLayerPickerProjections::seatIdentity)
+    val alongside = together?.seatIds?.takeIf { seats.any { it.id == together.seatId } }.orEmpty()
+    return filter { seat ->
+        seat in seats || seat.suite?.id in suiteIds || seat.id in alongside
+    }.mapTo(linkedSetOf(), SeatLayerPickerProjections::seatIdentity)
 }
 
 private const val SEAT_STATUS_BOOKED = "booked"

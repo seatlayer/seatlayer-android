@@ -51,6 +51,22 @@ class SeatLayerPickerSeatStillTest {
     }
 
     @Test
+    fun aCardOverTheMapWaitsForOneOnlyWhereThePageAndTheEventSaySo() {
+        val both = setOf(SEAT_STILL_CAPABILITY, SEAT_STILL_ON_MAP_CAPABILITY)
+        fun onTheMap(capabilities: Set<String>, features: String): Boolean =
+            RecordedPage(capabilities)
+                .ready(start.revised(9, "features" to json(features)))
+                .controller.supportsSeatStillOnMap
+
+        assertTrue(onTheMap(both, """{"seatStillOnMap":true}"""))
+        // Off where the event shows no views, and in a hall too large for a phone.
+        assertFalse(onTheMap(both, """{"seatStillOnMap":false}"""))
+        assertFalse(onTheMap(both, "{}"))
+        assertFalse(onTheMap(setOf(SEAT_STILL_CAPABILITY), """{"seatStillOnMap":true}"""))
+        assertFalse(onTheMap(setOf(SEAT_STILL_ON_MAP_CAPABILITY), """{"seatStillOnMap":true}"""))
+    }
+
+    @Test
     fun whatIsNoPictureIsNull() = runTest {
         val answers = listOf(
             RecordedPage.Answer.Res(json("""{"image":null}""")),

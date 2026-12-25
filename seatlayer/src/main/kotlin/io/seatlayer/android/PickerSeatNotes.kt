@@ -36,6 +36,9 @@ public enum class SeatLayerPickerSeatNoteTone {
 
     /** The organizer's own sentence, with no attribute of its own. */
     Note,
+
+    /** Where the seat is: at an aisle, in which kind of booth, by which way in. */
+    Place,
 }
 
 /** A seat's selling marks and the organizer's sentence about them. */
@@ -67,8 +70,25 @@ public fun seatLayerPickerSeatNotes(
     accessibility: List<String> = emptyList(),
     wheelchairSpaceType: String? = null,
     commercial: SeatLayerPickerSeatCommercial? = null,
+): List<SeatLayerPickerSeatNote> =
+    seatNoteRows(accessibility, wheelchairSpaceType, commercial)
+
+/**
+ * The same rows, and where the seat is among them: the kind of booth first, the
+ * aisle after what the seat provides, the way in last.
+ */
+private fun seatNoteRows(
+    accessibility: List<String>,
+    wheelchairSpaceType: String?,
+    commercial: SeatLayerPickerSeatCommercial?,
+    aisle: Boolean = false,
+    boothType: String? = null,
+    entrance: String? = null,
 ): List<SeatLayerPickerSeatNote> {
     val rows = mutableListOf<SeatLayerPickerSeatNote>()
+    if (boothType in BOOTH_TYPES) {
+        rows += placeNote("booth:$boothType", iconKey = "booth", labelKey = "boothType.$boothType")
+    }
     accessibility.forEach { type ->
         if (type == WHEELCHAIR && wheelchairSpaceType != null) return@forEach
         if (type !in SEATLAYER_PICKER_ACCESS_NEED_KEYS) return@forEach
@@ -93,6 +113,7 @@ public fun seatLayerPickerSeatNotes(
             tone = SeatLayerPickerSeatNoteTone.Access,
         )
     }
+    if (aisle) rows += placeNote("place:aisle", iconKey = "aisle", labelKey = "aisleSeat")
     if (commercial?.restrictedView == true) {
         rows += SeatLayerPickerSeatNote(
             key = "mark:restrictedView",
@@ -117,31 +138,49 @@ public fun seatLayerPickerSeatNotes(
             tone = SeatLayerPickerSeatNoteTone.Premium,
         )
     }
-    val note = commercial?.organizerNote?.trim()?.takeIf(String::isNotEmpty) ?: return rows
+    rows.addOrganizerNote(commercial?.organizerNote)
+    entrance?.trim()?.takeIf(String::isNotEmpty)?.let { door ->
+        rows += placeNote("place:entrance", iconKey = "entrance", labelKey = "entrance", note = door)
+    }
+    return rows
+}
+
+private fun placeNote(
+    key: String,
+    iconKey: String,
+    labelKey: String,
+    note: String? = null,
+): SeatLayerPickerSeatNote =
+    SeatLayerPickerSeatNote(key, iconKey, labelKey, SeatLayerPickerSeatNoteTone.Place, note)
+
+private fun MutableList<SeatLayerPickerSeatNote>.addOrganizerNote(words: String?) {
+    val note = words?.trim()?.takeIf(String::isNotEmpty) ?: return
     // The sentence belongs to the first selling mark on the seat: an organizer
     // writing "pillar at the aisle end" is explaining the restriction, not
     // adding a second unrelated fact. With no mark to explain, it is its own row.
-    val owner = rows.indexOfFirst {
+    val owner = indexOfFirst {
         it.tone == SeatLayerPickerSeatNoteTone.Warn ||
             it.tone == SeatLayerPickerSeatNoteTone.Premium
     }
     if (owner >= 0) {
-        rows[owner] = rows[owner].copy(note = note)
-        return rows
+        this[owner] = this[owner].copy(note = note)
+        return
     }
-    rows += SeatLayerPickerSeatNote(
+    this += SeatLayerPickerSeatNote(
         key = "note",
         iconKey = "note",
         labelKey = "organizerNote",
         tone = SeatLayerPickerSeatNoteTone.Note,
         note = note,
     )
-    return rows
 }
 
-/** The rows one selected seat earns, read from the runtime's own fields. */
+/**
+ * The rows one selected seat earns, read from the runtime's own fields: what
+ * [seatLayerPickerSeatNotes] says of it, and where it is.
+ */
 public fun SeatLayerPickerSelectedSeat.seatNotes(): List<SeatLayerPickerSeatNote> =
-    seatLayerPickerSeatNotes(accessibility, wheelchairSpaceType, commercial)
+    seatNoteRows(accessibility, wheelchairSpaceType, commercial, aisle, boothType, entrance)
 
 /** The twelve accommodations the runtime reports, in the taxonomy's order. */
 public val SEATLAYER_PICKER_ACCESS_NEED_KEYS: List<String> = listOf(
@@ -158,5 +197,8 @@ public val SEATLAYER_PICKER_ACCESS_NEED_KEYS: List<String> = listOf(
     "plus-size",
     "lift-armrest",
 )
+
+/** The kinds of booth a row is drawn for, by how many of its sides are open. */
+private val BOOTH_TYPES = setOf("inline", "corner", "peninsula", "island")
 
 private const val WHEELCHAIR = "wheelchair"

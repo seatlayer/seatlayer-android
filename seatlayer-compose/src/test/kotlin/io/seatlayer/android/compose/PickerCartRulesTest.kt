@@ -267,11 +267,14 @@ public class PickerCartRulesTest {
     @Test
     public fun theNoteTitlesComeFromTheStringTable() {
         val strings = SeatLayerPickerStrings()
-        assertEquals("Restricted view", pickerSeatNoteTitle(strings, "restrictedView"))
-        assertEquals("Obstructed view", pickerSeatNoteTitle(strings, "obstructedView"))
-        assertEquals("Premium seat", pickerSeatNoteTitle(strings, "premiumSeat"))
-        assertEquals("Empty wheelchair space", pickerSeatNoteTitle(strings, "emptyWheelchairSpace"))
-        assertEquals("Wheelchair", pickerSeatNoteTitle(strings, "wheelchair"))
+        assertEquals("Restricted view", seatLayerSeatNoteTitle("restrictedView", strings))
+        assertEquals("Obstructed view", seatLayerSeatNoteTitle("obstructedView", strings))
+        assertEquals("Premium seat", seatLayerSeatNoteTitle("premiumSeat", strings))
+        assertEquals("Empty wheelchair space", seatLayerSeatNoteTitle("emptyWheelchairSpace", strings))
+        assertEquals("Wheelchair", seatLayerSeatNoteTitle("wheelchair", strings))
+        assertEquals("Aisle seat", seatLayerSeatNoteTitle("aisleSeat", strings))
+        assertEquals("Entrance", seatLayerSeatNoteTitle("entrance", strings))
+        assertEquals("Corner booth · 2 open sides", seatLayerSeatNoteTitle("boothType.corner", strings))
     }
 
     private fun cartLine(

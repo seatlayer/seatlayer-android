@@ -33,15 +33,18 @@ the best-seats selects and stepper.
 - the test-mode chip
 - the floor rail's track and its floor chips
 - the dock's `‹ ›` steps and its `‹ Venue` way out
-- the seat card's photo-strip pills — `View from here` and `3D` — and the
+- the plate on the seat card's view, `Look around` or `View from here`, and the
   flight chip that leaves the card
 - every piece of 3D chrome: the back pill, the deck's nav chips, the caption
 - the seat-view caption strip
 - a toast's action, the access panel's action, and the booked overlay's seat
   list and `Back to map`
 
-**`radius.button`:**  the seat card's `Cancel` and `✓ Add seat`, its
-`See it in 3D` action, its 3D inspection chips and its tier rows; the sheet's `Hold seats & checkout`; the
+**`radius.confirmPrimary`:** the seat card's two answers.
+
+**`radius.confirmTier`:** the seat card's ticket types.
+
+**`radius.button`:** the sheet's `Hold seats & checkout`; the
 accessibility sheet's rows; `Try again`; the prompts'
 action pairs.
 
@@ -238,21 +241,20 @@ slots** none — the bands take the surface's own tone tokens · **Spec** §3.8.
 - **Model first.** `seatLayerSeatNoteRows` decides which rows a seat earns and
   in what order — accommodation types, the wheelchair provision, restricted
   view, obstructed view, premium, the organizer's note — and every surface
-  draws that one list: the seat card as full-bleed bands under the category
-  band, the cart card as the same rows in words
+  draws that one list: the seat card under its first lines, the cart card as the same rows in words
   (`seatLayerCartNoteLines`). Restricted and obstructed are SEPARATE rows; a wheelchair
   accommodation with a provision reported yields the provision row only; the
   organizer's sentence hangs under the first selling mark it explains, and is
   its own row when there is none.
-- **Anatomy** full-bleed bands, no radius and no border, `size.notePadY` ×
-  `size.notePadX`, a `size.noteIconSize` glyph with `size.noteIconGap` beside
-  it, title `type.noteTitle` and organizer line `type.noteBody`, a hairline of
-  `color.*.divider` at `opacity.noteHairline` on every join but the first.
-  `compact` (the wide layout's tap card) uses the `noteCompact*` sizes.
-- **Tones** neutral `color.*.text` at `opacity.noteNeutralWash`; caution
-  `color.*.warning` at `opacity.noteToneWash` with `color.*.warnText`; premium
-  `color.*.premium` with `color.*.premiumText`. Each ink is measured against
-  the tinted band, not the surface it is mixed from.
+- **Where the seat is** a booth's kind, an aisle seat and the entrance are rows
+  of the same list, on the seat card only.
+- **Anatomy** something to weigh stands in a quiet box: `radius.confirmNote`,
+  `size.confirmNotePadY` × `size.confirmNotePadX`, a `size.confirmNoteIconSize`
+  drawing with `size.confirmNoteGap` beside it, the title over the organizer's
+  line. Where the seat is needs no box: a drawing and a line.
+- **Tones** the drawing alone has a colour: `color.*.warnText` for a restricted
+  or obstructed view, `color.*.premiumText` for a premium seat. The words are
+  measured against the quiet box, not the surface under it. §3.8.9
 - **A whole suite** has rows of words alone, without a glyph
   (`seatLayerSuiteNotes`): where its seats are, then what comes with it. §3.13.17
 - **Callbacks** none. It is a statement, not a control.
@@ -377,26 +379,28 @@ IS drawn.
 override** `style:`
 
 - **Inputs** the newest unconfirmed `SelectedSeat`, `capabilities`
-  (`seatView`, `venue3d`), and — on `seat-view-thumbnail-v1` — the seat's
-  `seatViewThumb`, `sightlineMetres` and `seatViewConfidence`. Plus `mode:`
-  (`SeatLayerConfirmCardMode.add` | `.remove`), which chooses the question.
-- **States** with a photo (loading, arrived, never arrived), without one (no
-  strip at all, and the way into 3D in the answer row), 3D-only, with a sight
-  line, with tiers, with seat notes; the confidence teaser or its passport chip
-  inside 3D; committing; **removing** —
-  the same card over a seat already in the cart, raised by a second tap on it
-  (bridge event `seat.retap`, payload `{ seat }`, the seat still selected). The
-  primary reads `strings.removeSeat` in `color.*.error` with a cross rather
-  than a tick; Cancel, the drag, the tap outside and Back all KEEP the seat;
+  (`seatView`, `venue3d`), on `seat-view-thumbnail-v1` the seat's
+  `seatViewThumb`, `sightlineMetres` and `seatViewConfidence`, on
+  `seats-together-v1` `selection.together`, and the view the page draws
+  (`picker.seatStill`). Plus `mode:` (`SeatLayerConfirmCardMode.add` |
+  `.remove`), which chooses the question, and the host's
+  `SeatLayerSeatCardOptions`.
+- **States** with a view (a photograph or a drawn one: on its way, arrived,
+  never arrived), without one, with ticket types, with seat notes, with the
+  passport inside 3D; about one seat or about several beside each other;
+  committing; **removing** — the same card over a seat already in the cart,
+  raised by a second tap on it (bridge event `seat.retap`, payload `{ seat }`,
+  the seat still selected). The primary reads `strings.removeSeat` on the quiet
+  ground; the cross, the push down, the tap outside and Back all KEEP the seat;
   and the seat stays counted in the cart the whole time it is asked about.
 - **A whole suite** is one card on the first of its new seats: its name and its
-  guests in the grid, `kindText` and its own price in the band, no tiers, the
-  page's `addText` or `removeText` on the primary. §3.13.17
+  guests, `kindText` and its own price, no ticket types, the page's `addText` or `removeText` on the primary. §3.13.17
 - **Commands** `picker.openSeatView`, `picker.showSeatIn3D`,
   `picker.deselect`, `picker.removeCartLine` (the remove answer), and —
   where the bundle advertises it — `picker.setSelectionFocus` with
-  `{ seatId }` on open and `{ seatId: null }` on close, which is what makes the
-  runtime ring the seat the card is asking about and pale its neighbours. Paint
+  `{ seatId, count: 1 }` on open, the number the buyer chose after that and
+  `{ seatId: null }` on close, which is what makes the runtime ring the seats the
+  card is asking about and pale their neighbours. Paint
   only: no busy state, safe read-only, and never raised as an error.
 - **Backdrop** the map goes behind glass: a soft blur at
   `size.confirmScrimBlur` under a light veil at `opacity.confirmScrim`, both
@@ -408,54 +412,25 @@ override** `style:`
   pointer event. Where the bundle advertises `seat-focus-point-v1`, the hole
   is centred on the newest `picker.focusPoint` for the card's seat (event
   `{ seatId, x, y }`, every camera frame), and only the glass redraws for it.
-- **Anatomy** `size.confirmCardMaxWidth`, capped at the map width less
-  `2 × size.confirmCardGutter`, radius `radius.confirmCard`, elevation
-  `elevation.confirmCard`.
-  1. One line: the category's dot (`size.confirmDot`), the seat in one sentence
-     at `size.confirmNameFontSize`, the price at `size.confirmPriceFontSize` at
-     the end. A sentence that does not fit moves "Row D · Seat 6" whole to the
-     next line; nothing is cut. No price here where the ticket types each say
-     their own, unless some of them are scrolled out of view.
-  2. The category's name under it at `size.confirmMetaFontSize` in muted ink —
-     **and no remaining count**; the legend keeps that. No colour band.
-  3. Photo strip, `size.confirmPhotoHeight`, only where the seat names an
-     authored photograph, carrying the `View from here` and `3D` pills and, in
-     its trailing top corner, the sight line (`strings.sightline`,
-     `size.confirmSightFont` / `confirmSightPadX` / `confirmSightPadY`). With
-     no photograph the slot is not drawn at all — no rail, no caption — and a
-     photograph that never arrives collapses it away over
-     `motion.duration.thumbOut`.
-  3a. Confidence teaser, 3D card only and only where the seat carries one:
-     `size.confidenceTeaser*`, headline over `modeledTarget ?? reality`, with
-     `strings.passport` in the readable accent at the trailing edge. Where a
-     host can open the passport it is instead a chip on the inspection row.
-  3b. Inspection row, 3D card with a passport to open only: one line of
-     `size.confirmInspectChipHeight` chips —
-     `strings.passport` (with an accent dot) and `strings.viewFromHere`
-     (spoken as `strings.viewFromThisSeat`) — at
-     `size.confirmInspectChipFontSize`.
-  4. Seat notes, where the seat carries any, as full-bleed bands directly
-     under the seat's name and ABOVE the tier chooser — see SeatNotes below.
-     Then tiers (`size.confirmTierHeight`). The body owns no padding of its
-     own; the tier chooser carries the gutter so the bands can reach both
-     edges.
-  5. Answers in one row, `size.confirmActionHeight`: a square that closes the card
-     (a cross, spoken as `strings.cancel`), `strings.seeItIn3D` with its words
-     where they fit and as a glyph where not (in the 3D scene
-     `strings.viewFromHere`), and `✓ Add seat` in what is left, each in its own
-     box at `radius.button` inside the card's gutter. Too little room for the
-     primary word at 70 % stacks them.
-- **Placement** one home, and the map moves instead: a fixed bottom sheet
-  `size.confirmCardRestInset` above the map's foot, for every seat. Nothing
-  about the tap is read. While it is up, the picker reports the sheet's band
-  (`size.confirmCardSeatGap` above the card's top edge) as the bottom viewport
-  inset, so the runtime frames the venue into what is left clear above it. Full
+- **Anatomy** `size.confirmCardMaxWidth`, `radius.confirmCard`,
+  `elevation.confirmCard`; from the top, each part only when it has something to
+  say (`picker-spec.md` §3.8.3):
+  1. The view, edge to edge, with the way to look, the sight line and the way out
+     on it.
+  2. The category's dot, where the seat is and the category's name; under it the
+     seat and its price. Nothing is cut, and no remaining count.
+  3. Seat notes, ticket types, the passport, the host's own words.
+  4. `Seats together`: a minus, the number, a plus.
+  5. `Add seat` on the accent, with the way to look beside it where no view
+     carries it.
+- **Placement** one home, and the map moves instead: it stands on the foot of the
+  screen, over the cart, for every seat. Nothing about the tap is read. While it
+  is up, the picker reports what it covers of the map as the bottom viewport
+  inset, so the runtime frames the seat into what is left clear above it. Full
   rule and constants: `picker-spec.md` §3.8.2.
-- **Motion** the map dims to ink behind it (`SeatLayerPickerStyles.scrimColor`);
-  the card springs up from the foot of the map with `motion.curve.spring` over
-  `motion.duration.cardEnter`. `Add seat` invites once, breathes until touched,
-  and then the add runs as ONE ordered chain: the **confirm sweep** fills the
-  button under a drawn tick over `motion.duration.pressSweep` and the label
+- **Motion** the card fades in and rises 14 points over
+  `motion.duration.cardEnter`, and stands still until it is answered. The add runs
+  as ONE ordered chain: the **confirm sweep** fills the button under a drawn tick over `motion.duration.pressSweep` and the label
   turns to `Added`; a **chip in the category's colour carrying the seat label**
   flies from the card to the foot over
   `motion.durationOutsideBudget.confirmFlight` on `motion.curve.spring`; **on
@@ -470,7 +445,7 @@ override** `style:`
   action stays a **disabled button with the label it already had** — not a
   sentence about the card.
 - **Callbacks** `onConfirm`, `onCancel`, `onViewFromSeat`, `onShow3D`,
-  `onSeatConfidence` (the teaser is a button only where a host takes it).
+  `onSeatConfidence` (the passport is a button only where a host takes it).
 - **Commands** `picker.openSeatView`, `picker.showSeatIn3D`,
   `picker.deselect` on cancel. In `remove` mode: `picker.removeCartLine` on the
   primary — the same path the cart row's ✕ takes — and NOTHING on any of the

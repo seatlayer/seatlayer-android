@@ -89,15 +89,18 @@ internal fun pickerReadableAccent(
 }
 
 /**
- * The ink of a small word on the failure colour: white where white reaches
- * 4.5:1, else the darker ink. The dark theme's failure colour is a pale red.
+ * The ground of everything on a card that is not its answer: the text's own colour,
+ * barely there, over the surface.
  */
-internal fun pickerInkOnError(error: Color): Color =
-    if (pickerContrastRatio(Color.White, error) >= READABLE) Color.White else SEATLAYER_BAND_INK_DARK
+internal fun pickerQuietGround(theme: SeatLayerPickerTheme): Color =
+    pickerWash(theme.text, SeatLayerOpacityTokens.CONFIRM_QUIET, theme.surface)
 
-/** How far a muted ink is walked toward the body ink for a note's second line. */
-internal fun pickerNoteBodyInk(muted: Color, text: Color, fraction: Float): Color =
-    lerp(muted, text, fraction.coerceIn(0f, 1f))
+/**
+ * [ink] as it is drawn on [pickerQuietGround], which is a little darker than the
+ * surface the theme chose it for: nearer to the text where it could not be read there.
+ */
+internal fun pickerInkOnQuiet(theme: SeatLayerPickerTheme, ink: Color): Color =
+    pickerReadableAccent(accent = ink, text = theme.text, surface = pickerQuietGround(theme))
 
 /** True where two colours are the same to within a rounding of one channel. */
 internal fun pickerColorsAgree(first: Color, second: Color): Boolean =

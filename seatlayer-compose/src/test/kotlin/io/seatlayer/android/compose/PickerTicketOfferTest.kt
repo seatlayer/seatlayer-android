@@ -213,7 +213,8 @@ public class PickerTicketOfferTest {
         marks().assertCountEquals(1)
         val type = bounds("Adult")
         val offer = bounds("Members week")
-        assertTrue("$offer is not under $type", offer.top >= type.bottom - 1.dp)
+        assertTrue("$offer is not after $type", offer.left >= type.right)
+        assertTrue("$offer is on the line of $type", offer.top < type.bottom)
         assertTrue("$offer is not on the first type", offer.bottom <= bounds("Child").top)
     }
 

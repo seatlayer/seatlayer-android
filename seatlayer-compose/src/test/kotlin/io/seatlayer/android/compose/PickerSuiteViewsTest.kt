@@ -46,14 +46,14 @@ public class PickerSuiteViewsTest {
     public fun theSeatCardAsksAboutTheWholeSuite() {
         showCard(SeatLayerPickerCardIntent.Add)
 
-        composeRule.onNodeWithContentDescription("Suite 4 · Guests 12").assertExists()
-        text("Whole suite").assertCountEquals(1)
+        text("Suite 4").assertCountEquals(1)
+        text("Whole suite · 12 guests").assertCountEquals(1)
         text("USD 3000.00").assertCountEquals(1)
         text("Rows A–B, seats 1–6").assertCountEquals(1)
         text("Private bar and parking").assertCountEquals(1)
         text("Add suite").assertCountEquals(1)
         // Nothing of the one seat it stands on, and no ticket type to choose.
-        text("${strings.rowWord}\u00a0", substring = true).assertCountEquals(0)
+        text("${strings.rowWord} A", substring = true).assertCountEquals(0)
         text(strings.addSeat).assertCountEquals(0)
         text("USD 145.00").assertCountEquals(0)
         text(strings.accessNeed("aisle-seat")).assertCountEquals(0)
@@ -72,8 +72,8 @@ public class PickerSuiteViewsTest {
     public fun aSuiteThePageHasNotDescribedYetShowsNoPrice() {
         showCard(SeatLayerPickerCardIntent.Add, told = false)
 
-        composeRule.onNodeWithContentDescription("Suite 4 · Guests 12").assertExists()
-        text("Premium").assertCountEquals(1)
+        text("Suite 4").assertCountEquals(1)
+        text("${strings.guestsWord} 12").assertCountEquals(1)
         text("USD", substring = true).assertCountEquals(0)
         text(strings.addSeat).assertCountEquals(0)
     }
@@ -203,13 +203,13 @@ public class PickerSuiteViewsTest {
 
     private fun showCard(intent: SeatLayerPickerCardIntent, told: Boolean = true) {
         val seat = withTypes(evidenceSuiteSeat())
-        show(scope(SeatLayerPickerPresentationState(), told)) {
-            SeatLayerConfirmCardBody(
-                seat = seat,
-                intent = intent,
-                answered = false,
-                onAnswered = {},
-            )
+        show(
+            scope(
+                SeatLayerPickerPresentationState(candidateSeat = seat, cardIntent = intent),
+                told,
+            ),
+        ) {
+            SeatLayerConfirmCard()
         }
     }
 

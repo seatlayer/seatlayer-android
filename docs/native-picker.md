@@ -168,7 +168,8 @@ runtime fails clearly instead of showing controls that cannot work.
 | `showBookedOverlay` | Whether a hold that is booked raises the booked overlay |
 | `showDockBar` | The section dock bar. Unset is off on every width |
 | `showExtendHoldPrompt` | The card offering more time on a hold. Unset is off on a phone |
-| `seatCardGlass` | Whether the seat card is drawn on glass over the map |
+| `seatCard` | What the seat card shows, and your own words on it: `SeatLayerSeatCardOptions`. See [The seat card](#the-seat-card) |
+| `seatCardGlass` | Whether the map goes behind glass while a seat card asks, clear around the seat. On by default |
 | `persistColorblindPreference` | Whether a colourblind choice outlives the session on this device |
 | `manageSystemOverlays` | Whether the picker takes over the status and navigation bars |
 | `pricing` | Your own prices per category, tier and single seat, and the money formatter. The prices need `host-pricing-v1`; a changed value is sent to the open page |
@@ -688,6 +689,34 @@ contract does not.
 - Where nothing on sale costs anything, the prices are names only, under
   `strings.seatCategories`.
 
+### The seat card
+
+- A press on a free seat opens one card: the view from the seat, where it is with its
+  category, its number and price, its notes, its ticket types, "Seats together" and
+  the answer. A part with nothing to say is not there. A press on a seat in the cart
+  opens the same card with "Remove seat".
+- On a phone it stands on the foot of the screen, over the cart, and the map brings
+  the seat into the part that stays clear. In the wide layout it stands beside its
+  seat. Its cross, a press beside it, a push down and Back all close it without an
+  answer: a new seat is given back, and one in the cart stays there.
+- The view is the venue's photograph. Without one it is the picture the page draws,
+  with `seat-still-3d-v1` in 3D and `seat-still-map-v1` on the map. Where none comes
+  the card folds its place away. A press on it opens the view.
+- `SeatLayerPickerOptions(seatCard = SeatLayerSeatCardOptions(...))` hides the price,
+  the category, the view, "Seats together" or the entrance. `text` adds words of your
+  own: at most two lines of 160 letters, the first in stronger ink. It is called with
+  the seat and with what the card asks, `Add` or `Remove`. Where it throws, the card
+  has no words of yours.
+- With `seats-together-v1` the buyer chooses how many free seats beside theirs to
+  take. They are in `snapshot.selection` and lit on the map while the card asks, and
+  in no cart: `SeatLayerPickerPresentationState.confirmedCart` leaves them out. One
+  ticket type counts for all of them.
+- On a card of your own, call `controller.setSelectionFocus(seatId, count)` at each
+  step. `snapshot.together` has the seats in the order of their row and the most there
+  can be, and `snapshot.seatsTogetherWith(seatId)` gives the seats themselves.
+  `confirmPending(tierId)` adds them all, and `cancelPending()` gives them all back.
+  Then call `forgetSelectionFocus()`.
+
 ### Whole suites
 
 - With `whole-suites-v1`, an event can sell a section as one suite, all of its
@@ -868,8 +897,8 @@ negotiated surface. Helpers such as `supportsVenue3D`, `supportsSeatView`,
 `supportsAccessibilityFocus`, `supportsSectionAccessCounts`,
 `supportsSeatViewThumbnail`, `supportsWaitingLine`, `supportsHostPricing`,
 `supportsMarkBooked`, `supportsScreenReader`, `supportsSuiteRequests`,
-`supportsSeatStill`, and `supportsAvailabilityRefresh` combine the required
-capability and command.
+`supportsSeatStill`, `supportsSeatStillOnMap`, `supportsSeatsTogether`, and
+`supportsAvailabilityRefresh` combine the required capability and command.
 When an optional operation is unavailable, the controller sends no bridge
 message; the ready UI also omits its control.
 

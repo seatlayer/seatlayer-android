@@ -48,7 +48,7 @@ import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.priceOfferOf
-import io.seatlayer.android.seatLayerPickerSeatNotes
+import io.seatlayer.android.seatNotes
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -134,9 +134,7 @@ public fun SeatLayerCartCard(
             ) &&
         undo.phase == SeatLayerPickerRemovalPhase.AwaitingRemove
     // What the organizer said about one seat of a suite is not about the suite.
-    val notes = seat?.takeIf { suite == null }?.let {
-        seatLayerPickerSeatNotes(it.accessibility, it.wheelchairSpaceType, it.commercial)
-    }.orEmpty()
+    val notes = seat?.takeIf { suite == null }?.seatNotes().orEmpty()
     val ground = if (held) {
         lerp(theme.surface, theme.accent, CartCardLiterals.HELD_WASH)
     } else {
@@ -362,10 +360,10 @@ private fun PickerCardNotes(
     ) {
         HorizontalDivider(
             modifier = Modifier.padding(bottom = SeatLayerSizeTokens.CART_NOTE_PAD_TOP.dp),
-            color = theme.divider.copy(alpha = SeatLayerOpacityTokens.NOTE_HAIRLINE),
+            color = theme.divider.copy(alpha = CartCardLiterals.NOTE_HAIRLINE),
         )
         notes.forEach { note ->
-            val title = pickerSeatNoteTitle(scope.strings, note.labelKey)
+            val title = seatLayerSeatNoteTitle(note.labelKey, scope.strings)
             Text(
                 text = if (note.note.isNullOrBlank()) title else "$title ${note.note}",
                 color = theme.mutedText,
@@ -397,18 +395,6 @@ internal fun pickerSeatBehind(
     ?: selection.firstOrNull { it.objectId == line.objectId }
     ?: selection.firstOrNull { it.id == line.objectId }
 
-/** One note row's title, in the buyer's own language. */
-internal fun pickerSeatNoteTitle(strings: SeatLayerPickerStrings, labelKey: String): String =
-    when (labelKey) {
-        "emptyWheelchairSpace" -> strings.emptyWheelchairSpace
-        "accessiblePhysicalSeat" -> strings.accessiblePhysicalSeat
-        "restrictedView" -> strings.restrictedView
-        "obstructedView" -> strings.obstructedView
-        "premiumSeat" -> strings.premiumSeat
-        "organizerNote" -> strings.organizerNote
-        else -> strings.accessNeed(labelKey)
-    }
-
 @Composable
 internal fun PickerDivider() {
     HorizontalDivider(color = LocalSeatLayerPickerTheme.current.divider)
@@ -422,6 +408,7 @@ internal object CartCardLiterals {
     const val LOCK_DISC_WASH = 0.18f
     const val LOCK_GLYPH_SIZE = 10f
     const val HELD_WASH = 0.07f
+    const val NOTE_HAIRLINE = 0.6f
     const val HELD_BORDER = 0.45f
     const val SWIPE_GLYPH_SIZE = 16f
     const val SWIPE_GLYPH_INSET = 14f

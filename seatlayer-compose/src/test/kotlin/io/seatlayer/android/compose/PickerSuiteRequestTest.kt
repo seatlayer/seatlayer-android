@@ -49,8 +49,9 @@ public class PickerSuiteRequestTest {
     public fun theCardSaysTheSuiteInThePagesWords() {
         val scope = picker()
 
-        words("Suite 4 · 12 guests").assertCountEquals(1)
-        words("Whole suite · Price on request").assertCountEquals(1)
+        words("Suite 4").assertCountEquals(1)
+        words("Whole suite · 12 guests").assertCountEquals(1)
+        words("Price on request").assertCountEquals(1)
         words("Rows A–B, seats 1–6").assertCountEquals(1)
         words("Private bar and parking").assertCountEquals(1)
         composeRule.onNodeWithText(suite.askText).assertIsDisplayed()
@@ -80,19 +81,19 @@ public class PickerSuiteRequestTest {
     }
 
     @Test
-    public fun aPressWhereAMapButtonStoodIsAPressBesideTheCard() {
+    public fun aPressWhereAButtonOfTheWideMapStoodIsAPressBesideTheCard() {
+        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
         val scope = picker(suite = null)
         val button = composeRule.onNodeWithContentDescription(strings.zoomIn)
             .getUnclippedBoundsInRoot()
         raise(scope)
-        // The part of the button that the card does not cover.
         val card = composeRule.onNode(CARD).getUnclippedBoundsInRoot()
-        assertTrue("$button $card", button.right - card.right > 4.dp)
+        assertTrue("$button is beside $card", button.left > card.right)
 
         composeRule.onRoot().performTouchInput {
             click(
                 Offset(
-                    ((maxOf(button.left, card.right) + button.right) / 2).toPx(),
+                    ((button.left + button.right) / 2).toPx(),
                     ((button.top + button.bottom) / 2).toPx(),
                 ),
             )
@@ -101,6 +102,15 @@ public class PickerSuiteRequestTest {
 
         assertGone(scope)
         assertTrue(told.none { (name, _) -> name == "picker.zoomIn" })
+    }
+
+    @Test
+    public fun onAPhoneTheCardStandsOnTheFootOfTheScreenOverTheCart() {
+        picker()
+
+        val card = composeRule.onNode(CARD).getUnclippedBoundsInRoot()
+        assertEquals(844f, card.bottom.value, ROUNDING)
+        assertEquals(390f, card.width.value, ROUNDING)
     }
 
     @Test
@@ -122,7 +132,7 @@ public class PickerSuiteRequestTest {
     public fun aPushDownGivesTheSuiteBack() {
         val scope = picker()
 
-        words("Suite 4 · 12 guests").onFirst()
+        words("Suite 4").onFirst()
             .performTouchInput { swipeDown(startY = centerY, endY = centerY + 160.dp.toPx()) }
         composeRule.settle()
 
@@ -132,7 +142,7 @@ public class PickerSuiteRequestTest {
     @Test
     public fun theCardLooksAtTheSuiteIn3DAndInsideFromItsSeat() {
         val scope = picker()
-        look(strings.seeItIn3D)
+        look(strings.lookAround)
 
         val flown = told.last { (name, _) -> name == "picker.setBuyerView" }.second
         assertEquals(suite.seatId, flown?.words("flyToSeatId"))
@@ -141,7 +151,7 @@ public class PickerSuiteRequestTest {
             state.copy(snapshot = state.snapshot?.let { it.copy(map = it.map.copy(buyerView = "venue3d")) })
         }
         composeRule.settle()
-        composeRule.onAllNodesWithContentDescription(strings.seeItIn3D).assertCountEquals(0)
+        composeRule.onAllNodesWithContentDescription(strings.lookAround).assertCountEquals(0)
         look(strings.viewFromThisSeat)
 
         val opened = told.last { (name, _) -> name == "picker.openSeatView" }.second
@@ -207,7 +217,7 @@ public class PickerSuiteRequestTest {
 
         val card = composeRule.onNode(CARD).getUnclippedBoundsInRoot()
         assertTrue("$card", card.top >= 0.dp && card.left >= 0.dp && card.right <= 390.dp)
-        listOf("Suite 4 · 12 guests", suite.askText).forEach { line ->
+        listOf("Suite 4", "Whole suite · 12 guests", "Price on request", suite.askText).forEach { line ->
             val node = words(line).onFirst()
             node.assertIsDisplayed()
             assertFalse("$line is cut", node.isCut())

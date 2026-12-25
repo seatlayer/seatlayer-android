@@ -124,11 +124,13 @@ class SeatLayerPickerDesignTokensTest {
 
     @Test
     fun everyDesignTokenReachedAGeneratedConstant() {
-        assertEquals(242, group("size").size)
-        assertEquals(267, group("strings").size)
-        assertEquals(11, group("opacity").size)
+        assertEquals(249, group("size").size)
+        assertEquals(290, group("strings").size)
+        assertEquals(9, group("opacity").size)
         // Retired with the staged accessibility "Apply" button; a stale copy of
         // this token is how a deleted surface stays half-built.
         assertTrue("applyFilters" !in group("strings"))
+        // Nothing on the seat card moves while it waits for its answer.
+        assertTrue(tokens.keys.none { name -> name != "strings" && "invite" in "${tokens[name]}" })
     }
 }

@@ -622,7 +622,10 @@ public class SeatLayerPickerStateHolder(
                 }
             }
         }
-        val answered = snapshot.selection.answeredIdentities(answeredSeatIdentities)
+        val answered = snapshot.selection.answeredIdentities(
+            answeredSeatIdentities,
+            snapshot.together,
+        )
         answeredSeatIdentities.clear()
         answeredSeatIdentities += answered
 
@@ -645,7 +648,7 @@ public class SeatLayerPickerStateHolder(
             null
         }
         val unanswered = if (mayPrompt && behavior.confirmSelection) {
-            snapshot.selection.seatToAskAbout { seat ->
+            snapshot.selection.seatToAskAbout(snapshot.together) { seat ->
                 !seat.isVariableTable &&
                     seat.mayBeAskedAbout(ownHold) &&
                     SeatLayerPickerProjections.seatIdentity(seat) !in answeredSeatIdentities

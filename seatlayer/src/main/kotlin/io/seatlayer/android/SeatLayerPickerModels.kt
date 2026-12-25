@@ -203,6 +203,15 @@ public data class SeatLayerPickerSelectedSeat(
     val seatViewConfidence: SeatLayerPickerSeatConfidence? = null,
     /** The whole suite this seat stands for, on an event that sells one. */
     val suite: SeatLayerPickerSeatSuite? = null,
+    /** Whether the seat is at an aisle: the end of its row, or beside a way through it. */
+    val aisle: Boolean = false,
+    /**
+     * How a booth stands, by its open sides: `inline`, `corner`, `peninsula` or
+     * `island`. Null for anything else.
+     */
+    val boothType: String? = null,
+    /** The way in to this seat ("Door 4"), in the organizer's own words. */
+    val entrance: String? = null,
 ) {
     public val buyerFacingLabel: String get() = displayLabel ?: label
     public val isVariableTable: Boolean
@@ -509,6 +518,11 @@ public data class SeatLayerPickerSnapshot(
      * without one, and on a page without `ticket-offer-v1`.
      */
     val offer: SeatLayerTicketOffer? = null,
+    /**
+     * The seats an open seat card asks about together, or null where it asks about
+     * one. They are in [selection], and in no cart yet.
+     */
+    val together: SeatLayerSeatsTogether? = null,
 )
 
 public data class SeatLayerSeatView(

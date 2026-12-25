@@ -102,6 +102,7 @@ internal fun decodeSeatLayerPickerSnapshot(
         cartCountText = cart?.string("countText")?.trim()?.takeIf(String::isNotEmpty),
         line = decodeSeatLayerWaitingLine(root["line"]),
         offer = decodeSeatLayerTicketOffer(root["offer"]),
+        together = decodeSeatsTogether(selectionNode?.get("together")),
     )
 }
 
@@ -145,6 +146,9 @@ private fun decodePickerSelectedSeat(value: JsonElement): SeatLayerPickerSelecte
         sightlineMetres = finitePickerDouble(root["sightlineMetres"])?.takeIf { it >= 0 },
         seatViewConfidence = decodePickerSeatConfidence(root["seatViewConfidence"]),
         suite = decodePickerSeatSuite(root["suite"]),
+        aisle = root.boolean("aisle") ?: false,
+        boothType = root.string("boothType")?.takeIf(String::isNotEmpty),
+        entrance = root.string("entrance")?.trim()?.takeIf(String::isNotEmpty),
     )
 }
 

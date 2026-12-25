@@ -3,39 +3,33 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /**
- * The card of a suite without a price, at the foot of the map on every width.
+ * The card of a suite without a price, at the foot on every width.
  *
  * The page reports no point for the suite's seats, so the card never stands
  * beside them. The map is panned clear of it, and keeps its colours and its
  * gestures: a press on another place is answered there and then.
  */
 @Composable
-internal fun BoxScope.PickerSuiteRequestLayer(
+internal fun PickerSuiteRequestLayer(
+    place: PickerCardPlace,
     builders: SeatLayerPickerBuilders,
-    bottomBand: Dp,
     modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
@@ -56,31 +50,30 @@ internal fun BoxScope.PickerSuiteRequestLayer(
         }
     }
 
-    var mapHeight by remember { mutableFloatStateOf(0f) }
-    var cardHeight by remember(suite?.id) { mutableFloatStateOf(0f) }
-    Box(Modifier.matchParentSize().onSizeChanged { mapHeight = it.height.toFloat() })
-    if (suite == null) return
-    PickerLiftOverCard(suite.seatId, cardHeight, mapHeight, bottomBand, immersive)
-    Box(
-        modifier = modifier
-            .align(Alignment.BottomCenter)
-            .onSizeChanged { cardHeight = it.height.toFloat() }
-            .padding(
-                start = SeatLayerSizeTokens.CONFIRM_CARD_GUTTER.dp,
-                end = SeatLayerSizeTokens.CONFIRM_CARD_GUTTER.dp,
-                top = SeatLayerSizeTokens.CONFIRM_CARD_TOP_INSET.dp,
-                bottom = bottomBand + if (immersive) {
-                    SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_REST_INSET.dp
-                } else {
-                    SeatLayerSizeTokens.CONFIRM_CARD_REST_INSET.dp
-                },
-            ),
-    ) {
-        PickerMapChromeRegion {
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.SuiteRequest,
-                builders[SeatLayerPickerPart.SuiteRequest],
-            ) { SeatLayerSuiteRequestCard() }
+    val card = rememberPickerCardStand(suite)
+    if (card == null || scope.state.seatView != null) return
+    if (!card.leaving) {
+        PickerLiftOverCard(
+            seatId = card.ask.seatId,
+            band = place.stage.band(place.topInset),
+            mapHeight = place.stage.mapHeight,
+            topInset = place.topInset,
+            bottomInset = place.bottomInset,
+            immersive = immersive,
+        )
+    }
+    Box(modifier.fillMaxSize().pickerCardFades(card)) {
+        PickerCardAtFoot(place, card.leaving) {
+            Box(Modifier.pickerCardRises(card)) {
+                card.Content(card.ask.id) {
+                    PickerMapChromeRegion {
+                        SeatLayerPickerPart(
+                            SeatLayerPickerPart.SuiteRequest,
+                            builders[SeatLayerPickerPart.SuiteRequest],
+                        ) { SeatLayerSuiteRequestCard() }
+                    }
+                }
+            }
         }
     }
 }

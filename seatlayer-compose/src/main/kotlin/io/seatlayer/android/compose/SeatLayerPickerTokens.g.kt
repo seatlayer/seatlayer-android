@@ -4,19 +4,19 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
-// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
-// components.md       SHA-256: 20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4
-// picker-spec.md      SHA-256: df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1
+// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
+// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
+// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
+// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
 
 package io.seatlayer.android.compose
 
 /** Every generated constant carries the digest of the design file above. */
 internal object SeatLayerDesignSource {
-    internal const val TOKENS_SHA256: String = "eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd"
-    internal const val LOCALE_STRINGS_SHA256: String = "a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054"
-    internal const val COMPONENTS_SHA256: String = "20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4"
-    internal const val PICKER_SPEC_SHA256: String = "df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1"
+    internal const val TOKENS_SHA256: String = "e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710"
+    internal const val LOCALE_STRINGS_SHA256: String = "acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c"
+    internal const val COMPONENTS_SHA256: String = "b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482"
+    internal const val PICKER_SPEC_SHA256: String = "f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653"
 }
 
 internal object SeatLayerLightTokens {
@@ -83,7 +83,11 @@ internal object SeatLayerRadiusTokens {
     internal const val BUTTON: Float = 9.0f
     internal const val CARD: Float = 18.0f
     internal const val CHIP: Float = 999.0f
-    internal const val CONFIRM_CARD: Float = 15.0f
+    internal const val CONFIRM_CARD: Float = 20.0f
+    internal const val CONFIRM_NOTE: Float = 10.0f
+    internal const val CONFIRM_PRIMARY: Float = 13.0f
+    internal const val CONFIRM_SHEET: Float = 24.0f
+    internal const val CONFIRM_TIER: Float = 12.0f
     internal const val CONNECTION_STATUS_TWO_LINES: Float = 18.0f
     internal const val CONTROL: Float = 9.0f
     internal const val EXPLAINER_TOAST: Float = 14.0f
@@ -104,14 +108,12 @@ internal object SeatLayerElevationTokens {
 
 internal object SeatLayerOpacityTokens {
     internal const val CART_BAR_ASKING: Float = 0.58f
+    internal const val CONFIRM_PLATE: Float = 0.72f
+    internal const val CONFIRM_QUIET: Float = 0.08f
     internal const val CONFIRM_SCRIM: Float = 0.38f
     internal const val CONFIRM_SCRIM_FLAT: Float = 0.4f
     internal const val LEGEND_SOLD_OUT: Float = 0.55f
     internal const val MAP_CONTROL_DISABLED: Float = 0.42f
-    internal const val NOTE_BODY_INK: Float = 0.75f
-    internal const val NOTE_HAIRLINE: Float = 0.6f
-    internal const val NOTE_NEUTRAL_WASH: Float = 0.06f
-    internal const val NOTE_TONE_WASH: Float = 0.1f
     internal const val REMOVING: Float = 0.45f
     internal const val WARN_PILL_WASH: Float = 0.18f
 }
@@ -163,14 +165,6 @@ internal object SeatLayerTypeTokens {
     internal const val HEADER_TITLE_WEIGHT: Int = 800
     internal const val LEGEND_CHIP_SIZE: Float = 11.0f
     internal const val LEGEND_CHIP_WEIGHT: Int = 800
-    internal const val NOTE_BODY_SIZE: Float = 11.0f
-    internal const val NOTE_BODY_WEIGHT: Int = 400
-    internal const val NOTE_BODY_COMPACT_SIZE: Float = 10.5f
-    internal const val NOTE_BODY_COMPACT_WEIGHT: Int = 400
-    internal const val NOTE_TITLE_SIZE: Float = 12.5f
-    internal const val NOTE_TITLE_WEIGHT: Int = 800
-    internal const val NOTE_TITLE_COMPACT_SIZE: Float = 11.5f
-    internal const val NOTE_TITLE_COMPACT_WEIGHT: Int = 750
     internal const val PEEK_FROM_PRICE_SIZE: Float = 19.0f
     internal const val PEEK_FROM_PRICE_WEIGHT: Int = 850
     internal const val PEEK_PILL_SIZE: Float = 16.0f
@@ -210,10 +204,6 @@ internal object SeatLayerMotionTokens {
     internal const val TOAST: Int = 200
     internal const val CONFIRM_FLIGHT: Int = 500
     internal const val CONNECTION_RING: Int = 900
-    internal const val INVITE_BREATHE: Int = 2400
-    internal const val INVITE_BREATHE_DELAY: Int = 1000
-    internal const val INVITE_DELAY: Int = 300
-    internal const val INVITE_SWEEP: Int = 700
     internal const val LOADING_BREATH: Int = 1600
     internal const val REVEAL_DELAY: Int = 900
     internal const val SHELL_SWEEP: Int = 650

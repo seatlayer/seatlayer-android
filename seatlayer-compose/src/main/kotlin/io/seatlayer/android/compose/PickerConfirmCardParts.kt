@@ -1,12 +1,5 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
 
@@ -17,24 +10,6 @@ import io.seatlayer.android.SeatLayerPickerSnapshot
  * description of the question it asks. These are the parts that answer "where
  * is the seat, and what does it cost".
  */
-
-/**
- * The cells the card names [seat] with. A seat of a whole suite stands for all
- * of it, so the card names the suite and never the one seat.
- */
-internal fun seatLayerCardCells(
-    seat: SeatLayerPickerSelectedSeat,
-    snapshot: SeatLayerPickerSnapshot?,
-    strings: SeatLayerPickerStrings,
-    inCart: Boolean = false,
-): List<SeatLayerIdentityCell> = pickerSuiteBehind(seat, snapshot)
-    ?.let { pickerSuiteCells(it, strings) }
-    ?: seatLayerIdentityCells(
-        seat,
-        strings,
-        pickerSectionCode(snapshot, seat.sectionLabel),
-        inCart,
-    )
 
 /** One fact of a seat's identity: the word for it, and its value. */
 internal data class SeatLayerIdentityCell(
@@ -50,50 +25,6 @@ internal data class SeatLayerIdentityCell(
 
 /** The em dash a cell holds where the chart named the fact but left it empty. */
 private const val EMPTY_CELL = "—"
-
-/**
- * The facts that name [seat], in reading order.
- *
- * The section only where the seat names one, the row only where it has one, the
- * place always. A fact the chart names and leaves empty holds an em dash, and
- * whoever writes the facts out leaves it away.
- *
- * A table booked as one takes [seatLayerTableIdentityCells] after the section
- * in place of the row and the place; [inCart] is passed on to it.
- */
-internal fun seatLayerIdentityCells(
-    seat: SeatLayerPickerSelectedSeat,
-    strings: SeatLayerPickerStrings,
-    sectionCode: String? = null,
-    inCart: Boolean = false,
-): List<SeatLayerIdentityCell> {
-    val section = seat.sectionLabel?.trim()
-    val row = seat.rowLabel?.let {
-        pickerRowLabel(it, seat.sectionLabel, sectionCode)
-    }
-    val number = seat.seatNumber?.trim()?.takeIf(String::isNotEmpty)
-        ?: seat.buyerFacingLabel
-    val cells = mutableListOf<SeatLayerIdentityCell>()
-    if (section != null) {
-        cells += SeatLayerIdentityCell(
-            eyebrow = strings.sectionWord,
-            value = section.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
-        )
-    }
-    val table = seatLayerTableIdentityCells(seat, strings, inCart)
-    if (table != null) return cells + table
-    if (row != null) {
-        cells += SeatLayerIdentityCell(
-            eyebrow = seatLayerRowWord(seat, strings),
-            value = row.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
-        )
-    }
-    cells += SeatLayerIdentityCell(
-        eyebrow = seatLayerPlaceWord(seat, strings),
-        value = number.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
-    )
-    return cells
-}
 
 /**
  * The cells a table booked as one (`objectType` table with a `bookingMode`)
@@ -164,6 +95,17 @@ internal fun seatLayerPlaceWord(
 )
 
 /**
+ * A word the way it is written inside a sentence. Some languages give the word
+ * for a place in capitals, for use as a heading.
+ */
+internal fun pickerWordInSentence(word: String): String =
+    if (word.length > 1 && word == word.uppercase() && word != word.lowercase()) {
+        word.lowercase().replaceFirstChar(Char::uppercaseChar)
+    } else {
+        word
+    }
+
+/**
  * A row label with the section's own name taken off the front.
  *
  * A chart that names its rows `Stalls D` inside a section called `Stalls`
@@ -218,38 +160,6 @@ private fun namesSection(head: String, section: String, code: String?): Boolean 
 
 private val ROW_PREFIX_SEPARATORS = charArrayOf('-', '–', '—', '_', ' ', '.', '/')
 
-/** The sentence a screen reader names the card with. */
-internal fun seatLayerIdentitySentence(
-    cells: List<SeatLayerIdentityCell>,
-    strings: SeatLayerPickerStrings,
-): String = strings.seatIdentity(
-    cells.filterNot(SeatLayerIdentityCell::isEmpty).map { cell ->
-        if (cell.eyebrow == strings.sectionWord) cell.value else cell.words()
-    },
-)
-
-/**
- * The one thing a lone tier has to say.
- *
- * A single ticket type is not a choice, so it is never drawn as one. Where that
- * type carries a condition — a companion place that needs the wheelchair space
- * beside it — the condition is the line; where it carries none, there is
- * nothing to print.
- */
-@Composable
-internal fun SeatLayerConfirmTierNote(note: String, modifier: Modifier = Modifier) {
-    val scope = LocalSeatLayerPickerScope.current
-    SeatLayerPickerText(
-        note,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = note },
-        color = scope.theme.mutedText,
-        fontSize = SeatLayerTypeTokens.NOTE_BODY_SIZE.sp,
-        fontWeight = FontWeight(SeatLayerTypeTokens.NOTE_BODY_WEIGHT),
-    )
-}
-
 /** The code the snapshot gave the section named [sectionLabel], if any. */
 internal fun pickerSectionCode(
     snapshot: SeatLayerPickerSnapshot?,
@@ -261,12 +171,3 @@ internal fun pickerSectionCode(
             section.displayLabel?.trim()?.lowercase() == label
     }?.id
 }
-
-internal fun compactSeatLabel(
-    seat: SeatLayerPickerSelectedSeat,
-    strings: SeatLayerPickerStrings,
-): String = listOfNotNull(
-    seat.sectionLabel ?: seat.displayLabel ?: seat.label,
-    seat.rowLabel?.let { "${strings.rowWord} $it" },
-    seat.seatNumber?.let { "${strings.seatWord} $it" },
-).distinct().joinToString(" · ")

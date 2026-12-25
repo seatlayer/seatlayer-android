@@ -126,12 +126,17 @@ public data class SeatLayerPickerPresentationState(
             SeatLayerPickerSheetDetent.Collapsed
         }
 
-    public fun confirmedCart(snapshot: SeatLayerPickerSnapshot?):
-        SeatLayerPickerConfirmedCartProjection = SeatLayerPickerProjections.confirmedCart(
-        items = snapshot?.cartLines.orEmpty(),
-        pending = candidateSeat.takeIf { cardIntent == SeatLayerPickerCardIntent.Add },
-        suites = snapshot?.suites.orEmpty(),
-    )
+    public fun confirmedCart(
+        snapshot: SeatLayerPickerSnapshot?,
+    ): SeatLayerPickerConfirmedCartProjection {
+        val pending = candidateSeat.takeIf { cardIntent == SeatLayerPickerCardIntent.Add }
+        return SeatLayerPickerProjections.confirmedCart(
+            items = snapshot?.cartLines.orEmpty(),
+            pending = pending,
+            suites = snapshot?.suites.orEmpty(),
+            together = pending?.let { snapshot?.seatsTogetherWith(it.id) }.orEmpty(),
+        )
+    }
 
     /**
      * Whether a checkout the host took still stands between the buyer and
@@ -287,24 +292,32 @@ public object SeatLayerPickerProjections {
         items: List<SeatLayerPickerCartLine>,
         pending: SeatLayerPickerSelectedSeat?,
         suites: List<SeatLayerPickerSuite>,
+    ): SeatLayerPickerConfirmedCartProjection = confirmedCart(items, pending, suites, emptyList())
+
+    /** The same, without the seats that the card asks about [together] with [pending]. */
+    public fun confirmedCart(
+        items: List<SeatLayerPickerCartLine>,
+        pending: SeatLayerPickerSelectedSeat?,
+        suites: List<SeatLayerPickerSuite>,
+        together: List<SeatLayerPickerSelectedSeat>,
     ): SeatLayerPickerConfirmedCartProjection {
-        val kept = if (pending == null) {
-            items
-        } else {
-            val pendingId = pending.id.nonBlank()
-            val pendingLabel = pending.label.nonBlank()
-            items.filter { line ->
-                val identity = ticketIdentity(line)
-                if (line.isOfSuite(pending.suite?.id)) {
-                    false
-                } else if (identity.seatId == null) {
-                    identity.removalLabel != pendingLabel
-                } else {
-                    identity.seatId != pendingId
-                }
-            }
+        val asked = listOfNotNull(pending) + together
+        val kept = items.filterNot { line ->
+            line.isOfSuite(pending?.suite?.id) || asked.any { isTicketOf(line, it) }
         }
         return SeatLayerPickerConfirmedCartProjection(kept, totals(kept, suites))
+    }
+
+    private fun isTicketOf(
+        line: SeatLayerPickerCartLine,
+        seat: SeatLayerPickerSelectedSeat,
+    ): Boolean {
+        val identity = ticketIdentity(line)
+        return if (identity.seatId == null) {
+            identity.removalLabel == seat.label.nonBlank()
+        } else {
+            identity.seatId == seat.id.nonBlank()
+        }
     }
 
     public fun totals(items: List<SeatLayerPickerCartLine>): SeatLayerPickerCartTotals {

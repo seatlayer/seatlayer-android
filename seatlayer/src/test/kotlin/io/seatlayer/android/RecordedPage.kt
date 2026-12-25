@@ -67,7 +67,8 @@ internal class RecordedPage(
                         "commands" to strings(
                             profile.requiredCommands + JOIN_LINE_COMMAND + "picker.holdSelection" +
                                 SET_PRICING_COMMAND + MARK_BOOKED_COMMAND + SCREEN_READER_COMMAND +
-                                REQUEST_SUITE_COMMAND + SEAT_STILL_COMMAND,
+                                REQUEST_SUITE_COMMAND + SEAT_STILL_COMMAND +
+                                SELECTION_FOCUS_COMMAND,
                         ),
                     ),
                 ),

@@ -279,6 +279,10 @@ private fun installEvidenceState(
     answer: PickerEvidenceAnswer,
 ) {
     evidenceState(holder).value = state
+    // The holder has taken a snapshot of this session: the next one is no new visit.
+    val sessionField = holder.javaClass.getDeclaredField("presentationSessionId")
+    sessionField.isAccessible = true
+    sessionField.set(holder, state.snapshot?.sessionId)
 
     val controller = holder.controller
     val bundleField = controller.javaClass.getDeclaredField("bundleInfo")

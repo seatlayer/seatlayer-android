@@ -1,49 +1,47 @@
 package io.seatlayer.android.compose
 
-import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SEATLAYER_PICKER_ACCESS_NEED_KEYS
 import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerSeatCommercial
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
-import io.seatlayer.android.SeatLayerPickerThemeMode
+import io.seatlayer.android.SeatLayerSeatsTogether
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
-/** The card as it is actually drawn and actually read out. */
+/** The card as it is read out: one dialog, named by its question, with its answers as actions. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SeatLayerPickerSeatCardRenderTest {
     @get:Rule
-    val composeRule = createAndroidComposeRule<ComponentActivity>()
+    val composeRule = createComposeRule()
 
-    private lateinit var strings: SeatLayerPickerStrings
+    private val strings = SeatLayerPickerStrings.localized("en-US")
 
     @Test
     fun everyGlyphTheModelCanNameHasADrawing() {
         val keys = SEATLAYER_PICKER_ACCESS_NEED_KEYS +
-            listOf("restrictedView", "obstructedView", "premium", "note")
+            listOf("restrictedView", "obstructedView", "premium", "note", "aisle", "entrance", "booth")
         keys.forEach { key ->
             assertNotNull("no drawing for $key", seatLayerSeatIconPath(key))
         }
@@ -54,48 +52,55 @@ class SeatLayerPickerSeatCardRenderTest {
     }
 
     @Test
-    fun theAddCardNamesItselfAndCarriesBothAnswersAsActions() {
-        card(SeatLayerPickerCardIntent.Add)
+    fun theCardIsOneDialogNamedByOneSentence() {
+        show()
 
-        val node = composeRule.onRoot().fetchSemanticsNode()
-        val title = node.findValue(SemanticsProperties.PaneTitle)
-        assertNotNull(title)
-        assertTrue("pane title was $title", title!!.contains("Row A"))
-        assertTrue(title.contains("Seat 12"))
         // The category and the price are part of the sentence the card is named
         // by, not a second thing to hunt for.
-        assertTrue(title.contains("Standard"))
-
-        val actions = node.findValue(SemanticsActions.CustomActions).orEmpty()
-        assertEquals(listOf(strings.addSeat, strings.cancel), actions.map { it.label })
+        assertEquals("Row D, seat 3 · Stalls · Standard · USD 60.00", said(SemanticsProperties.PaneTitle))
+        assertEquals(listOf(strings.addSeat, strings.cancel), actions())
     }
 
     @Test
-    fun theRemoveCardAsksTheOppositeQuestionInTheSameBox() {
-        card(SeatLayerPickerCardIntent.Remove)
+    fun theSentenceNamesEverySeatItAsksAbout() {
+        show(
+            others = listOf(evidenceRowSeat(4), evidenceRowSeat(5)),
+            ids = listOf("d3", "d4", "d5"),
+        )
+
+        assertEquals(
+            "Row D, seats 3 to 5 · Stalls · Standard · USD 180.00",
+            said(SemanticsProperties.PaneTitle),
+        )
+        assertEquals(listOf(strings.addSeats(3), strings.cancel), actions())
+    }
+
+    @Test
+    fun theRemoveCardAsksTheOppositeQuestionInTheSameDialog() {
+        show(intent = SeatLayerPickerCardIntent.Remove)
 
         composeRule.onNodeWithText(strings.removeSeat).assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         composeRule.onNodeWithContentDescription(strings.cancel).assertIsDisplayed()
-        val actions = composeRule.onRoot().fetchSemanticsNode()
-            .findValue(SemanticsActions.CustomActions).orEmpty()
-        assertEquals(listOf(strings.removeSeat, strings.cancel), actions.map { it.label })
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        assertEquals(listOf(strings.removeSeat, strings.cancel), actions())
     }
 
     @Test
     fun theCardIsTraversedBeforeEverythingPaintedBeforeIt() {
-        card(SeatLayerPickerCardIntent.Add)
+        show()
 
-        val node = composeRule.onRoot().fetchSemanticsNode()
-        assertEquals(-1f, node.findValue(SemanticsProperties.TraversalIndex))
-        assertEquals(true, node.findValue(SemanticsProperties.IsTraversalGroup))
+        assertEquals(-1f, said(SemanticsProperties.TraversalIndex))
+        assertEquals(true, said(SemanticsProperties.IsTraversalGroup))
     }
 
     @Test
-    fun aSeatsOwnAttributesAreDrawnAsBandsInOneFixedOrder() {
-        card(
-            SeatLayerPickerCardIntent.Add,
-            seat = seat().copy(
+    fun aReaderHearsTheSeatThenItsNotesThenTheAnswer() {
+        show(
+            seat = evidenceRowSeat().copy(
                 accessibility = listOf("hearing"),
+                aisle = true,
+                entrance = "Door 4",
                 commercial = SeatLayerPickerSeatCommercial(
                     restrictedView = true,
                     obstructedView = true,
@@ -105,92 +110,102 @@ class SeatLayerPickerSeatCardRenderTest {
             ),
         )
 
-        // The bands speak as one sentence each, and the organizer's line hangs
-        // on the first selling mark rather than standing alone.
+        // The organizer's line hangs on the first selling mark rather than standing alone.
         val expected = listOf(
+            "Stalls · Standard",
+            "Row D, seat 3",
+            "USD 60.00",
             strings.accessNeed("hearing"),
-            strings.restrictedView + ": " + ORGANIZER_NOTE,
+            strings.aisleSeat,
+            strings.restrictedView,
+            ORGANIZER_NOTE,
             strings.obstructedView,
             strings.premiumSeat,
+            "${strings.entrance}: Door 4",
+            strings.addSeat,
         )
-        val spoken = composeRule.onRoot().fetchSemanticsNode().descriptions()
-        assertEquals(expected, spoken.filter { it in expected })
+        assertEquals(expected, composeRule.onRoot().fetchSemanticsNode().words())
     }
 
     @Test
-    fun theCardOffersNoPassportWhereTheHostTookNoCallback() {
-        card(SeatLayerPickerCardIntent.Add, immersive = true)
-        composeRule.onNodeWithText(strings.passport).assertIsNotDisplayed()
-    }
-
-    private fun card(
-        intent: SeatLayerPickerCardIntent,
-        seat: SeatLayerPickerSelectedSeat = seat(),
-        immersive: Boolean = false,
-    ) {
-        val scope = pickerEvidenceScope(
-            PickerEvidenceScenario.Confirmation,
-            SeatLayerPickerThemeMode.Light,
-            SeatLayerPickerOptions(),
+    fun aNoteIsHeardWithWhatTheOrganizerSaysOfIt() {
+        show(
+            seat = evidenceRowSeat().copy(
+                commercial = SeatLayerPickerSeatCommercial(
+                    restrictedView = true,
+                    organizerNote = ORGANIZER_NOTE,
+                ),
+            ),
         )
-        strings = scope.strings
-        composeRule.setContent {
-            SeatLayerPickerThemeProvider(
-                mode = SeatLayerPickerThemeMode.Light,
-                explicitTheme = scope.theme,
-                branding = null,
-            ) {
-                CompositionLocalProvider(LocalSeatLayerPickerScope provides scope) {
-                    Box(Modifier.fillMaxSize()) {
-                        SeatLayerConfirmCardBody(
-                            seat = seat,
-                            intent = intent,
-                            answered = false,
-                            onAnswered = {},
-                            immersive = immersive,
-                        )
-                    }
-                }
-            }
-        }
+
+        // One stop for both lines.
+        composeRule.onNodeWithText(strings.restrictedView)
+            .assert(SemanticsMatcher("also says the organizer's words") { node ->
+                ORGANIZER_NOTE in node.words()
+            })
     }
 
-    private fun seat() = SeatLayerPickerSelectedSeat(
-        id = "seat-1",
-        label = "A-12",
-        displayLabel = null,
-        displayType = null,
-        objectId = null,
-        objectType = "seat",
-        bookingMode = null,
-        sectionLabel = "Stalls",
-        rowLabel = "A",
-        seatNumber = "12",
-        categoryKey = "standard",
-        price = 54.0,
-        currency = "USD",
-        tiers = emptyList(),
-        tierId = null,
-        accessibility = emptyList(),
-        wheelchairSpaceType = null,
-        quantity = null,
-        capacity = null,
-        minOccupancy = null,
-        maxOccupancy = null,
+    @Test
+    fun theNumberOfSeatsIsAnnouncedAndItsButtonsHaveNames() {
+        show(ids = listOf("d3"))
+
+        listOf(strings.fewerSeats, strings.moreSeats).forEach { name ->
+            composeRule.onNodeWithContentDescription(name)
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        }
+        composeRule.onNodeWithText("1")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        composeRule.onNodeWithText("Row D, seat 3")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+    }
+
+    @Test
+    fun aTicketTypeIsChosenByOneStopThatSaysWhetherItIs() {
+        show(seat = evidenceCardSeat().copy(accessibility = emptyList()))
+        val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+
+        composeRule.onNodeWithText("Adult", substring = true)
+            .assert(radio)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        composeRule.onNodeWithText("Child", substring = true)
+            .assert(radio)
+            .assertHasClickAction()
+            .performClick()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+    }
+
+    private fun show(
+        seat: SeatLayerPickerSelectedSeat = evidenceRowSeat(),
+        intent: SeatLayerPickerCardIntent = SeatLayerPickerCardIntent.Add,
+        others: List<SeatLayerPickerSelectedSeat> = emptyList(),
+        ids: List<String> = emptyList(),
+    ) = composeRule.showSeatCard(
+        evidenceCardScope(
+            seat = seat,
+            intent = intent,
+            snapshotEdit = {
+                it.copy(
+                    selection = it.selection + others,
+                    together = SeatLayerSeatsTogether(seat.id, ids, 6).takeIf { ids.isNotEmpty() },
+                )
+            },
+        ),
     )
+
+    private fun <T> said(key: SemanticsPropertyKey<T>): T? =
+        composeRule.seatCard().fetchSemanticsNode().config.getOrNull(key)
+
+    private fun actions(): List<String> =
+        composeRule.seatCard().fetchSemanticsNode()
+            .config.getOrNull(SemanticsActions.CustomActions).orEmpty().map { it.label }
 
     private companion object {
         const val ORGANIZER_NOTE = "Pillar at the aisle end."
     }
 }
 
-private fun SemanticsNode.descriptions(): List<String> = buildList {
-    config.getOrNull(SemanticsProperties.ContentDescription)?.let { addAll(it) }
-    children.forEach { addAll(it.descriptions()) }
-}
-
-private fun <T> SemanticsNode.findValue(key: SemanticsPropertyKey<T>): T? {
-    if (config.contains(key)) return config[key]
-    children.forEach { child -> child.findValue(key)?.let { return it } }
-    return null
+/** The texts under this node, in the order a reader walks them. */
+private fun SemanticsNode.words(): List<String> = buildList {
+    config.getOrNull(SemanticsProperties.Text)?.let { texts -> addAll(texts.map { it.text }) }
+    children.forEach { addAll(it.words()) }
 }

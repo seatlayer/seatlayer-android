@@ -1,29 +1,24 @@
 package io.seatlayer.android.compose
 
-import android.graphics.Bitmap
-import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.seatlayer.android.BuyerAccessToken
-import io.seatlayer.android.SeatLayerPickerCardIntent
-import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerSeatConfidence
 import io.seatlayer.android.SeatLayerPickerSeatViewThumbnail
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
-import io.seatlayer.android.SeatLayerPickerThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
-import java.io.ByteArrayOutputStream
 
 /**
  * The authored photograph, the sight line printed on it, and the honest line
@@ -37,15 +32,16 @@ import java.io.ByteArrayOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PickerConfirmCardPhotoTest {
     @get:Rule
-    val composeRule = createAndroidComposeRule<ComponentActivity>()
+    val composeRule = createComposeRule()
 
-    private lateinit var strings: SeatLayerPickerStrings
+    private val strings = SeatLayerPickerStrings.localized("en-US")
 
     @Test
     fun thePhotographCarriesTheWayInAndTheMeasuredLine() {
         card(seat = seat(thumbnail = THUMB, sightlineMetres = 22.0), photograph = true)
 
-        composeRule.onNodeWithContentDescription(strings.viewFromHere).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(strings.viewFromThisSeat).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(strings.lookAround).assertIsDisplayed()
         composeRule.onNodeWithText(strings.sightline("22")).assertIsDisplayed()
     }
 
@@ -57,16 +53,16 @@ class PickerConfirmCardPhotoTest {
     }
 
     @Test
-    fun noPhotographMeansNoStripAndNoLineRatherThanAPlaceholder() {
+    fun noPhotographMeansNoFrameAndNoLineRatherThanAPlaceholder() {
         // A runtime that names no photograph on this seat. The measured line
-        // rides the strip, so it leaves with it: a lone measured line is not
+        // stands on the picture, so it leaves with it: a lone measured line is not
         // worth a row of its own on a phone.
-        card(seat = seat(thumbnail = null, sightlineMetres = 22.0), photograph = true)
+        card(seat = seat(sightlineMetres = 22.0), photograph = true)
 
+        noFrame()
         composeRule.onNodeWithText(strings.sightline("22")).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(strings.viewFromHere).assertDoesNotExist()
-        // The 3D way in keeps its full target: it moves into the decision row.
-        composeRule.onNodeWithContentDescription(strings.seeItIn3D).assertIsDisplayed()
+        // The 3D way in keeps its full target: it stands beside the answer.
+        composeRule.onNodeWithContentDescription(strings.lookAround).assertIsDisplayed()
     }
 
     @Test
@@ -80,38 +76,45 @@ class PickerConfirmCardPhotoTest {
                 confidence = CONFIDENCE,
             ),
             photograph = false,
+            inScene = true,
         )
 
+        noFrame()
         composeRule.onNodeWithText(strings.sightline("22")).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(strings.viewFromHere).assertDoesNotExist()
+        composeRule.onNodeWithText(CONFIDENCE.headline).assertDoesNotExist()
     }
 
     @Test
-    fun theDisclosureIsAStaticRowWhereTheHostCanOpenNothing() {
-        card(
-            seat = seat(confidence = CONFIDENCE),
-            photograph = true,
-            immersive = true,
-        )
+    fun theDisclosureIsASentenceWhereTheHostCanOpenNothing() {
+        card(seat = seat(confidence = CONFIDENCE), photograph = true, inScene = true)
 
-        // The headline and the detail ARE the information; the word beside them
-        // is a badge, not a control, because there is nothing to open.
+        // The headline and the detail ARE the information, and there is nothing to open.
         composeRule.onNodeWithText(CONFIDENCE.headline).assertIsDisplayed()
-        composeRule.onNodeWithText(CONFIDENCE.reality).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(strings.passport).assertDoesNotExist()
+        composeRule.onNodeWithText(CONFIDENCE.reality, substring = true).assertIsDisplayed()
+        composeRule.onAllNodesWithText(strings.passport, substring = true).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(CONFIDENCE.headline) and hasClickAction())
+            .assertCountEquals(0)
     }
 
     @Test
-    fun theDisclosureIsAChipWhereTheHostTookThePassportCallback() {
+    fun theDisclosureIsAButtonWhereTheHostTookThePassportCallback() {
+        val opened = mutableListOf<SeatLayerPickerSeatConfidence>()
         card(
             seat = seat(confidence = CONFIDENCE),
             photograph = true,
-            immersive = true,
-            callbacks = SeatLayerPickerCallbacks(onSeatConfidence = { _ -> }),
+            inScene = true,
+            callbacks = SeatLayerPickerCallbacks(onSeatConfidence = opened::add),
         )
 
-        composeRule.onNodeWithContentDescription(strings.passport).assertIsDisplayed()
-        // The teaser's prose is not repeated beside its own chip.
+        composeRule.onNodeWithText(strings.passport, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText(CONFIDENCE.headline).performClick()
+        assertEquals(listOf(CONFIDENCE), opened)
+    }
+
+    @Test
+    fun theDisclosureIsOfTheModelAndNotOfTheMap() {
+        card(seat = seat(confidence = CONFIDENCE), photograph = true)
+
         composeRule.onNodeWithText(CONFIDENCE.headline).assertDoesNotExist()
     }
 
@@ -119,99 +122,48 @@ class PickerConfirmCardPhotoTest {
     fun halfADisclosureIsNoDisclosure() {
         // The decoder is the gate — every prose field or nothing — so the card
         // is only ever handed a whole one, and a seat with none draws none.
-        card(seat = seat(confidence = null), photograph = true, immersive = true)
+        card(
+            seat = seat(confidence = null),
+            photograph = true,
+            inScene = true,
+            callbacks = SeatLayerPickerCallbacks(onSeatConfidence = { _ -> }),
+        )
 
         composeRule.onNodeWithText(CONFIDENCE.headline).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(strings.passport).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.passport, useUnmergedTree = true).assertDoesNotExist()
     }
+
+    private fun noFrame() =
+        composeRule.onAllNodesWithTag(PICKER_SEAT_VIEW_TAG).assertCountEquals(0)
 
     private fun card(
         seat: SeatLayerPickerSelectedSeat,
         photograph: Boolean,
-        immersive: Boolean = false,
-        callbacks: SeatLayerPickerCallbacks? = null,
-    ) {
-        val scope = pickerEvidenceScope(
-            scenario = PickerEvidenceScenario.Confirmation,
-            themeMode = SeatLayerPickerThemeMode.Light,
+        inScene: Boolean = false,
+        callbacks: SeatLayerPickerCallbacks = SeatLayerPickerCallbacks(),
+    ) = composeRule.showSeatCard(
+        evidenceCardScope(
+            seat = seat,
+            inScene = inScene,
             callbacks = callbacks,
-            extraCapabilities = if (photograph) listOf(THUMBNAIL_CAPABILITY) else emptyList(),
-            presentationOverride = SeatLayerPickerPresentationState(candidateSeat = seat),
-        )
-        strings = scope.strings
-        val assets = SeatLayerBuyerAssetLoader(
-            eventKey = scope.stateHolder.configuration.event,
-            apiBase = "https://api.example.test",
-            token = BuyerAccessToken(token = "test-bearer"),
-            fetch = { _, _ -> onePixelPng() },
-        )
-        composeRule.setContent {
-            SeatLayerPickerThemeProvider(
-                mode = SeatLayerPickerThemeMode.Light,
-                explicitTheme = scope.theme,
-                branding = null,
-            ) {
-                CompositionLocalProvider(
-                    LocalSeatLayerPickerScope provides scope,
-                    LocalSeatLayerBuyerAssets provides assets,
-                ) {
-                    Box(Modifier.fillMaxSize()) {
-                        SeatLayerConfirmCardBody(
-                            seat = seat,
-                            intent = SeatLayerPickerCardIntent.Add,
-                            answered = false,
-                            onAnswered = {},
-                            immersive = immersive,
-                        )
-                    }
-                }
-            }
-        }
-        composeRule.waitForIdle()
-    }
+            capabilities = if (photograph) listOf(THUMBNAIL_CAPABILITY) else emptyList(),
+        ),
+    )
 
     private fun seat(
         thumbnail: SeatLayerPickerSeatViewThumbnail? = null,
         sightlineMetres: Double? = null,
         confidence: SeatLayerPickerSeatConfidence? = null,
-    ) = SeatLayerPickerSelectedSeat(
-        id = "seat-1",
-        label = "A-12",
-        displayLabel = null,
-        displayType = null,
-        objectId = null,
-        objectType = "seat",
-        bookingMode = null,
-        sectionLabel = "Stalls",
-        rowLabel = "A",
-        seatNumber = "12",
-        categoryKey = "standard",
-        price = 54.0,
-        currency = "USD",
-        tiers = emptyList(),
-        tierId = null,
-        accessibility = emptyList(),
-        wheelchairSpaceType = null,
-        quantity = null,
-        capacity = null,
-        minOccupancy = null,
-        maxOccupancy = null,
+    ) = evidenceRowSeat().copy(
         seatViewThumbnail = thumbnail,
         sightlineMetres = sightlineMetres,
         seatViewConfidence = confidence,
     )
 
-    private fun onePixelPng(): ByteArray {
-        val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
-        val sink = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, sink)
-        return sink.toByteArray()
-    }
-
     private companion object {
         const val THUMBNAIL_CAPABILITY = "seat-view-thumbnail-v1"
         val THUMB = SeatLayerPickerSeatViewThumbnail(
-            reference = "/pub/events/ev_android_visual_fixture/assets/seat-a12.jpg",
+            reference = "/pub/events/ev_android_visual_fixture/assets/seat-d3.jpg",
         )
         val CONFIDENCE = SeatLayerPickerSeatConfidence(
             headline = "Modelled from the venue plan",

@@ -1,406 +1,334 @@
 package io.seatlayer.android.compose
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerCardIntent
-import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.seatNotes
+import io.seatlayer.android.seatStill
 import io.seatlayer.android.supportsSeatStill
-import kotlinx.coroutines.launch
+import io.seatlayer.android.supportsSeatStillOnMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
- * The phone's one-seat decision surface.
+ * The seat card: one question about the seat the buyer has pressed.
  *
- * A buyer who has just tapped a seat is answering one question — this seat,
- * this price, yes or no — so the card is read top to bottom as that question:
- * where the seat is and what it costs, what is special about it, and then the
- * answers in one row.
+ * From top to bottom it is the view from the seat, where the seat is, what it is called
+ * and what it costs, what is worth knowing about it, and the answer. It draws
+ * `SeatLayerPickerPresentation.candidateSeat`, and nothing without one.
  *
- * The seat is named in one sentence after a dot in its category's colour, the
- * colour it is painted on the map. Where its ticket types each have a price,
- * those rows say the prices and the first line says none, unless the rows have to
- * scroll: then the line has the price of the type that is chosen.
+ * The same card asks the opposite question about a seat that is in the cart already
+ * ([SeatLayerPickerCardIntent.Remove]), raised by a second press on it. Closing it then
+ * keeps the seat.
  *
- * The same card asks the opposite question about a seat already in the cart
- * ([SeatLayerPickerCardIntent.Remove]), raised by a second tap on it. Same box,
- * same identity, same price; only the primary answer changes, and Cancel keeps
- * the seat rather than dropping it. Two surfaces for one gesture would be a
- * second thing to learn for no gain.
+ * On an event that sells whole suites, a seat of one stands for all of it: the card
+ * names the suite, says its one price and offers no ticket type.
  *
- * On an event that sells whole suites, a seat of one stands for all of it: the
- * card names the suite, says its one price and offers no ticket type.
+ * In a layout of your own, put it over the map. It takes the room its parent gives it,
+ * at most 72 per cent of the screen; short of room it goes without the view, and then
+ * its words scroll. For "Seats together", ask the page for one seat when the card opens:
+ * `controller.setSelectionFocus(seat.id, count = 1)`. [SeatLayerPickerOptions.seatCard]
+ * says what the card shows.
+ *
+ * [compact] is retained for source compatibility; nothing reads it.
  */
 @Composable
 public fun SeatLayerConfirmCard(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
-    compact: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
 ) {
-    SeatCard(modifier, style, wide = false)
+    CandidateSeatCard(modifier, style, wide = false)
 }
 
-@Composable
-private fun SeatCard(modifier: Modifier, style: SeatLayerPickerPartStyle?, wide: Boolean) {
-    val scope = LocalSeatLayerPickerScope.current
-    val answers = rememberSeatCardAnswers()
-    val seat = scope.state.presentation.candidateSeat ?: return
-    val intent = scope.state.presentation.cardIntent
-    SeatLayerConfirmCardBody(
-        seat = seat,
-        intent = intent,
-        modifier = modifier,
-        style = style,
-        immersive = false,
-        wide = wide,
-        answered = false,
-        onAnswered = { answers.give(scope, it, intent) },
-    )
-}
-
-/** Wide-layout form of the same confirmation state and commands. */
+/** The same card as the wide layout draws it, to stand beside its seat. */
 @Composable
 public fun SeatLayerPickerSeatConfirmation(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    SeatCard(
+    CandidateSeatCard(
         modifier = modifier,
         style = style ?: scope.styles[SeatLayerPickerPart.SeatConfirmation],
         wide = true,
     )
 }
 
-/**
- * The card over one named seat.
- *
- * [onAnswered] is given the seat with the ticket type chosen here.
- *
- * [answered] is the card's own latch rather than a snapshot fact: the cart is
- * told on the press, and only the card's departure waits for the sweep, so the
- * card has to keep drawing itself for a moment after the seat has stopped being
- * a candidate.
- *
- * [wide] is the card of the wide layout: a little broader, and with both ways to
- * look at the seat in its answer row.
- */
+/** The card in a layout that has none of the ready-made picker's around it. */
 @Composable
-internal fun SeatLayerConfirmCardBody(
-    seat: SeatLayerPickerSelectedSeat,
-    intent: SeatLayerPickerCardIntent,
-    answered: Boolean,
-    onAnswered: (SeatLayerPickerSelectedSeat) -> Unit,
+private fun CandidateSeatCard(modifier: Modifier, style: SeatLayerPickerPartStyle?, wide: Boolean) {
+    val scope = LocalSeatLayerPickerScope.current
+    val answers = rememberPickerSeatAnswers()
+    val ask = rememberPickerSeatAsk(scope.state.presentation.candidateSeat, answers)
+    // The view from the seat answers what the card asks, and the card is back after it.
+    if (ask == null || scope.state.seatView != null) return
+    // Another question is another card, from its first line.
+    key(ask.question) {
+        PickerSeatCard(
+            ask = ask,
+            onAnswer = { answers.give(scope, ask) },
+            onClose = { answers.close(scope, ask) },
+            modifier = modifier,
+            style = style,
+            wide = wide,
+        )
+    }
+}
+
+/** The question of the card about [seat], as the picker asks it now. */
+@Composable
+internal fun rememberPickerSeatAsk(
+    seat: SeatLayerPickerSelectedSeat?,
+    answers: PickerSeatAnswers,
+): PickerSeatAsk? {
+    val intent = LocalSeatLayerPickerScope.current.state.presentation.cardIntent
+    val question = rememberPickerSeatQuestion(seat, intent, answers.closed)
+    return seat?.let { PickerSeatAsk(it, intent, question) }
+}
+
+/** The card that asks [ask]. [wide] is that of the wide layout, which stands beside its seat. */
+@Composable
+internal fun PickerSeatCard(
+    ask: PickerSeatAsk,
+    onAnswer: () -> Unit,
+    onClose: suspend () -> Boolean,
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
-    immersive: Boolean = false,
     wide: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    val strings = scope.strings
+    val shows = scope.options.seatCard
+    val snapshot = scope.state.snapshot
+    val (seat, intent, question, answered) = ask
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.ConfirmCard]
-    val coroutineScope = rememberCoroutineScope()
-    val removing = intent == SeatLayerPickerCardIntent.Remove
-    val suite = pickerSuiteBehind(seat, scope.state.snapshot)
+    val seats = pickerSeatsAsked(seat, intent, snapshot)
+    val suite = pickerSuiteBehind(seat, snapshot)
     val tiers = if (suite == null) seat.tiers else emptyList()
-    var selectedTierId by remember(
-        seat.id,
-        seat.label,
-        seat.tierId,
-        tiers.map(SeatLayerPickerCategoryTier::id),
-    ) {
-        mutableStateOf(
-            seat.tierId?.takeIf { id -> tiers.any { it.id == id } }
-                ?: tiers.firstOrNull()?.id,
-        )
-    }
-    val selectedTier = tiers.firstOrNull { it.id == selectedTierId }
-    // The seat's own price is only a part of its suite's.
-    val shownPrice = if (suite == null) selectedTier?.price ?: seat.price else suite.told?.price
-    val shownCurrency = suite?.told?.currency ?: selectedTier?.currency ?: seat.currency
-    val category = scope.state.snapshot?.categories?.firstOrNull { it.key == seat.categoryKey }
-    val categoryColor = parseColor(category?.color.orEmpty()) ?: scope.theme.accent
-    val categoryName = suite?.told?.kindText ?: category?.label
-        ?: seat.categoryKey?.trim()?.ifEmpty { null }
-        ?: scope.strings.ticketWord
-    // What the organizer said about one seat of a suite is not about the suite.
-    val notes = remember(seat) { if (seat.suite == null) seat.seatNotes() else emptyList() }
-    val suiteNotes = suite?.notes.orEmpty()
-    val hasSeatView = scope.options.enableSeatView && scope.controller.supportsSeatView
-    val hasVenue3D = scope.options.enable3D && scope.controller.supportsVenue3D
-    // The photograph, the sight line and the disclosure are read only where
-    // the runtime says it reports them. An older runtime that says nothing is
-    // a card with no strip, never a card with an empty frame — and a stand-in
-    // the card could draw for any seat is never offered at all.
-    val thumbnails = scope.controller.supportsSeatViewThumbnail
-    val thumbnail = if (thumbnails) seat.seatViewThumbnail else null
-    // The strip is what `View from here` opens, so it is drawn only where that
-    // action AND an authored photograph both exist.
-    val realPhoto = thumbnail != null && hasSeatView
-    var photoMissed by remember(seat.id, thumbnail?.reference) { mutableStateOf(false) }
-    // In 3D the card opens with what the seat sees: the venue's own photograph of
-    // it, or else the picture the scene draws. The buyer who already looks from the
-    // seat has the view itself.
-    val map = scope.state.snapshot?.map
-    val inScene = map?.isVenue3D == true
-    val sceneView = inScene && scope.state.seatView == null && suite == null && hasSeatView &&
-        map?.view3DTargetSeatId != seat.id
-    // Kept here, so a buyer back from the seat finds the picture on the card.
-    val view = remember(seat.id) { SeatLayerCardView() }
-    val scenePhoto = thumbnail.takeIf { sceneView && !photoMissed }
-    val sceneStill = sceneView && hasVenue3D && scope.controller.supportsSeatStill && !view.missed
-    val viewUp = view.fits && (scenePhoto != null || sceneStill)
-    // The sight line rides the strip. With no photograph the strip leaves the
-    // card, and a lone measured line is not worth a row of its own.
-    val sightlineMetres = if (thumbnails) seat.sightlineMetres else null
-    val confidence = if (thumbnails) seat.seatViewConfidence else null
-    val onConfidence = scope.callbacks.onSeatConfidence
-    val primaryFocus = remember { FocusRequester() }
-    val busy = scope.state.presentation.actionInFlight
-    val sweep = rememberPressSweep(answered, !pickerReducedMotion())
-    var engaged by remember(seat.id) { mutableStateOf(false) }
-
-    val answer = when {
-        removing -> suite?.told?.removeText ?: scope.strings.removeSeat
-        suite != null -> suite.told?.addText ?: scope.strings.select
-        seat.objectType == "seat" || seat.objectType == null -> scope.strings.addSeat
-        else -> scope.strings.select
-    }
-    val primaryLabel = if (answered && !removing) scope.strings.added else answer
-    val onCancelAction = {
-        engaged = true
-        coroutineScope.launch {
-            if (removing) {
-                // Cancel is a way OUT of the question, not an answer to it:
-                // the seat stays.
-                scope.controller.dismissSeatRemoval()
-            } else {
-                scope.performAnswered { scope.controller.cancelPending() }
-            }
-        }
-        Unit
-    }
-    val onPrimaryAction = {
-        engaged = true
-        if (!answered) {
-            onAnswered(if (selectedTier == null) seat else seat.soldAs(selectedTier))
-        }
-    }
-    // The identity, the category and the price are ONE sentence, and that
-    // sentence IS the card's name to assistive technology.
-    val identity = seatLayerIdentitySentence(
-        seatLayerCardCells(seat, scope.state.snapshot, scope.strings, inCart = removing),
-        scope.strings,
+    val tierId = question.tierId?.takeIf { id -> tiers.any { it.id == id } } ?: seat.pickerTierId()
+    val category = snapshot?.categories?.firstOrNull { it.key == seat.categoryKey }
+    val names = pickerSeatCardNames(
+        seats = seats,
+        snapshot = snapshot,
+        strings = strings,
+        category = (if (suite == null) category?.label else suite.told?.kindText)
+            .takeIf { shows.showCategory },
+        suite = suite,
+        inCart = ask.removing,
     )
-    val spokenName = listOfNotNull(
-        identity,
-        categoryName,
-        shownPrice?.let { scope.pickerMoney(it, shownCurrency) },
-    ).joinToString(separator = " \u00b7 ")
-
-    val loneTierNote = tiers.singleOrNull()?.let { tier ->
-        tier.buyerMessage?.takeIf(String::isNotBlank)
-            ?: scope.strings.tierCompanionGuidance.takeIf { tier.restriction == "companion" }
+    val price = if (shows.showPrice) scope.pickerSeatCardPrice(seats, tierId, suite) else null
+    // Not while the picker is about to do what this very card has asked for.
+    val busy = scope.state.presentation.actionInFlight && !question.answering && !answered
+    val label = when {
+        ask.removing -> suite?.told?.removeText ?: strings.removeSeat
+        suite != null -> suite.told?.addText ?: strings.select
+        seats.size > 1 -> strings.addSeats(seats.size)
+        seat.objectType == "seat" || seat.objectType == null -> strings.addSeat
+        else -> strings.select
     }
-    val tierContent = tiers.size > 1 || loneTierNote != null
-    val bodyContent = notes.isNotEmpty() || suiteNotes.isNotEmpty() || tierContent
-    // Inside the scene the passport and the view from the seat are ONE row of
-    // compact chips. Without a passport the view stands in the answer row.
-    val openPassport = onConfidence
-    val onPassport: (() -> Unit)? = if (immersive && confidence != null && openPassport != null) {
-        { openPassport(confidence) }
-    } else {
-        null
-    }
-    val photoUp = !immersive && realPhoto && !photoMissed && !viewUp
-    val open3D: () -> Unit = {
-        coroutineScope.launch {
-            scope.performAction {
-                scope.controller.setBuyerView(view = "venue3d", flyToSeatId = seat.id)
-            }
-        }
-        Unit
-    }
-    val openSeatView: () -> Unit = {
-        coroutineScope.launch {
-            scope.performAction { scope.controller.openSeatView(seat.id) }
-            scope.callbacks.onSeatViewOpened(seat.id)
-        }
-        Unit
-    }
-    // The way to look first. The venue in 3D from the flat map, the view from
-    // the seat inside the venue. A photograph carries both on itself, and the
-    // picture in 3D is itself the way to the seat.
-    val seatLook = SeatLayerCardLook(
-        glyph = SeatLayerPickerGlyph.Eye,
-        label = scope.strings.viewFromHere,
-        spoken = scope.strings.viewFromThisSeat,
-        onClick = openSeatView.takeIf { !busy },
-    ).takeIf {
-        hasSeatView && !photoUp && !viewUp && (wide || immersive) && onPassport == null
-    }
-    val venueLook = SeatLayerCardLook(
-        glyph = SeatLayerPickerGlyph.Cube,
-        label = scope.strings.seeItIn3D,
-        spoken = scope.strings.seeItIn3D,
-        onClick = open3D.takeIf { !busy },
-    ).takeIf { hasVenue3D && !photoUp && !viewUp && !immersive }
-
-    val scroll = rememberScrollState()
-    // A ticket type out of view says no price, so the first line does.
-    val typesScroll by remember(scroll) { derivedStateOf { pickerOverflows(scroll) } }
-    val ground = resolvedStyle.containerColor ?: scope.theme.surface
-
-    PickerCardBox(
-        name = spokenName,
-        answers = listOf(
-            CustomAccessibilityAction(primaryLabel) {
-                onPrimaryAction()
-                true
-            },
-            CustomAccessibilityAction(scope.strings.cancel) {
-                onCancelAction()
-                true
-            },
+    val look = pickerSeatLook(seat, question, busy, wide)
+    val sight = pickerSeatSight(seat, question, look, busy)
+    PickerCardShell(
+        question = question,
+        name = strings.seatIdentity(
+            listOfNotNull(names.title, names.place.ifEmpty { null }, price?.whole),
         ),
-        maxWidth = when {
-            immersive -> SeatLayerSizeTokens.CONFIRM_CARD_IMMERSIVE_MAX_WIDTH
-            wide -> SeatLayerSizeTokens.CONFIRM_CARD_WIDE_MAX_WIDTH
-            else -> SeatLayerSizeTokens.CONFIRM_CARD_MAX_WIDTH
-        },
+        ways = PickerCardWays(
+            answer = label,
+            onAnswer = onAnswer,
+            onClose = onClose.takeIf { !busy && !answered },
+        ),
         style = resolvedStyle,
         modifier = modifier,
-    ) {
-        if (inScene) {
-            SeatLayerSeatViewSlot(
-                seatId = seat.id,
-                view = view,
-                shown = viewUp,
-                photograph = scenePhoto,
-                onPhotographMissed = { photoMissed = true },
-                short = tiers.size > 1,
-                onPress = (if (scenePhoto != null) openSeatView else open3D)
-                    .takeIf { viewUp && !busy },
-            )
-        }
-        SeatLayerSeatCardHead(
-            place = pickerSeatPlace(
-                seat,
-                scope.state.snapshot,
-                scope.strings,
-                inCart = removing,
+        wide = wide,
+    ) { leave ->
+        PickerCardFace(
+            content = PickerCardContent(
+                head = { besideClose ->
+                    PickerSeatCardHead(
+                        names = names,
+                        color = (parseColor(category?.color.orEmpty()) ?: scope.theme.accent)
+                            .takeIf { shows.showCategory },
+                        price = price,
+                        besideClose = besideClose,
+                    )
+                },
+                parts = pickerSeatCardParts(ask, seats.size, suite, tierId, busy || answered),
+                answer = {
+                    PickerSeatCardPrimary(
+                        label = if (answered) strings.added else label,
+                        onClick = onAnswer,
+                        answered = answered,
+                        quiet = ask.removing,
+                    )
+                },
+                labels = listOf(label),
+                receipt = strings.added.takeIf { !ask.removing },
+                look = look,
+                view = sight?.let { { on -> PickerSeatCardView(it, question, on) } },
+                viewHeight = if (wide) {
+                    SeatLayerSizeTokens.CONFIRM_VIEW_WIDE_HEIGHT.dp
+                } else {
+                    SeatLayerSizeTokens.CONFIRM_PHOTO_HEIGHT.dp
+                },
+                overMap = snapshot?.map?.isVenue3D != true,
             ),
-            spoken = identity,
-            color = categoryColor,
-            category = categoryName,
-            // Ticket types with a price each say it themselves.
-            price = shownPrice?.takeIf { tiers.size < 2 || typesScroll }
-                ?.let { scope.pickerMoney(it, shownCurrency) },
-        )
-        if (!immersive && realPhoto && thumbnail != null && !viewUp) {
-            if (photoUp) Spacer(Modifier.height(PICKER_CARD_PART_GAP))
-            SeatLayerConfirmPhotoSlot(
-                thumbnail = thumbnail,
-                missed = photoMissed,
-                sightlineMetres = sightlineMetres,
-                onMissed = { photoMissed = true },
-                onViewFromSeat = openSeatView.takeIf { !busy },
-                onShow3D = open3D.takeIf { hasVenue3D && !busy },
-            )
-        }
-        // The notes are BANDS, and they sit directly under the seat's
-        // name: below the ticket types they would read as a footnote to
-        // the prices. They reach both edges, so the body owns no padding
-        // and the ticket types carry the card's gutter themselves.
-        if (bodyContent) {
-            PickerCardScroll(scroll, ground, Modifier.weight(1f, fill = false)) {
-                if (notes.isNotEmpty() || suiteNotes.isNotEmpty()) {
-                    Spacer(Modifier.height(PICKER_CARD_PART_GAP))
-                }
-                SeatLayerSeatNotes(notes, compact = immersive || wide)
-                SeatLayerSuiteNotes(suiteNotes, compact = immersive || wide)
-                if (tierContent) {
-                    Column(
-                        Modifier.padding(
-                            start = PICKER_CARD_GUTTER,
-                            end = PICKER_CARD_GUTTER,
-                            top = PICKER_CARD_PART_GAP,
-                        ),
-                    ) {
-                        if (tiers.size > 1) {
-                            SeatLayerPickerTierChoices(
-                                seat = seat,
-                                selectedTierId = selectedTierId,
-                                enabled = !busy,
-                                onTierSelected = { selectedTierId = it },
-                            )
-                        } else {
-                            SeatLayerConfirmTierNote(loneTierNote.orEmpty())
-                        }
-                    }
-                }
-            }
-        }
-        // A disclosure with nowhere to open stays the teaser it has
-        // always been: the headline and the detail ARE the information,
-        // and a chip saying only one word beside a dead target would
-        // say nothing and do nothing.
-        if (immersive && confidence != null && onConfidence == null) {
-            SeatLayerConfidenceTeaser(
-                confidence,
-                Modifier.padding(horizontal = PICKER_CARD_GUTTER),
-            )
-        }
-        if (onPassport != null) {
-            SeatLayerInspectionRow(
-                onPassport = onPassport,
-                onViewFromSeat = openSeatView.takeIf { hasSeatView && !viewUp && !busy },
-                modifier = Modifier.padding(
-                    start = PICKER_CARD_GUTTER,
-                    end = PICKER_CARD_GUTTER,
-                    top = PICKER_CARD_PART_GAP,
-                ),
-            )
-        }
-        SeatLayerConfirmActions(
-            primaryLabel = primaryLabel,
-            primaryLabels = if (removing) listOf(answer) else listOf(answer, scope.strings.added),
-            cancelLabel = scope.strings.cancel,
-            destructive = removing,
-            answered = answered,
-            sweep = sweep,
-            // Nothing invites a buyer to remove a seat.
-            invite = !removing && !engaged && !answered,
-            enabled = !answered,
-            onCancel = onCancelAction,
-            onPrimary = onPrimaryAction,
-            modifier = Modifier.padding(PICKER_CARD_GUTTER),
-            look = venueLook ?: seatLook,
-            extra = seatLook.takeIf { venueLook != null },
-            primaryFocus = primaryFocus,
+            ground = resolvedStyle.containerColor ?: scope.theme.surface,
+            onClose = leave,
         )
     }
-    SeatLayerFocusPrimaryOnArrival(primaryFocus, seat.id)
 }
 
-/** This seat in the ticket type chosen on the card, at that type's price. */
-private fun SeatLayerPickerSelectedSeat.soldAs(
-    tier: SeatLayerPickerCategoryTier,
-): SeatLayerPickerSelectedSeat =
-    if (tier.id == tierId) {
-        this
-    } else {
-        copy(tierId = tier.id, price = tier.price, currency = tier.currency ?: currency)
+/** What is worth knowing about the seat, and what can be chosen, from top to bottom. */
+@Composable
+private fun pickerSeatCardParts(
+    ask: PickerSeatAsk,
+    seatCount: Int,
+    suite: PickerSuiteFace?,
+    tierId: String?,
+    idle: Boolean,
+): List<@Composable () -> Unit> {
+    val scope = LocalSeatLayerPickerScope.current
+    val shows = scope.options.seatCard
+    val snapshot = scope.state.snapshot
+    val (seat, intent, question) = ask
+    return buildList {
+        // What the organizer said about one seat of a suite is not about the suite.
+        if (suite != null) {
+            if (suite.notes.isNotEmpty()) add { SeatLayerSuiteNotes(suite.notes) }
+        } else {
+            val notes = seat.seatNotes().filter { shows.showEntrance || it.key != ENTRANCE_NOTE }
+            if (notes.isNotEmpty()) add { SeatLayerSeatNotes(notes) }
+            // One ticket type alone is no choice: only what it asks of the buyer is said. A
+            // ticket in the cart has its type already.
+            val tiers = seat.tiers.takeUnless { ask.removing }.orEmpty()
+            val told = tiers.singleOrNull()?.guidance(scope.strings)
+            if (tiers.size > 1) {
+                add {
+                    SeatTierChoices(
+                        seat = seat,
+                        selectedTierId = tierId,
+                        onTierSelected = { question.tierId = it },
+                        enabled = !idle && !question.answering,
+                        showPrice = shows.showPrice,
+                    )
+                }
+            } else if (told != null) {
+                add { SeatLayerPickerText(told, style = pickerSoftNoteStyle()) }
+            }
+        }
+        // Said where a model is on the screen to be honest about.
+        val confidence = seat.seatViewConfidence.takeIf {
+            snapshot?.map?.isVenue3D == true && scope.controller.supportsSeatViewThumbnail
+        }
+        if (confidence != null) {
+            // Without an app to open the passport it is a sentence, and no button.
+            val open = scope.callbacks.onSeatConfidence
+            add {
+                PickerQuietBox(
+                    title = confidence.headline,
+                    detail = confidence.modeledTarget?.takeIf(String::isNotBlank) ?: confidence.reality,
+                    trailing = scope.strings.passport.takeIf { open != null },
+                    onClick = open?.let { { it(confidence) } },
+                )
+            }
+        }
+        val own = shows.ownWords(seat, intent)
+        if (own.isNotEmpty()) add { PickerQuietBox(title = own.first(), detail = own.getOrNull(1)) }
+        val together = snapshot?.together?.takeIf {
+            !ask.removing && shows.showSeatsTogether && it.seatId == seat.id && it.most > 1
+        }
+        if (together != null) {
+            add {
+                PickerSeatsTogetherRow(
+                    count = question.askedSeats ?: seatCount,
+                    most = together.most,
+                    onCount = { count: Int -> question.askSeats(scope.controller, seat.id, count) }
+                        .takeIf { !idle && !question.answering },
+                )
+            }
+        }
     }
+}
+
+/**
+ * The one way to look first: around the seat in 3D, or the view from it for a buyer who
+ * is there already.
+ */
+@Composable
+private fun pickerSeatLook(
+    seat: SeatLayerPickerSelectedSeat,
+    question: PickerSeatQuestion,
+    busy: Boolean,
+    wide: Boolean,
+): PickerCardLook? {
+    val scope = LocalSeatLayerPickerScope.current
+    val inScene = scope.state.snapshot?.map?.isVenue3D == true
+    if (scope.offersVenue3D && !scope.looksFrom(seat)) {
+        return scope.strings.aroundLook(
+            { scope.lookAround(seat.id, question.coroutineScope) }.takeIf { !busy },
+        )
+    }
+    // On the phone's map the view is offered only where the venue has a photograph of it.
+    val worth = inScene || wide || seat.seatViewThumbnail != null
+    if (!scope.offersSeatView || !worth) return null
+    return scope.strings.fromHereLook(
+        { scope.lookFrom(seat.id, question.coroutineScope) }.takeIf { !busy },
+    )
+}
+
+/**
+ * The view on top: the venue's own photograph of it, or else the picture the page draws.
+ * A buyer who already looks from the seat has the view itself.
+ */
+@Composable
+private fun pickerSeatSight(
+    seat: SeatLayerPickerSelectedSeat,
+    question: PickerSeatQuestion,
+    look: PickerCardLook?,
+    busy: Boolean,
+): PickerSeatSight? {
+    val scope = LocalSeatLayerPickerScope.current
+    val loader = rememberSeatLayerBuyerAssetLoader()
+    if (!scope.options.seatCard.showView || !scope.offersSeatView || scope.looksFrom(seat)) return null
+    val controller = scope.controller
+    val inScene = scope.state.snapshot?.map?.isVenue3D == true
+    // In the scene the photograph of one seat is not of the whole suite around it.
+    val photograph = seat.seatViewThumbnail?.reference
+        ?.takeIf { controller.supportsSeatViewThumbnail && !(inScene && seat.suite != null) }
+        ?.takeUnless { it in question.missed }
+    if (photograph != null) {
+        return PickerSeatSight(
+            source = photograph,
+            load = {
+                // One that could not be had is asked for again on the next card.
+                decoded(loader.load(photograph)) ?: null.also { loader.evict(photograph) }
+            },
+            onOpen = { scope.lookFrom(seat.id, question.coroutineScope) }.takeIf { !busy },
+            sightline = seat.sightlineMetres,
+        )
+    }
+    val draws = if (inScene) controller.supportsSeatStill else controller.supportsSeatStillOnMap
+    if (seat.suite != null || !scope.offersVenue3D || !draws || DRAWN in question.missed) return null
+    return PickerSeatSight(
+        source = DRAWN,
+        load = { decoded(controller.seatStill(seat.id)) },
+        onOpen = look?.onClick,
+    )
+}
+
+/** Whether the buyer looks from [seat] already. */
+private fun SeatLayerPickerScope.looksFrom(seat: SeatLayerPickerSelectedSeat): Boolean =
+    state.snapshot?.map?.let { it.isVenue3D && it.view3DTargetSeatId == seat.id } == true
+
+private suspend fun decoded(bytes: ByteArray?) =
+    bytes?.let { withContext(Dispatchers.Default) { seatLayerDecodeImage(it) } }
+
+/** Where a drawn view comes from: the page, which has one for each seat. */
+private const val DRAWN = "drawn"
+
+private const val ENTRANCE_NOTE = "place:entrance"

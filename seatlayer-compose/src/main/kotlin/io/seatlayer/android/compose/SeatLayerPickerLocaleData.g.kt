@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
-// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
-// components.md       SHA-256: 20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4
-// picker-spec.md      SHA-256: df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1
+// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
+// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
+// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
+// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
 
 package io.seatlayer.android.compose
 
@@ -21,5 +21,6 @@ internal object SeatLayerPickerLocaleData {
             SeatLayerPickerLocaleDataE.entries +
             SeatLayerPickerLocaleDataF.entries +
             SeatLayerPickerLocaleDataG.entries +
-            SeatLayerPickerLocaleDataH.entries
+            SeatLayerPickerLocaleDataH.entries +
+            SeatLayerPickerLocaleDataI.entries
 }

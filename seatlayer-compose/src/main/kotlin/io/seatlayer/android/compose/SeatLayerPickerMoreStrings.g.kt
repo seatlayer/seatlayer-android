@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
-// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
-// components.md       SHA-256: 20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4
-// picker-spec.md      SHA-256: df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1
+// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
+// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
+// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
+// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
 
 package io.seatlayer.android.compose
 
@@ -27,24 +27,47 @@ public data class SeatLayerPickerMoreStrings(
     val accessibleSectionsOther: String = SeatLayerStringTokens.ACCESSIBLE_SECTIONS_OTHER,
     val activeFiltersOne: String = SeatLayerStringTokens.ACTIVE_FILTERS_ONE,
     val activeFiltersOther: String = SeatLayerStringTokens.ACTIVE_FILTERS_OTHER,
+    val addSeatsOne: String = SeatLayerStringTokens.ADD_SEATS_ONE,
+    val addSeatsOther: String = SeatLayerStringTokens.ADD_SEATS_OTHER,
+    val aisleSeat: String = SeatLayerStringTokens.AISLE_SEAT,
     val backOnline: String = SeatLayerStringTokens.BACK_ONLINE,
     val backToSeatMap: String = SeatLayerStringTokens.BACK_TO_SEAT_MAP,
+    val boothTypeCorner: String = SeatLayerStringTokens.BOOTH_TYPE_CORNER,
+    val boothTypeInline: String = SeatLayerStringTokens.BOOTH_TYPE_INLINE,
+    val boothTypeIsland: String = SeatLayerStringTokens.BOOTH_TYPE_ISLAND,
+    val boothTypePeninsula: String = SeatLayerStringTokens.BOOTH_TYPE_PENINSULA,
     val couldNotReachCheckout: String = SeatLayerStringTokens.COULD_NOT_REACH_CHECKOUT,
     val dismissError: String = SeatLayerStringTokens.DISMISS_ERROR,
+    val entrance: String = SeatLayerStringTokens.ENTRANCE,
+    val fewerSeats: String = SeatLayerStringTokens.FEWER_SEATS,
     val floorWord: String = SeatLayerStringTokens.FLOOR_WORD,
     val free: String = SeatLayerStringTokens.FREE,
     val holdLapsedBodyOne: String = SeatLayerStringTokens.HOLD_LAPSED_BODY_ONE,
     val holdLapsedBodyOther: String = SeatLayerStringTokens.HOLD_LAPSED_BODY_OTHER,
+    val listLast: String = SeatLayerStringTokens.LIST_LAST,
+    val listMiddle: String = SeatLayerStringTokens.LIST_MIDDLE,
+    val listPair: String = SeatLayerStringTokens.LIST_PAIR,
     val loadingTakingLonger: String = SeatLayerStringTokens.LOADING_TAKING_LONGER,
+    val lookAround: String = SeatLayerStringTokens.LOOK_AROUND,
+    val moreSeats: String = SeatLayerStringTokens.MORE_SEATS,
     val offline: String = SeatLayerStringTokens.OFFLINE,
     val onlyLeftOne: String = SeatLayerStringTokens.ONLY_LEFT_ONE,
     val onlyLeftOther: String = SeatLayerStringTokens.ONLY_LEFT_OTHER,
     val openInteractive3dVenue: String = SeatLayerStringTokens.OPEN_INTERACTIVE3D_VENUE,
+    val placeSeat: String = SeatLayerStringTokens.PLACE_SEAT,
+    val placeSeats: String = SeatLayerStringTokens.PLACE_SEATS,
     val placesAvailableOne: String = SeatLayerStringTokens.PLACES_AVAILABLE_ONE,
     val placesAvailableOther: String = SeatLayerStringTokens.PLACES_AVAILABLE_OTHER,
+    val priceEach: String = SeatLayerStringTokens.PRICE_EACH,
+    val rowSeat: String = SeatLayerStringTokens.ROW_SEAT,
+    val rowSeats: String = SeatLayerStringTokens.ROW_SEATS,
+    val seatAlone: String = SeatLayerStringTokens.SEAT_ALONE,
     val seatCategories: String = SeatLayerStringTokens.SEAT_CATEGORIES,
+    val seatRange: String = SeatLayerStringTokens.SEAT_RANGE,
+    val seatsAlone: String = SeatLayerStringTokens.SEATS_ALONE,
     val seatsNotRecoveredOne: String = SeatLayerStringTokens.SEATS_NOT_RECOVERED_ONE,
     val seatsNotRecoveredOther: String = SeatLayerStringTokens.SEATS_NOT_RECOVERED_OTHER,
+    val seatsTogether: String = SeatLayerStringTokens.SEATS_TOGETHER,
     val showSeatsFor: String = SeatLayerStringTokens.SHOW_SEATS_FOR,
     val stillHeld: String = SeatLayerStringTokens.STILL_HELD,
     val ticketPrices: String = SeatLayerStringTokens.TICKET_PRICES,

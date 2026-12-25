@@ -1,5 +1,12 @@
 package io.seatlayer.android.compose
 
+import android.graphics.BitmapFactory
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import io.seatlayer.android.BuyerAccessRequestContext
 import io.seatlayer.android.BuyerAccessRefreshReason
 import io.seatlayer.android.BuyerAccessToken
@@ -239,3 +246,31 @@ internal suspend fun seatLayerHttpAssetFetch(
         connection.disconnect()
     }
 }
+
+/** Bytes to a picture, or null for anything that is not one. */
+internal fun seatLayerDecodeImage(bytes: ByteArray): ImageBitmap? = runCatching {
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+}.getOrNull()
+
+/**
+ * The session's buyer-scoped image transport.
+ *
+ * Provided once for the whole picker scope rather than remembered by the card,
+ * so the small cache behind it survives a card closing and reopening the same
+ * seat is instant. A part composed outside a scope — which the picker itself
+ * never does — falls back to one of its own rather than failing.
+ */
+@Composable
+internal fun rememberSeatLayerBuyerAssetLoader(): SeatLayerBuyerAssetLoader {
+    val provided = LocalSeatLayerBuyerAssets.current
+    val holder = LocalSeatLayerPickerScope.current.stateHolder
+    val fallback = remember(holder, provided) {
+        if (provided == null) SeatLayerBuyerAssetLoader(holder.configuration) else null
+    }
+    DisposableEffect(fallback) { onDispose { fallback?.clear() } }
+    return provided ?: fallback!!
+}
+
+/** The loader the picker scope installs for every surface under it. */
+internal val LocalSeatLayerBuyerAssets =
+    staticCompositionLocalOf<SeatLayerBuyerAssetLoader?> { null }
