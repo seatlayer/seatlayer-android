@@ -149,7 +149,7 @@ public class PickerSceneLevelsTest {
 
     @Test
     public fun onAPhoneHeldSidewaysTheDragButtonStandsClearOfTheColumn() {
-        // Wide enough for the side panel, and as low as the phone is broad.
+        // As low as the phone is broad.
         RuntimeEnvironment.setQualifiers("+w844dp-h390dp-land")
         show(gestures = SeatLayer3DTouchNavigation.Classic)
         theDragButtonStandsAtTheStartOver(strings.fitWholeVenue)
@@ -240,7 +240,7 @@ public class PickerSceneLevelsTest {
         assertTrue("$drag is over $levels", drag.bottom < levels.top)
     }
 
-    private fun wide() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+    private fun wide() = RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
 
     private fun press(button: String) {
         composeRule.onNodeWithContentDescription(button).performClick()

@@ -807,8 +807,9 @@ contract does not.
 
 ### Adaptive layout, system UI, and accessibility
 
-- `Adaptive` responds to actual width, not device class. Compact phones,
-  tablets, landscape, foldables, split-screen, and freeform resize use one state
+- `Adaptive` takes the wide panel where the picker is wide enough and the shortest
+  side of the screen is 600 dp or more, so a phone held sideways keeps the phone's
+  layout. Tablets, foldables, split-screen, and freeform resize use one state
   holder while native chrome moves between bottom-sheet and wide-panel layouts.
 - The map receives viewport insets for native overlays. System bars, display
   cutouts, gesture navigation, and host IME interactions remain part of the

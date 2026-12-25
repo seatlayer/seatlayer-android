@@ -71,7 +71,7 @@ public class PickerReplacedPartsTest {
 
     @Test
     public fun aTabletDrawsEveryPartOfTheAppsOwn() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         everyPart(wide = true)
     }
 
@@ -82,7 +82,7 @@ public class PickerReplacedPartsTest {
 
     @Test
     public fun aTabletAsksForNoPartThatHasNothingToShow() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         assertEquals(ALWAYS_ASKED, askedWithNothingToShow())
     }
 
@@ -99,7 +99,7 @@ public class PickerReplacedPartsTest {
 
     @Test
     public fun onATabletTheWrappedButtonOpensTheCheckout() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         pressTheWrappedButton(
             PickerEvidenceScenario.Cart,
             SeatLayerPickerStrings.localized("en-US").continueToCheckout,

@@ -676,10 +676,10 @@ saved state alone is not proof that inventory is still held.
 
 ## Adaptive UI, theme, and accessibility
 
-`SeatLayerPickerLayoutMode.Adaptive` uses compact phone chrome and a wide side
-panel according to the space the picker actually receives, so portrait,
-landscape, tablet, foldable, split-screen, and resizable windows share one
-component tree. Safe-drawing and gesture insets keep stock checkout actions out
+`SeatLayerPickerLayoutMode.Adaptive` uses compact phone chrome, and on a tablet a
+wide side panel where the picker has the space for it. A phone held sideways keeps
+the phone's layout. Portrait, landscape, tablet, foldable, split-screen, and
+resizable windows share one component tree. Safe-drawing and gesture insets keep stock checkout actions out
 of system UI.
 
 `SeatLayerPickerThemeMode.Auto` follows Android system light or dark appearance

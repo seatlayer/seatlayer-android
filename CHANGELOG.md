@@ -4,6 +4,10 @@
 
 **Fixed**
 
+- **A phone held sideways keeps the phone's layout.** It got the side panel of a
+  tablet, for which it is not tall enough, and the seat card covered the seat it
+  asked about. `SeatLayerPickerOptions(layout = SeatLayerPickerLayoutMode.Wide)`
+  still asks for the panel.
 - **A message on a phone's map stands over the level button.** It covered the
   button's words.
 

@@ -91,7 +91,7 @@ public class PickerAccessibilityCrossCutTest {
 
     @Test
     public fun theCartBesideTheWideCardStaysAudible() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         val scope = pickerEvidenceScope(PickerEvidenceScenario.Confirmation, LIGHT)
         render(scope)
         assertFalse(hiddenFromAccessibility(node(text = scope.strings.addSeat)))

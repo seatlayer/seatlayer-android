@@ -357,7 +357,7 @@ public class PickerConfirmCardViewTest {
 
     @Test
     public fun theCardInTheSceneOfTheWideLayoutHasIt() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         whole(SeatLayerPickerCardIntent.Add)
 
         // The scene does not say where a seat is drawn: the phone's card stands at its foot.

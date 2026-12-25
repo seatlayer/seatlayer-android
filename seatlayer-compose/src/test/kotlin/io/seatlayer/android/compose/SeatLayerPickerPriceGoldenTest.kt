@@ -24,7 +24,7 @@ public class SeatLayerPickerPriceGoldenTest {
 
     @Test
     public fun wideList() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         capture("prices-wide-light")
     }
 

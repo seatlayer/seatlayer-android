@@ -327,7 +327,7 @@ private const val DISMISS_GLYPH_SIZE: Float = 18f
 @Composable
 private fun pickerErrorWordsHeight(): Dp {
     val screen = LocalConfiguration.current
-    val wide = screen.screenWidthDp.dp >= LocalSeatLayerPickerScope.current.styles.wideBreakpoint
+    val wide = LocalPickerWideLayout.current
     val fraction = if (wide) ERROR_WORDS_PANEL_FRACTION else ERROR_WORDS_SHEET_FRACTION
     return (screen.screenHeightDp * fraction).coerceAtLeast(ERROR_WORDS_MIN).dp
 }

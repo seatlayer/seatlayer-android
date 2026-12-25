@@ -277,7 +277,7 @@ public class PickerTicketOfferTest {
         text("Early bird").assertCountEquals(0)
     }
 
-    private fun tablet() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+    private fun tablet() = RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
 
     private fun marks() =
         composeRule.onAllNodesWithTag(PICKER_OFFER_MARK_TAG, useUnmergedTree = true)

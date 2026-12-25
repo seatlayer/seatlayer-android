@@ -43,7 +43,7 @@ public class SeatLayerPickerSceneGoldenTest {
 
     @Test
     public fun wideListLight() {
-        RuntimeEnvironment.setQualifiers("+w1180dp-h820dp-land")
+        RuntimeEnvironment.setQualifiers("+sw820dp-w1180dp-h820dp-land")
         list(SeatLayerPickerThemeMode.Light, "wide-scene-places-list-light")
     }
 
@@ -51,7 +51,7 @@ public class SeatLayerPickerSceneGoldenTest {
     public fun phoneHeldSideways() {
         RuntimeEnvironment.setQualifiers("+w844dp-h390dp-land")
         show(SeatLayerPickerThemeMode.Light)
-        composeRule.captureReference("wide-scene-places-low-light")
+        composeRule.captureReference("scene-places-sideways-light")
     }
 
     private fun list(

@@ -40,7 +40,7 @@ public class PickerWidePanelTest {
 
     @Before
     public fun tablet() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
     }
 
     @Test
@@ -154,7 +154,7 @@ public class PickerWidePanelTest {
     @Test
     public fun atALargeTextSizeEverythingOverTheFootScrollsTogether() {
         // A low tablet, where the tickets need more height than there is.
-        RuntimeEnvironment.setQualifiers("+w1024dp-h600dp-land")
+        RuntimeEnvironment.setQualifiers("+sw600dp-w1024dp-h600dp-land")
         show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart, fontScale = 1.6f)
 
         composeRule.onNodeWithText(strings.continueToCheckout).assertIsDisplayed()

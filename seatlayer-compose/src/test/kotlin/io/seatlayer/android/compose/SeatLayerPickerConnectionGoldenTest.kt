@@ -42,7 +42,7 @@ public class SeatLayerPickerConnectionGoldenTest {
 
     @Test
     public fun backWide() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         status(SeatLayerConnectionShown.Back, SeatLayerPickerThemeMode.Light)
         composeRule.captureReference("connection-back-wide")
     }

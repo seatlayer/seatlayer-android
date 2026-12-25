@@ -159,7 +159,7 @@ public class PickerSceneAnswersTest {
             .getUnclippedBoundsInRoot()
     }
 
-    private fun wide() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+    private fun wide() = RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
 
     private fun press(words: String) {
         composeRule.onNodeWithText(words, useUnmergedTree = true).performClick()

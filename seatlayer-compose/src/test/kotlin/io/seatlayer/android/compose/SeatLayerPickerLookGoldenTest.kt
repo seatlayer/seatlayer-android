@@ -97,7 +97,7 @@ public class SeatLayerPickerLookGoldenTest {
 
     @Test
     public fun tabletCardOnAShortScreen() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h600dp-land")
+        RuntimeEnvironment.setQualifiers("+sw600dp-w1024dp-h600dp-land")
         // Near the top of the map, so the room under it is what the card gets.
         val high = SeatLayerPickerScreenPoint(330.0, 90.0)
         card(LIGHT, notedSeat(high), "wide-seat-card-short-screen", fontScale = LARGE)
@@ -214,7 +214,7 @@ public class SeatLayerPickerLookGoldenTest {
         )
     }
 
-    private fun tablet() = RuntimeEnvironment.setQualifiers("+w1180dp-h820dp-land")
+    private fun tablet() = RuntimeEnvironment.setQualifiers("+sw820dp-w1180dp-h820dp-land")
 
     /** A seat with one price. */
     private fun simpleSeat(at: SeatLayerPickerScreenPoint = PHONE_SEAT) = evidenceCardSeat().copy(
