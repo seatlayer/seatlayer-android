@@ -4,7 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 public const val SEATLAYER_ANDROID_VERSION: String = "0.7.0"
-public const val SEATLAYER_HOSTED_WEB_VERSION: String = "1.7.14"
+public const val SEATLAYER_HOSTED_WEB_VERSION: String = "1.7.15"
 
 /**
  * The runtime the retired offline JavaScript fixture carried.

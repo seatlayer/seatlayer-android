@@ -124,6 +124,7 @@ internal fun PickerSeatCard(
     // Not while the picker is about to do what this very card has asked for.
     val busy = scope.state.presentation.actionInFlight && !question.answering && !answered
     val label = when {
+        ask.removing && seats.size > 1 -> strings.removeSeats(seats.size)
         ask.removing -> suite?.told?.removeText ?: strings.removeSeat
         suite != null -> suite.told?.addText ?: strings.select
         seats.size > 1 -> strings.addSeats(seats.size)
@@ -201,7 +202,8 @@ private fun pickerSeatCardParts(
         if (suite != null) {
             if (suite.notes.isNotEmpty()) add { SeatLayerSuiteNotes(suite.notes) }
         } else {
-            val notes = seat.seatNotes().filter { shows.showEntrance || it.key != ENTRANCE_NOTE }
+            val notes = listOfNotNull(seat.resaleNote(seatCount, scope.strings)) +
+                seat.seatNotes().filter { shows.showEntrance || it.key != ENTRANCE_NOTE }
             if (notes.isNotEmpty()) add { SeatLayerSeatNotes(notes) }
             // One ticket type alone is no choice: only what it asks of the buyer is said. A
             // ticket in the cart has its type already.
@@ -240,7 +242,8 @@ private fun pickerSeatCardParts(
         val own = shows.ownWords(seat, intent)
         if (own.isNotEmpty()) add { PickerQuietBox(title = own.first(), detail = own.getOrNull(1)) }
         val together = snapshot?.together?.takeIf {
-            !ask.removing && shows.showSeatsTogether && it.seatId == seat.id && it.most > 1
+            !ask.removing && shows.showSeatsTogether && it.seatId == seat.id && it.most > 1 &&
+                !it.whole
         }
         if (together != null) {
             add {

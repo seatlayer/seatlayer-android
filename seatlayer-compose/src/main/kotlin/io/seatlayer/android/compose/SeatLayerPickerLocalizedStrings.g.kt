@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -267,6 +267,10 @@ internal fun localizedPickerStrings(
             placesAvailableOne = text("placesAvailable.one", text("placesAvailable.other", defaults.placesAvailableOne)),
             placesAvailableOther = text("placesAvailable.other", defaults.placesAvailableOther),
             priceEach = text("priceEach", defaults.priceEach),
+            removeSeatsOne = text("removeSeats.one", text("removeSeats.other", defaults.removeSeatsOne)),
+            removeSeatsOther = text("removeSeats.other", defaults.removeSeatsOther),
+            resale = text("resale", defaults.resale),
+            resaleHolder = text("resaleHolder", defaults.resaleHolder),
             rowSeat = text("rowSeat", defaults.rowSeat),
             rowSeats = text("rowSeats", defaults.rowSeats),
             seatAlone = text("seatAlone", defaults.seatAlone),
@@ -277,6 +281,8 @@ internal fun localizedPickerStrings(
             seatsNotRecoveredOther = text("seatsNotRecovered.other", defaults.seatsNotRecoveredOther),
             seatsTogether = text("seatsTogether", defaults.seatsTogether),
             showSeatsFor = text("showSeatsFor", defaults.showSeatsFor),
+            soldTogetherOne = text("soldTogether.one", text("soldTogether.other", defaults.soldTogetherOne)),
+            soldTogetherOther = text("soldTogether.other", defaults.soldTogetherOther),
             stillHeld = text("stillHeld", defaults.stillHeld),
             ticketPrices = text("ticketPrices", defaults.ticketPrices),
             ticketWord = text("ticketWord", defaults.ticketWord),

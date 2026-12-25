@@ -246,6 +246,10 @@ slots** none — the bands take the surface's own tone tokens · **Spec** §3.8.
   accommodation with a provision reported yields the provision row only; the
   organizer's sentence hangs under the first selling mark it explains, and is
   its own row when there is none.
+- **A seat that its holder sells on** has the row `strings.resale` before the
+  others, over `strings.resaleHolder`, or `strings.soldTogether` where it goes
+  with other seats (`seatLayerResaleNote`). Its drawing is two arrows, one there
+  and one back. §3.8.3c
 - **Where the seat is** a booth's kind, an aisle seat and the entrance are rows
   of the same list, on the seat card only.
 - **Anatomy** something to weigh stands in a quiet box: `radius.confirmNote`,
@@ -263,8 +267,8 @@ slots** none — the bands take the surface's own tone tokens · **Spec** §3.8.
 
 **Name** `SeatLayerSeatIcon` / `seatLayerSeatGlyphs` · **Spec** §3.8.9
 
-Sixteen drawings — the twelve accommodations, `restrictedView`,
-`obstructedView`, `premium` and `note` — plus the accessibility sheet's own
+Seventeen drawings — the twelve accommodations, `restrictedView`,
+`obstructedView`, `premium`, `note` and `resale` — plus the accessibility sheet's own
 `contrast` disc. Authored in a 20-unit box, stroked at 1.45 units with round
 caps and joins in the caller's ink, hidden from assistive technology. The path
 data is transcribed verbatim from the runtime's shared set and is the contract:
@@ -420,7 +424,8 @@ override** `style:`
   2. The category's dot, where the seat is and the category's name; under it the
      seat and its price. Nothing is cut, and no remaining count.
   3. Seat notes, ticket types, the passport, the host's own words.
-  4. `Seats together`: a minus, the number, a plus.
+  4. `Seats together`: a minus, the number, a plus. Not for seats that are sold
+     only together (`selection.together.whole`).
   5. `Add seat` on the accent, with the way to look beside it where no view
      carries it.
 - **Placement** one home, and the map moves instead: it stands on the foot of the
@@ -624,6 +629,9 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
   Premium seat as SEPARATE lines, then the organizer's sentence — attached to
   the first selling mark, or its own `strings.organizerNote` line where there
   is none. Title at `type.cartNoteTitle`, the sentence at `type.cartNoteText`.
+  A seat that its holder sells on says `strings.resale` before them, and
+  `strings.soldTogether` after it where it goes with other seats. The × of one of
+  those takes them all: each of their cards fades with the press. §3.8.3c
   No plate and no ground: the card is already a bordered ticket, and a tinted
   band inside one reads as a card inside a card. The icon rows belong to the
   seat card, not here.

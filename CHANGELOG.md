@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+**The map: 1.7.14 to 1.7.15**
+
 **Added**
 
 - **A new seat card.** It opens with the view from the seat, edge to edge, and
@@ -16,6 +18,13 @@
   theirs light up on the map, and adds all three with one press. The card says which
   seats they are and what they cost, and one ticket type counts for all of them.
   Nothing is in the cart until the press on "Add".
+- **Seats that their holders sell on.** With map 1.7.15 a resale seat has two arrows
+  on the map, and the card and the cart say "Resale". Seats that one holder sells
+  together are one question on the card, with their names, their price and "Add 2
+  seats", and one press in the cart takes them all out.
+  `SeatLayerPickerSelectedSeat.resale` names the seats that go together,
+  `snapshot.seatsSoldWith(seat)` gives them, and `together.whole` says that there is
+  no other number of them.
 - **Where the seat is:** the card says that a seat is on the aisle, which entrance
   leads to it, and how many sides of a booth are open, where the page knows it.
 - **`SeatLayerPickerOptions(seatCard = SeatLayerSeatCardOptions(...))`** says what

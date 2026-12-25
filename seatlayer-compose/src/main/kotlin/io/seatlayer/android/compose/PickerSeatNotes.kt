@@ -13,6 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSeatNoteTone
+import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.seatNotes
 
 /*
  * What the organizer has marked on a seat, and where the seat is.
@@ -58,11 +60,38 @@ internal fun seatLayerSeatNoteTitle(
     "organizerNote" -> strings.organizerNote
     "aisleSeat" -> strings.aisleSeat
     "entrance" -> strings.entrance
+    RESALE -> strings.resale
     else -> if (labelKey.startsWith(BOOTH_PREFIX)) {
         strings.boothType(labelKey.removePrefix(BOOTH_PREFIX)) ?: labelKey
     } else {
         strings.accessNeed(labelKey)
     }
+}
+
+/**
+ * What the card of a seat that its holder sells on says first, with [count] seats on
+ * that card. Null for any other seat.
+ */
+internal fun SeatLayerPickerSelectedSeat.resaleNote(
+    count: Int,
+    strings: SeatLayerPickerStrings,
+): SeatLayerPickerSeatNote? = resale?.let {
+    SeatLayerPickerSeatNote(
+        key = RESALE,
+        iconKey = RESALE,
+        labelKey = RESALE,
+        tone = SeatLayerPickerSeatNoteTone.Access,
+        note = if (count > 1) strings.soldTogether(count) else strings.resaleHolder,
+    )
+}
+
+/** The notes of a seat in the cart. One that is sold on its own says no more than what it is. */
+internal fun SeatLayerPickerSelectedSeat.cartNotes(
+    strings: SeatLayerPickerStrings,
+): List<SeatLayerPickerSeatNote> {
+    val together = resale?.seatIds?.size ?: 0
+    val sold = resaleNote(together, strings)?.let { if (together > 1) it else it.copy(note = null) }
+    return listOfNotNull(sold) + seatNotes()
 }
 
 /** A seat's notes, one under the other. */
@@ -120,4 +149,5 @@ internal fun SeatLayerSuiteNotes(notes: List<String>, modifier: Modifier = Modif
     }
 }
 
+private const val RESALE = "resale"
 private const val BOOTH_PREFIX = "boothType."

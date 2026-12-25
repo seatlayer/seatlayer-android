@@ -48,7 +48,7 @@ import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.priceOfferOf
-import io.seatlayer.android.seatNotes
+import io.seatlayer.android.seatsSoldWith
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -127,14 +127,17 @@ public fun SeatLayerCartCard(
     val removable = !scope.options.readOnly
     val undo = scope.state.presentation.removalUndo
     val identity = SeatLayerPickerProjections.ticketIdentity(line)
+    // Seats that are sold only together leave together.
+    val soldWith = seat?.resale?.seatIds.orEmpty()
     val removing = undo != null &&
         (
             SeatLayerPickerProjections.sameTicket(undo.line, line) ||
-                suite != null && undo.line.suiteId == suite.id
+                suite != null && undo.line.suiteId == suite.id ||
+                undo.line.seatId in soldWith
             ) &&
         undo.phase == SeatLayerPickerRemovalPhase.AwaitingRemove
     // What the organizer said about one seat of a suite is not about the suite.
-    val notes = seat?.takeIf { suite == null }?.seatNotes().orEmpty()
+    val notes = seat?.takeIf { suite == null }?.cartNotes(scope.strings).orEmpty()
     val ground = if (held) {
         lerp(theme.surface, theme.accent, CartCardLiterals.HELD_WASH)
     } else {
@@ -170,12 +173,13 @@ public fun SeatLayerCartCard(
     fun remove() {
         if (removing) return
         scope.controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
+        val leaving = seat?.let { snapshot?.seatsSoldWith(it) }.orEmpty()
         coroutineScope.launch {
             val removed = scope.performAnswered { scope.controller.removeWithUndo(line) }
             // The host is told which seat left, and only where the runtime
             // named one: a line with no seat behind it — a best-available
             // result, a resumed hold — has no seat to hand over.
-            if (removed && seat != null) scope.callbacks.onSeatRemoved(seat)
+            if (removed) leaving.forEach(scope.callbacks.onSeatRemoved)
         }
     }
 
@@ -293,7 +297,11 @@ public fun SeatLayerCartCard(
                                 glyph = SeatLayerPickerGlyph.Close,
                                 // Named down to the seat: three cards in one section
                                 // all reading "Remove seat" is three identical buttons.
-                                label = pickerCartRemoveLabel(line, suite, words, scope.strings),
+                                label = if (soldWith.size > 1) {
+                                    scope.strings.removeSeats(soldWith.size)
+                                } else {
+                                    pickerCartRemoveLabel(line, suite, words, scope.strings)
+                                },
                                 enabled = !removing,
                                 onClick = ::remove,
                             )

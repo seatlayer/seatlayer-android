@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -107,8 +107,10 @@ internal object SeatLayerPickerLocaleDataA {
             "previousSeat" to "المقعد السابق", "previousSection" to "القطاع السابق",
             "priceEach" to "{price} للمقعد", "recentre" to "إعادة التمركز على المسرح",
             "releaseAndChangeSeats" to "تحرير المقاعد وتغييرها", "reloadSeatMap" to "إعادة تحميل خريطة المقاعد",
-            "removeSeat" to "إزالة مقعد", "removeTickets.one" to "إزالة {count} تذكرة",
+            "removeSeat" to "إزالة مقعد", "removeSeats.one" to "إزالة {count} مقعد",
+            "removeSeats.other" to "إزالة {count} مقعد", "removeTickets.one" to "إزالة {count} تذكرة",
             "removeTickets.other" to "إزالة {count} تذكرة", "removeWord" to "إزالة",
+            "resale" to "إعادة بيع", "resaleHolder" to "صاحب هذا المقعد يعرضه للبيع.",
             "reselectSeats.one" to "اختره مرة أخرى", "reselectSeats.other" to "اخترها مرة أخرى",
             "restrictedView" to "رؤية محدودة", "retry" to "حاول مرة أخرى",
             "rotateVenue" to "اسحب لتدوير المكان", "rowSeat" to "الصف {row}، المقعد {seat}",
@@ -133,7 +135,8 @@ internal object SeatLayerPickerLocaleDataA {
             "selectTable" to "اختيار الطاولة", "showLess" to "عرض أقل",
             "showSeatsFor" to "عرض المقاعد المناسبة لـ", "sightline" to "‏≈ {m} م إلى المسرح",
             "soldOutCopy" to "لا توجد حاليًا مقاعد مرقّمة متاحة لهذه الفعالية.", "soldOutEyebrow" to "هذه الفعالية",
-            "soldOutTitle" to "نفدت التذاكر", "stillHeld" to "مقاعدك ما زالت محجوزة.",
+            "soldOutTitle" to "نفدت التذاكر", "soldTogether.one" to "تُباع هذه المقاعد معًا ({count}).",
+            "soldTogether.other" to "تُباع هذه المقاعد معًا ({count}).", "stillHeld" to "مقاعدك ما زالت محجوزة.",
             "tableWord" to "طاولة", "takingLonger" to "يستغرق هذا وقتًا أطول من المعتاد. يرجى الانتظار…",
             "testMode" to "وضع الاختبار", "testModeExplained" to "الحجوزات هنا ليست حقيقية ولن نخصم أي بطاقة",
             "testModeLong" to "وضع الاختبار · لا يُحجز أي شيء", "ticketCount.one" to "{count} تذكرة",
@@ -244,8 +247,10 @@ internal object SeatLayerPickerLocaleDataA {
             "previousSeat" to "Папярэдняе месца", "previousSection" to "Папярэдні сектар",
             "priceEach" to "{price} за месца", "recentre" to "Зноў навесці на сцэну",
             "releaseAndChangeSeats" to "Вызваліць і змяніць месцы", "reloadSeatMap" to "Абнавіць схему месцаў",
-            "removeSeat" to "Выдаліць месца", "removeTickets.one" to "Выдаліць {count} білет",
+            "removeSeat" to "Выдаліць месца", "removeSeats.one" to "Выдаліць {count} месца",
+            "removeSeats.other" to "Выдаліць {count} месца", "removeTickets.one" to "Выдаліць {count} білет",
             "removeTickets.other" to "Выдаліць {count} білета", "removeWord" to "Прыбраць",
+            "resale" to "Перапродаж", "resaleHolder" to "Уладальнік гэтага месца прадае яго.",
             "reselectSeats.one" to "Выбраць яго зноў", "reselectSeats.other" to "Выбраць іх зноў",
             "restrictedView" to "Абмежаваны агляд", "retry" to "Паспрабаваць зноў",
             "rotateVenue" to "Перацягніце, каб павярнуць пляцоўку", "rowSeat" to "Рад {row}, месца {seat}",
@@ -270,7 +275,8 @@ internal object SeatLayerPickerLocaleDataA {
             "selectTable" to "Выбраць стол", "showLess" to "Паказаць менш",
             "showSeatsFor" to "ПАКАЗАЦЬ МЕСЦЫ:", "sightline" to "≈ {m} м да сцэны",
             "soldOutCopy" to "Зараз на гэтую падзею няма вольных нумараваных месцаў.", "soldOutEyebrow" to "Гэтая падзея",
-            "soldOutTitle" to "Усё прададзена", "stillHeld" to "Вашы месцы па-ранейшаму забраніраваны.",
+            "soldOutTitle" to "Усё прададзена", "soldTogether.one" to "Гэта {count} месца прадаецца разам.",
+            "soldTogether.other" to "Гэтыя {count} месцы прадаюцца разам.", "stillHeld" to "Вашы месцы па-ранейшаму забраніраваны.",
             "tableWord" to "Стол", "takingLonger" to "Гэта займае больш часу, чым звычайна. Калі ласка, пачакайце…",
             "testMode" to "Тэставы рэжым", "testModeExplained" to "Браніраванні тут несапраўдныя, і карта не спісваецца",
             "testModeLong" to "Тэставы рэжым · нічога не браніруецца", "ticketCount.one" to "{count} білет",
@@ -381,8 +387,10 @@ internal object SeatLayerPickerLocaleDataA {
             "previousSeat" to "Предишно място", "previousSection" to "Предишен сектор",
             "priceEach" to "{price} на място", "recentre" to "Центрирай отново върху сцената",
             "releaseAndChangeSeats" to "Освободи и смени местата", "reloadSeatMap" to "Презареди плана на местата",
-            "removeSeat" to "Премахни място", "removeTickets.one" to "Премахни {count} билет",
+            "removeSeat" to "Премахни място", "removeSeats.one" to "Премахни {count} място",
+            "removeSeats.other" to "Премахни {count} места", "removeTickets.one" to "Премахни {count} билет",
             "removeTickets.other" to "Премахни {count} билета", "removeWord" to "Премахни",
+            "resale" to "Препродажба", "resaleHolder" to "Притежателят на това място го продава.",
             "reselectSeats.one" to "Изберете го отново", "reselectSeats.other" to "Изберете ги отново",
             "restrictedView" to "Ограничена видимост", "retry" to "Опитай отново",
             "rotateVenue" to "Плъзнете, за да завъртите мястото", "rowSeat" to "Ред {row}, място {seat}",
@@ -407,7 +415,8 @@ internal object SeatLayerPickerLocaleDataA {
             "selectTable" to "Избери маса", "showLess" to "Покажи по-малко",
             "showSeatsFor" to "ПОКАЖИ МЕСТА ЗА", "sightline" to "≈ {m} м до сцената",
             "soldOutCopy" to "В момента няма свободни номерирани места за това събитие.", "soldOutEyebrow" to "Това събитие",
-            "soldOutTitle" to "Изчерпано", "stillHeld" to "Местата ви са все още резервирани.",
+            "soldOutTitle" to "Изчерпано", "soldTogether.one" to "Това {count} място се продава заедно.",
+            "soldTogether.other" to "Тези {count} места се продават заедно.", "stillHeld" to "Местата ви са все още резервирани.",
             "tableWord" to "Маса", "takingLonger" to "Това отнема повече време от обичайното. Моля, изчакайте…",
             "testMode" to "Тестов режим", "testModeExplained" to "Резервациите тук не са истински и не се таксува карта",
             "testModeLong" to "Тестов режим · нищо не се резервира", "ticketCount.one" to "{count} билет",
@@ -518,8 +527,10 @@ internal object SeatLayerPickerLocaleDataA {
             "previousSeat" to "Seient anterior", "previousSection" to "Sector anterior",
             "priceEach" to "{price} per seient", "recentre" to "Torna a centrar a l’escenari",
             "releaseAndChangeSeats" to "Allibera i canvia els seients", "reloadSeatMap" to "Torna a carregar el mapa de seients",
-            "removeSeat" to "Elimina seient", "removeTickets.one" to "Treu {count} entrada",
+            "removeSeat" to "Elimina seient", "removeSeats.one" to "Elimina {count} seient",
+            "removeSeats.other" to "Elimina {count} seients", "removeTickets.one" to "Treu {count} entrada",
             "removeTickets.other" to "Treu {count} entrades", "removeWord" to "Treu",
+            "resale" to "Revenda", "resaleHolder" to "El titular d’aquest seient el ven.",
             "reselectSeats.one" to "Tornar-la a seleccionar", "reselectSeats.other" to "Tornar-les a seleccionar",
             "restrictedView" to "Visibilitat limitada", "retry" to "Torna-ho a provar",
             "rotateVenue" to "Arrossega per girar el recinte", "rowSeat" to "Fila {row}, seient {seat}",
@@ -544,7 +555,8 @@ internal object SeatLayerPickerLocaleDataA {
             "selectTable" to "Selecciona la taula", "showLess" to "Mostra menys",
             "showSeatsFor" to "MOSTRA SEIENTS PER A", "sightline" to "≈ {m} m fins a l'escenari",
             "soldOutCopy" to "Ara mateix no hi ha seients numerats disponibles per a aquest esdeveniment.", "soldOutEyebrow" to "Aquest esdeveniment",
-            "soldOutTitle" to "Esgotat", "stillHeld" to "Els teus seients continuen reservats.",
+            "soldOutTitle" to "Esgotat", "soldTogether.one" to "Aquest {count} seient es ven junt.",
+            "soldTogether.other" to "Aquests {count} seients es venen junts.", "stillHeld" to "Els teus seients continuen reservats.",
             "tableWord" to "Taula", "takingLonger" to "Això triga més del normal. Espera un moment…",
             "testMode" to "Mode de prova", "testModeExplained" to "Les reserves aquí no són reals i no es cobra cap targeta",
             "testModeLong" to "Mode de prova · no reserva res", "ticketCount.one" to "{count} entrada",
@@ -655,8 +667,10 @@ internal object SeatLayerPickerLocaleDataA {
             "previousSeat" to "Předchozí místo", "previousSection" to "Předchozí sektor",
             "priceEach" to "{price} za místo", "recentre" to "Vycentrovat zpět na pódium",
             "releaseAndChangeSeats" to "Uvolnit a změnit místa", "reloadSeatMap" to "Znovu načíst plán sedadel",
-            "removeSeat" to "Odebrat místo", "removeTickets.one" to "Odebrat {count} vstupenku",
+            "removeSeat" to "Odebrat místo", "removeSeats.one" to "Odebrat {count} místo",
+            "removeSeats.other" to "Odebrat {count} míst", "removeTickets.one" to "Odebrat {count} vstupenku",
             "removeTickets.other" to "Odebrat {count} vstupenek", "removeWord" to "Odebrat",
+            "resale" to "Přeprodej", "resaleHolder" to "Držitel tohoto místa ho prodává.",
             "reselectSeats.one" to "Vybrat ho znovu", "reselectSeats.other" to "Vybrat je znovu",
             "restrictedView" to "Omezený výhled", "retry" to "Zkusit znovu",
             "rotateVenue" to "Tažením otočíte místo konání", "rowSeat" to "Řada {row}, místo {seat}",
@@ -681,7 +695,8 @@ internal object SeatLayerPickerLocaleDataA {
             "selectTable" to "Vybrat stůl", "showLess" to "Zobrazit méně",
             "showSeatsFor" to "ZOBRAZIT MÍSTA:", "sightline" to "≈ {m} m k pódiu",
             "soldOutCopy" to "Na tuto akci nejsou momentálně dostupná žádná číslovaná místa.", "soldOutEyebrow" to "Tato akce",
-            "soldOutTitle" to "Vyprodáno", "stillHeld" to "Vaše místa jsou stále rezervovaná.",
+            "soldOutTitle" to "Vyprodáno", "soldTogether.one" to "Toto {count} místo se prodává společně.",
+            "soldTogether.other" to "Těchto {count} míst se prodává společně.", "stillHeld" to "Vaše místa jsou stále rezervovaná.",
             "tableWord" to "Stůl", "takingLonger" to "Trvá to déle než obvykle. Chvíli strpení…",
             "testMode" to "Testovací režim", "testModeExplained" to "Rezervace zde nejsou skutečné a karta se neúčtuje",
             "testModeLong" to "Testovací režim · nic se nerezervuje", "ticketCount.one" to "{count} vstupenka",

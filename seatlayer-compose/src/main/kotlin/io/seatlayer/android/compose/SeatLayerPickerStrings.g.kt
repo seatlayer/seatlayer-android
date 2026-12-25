@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -301,6 +301,10 @@ public data class SeatLayerPickerStrings(
     public val placesAvailableOne: String get() = more.placesAvailableOne
     public val placesAvailableOther: String get() = more.placesAvailableOther
     public val priceEach: String get() = more.priceEach
+    public val removeSeatsOne: String get() = more.removeSeatsOne
+    public val removeSeatsOther: String get() = more.removeSeatsOther
+    public val resale: String get() = more.resale
+    public val resaleHolder: String get() = more.resaleHolder
     public val rowSeat: String get() = more.rowSeat
     public val rowSeats: String get() = more.rowSeats
     public val seatAlone: String get() = more.seatAlone
@@ -311,6 +315,8 @@ public data class SeatLayerPickerStrings(
     public val seatsNotRecoveredOther: String get() = more.seatsNotRecoveredOther
     public val seatsTogether: String get() = more.seatsTogether
     public val showSeatsFor: String get() = more.showSeatsFor
+    public val soldTogetherOne: String get() = more.soldTogetherOne
+    public val soldTogetherOther: String get() = more.soldTogetherOther
     public val stillHeld: String get() = more.stillHeld
     public val ticketPrices: String get() = more.ticketPrices
     public val ticketWord: String get() = more.ticketWord
@@ -509,6 +515,9 @@ public data class SeatLayerPickerStrings(
     public fun maintenancePaused(count: Int): String = (if (count == 1) maintenancePausedOne else maintenancePausedOther)
         .replace("{count}", count.toString())
 
+    public fun removeSeats(count: Int): String = (if (count == 1) removeSeatsOne else removeSeatsOther)
+        .replace("{count}", count.toString())
+
     public fun removeTickets(count: Int): String = (if (count == 1) removeTicketsOne else removeTicketsOther)
         .replace("{count}", count.toString())
 
@@ -519,6 +528,9 @@ public data class SeatLayerPickerStrings(
         .replace("{count}", count.toString())
 
     public fun seatsLeftInSection(count: Int): String = (if (count == 1) seatsLeftInSectionOne else seatsLeftInSectionOther)
+        .replace("{count}", count.toString())
+
+    public fun soldTogether(count: Int): String = (if (count == 1) soldTogetherOne else soldTogetherOther)
         .replace("{count}", count.toString())
 
     public fun ticketCount(count: Int): String = (if (count == 1) ticketCountOne else ticketCountOther)

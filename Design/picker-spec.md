@@ -1698,6 +1698,33 @@ count and the total, and the answer is the answer for all of them.
 A host's own layout asks with `controller.setSelectionFocus(seat.id, count: 1)`
 when its card opens.
 
+#### 3.8.3c Seats that their holders sell on
+
+On an event with resale the page sells the seats that ticket holders give back,
+and draws two arrows on them. Seats that one holder put up together are bought
+together or not at all. With `resale-together-v1`:
+
+```
+snapshot.selection.seats[].resale { seatIds }
+snapshot.selection.together { seatId, seatIds, most, whole: true }
+```
+
+- **The page keeps them together.** One chosen chooses the others and one given
+  back gives back the others, in one snapshot. `resale.seatIds` names them all,
+  the seat itself too; one id is a seat that is sold on its own.
+- **On the card** a row says so before the seat's notes: `strings.resale` over
+  `strings.resaleHolder`, or over `strings.soldTogether` for several. The name, the
+  price and the button are those of several seats (§3.8.3a), and there is no count
+  to change: `whole` leaves the line out.
+- **The remove card** is about all of them as well: `strings.removeSeats`, and
+  what they cost together.
+- **In the cart** each has its own card with `strings.resale` among its notes. The
+  × of one is named `strings.removeSeats`, takes them all, and fades all of their
+  cards at once.
+- **One answer is the answer for all**, also for a seat the page adds to them
+  after the buyer has answered: a seat that comes up for sale while the picker is
+  open is named alone at first, and with the others in the next snapshot.
+
 #### 3.8.3b What a host changes
 
 `SeatLayerPickerOptions.seatCard`:
@@ -1799,7 +1826,8 @@ the bridge event `seat.retap`, payload `{ seat: <one selection[] entry> }` — n
 `selection.changed` comes with it, and it is not coalesced. The chrome raises
 the SAME card over the seat in `SeatLayerConfirmCardMode.remove`: same box,
 same placement, same spotlight glass, same lines and view. Only the primary answer
-changes, and it asks about one seat: there is no line for seats together. There
+changes, and it asks about one seat, or about all that are sold only together
+(§3.8.3c): there is no line for seats together. There
 is no ticket type to choose either; where there was, the one that was bought stands
 with where the seat is: "Stalls · Standard · Adult".
 On the wide layout it stands beside its seat as the add card does (§3.8.3).
@@ -3790,6 +3818,7 @@ from the wrong one.
 | `seat-view-v1` | the 2D view-from-seat panorama |
 | `seat-view-thumbnail-v1` | the seat's authored photograph, its distance to the stage and its confidence disclosure (§3.8.7) |
 | `seats-together-v1` | several seats beside each other on one card: `picker.setSelectionFocus { seatId, count }` and `selection.together` (§3.8.3a) |
+| `resale-together-v1` | seats that a holder sells on: `selection.seats[].resale`, and `whole` on `selection.together` where they go only together (§3.8.3c) |
 | `seat-still-3d-v1`, `seat-still-map-v1` | the view from a seat as a picture, `picker.seatStill`: over the 3D scene, and with the flat map up (`features.seatStillOnMap`) (§3.8.7) |
 | `table-quantity-v1` | the table guest-count prompt |
 | `hold-ownership-v1`, `hold-selection-v1` | who owns a hold, and holding a named selection |

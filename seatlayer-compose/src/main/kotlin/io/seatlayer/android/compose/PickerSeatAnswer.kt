@@ -12,6 +12,7 @@ import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.seatsSoldWith
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -135,8 +136,9 @@ private suspend fun SeatLayerPickerScope.take(ask: PickerSeatAsk): List<SeatLaye
 
 private suspend fun SeatLayerPickerScope.remove(seat: SeatLayerPickerSelectedSeat) {
     controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
+    val leaving = stateHolder.state.value.snapshot?.seatsSoldWith(seat) ?: listOf(seat)
     if (!performActionResult { controller.removeObject(seat.label) }) return
-    callbacks.onSeatRemoved(seat)
+    leaving.forEach(callbacks.onSeatRemoved)
     controller.dismissSeatRemoval()
 }
 

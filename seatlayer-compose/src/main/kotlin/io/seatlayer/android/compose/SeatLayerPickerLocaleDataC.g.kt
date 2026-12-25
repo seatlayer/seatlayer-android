@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -107,8 +107,10 @@ internal object SeatLayerPickerLocaleDataC {
             "previousSeat" to "Asiento anterior", "previousSection" to "Sección anterior",
             "priceEach" to "{price} por asiento", "recentre" to "Volver a centrar en el escenario",
             "releaseAndChangeSeats" to "Liberar y cambiar asientos", "reloadSeatMap" to "Recargar el mapa de asientos",
-            "removeSeat" to "Quitar asiento", "removeTickets.one" to "Quitar {count} entrada",
+            "removeSeat" to "Quitar asiento", "removeSeats.one" to "Quitar {count} asiento",
+            "removeSeats.other" to "Quitar {count} asientos", "removeTickets.one" to "Quitar {count} entrada",
             "removeTickets.other" to "Quitar {count} entradas", "removeWord" to "Quitar",
+            "resale" to "Reventa", "resaleHolder" to "El titular de este asiento lo vende.",
             "reselectSeats.one" to "Seleccionarla de nuevo", "reselectSeats.other" to "Seleccionarlas de nuevo",
             "restrictedView" to "Visibilidad restringida", "retry" to "Intentar de nuevo",
             "rotateVenue" to "Arrastra para girar el recinto", "rowSeat" to "Fila {row}, asiento {seat}",
@@ -133,7 +135,8 @@ internal object SeatLayerPickerLocaleDataC {
             "selectTable" to "Seleccionar mesa", "showLess" to "Mostrar menos",
             "showSeatsFor" to "MOSTRAR ASIENTOS PARA", "sightline" to "≈ {m} m al escenario",
             "soldOutCopy" to "No hay asientos reservados disponibles actualmente para este evento.", "soldOutEyebrow" to "Este evento",
-            "soldOutTitle" to "Agotado", "stillHeld" to "Tus asientos siguen retenidos.",
+            "soldOutTitle" to "Agotado", "soldTogether.one" to "Este {count} asiento se vende junto.",
+            "soldTogether.other" to "Estos {count} asientos se venden juntos.", "stillHeld" to "Tus asientos siguen retenidos.",
             "tableWord" to "Mesa", "takingLonger" to "Esto está tardando más de lo normal. Espera, por favor…",
             "testMode" to "Modo de prueba", "testModeExplained" to "Las reservas aquí no son reales y no se cobra ninguna tarjeta",
             "testModeLong" to "Modo de prueba · no reserva nada", "ticketCount.one" to "{count} entrada",
@@ -244,8 +247,10 @@ internal object SeatLayerPickerLocaleDataC {
             "previousSeat" to "Eelmine koht", "previousSection" to "Eelmine sektor",
             "priceEach" to "{price} koht", "recentre" to "Keskenda uuesti lavale",
             "releaseAndChangeSeats" to "Vabasta ja vaheta kohad", "reloadSeatMap" to "Laadi istekohtade plaan uuesti",
-            "removeSeat" to "Eemalda koht", "removeTickets.one" to "Eemalda {count} pilet",
+            "removeSeat" to "Eemalda koht", "removeSeats.one" to "Eemalda {count} koht",
+            "removeSeats.other" to "Eemalda {count} kohta", "removeTickets.one" to "Eemalda {count} pilet",
             "removeTickets.other" to "Eemalda {count} piletit", "removeWord" to "Eemalda",
+            "resale" to "Edasimüük", "resaleHolder" to "Selle koha omanik müüb seda.",
             "reselectSeats.one" to "Vali see uuesti", "reselectSeats.other" to "Vali need uuesti",
             "restrictedView" to "Piiratud vaade", "retry" to "Proovi uuesti",
             "rotateVenue" to "Lohista toimumiskoha pööramiseks", "rowSeat" to "Rida {row}, koht {seat}",
@@ -270,7 +275,8 @@ internal object SeatLayerPickerLocaleDataC {
             "selectTable" to "Vali laud", "showLess" to "Näita vähem",
             "showSeatsFor" to "NÄITA SOBIVAID KOHTI", "sightline" to "≈ {m} m laval",
             "soldOutCopy" to "Selle sündmuse jaoks pole praegu vabu nummerdatud kohti.", "soldOutEyebrow" to "See sündmus",
-            "soldOutTitle" to "Välja müüdud", "stillHeld" to "Sinu kohad on endiselt broneeritud.",
+            "soldOutTitle" to "Välja müüdud", "soldTogether.one" to "See {count} koht müüakse koos.",
+            "soldTogether.other" to "Need {count} kohta müüakse koos.", "stillHeld" to "Sinu kohad on endiselt broneeritud.",
             "tableWord" to "Laud", "takingLonger" to "See võtab tavalisest kauem aega. Palun oota…",
             "testMode" to "Testrežiim", "testModeExplained" to "Broneeringud siin ei ole päris ja kaarti ei debiteerita",
             "testModeLong" to "Testrežiim · midagi ei broneerita", "ticketCount.one" to "{count} pilet",
@@ -381,8 +387,10 @@ internal object SeatLayerPickerLocaleDataC {
             "previousSeat" to "صندلی قبلی", "previousSection" to "بخش قبلی",
             "priceEach" to "هر صندلی {price}", "recentre" to "بازگرداندن مرکز به صحنه",
             "releaseAndChangeSeats" to "آزاد کردن و تغییر صندلی‌ها", "reloadSeatMap" to "بارگذاری دوبارهٔ نقشهٔ صندلی‌ها",
-            "removeSeat" to "حذف صندلی", "removeTickets.one" to "حذف {count} بلیت",
+            "removeSeat" to "حذف صندلی", "removeSeats.one" to "حذف {count} صندلی",
+            "removeSeats.other" to "حذف {count} صندلی", "removeTickets.one" to "حذف {count} بلیت",
             "removeTickets.other" to "حذف {count} بلیت", "removeWord" to "حذف",
+            "resale" to "فروش مجدد", "resaleHolder" to "دارندهٔ این صندلی آن را می‌فروشد.",
             "reselectSeats.one" to "دوباره انتخابش کنید", "reselectSeats.other" to "دوباره انتخابشان کنید",
             "restrictedView" to "دید محدود", "retry" to "دوباره تلاش کنید",
             "rotateVenue" to "برای چرخاندن مکان بکشید", "rowSeat" to "ردیف {row}، صندلی {seat}",
@@ -407,7 +415,8 @@ internal object SeatLayerPickerLocaleDataC {
             "selectTable" to "انتخاب میز", "showLess" to "نمایش کمتر",
             "showSeatsFor" to "نمایش صندلی‌ها برای", "sightline" to "‏≈ {m} متر تا صحنه",
             "soldOutCopy" to "در حال حاضر صندلی شماره‌داری برای این رویداد موجود نیست.", "soldOutEyebrow" to "این رویداد",
-            "soldOutTitle" to "تمام شد", "stillHeld" to "صندلی‌های شما همچنان نگه داشته شده‌اند.",
+            "soldOutTitle" to "تمام شد", "soldTogether.one" to "این {count} صندلی با هم فروخته می‌شوند.",
+            "soldTogether.other" to "این {count} صندلی با هم فروخته می‌شوند.", "stillHeld" to "صندلی‌های شما همچنان نگه داشته شده‌اند.",
             "tableWord" to "میز", "takingLonger" to "این کار بیشتر از حد معمول طول کشیده است. لطفاً صبر کنید…",
             "testMode" to "حالت آزمایشی", "testModeExplained" to "رزروهای اینجا واقعی نیستند و هیچ کارتی شارژ نمی‌شود",
             "testModeLong" to "حالت آزمایشی · چیزی رزرو نمی‌شود", "ticketCount.one" to "{count} بلیت",
@@ -518,8 +527,10 @@ internal object SeatLayerPickerLocaleDataC {
             "previousSeat" to "Edellinen paikka", "previousSection" to "Edellinen lohko",
             "priceEach" to "{price} / paikka", "recentre" to "Keskitä takaisin lavaan",
             "releaseAndChangeSeats" to "Vapauta ja vaihda paikat", "reloadSeatMap" to "Lataa paikkakartta uudelleen",
-            "removeSeat" to "Poista paikka", "removeTickets.one" to "Poista {count} lippu",
+            "removeSeat" to "Poista paikka", "removeSeats.one" to "Poista {count} paikka",
+            "removeSeats.other" to "Poista {count} paikkaa", "removeTickets.one" to "Poista {count} lippu",
             "removeTickets.other" to "Poista {count} lippua", "removeWord" to "Poista",
+            "resale" to "Jälleenmyynti", "resaleHolder" to "Tämän paikan haltija myy sen.",
             "reselectSeats.one" to "Valitse se uudelleen", "reselectSeats.other" to "Valitse ne uudelleen",
             "restrictedView" to "Rajoitettu näkyvyys", "retry" to "Yritä uudelleen",
             "rotateVenue" to "Vedä kääntääksesi tapahtumapaikkaa", "rowSeat" to "Rivi {row}, paikka {seat}",
@@ -544,7 +555,8 @@ internal object SeatLayerPickerLocaleDataC {
             "selectTable" to "Valitse pöytä", "showLess" to "Näytä vähemmän",
             "showSeatsFor" to "NÄYTÄ PAIKAT:", "sightline" to "≈ {m} m lavalle",
             "soldOutCopy" to "Tähän tapahtumaan ei ole tällä hetkellä vapaita numeroituja paikkoja.", "soldOutEyebrow" to "Tämä tapahtuma",
-            "soldOutTitle" to "Loppuunmyyty", "stillHeld" to "Paikkasi ovat yhä varattuina.",
+            "soldOutTitle" to "Loppuunmyyty", "soldTogether.one" to "Tämä {count} paikka myydään yhdessä.",
+            "soldTogether.other" to "Nämä {count} paikkaa myydään yhdessä.", "stillHeld" to "Paikkasi ovat yhä varattuina.",
             "tableWord" to "Pöytä", "takingLonger" to "Tämä kestää tavallista pidempään. Odota hetki…",
             "testMode" to "Testitila", "testModeExplained" to "Varaukset täällä eivät ole oikeita, eikä korttia veloiteta",
             "testModeLong" to "Testitila · mitään ei varata", "ticketCount.one" to "{count} lippu",
@@ -655,8 +667,10 @@ internal object SeatLayerPickerLocaleDataC {
             "previousSeat" to "Place précédente", "previousSection" to "Section précédente",
             "priceEach" to "{price} par place", "recentre" to "Recentrer sur la scène",
             "releaseAndChangeSeats" to "Libérer et changer de places", "reloadSeatMap" to "Recharger le plan de salle",
-            "removeSeat" to "Retirer place", "removeTickets.one" to "Retirer {count} billet",
+            "removeSeat" to "Retirer place", "removeSeats.one" to "Retirer {count} place",
+            "removeSeats.other" to "Retirer {count} places", "removeTickets.one" to "Retirer {count} billet",
             "removeTickets.other" to "Retirer {count} billets", "removeWord" to "Retirer",
+            "resale" to "Revente", "resaleHolder" to "Le détenteur de cette place la revend.",
             "reselectSeats.one" to "La sélectionner à nouveau", "reselectSeats.other" to "Les sélectionner à nouveau",
             "restrictedView" to "Visibilité réduite", "retry" to "Réessayer",
             "rotateVenue" to "Faites glisser pour faire pivoter le lieu", "rowSeat" to "Rangée {row}, place {seat}",
@@ -681,7 +695,8 @@ internal object SeatLayerPickerLocaleDataC {
             "selectTable" to "Sélectionner la table", "showLess" to "Afficher moins",
             "showSeatsFor" to "AFFICHER LES PLACES POUR", "sightline" to "≈ {m} m de la scène",
             "soldOutCopy" to "Aucune place réservée n’est actuellement disponible pour cet événement.", "soldOutEyebrow" to "Cet événement",
-            "soldOutTitle" to "Complet", "stillHeld" to "Vos places restent réservées.",
+            "soldOutTitle" to "Complet", "soldTogether.one" to "Cette {count} place est vendue ensemble.",
+            "soldTogether.other" to "Ces {count} places sont vendues ensemble.", "stillHeld" to "Vos places restent réservées.",
             "tableWord" to "Table", "takingLonger" to "Cela prend plus de temps que d’habitude. Veuillez patienter…",
             "testMode" to "Mode test", "testModeExplained" to "Les réservations ici ne sont pas réelles et aucune carte n'est débitée",
             "testModeLong" to "Mode test · rien n’est réservé", "ticketCount.one" to "{count} billet",
