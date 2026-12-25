@@ -95,9 +95,12 @@ internal fun pickerSeatsAsked(
     intent: SeatLayerPickerCardIntent,
     snapshot: SeatLayerPickerSnapshot?,
 ): List<SeatLayerPickerSelectedSeat> {
-    snapshot ?: return listOf(pressed)
-    if (intent == SeatLayerPickerCardIntent.Remove) return snapshot.seatsSoldWith(pressed)
-    val together = snapshot.seatsTogetherWith(pressed.id)
-    val now = together.firstOrNull { it.id == pressed.id } ?: return snapshot.seatsSoldWith(pressed)
-    return listOf(now) + together.filterNot { it.id == pressed.id }
+    val together = snapshot?.seatsTogetherWith(pressed.id).orEmpty()
+        .takeIf { intent == SeatLayerPickerCardIntent.Add }.orEmpty()
+    val now = together.firstOrNull { it.id == pressed.id }
+    return when {
+        now != null -> listOf(now) + together.filterNot { it.id == pressed.id }
+        snapshot != null && pressed.resale != null -> snapshot.seatsSoldWith(pressed)
+        else -> listOf(pressed)
+    }
 }

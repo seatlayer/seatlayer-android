@@ -101,7 +101,7 @@ public class PickerResaleTest {
         composeRule.waitForIdle()
 
         // Both of them say it, and the seat beside them does not.
-        text(strings.resale).assertCountEquals(2)
+        text("Resale These 2 seats are sold together.").assertCountEquals(2)
         val crosses = composeRule.onAllNodesWithContentDescription("Remove 2 seats")
         crosses.assertCountEquals(2)
         crosses[1].performClick()
