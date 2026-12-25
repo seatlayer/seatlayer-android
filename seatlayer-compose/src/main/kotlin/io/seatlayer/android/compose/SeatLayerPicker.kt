@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.ReadyInfo
 import io.seatlayer.android.SeatLayerChartLoad
@@ -30,6 +31,7 @@ import io.seatlayer.android.SeatLayerConfiguration
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
 import io.seatlayer.android.SeatLayerPickerHold
+import io.seatlayer.android.SeatLayerPickerMapCorner
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
 import io.seatlayer.android.SeatLayerPickerStateHolder
@@ -109,13 +111,14 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     var topChromePixels by remember { mutableIntStateOf(0) }
     var rightChromePixels by remember { mutableIntStateOf(0) }
     var bottomChromePixels by remember { mutableIntStateOf(0) }
+    var corner by remember { mutableStateOf<SeatLayerPickerMapCorner?>(null) }
     var lastInsets by remember(controller) {
         mutableStateOf<SeatLayerPickerViewportInsets?>(null)
     }
     // One map for as long as the picker stands: other builders do not open it anew.
     val currentBuilders by rememberUpdatedState(builders)
     val movableMap = remember {
-        movableContentOf<Modifier, SeatLayerPickerViewportInsets?> { mapModifier, venueInsets3D ->
+        movableContentOf<Modifier, PickerVenueInsets?> { mapModifier, venueInsets ->
             SeatLayerPickerPart(
                 part = SeatLayerPickerPart.Map,
                 builder = currentBuilders[SeatLayerPickerPart.Map],
@@ -125,7 +128,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                     reloadKey = Unit,
                     // A loading picture of the host's own stays over the page.
                     showVenueWhileLoading = currentBuilders[SeatLayerPickerPart.Loading] == null,
-                    venueInsets3D = venueInsets3D,
+                    venueInsets = venueInsets,
                 )
             }
         }
@@ -160,6 +163,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         topChromePixels,
         rightChromePixels,
         bottomChromePixels,
+        corner,
         density,
         state.isReady,
         controller.supportsViewportInsets,
@@ -177,6 +181,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
             top = topChromePixels / density.toDouble(),
             right = rightChromePixels / density.toDouble(),
             bottom = bottomChromePixels / density.toDouble(),
+            corner = corner,
         )
         if (next != lastInsets) {
             performAction { controller.setViewportInsets(next) }
@@ -219,6 +224,12 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
             SeatLayerPickerLayoutMode.Compact -> false
             SeatLayerPickerLayoutMode.Wide -> true
             SeatLayerPickerLayoutMode.Adaptive -> maxWidth >= styles.wideBreakpoint
+        }
+        // An app's own controls stand where the app puts them.
+        val columnCorner = if (wide || builders[SeatLayerPickerPart.MapControls] != null) {
+            null
+        } else {
+            compactMapCorner(options.chrome, LocalLayoutDirection.current)
         }
         if (wide) {
             val coroutineScope = rememberCoroutineScope()
@@ -338,7 +349,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             .pickerMapFocusReturn(covered)
                             .pickerHiddenFromAccessibility(covered),
                     ) {
-                        movableMap(Modifier.fillMaxSize(), pickerVenueInsets3D(options))
+                        movableMap(Modifier.fillMaxSize(), pickerVenueInsets(options, columnCorner))
                     }
                     CompactChrome(
                         builders = builders,
@@ -370,6 +381,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
             }
         }
 
+        SideEffect { corner = columnCorner }
         LaunchedEffect(wide) {
             if (wide) {
                 topChromePixels = 0

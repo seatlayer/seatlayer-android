@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import io.seatlayer.android.SeatLayerPickerMapView
 import io.seatlayer.android.SeatLayerPickerStateHolder
-import io.seatlayer.android.SeatLayerPickerViewportInsets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,16 +57,16 @@ public fun SeatLayerPickerMap(
     PickerMapSurface(modifier, reloadKey, showVenueWhileLoading)
 }
 
-/** The map. [venueInsets3D] is what a Map/3D control covers of it. */
+/** The map. [venueInsets] is what the buttons over it cover. */
 @Composable
 internal fun PickerMapSurface(
     modifier: Modifier,
     reloadKey: Any?,
     showVenueWhileLoading: Boolean,
-    venueInsets3D: SeatLayerPickerViewportInsets? = null,
+    venueInsets: PickerVenueInsets? = null,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val venue = if (showVenueWhileLoading) pickerVenueSketch(scope.theme, venueInsets3D) else null
+    val venue = if (showVenueWhileLoading) pickerVenueSketch(scope.theme, venueInsets) else null
     // The page reads it once, when it opens. Another theme does not load it again.
     SideEffect { scope.stateHolder.venueSketch = venue }
     val regions = LocalPickerBlockedRegions.current

@@ -15,6 +15,9 @@
 
 **Improved**
 
+- **The whole venue stands clear of the map's buttons** where there is room above
+  them, as on the web, and is as large as before. Your own layout can say what its
+  buttons cover with `SeatLayerPickerViewportInsets.corner`.
 - **"Add seat" asks for the press as it does on the web.** When the card opens, a
   soft light crosses the button once, and then a ring of its own colour fades in
   and out around it. Before, there was no light, and the ring ran outward like a

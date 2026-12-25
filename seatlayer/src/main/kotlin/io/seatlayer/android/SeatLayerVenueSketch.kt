@@ -25,6 +25,8 @@ public data class SeatLayerVenueSketch(
     val ink: String,
     /** What a Map/3D control covers of the map, where it stands on it. For a venue with a 3D view. */
     val insets3D: SeatLayerPickerViewportInsets? = null,
+    /** What your controls cover of the map. For every venue without [insets3D]. */
+    val insets: SeatLayerPickerViewportInsets? = null,
 ) {
     init {
         require(listOf(ground, ink).all(SKETCH_COLOUR::matches)) {
@@ -35,6 +37,7 @@ public data class SeatLayerVenueSketch(
     internal fun toBridge(): JsonObject = jsonObject(
         "ground" to JsonPrimitive(ground),
         "ink" to JsonPrimitive(ink),
+        "insets" to insets?.toBridge(),
         "insets3D" to insets3D?.toBridge(),
     )
 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.BundleInfo
@@ -126,6 +127,39 @@ public class PickerMapChromeUiTest {
         composeRule.onNodeWithContentDescription("Show whole venue").assertIsEnabled()
         // There is no `−` on the phone.
         composeRule.onAllNodesWithContentDescription("Zoom out").assertCountEquals(0)
+    }
+
+    @Test
+    public fun theCornerTheMapHearsOfIsTheOneTheColumnCovers() {
+        val registry = PickerBlockedRegionRegistry()
+        var width = 0
+        var height = 0
+        render(scope(map = map())) {
+            Box(
+                Modifier.fillMaxSize().onGloballyPositioned {
+                    registry.bindMap(it)
+                    width = it.size.width
+                    height = it.size.height
+                },
+            ) {
+                CompositionLocalProvider(LocalPickerBlockedRegions provides registry) {
+                    SeatLayerPickerMapControls(
+                        compact = true,
+                        accessibilityControl = {
+                            Box(Modifier.size(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp))
+                        },
+                    )
+                }
+            }
+        }
+        val column = registry.regions.value.single()
+        val corner = requireNotNull(
+            compactMapCorner(SeatLayerPickerChromeOptions(), LayoutDirection.Ltr),
+        )
+        val density = composeRule.density.density
+        // The air a venue keeps from the column is part of the corner.
+        assertEquals(width / density - column.x + 8, corner.width, 1.0)
+        assertEquals(height / density - column.y + 8, corner.height, 1.0)
     }
 
     @Test

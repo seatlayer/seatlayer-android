@@ -1,8 +1,10 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.ui.unit.LayoutDirection
 import io.seatlayer.android.SeatLayerPickerBlockedRegion
 import io.seatlayer.android.SeatLayerPickerCategory
 import io.seatlayer.android.SeatLayerPickerFloorInfo
+import io.seatlayer.android.SeatLayerPickerMapCorner
 import io.seatlayer.android.SeatLayerPickerMapState
 import io.seatlayer.android.SeatLayerPickerSectionSummary
 import kotlinx.coroutines.test.advanceTimeBy
@@ -56,6 +58,39 @@ public class PickerMapChromeTest {
         assertEquals(
             compactMapControlsRequiredHeight(compactMapControlCount(chrome)),
             compactMapControlsRequiredHeight(3),
+        )
+    }
+
+    @Test
+    public fun theCornerCountsTheDiscsThatAreThere() {
+        fun corner(chrome: SeatLayerPickerChromeOptions) =
+            compactMapCorner(chrome, LayoutDirection.Ltr)
+
+        assertEquals(
+            SeatLayerPickerMapCorner(width = 60.0, height = 152.0),
+            corner(SeatLayerPickerChromeOptions()),
+        )
+        assertEquals(
+            SeatLayerPickerMapCorner(width = 60.0, height = 106.0),
+            corner(SeatLayerPickerChromeOptions(showZoomControls = false)),
+        )
+        assertNull(corner(SeatLayerPickerChromeOptions(showMapControls = false)))
+        assertNull(
+            corner(
+                SeatLayerPickerChromeOptions(
+                    showAccessibilityControl = false,
+                    showZoomControls = false,
+                    showZoomToFitControl = false,
+                ),
+            ),
+        )
+    }
+
+    @Test
+    public fun readFromRightToLeftTheColumnLeavesTheRightCorner() {
+        assertEquals(
+            SeatLayerPickerMapCorner(width = 0.0, height = 152.0),
+            compactMapCorner(SeatLayerPickerChromeOptions(), LayoutDirection.Rtl),
         )
     }
 
