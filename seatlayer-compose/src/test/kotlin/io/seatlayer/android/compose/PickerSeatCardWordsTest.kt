@@ -35,6 +35,17 @@ class PickerSeatCardWordsTest {
     }
 
     @Test
+    fun aTicketInTheCartSaysItsTypeWhereThereWasOneToChoose() {
+        val ticket = evidenceCardSeat().let { it.copy(tierId = it.tiers.last().id) }
+        val type = ticket.tiers.last().name
+
+        assertTrue(names(ticket, inCart = true).place.endsWith(" \u00b7 $type"))
+        assertTrue(type !in names(ticket).place)
+        val alone = ticket.copy(tiers = ticket.tiers.takeLast(1))
+        assertEquals(names(alone).place, names(alone, inCart = true).place)
+    }
+
+    @Test
     fun theRowIsSaidWithoutTheSectionInIt() {
         assertEquals("Row H, seat 4", names(seat("Gallery", "GALL-H", "4")).title)
     }

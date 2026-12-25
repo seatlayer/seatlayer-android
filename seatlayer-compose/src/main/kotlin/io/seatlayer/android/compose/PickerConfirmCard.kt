@@ -203,9 +203,11 @@ private fun pickerSeatCardParts(
         } else {
             val notes = seat.seatNotes().filter { shows.showEntrance || it.key != ENTRANCE_NOTE }
             if (notes.isNotEmpty()) add { SeatLayerSeatNotes(notes) }
-            // One ticket type alone is no choice: only what it asks of the buyer is said.
-            val told = seat.tiers.singleOrNull()?.guidance(scope.strings)
-            if (seat.tiers.size > 1) {
+            // One ticket type alone is no choice: only what it asks of the buyer is said. A
+            // ticket in the cart has its type already.
+            val tiers = seat.tiers.takeUnless { ask.removing }.orEmpty()
+            val told = tiers.singleOrNull()?.guidance(scope.strings)
+            if (tiers.size > 1) {
                 add {
                     SeatTierChoices(
                         seat = seat,

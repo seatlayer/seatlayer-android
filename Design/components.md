@@ -42,7 +42,9 @@ the best-seats selects and stepper.
 
 **`radius.confirmPrimary`:** the seat card's two answers.
 
-**`radius.button`:** the seat card's ticket types; the sheet's `Hold seats & checkout`; the
+**`radius.confirmTier`:** the seat card's ticket types.
+
+**`radius.button`:** the sheet's `Hold seats & checkout`; the
 accessibility sheet's rows; `Try again`; the prompts'
 action pairs.
 

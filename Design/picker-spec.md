@@ -1799,7 +1799,9 @@ the bridge event `seat.retap`, payload `{ seat: <one selection[] entry> }` — n
 `selection.changed` comes with it, and it is not coalesced. The chrome raises
 the SAME card over the seat in `SeatLayerConfirmCardMode.remove`: same box,
 same placement, same spotlight glass, same lines and view. Only the primary answer
-changes, and it asks about one seat: there is no line for seats together.
+changes, and it asks about one seat: there is no line for seats together. There
+is no ticket type to choose either; where there was, the one that was bought stands
+with where the seat is: "Stalls · Standard · Adult".
 On the wide layout it stands beside its seat as the add card does (§3.8.3).
 
 - **Primary** reads `strings.removeSeat` ("Remove seat", the runtime's own
@@ -2039,10 +2041,9 @@ stairs 2"). They come from `selection[].boothType`, `aisle` and `entrance`. The
 booth's kind is the first row; the aisle follows the accommodations; the entrance
 is the last.
 
-**The icons.** Eighteen drawings — the twelve accommodations, the three selling
-marks, the organizer's `note`, the aisle and the entrance — transcribed verbatim
-from the runtime's
-shared set (`core/render-assets/seatTypeIcons.ts`), which is the designer's own
+**The icons.** Nineteen drawings — the twelve accommodations, the three selling
+marks, the organizer's `note`, the aisle, the entrance and the booth —
+transcribed verbatim from the runtime's shared set (`core/render-assets/seatTypeIcons.ts`), which is the designer's own
 artwork. Dart: `lib/src/picker/picker_seat_icons.dart`. Authored in a 20-unit
 box, stroke-only at 1.45 units with round caps and joins, and inheriting the
 row's ink, so a tone is one colour away rather than a second icon set. **No
@@ -3187,16 +3188,16 @@ a card and a form for it.
   phone, message } } }`. All words are ready to print. Null is left out.
 - **Card** `SeatLayerSuiteRequestCard`: the phone's seat card (§3.8) in its box, its
   type and its motion.
-  - First line: the dot of the category, `name · guestsText`. No price at its end.
-    Second line: `kindText · priceText`, the last in `color.*.text`.
-  - `placeText` and `includedText` as on a suite's card (§3.13.17). No photograph.
-  - Answers: ×, one way to look, and `askText` without a tick. The way to look is
-    "See it in 3D" and flies to `seatId`; without 3D, and in the 3D view, it is "View
-    from here", from `seatId`.
-  - It stands at the foot of the map on every width, also beside the wide panel,
+  - Small line: the dot of the category, `kindText · guestsText`. Under it `name`, and
+    `priceText` as a small line of its own: it is a sentence, no figure to line up.
+  - `placeText` and `includedText` as on a suite's card (§3.13.17). No view on top.
+  - Answers: the way out in the corner, one way to look, and `askText` without a tick.
+    The way to look is `strings.lookAround` and flies to `seatId`; without 3D, and in
+    the 3D view, it is `strings.viewFromHere`, from `seatId`.
+  - It stands at the foot of the screen on every width, also beside the wide panel,
     because the page reports no point for its seats. The map is panned clear of it
     (`picker.frameSeat` with `seatId`, §3.8.2). No glass and no wash.
-  - It leaves by ×, by a press beside it, by a push down, by Back and by a press on
+  - It leaves by its cross, by a press beside it, by a push down, by Back and by a press on
     another place. All of them send `picker.deselectObjects` with `seatId`, which
     takes the light off the suite. Another suite without a price replaces it with no
     word to the page. On a new page it is gone.

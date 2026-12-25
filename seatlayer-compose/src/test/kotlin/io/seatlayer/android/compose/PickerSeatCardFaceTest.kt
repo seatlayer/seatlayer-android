@@ -166,6 +166,14 @@ public class PickerSeatCardFaceTest {
     }
 
     @Test
+    public fun aTicketInTheCartHasNoTypeToChoose() {
+        show(evidenceCardSeat(), intent = SeatLayerPickerCardIntent.Remove)
+
+        composeRule.onNodeWithText(strings.removeSeat).assertExists()
+        composeRule.onAllNodesWithText("Child", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
     public fun anAppCanLeaveOutThePrice() {
         show(evidenceCardSeat(), card = SeatLayerSeatCardOptions(showPrice = false))
 

@@ -45,15 +45,18 @@ internal fun pickerSeatCardNames(
     }
     val section = seat.sectionLabel?.trim().orEmpty()
     val named = kind.takeUnless { it.equals(section, ignoreCase = true) }
+    // A ticket in the cart has its type already, where there was one to choose.
+    val bought = seat.tiers.takeIf { inCart && it.size > 1 }
+        ?.firstOrNull { it.id == seat.tierId }?.name
     val table = seatLayerTableIdentityCells(seat, strings, inCart)
         ?: return PickerSeatCardNames(
-            place = pickerFacts(section, named),
+            place = pickerFacts(section, named, bought),
             title = pickerSeatTitle(seats, snapshot, strings),
         )
     val party = table.dropLast(1).filterNot(SeatLayerIdentityCell::isEmpty)
         .map(SeatLayerIdentityCell::words)
     return PickerSeatCardNames(
-        place = pickerFacts(section, named, *party.toTypedArray()),
+        place = pickerFacts(section, named, bought, *party.toTypedArray()),
         title = table.last().words(),
     )
 }
