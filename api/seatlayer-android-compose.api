@@ -571,6 +571,8 @@ public final class io.seatlayer.android.compose.PickerAdaptiveLayoutKt {
     descriptor: (I)F
   public static final float pickerSceneColumnHeight(io.seatlayer.android.compose.SeatLayerPickerChromeOptions, boolean);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerChromeOptions;Z)F
+  public static final io.seatlayer.android.SeatLayerPickerMapCorner compactMapCorner(io.seatlayer.android.compose.SeatLayerPickerChromeOptions, androidx.compose.ui.unit.LayoutDirection);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerChromeOptions;Landroidx/compose/ui/unit/LayoutDirection;)Lio/seatlayer/android/SeatLayerPickerMapCorner;
   public static final androidx.compose.ui.Modifier pickerSwallowTouches(androidx.compose.ui.Modifier, boolean);
     descriptor: (Landroidx/compose/ui/Modifier;Z)Landroidx/compose/ui/Modifier;
   public static final boolean pickerFloorStripWanted(io.seatlayer.android.compose.SeatLayerPickerChromeOptions, io.seatlayer.android.compose.SeatLayerPickerBuilders, boolean);
@@ -1407,8 +1409,8 @@ public final class io.seatlayer.android.compose.PickerMapKt {
     descriptor: (Landroidx/compose/ui/Modifier;Ljava/lang/Object;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerPickerMap(boolean, androidx.compose.ui.Modifier, java.lang.Object, androidx.compose.runtime.Composer, int, int);
     descriptor: (ZLandroidx/compose/ui/Modifier;Ljava/lang/Object;Landroidx/compose/runtime/Composer;II)V
-  public static final void PickerMapSurface(androidx.compose.ui.Modifier, java.lang.Object, boolean, io.seatlayer.android.SeatLayerPickerViewportInsets, androidx.compose.runtime.Composer, int, int);
-    descriptor: (Landroidx/compose/ui/Modifier;Ljava/lang/Object;ZLio/seatlayer/android/SeatLayerPickerViewportInsets;Landroidx/compose/runtime/Composer;II)V
+  public static final void PickerMapSurface(androidx.compose.ui.Modifier, java.lang.Object, boolean, io.seatlayer.android.compose.PickerVenueInsets, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Landroidx/compose/ui/Modifier;Ljava/lang/Object;ZLio/seatlayer/android/compose/PickerVenueInsets;Landroidx/compose/runtime/Composer;II)V
   public static final <Page> void PickerMapLoads(Page, java.lang.Object, kotlin.jvm.functions.Function2<? super Page, ? super kotlin.coroutines.Continuation<? super kotlin.Unit>, ? extends java.lang.Object>, androidx.compose.runtime.Composer, int);
     descriptor: (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 }
@@ -2242,6 +2244,30 @@ public final class io.seatlayer.android.compose.PickerVenue3DChromeKt {
   public static final void SeatLayerPickerLimitedViewControl(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
+public final class io.seatlayer.android.compose.PickerVenueInsets {
+  public static final int $stable;
+    descriptor: I
+  public io.seatlayer.android.compose.PickerVenueInsets(io.seatlayer.android.SeatLayerPickerViewportInsets, io.seatlayer.android.SeatLayerPickerViewportInsets);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerViewportInsets;Lio/seatlayer/android/SeatLayerPickerViewportInsets;)V
+  public final io.seatlayer.android.SeatLayerPickerViewportInsets getFlat();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerViewportInsets;
+  public final io.seatlayer.android.SeatLayerPickerViewportInsets getWith3D();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerViewportInsets;
+  public final io.seatlayer.android.SeatLayerPickerViewportInsets component1();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerViewportInsets;
+  public final io.seatlayer.android.SeatLayerPickerViewportInsets component2();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerViewportInsets;
+  public final io.seatlayer.android.compose.PickerVenueInsets copy(io.seatlayer.android.SeatLayerPickerViewportInsets, io.seatlayer.android.SeatLayerPickerViewportInsets);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerViewportInsets;Lio/seatlayer/android/SeatLayerPickerViewportInsets;)Lio/seatlayer/android/compose/PickerVenueInsets;
+  public static io.seatlayer.android.compose.PickerVenueInsets copy$default(io.seatlayer.android.compose.PickerVenueInsets, io.seatlayer.android.SeatLayerPickerViewportInsets, io.seatlayer.android.SeatLayerPickerViewportInsets, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/PickerVenueInsets;Lio/seatlayer/android/SeatLayerPickerViewportInsets;Lio/seatlayer/android/SeatLayerPickerViewportInsets;ILjava/lang/Object;)Lio/seatlayer/android/compose/PickerVenueInsets;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
 public final class io.seatlayer.android.compose.PickerVenuePlacesKt {
   public static final io.seatlayer.android.SeatLayerPickerVenuePlaces getScenePlaces(io.seatlayer.android.SeatLayerPickerMapState);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerMapState;)Lio/seatlayer/android/SeatLayerPickerVenuePlaces;
@@ -2251,14 +2277,14 @@ public final class io.seatlayer.android.compose.PickerVenuePlacesKt {
 public final class io.seatlayer.android.compose.PickerVenueSketchKt {
   public static final java.lang.String PICKER_LOADING_PICTURE_TAG = "seatlayer-loading-picture";
     descriptor: Ljava/lang/String;
-  public static final io.seatlayer.android.SeatLayerVenueSketch pickerVenueSketch(io.seatlayer.android.compose.SeatLayerPickerTheme, io.seatlayer.android.SeatLayerPickerViewportInsets);
-    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerTheme;Lio/seatlayer/android/SeatLayerPickerViewportInsets;)Lio/seatlayer/android/SeatLayerVenueSketch;
-  public static io.seatlayer.android.SeatLayerVenueSketch pickerVenueSketch$default(io.seatlayer.android.compose.SeatLayerPickerTheme, io.seatlayer.android.SeatLayerPickerViewportInsets, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerTheme;Lio/seatlayer/android/SeatLayerPickerViewportInsets;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerVenueSketch;
+  public static final io.seatlayer.android.SeatLayerVenueSketch pickerVenueSketch(io.seatlayer.android.compose.SeatLayerPickerTheme, io.seatlayer.android.compose.PickerVenueInsets);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerTheme;Lio/seatlayer/android/compose/PickerVenueInsets;)Lio/seatlayer/android/SeatLayerVenueSketch;
+  public static io.seatlayer.android.SeatLayerVenueSketch pickerVenueSketch$default(io.seatlayer.android.compose.SeatLayerPickerTheme, io.seatlayer.android.compose.PickerVenueInsets, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerTheme;Lio/seatlayer/android/compose/PickerVenueInsets;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerVenueSketch;
   public static final java.lang.String pickerOpaqueHex(java.lang.String);
     descriptor: (Ljava/lang/String;)Ljava/lang/String;
-  public static final io.seatlayer.android.SeatLayerPickerViewportInsets pickerVenueInsets3D(io.seatlayer.android.compose.SeatLayerPickerOptions);
-    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerOptions;)Lio/seatlayer/android/SeatLayerPickerViewportInsets;
+  public static final io.seatlayer.android.compose.PickerVenueInsets pickerVenueInsets(io.seatlayer.android.compose.SeatLayerPickerOptions, io.seatlayer.android.SeatLayerPickerMapCorner);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerOptions;Lio/seatlayer/android/SeatLayerPickerMapCorner;)Lio/seatlayer/android/compose/PickerVenueInsets;
   public static final androidx.compose.animation.ExitTransition pickerVenueFade(androidx.compose.runtime.Composer, int);
     descriptor: (Landroidx/compose/runtime/Composer;I)Landroidx/compose/animation/ExitTransition;
 }

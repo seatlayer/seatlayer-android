@@ -111,6 +111,12 @@ internal fun SeatLayerPickerViewportInsets.toBridge(): JsonObject = jsonObject(
     "right" to JsonPrimitive(right),
     "bottom" to JsonPrimitive(bottom),
     "left" to JsonPrimitive(left),
+    "corner" to corner?.let {
+        jsonObject(
+            "width" to JsonPrimitive(it.width),
+            "height" to JsonPrimitive(it.height),
+        )
+    },
 )
 
 /**

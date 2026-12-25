@@ -21,8 +21,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.seatlayer.android.SeatLayerPickerMapCorner
 import io.seatlayer.android.SeatLayerPickerMapTheme
 import io.seatlayer.android.SeatLayerPickerPhase
 import io.seatlayer.android.SeatLayerPickerThemeMode
@@ -63,12 +65,14 @@ public class PickerVenueSketchTest {
     // What the page is asked for.
 
     @Test
-    public fun aPhoneAsksInItsColoursAndKeepsTheBandOfItsMapControl() {
+    public fun aPhoneAsksInItsColoursAndNamesThePlacesOfItsControls() {
+        val corner = SeatLayerPickerMapCorner(width = 60.0, height = 152.0)
         assertEquals(
             SeatLayerVenueSketch(
                 ground = "#e9edf4",
                 ink = "#172033",
-                insets3D = SeatLayerPickerViewportInsets(top = 64.0),
+                insets3D = SeatLayerPickerViewportInsets(top = 64.0, corner = corner),
+                insets = SeatLayerPickerViewportInsets(corner = corner),
             ),
             asked(),
         )
@@ -81,9 +85,13 @@ public class PickerVenueSketchTest {
         scope.isReady()
 
         assertEquals(1, told.size)
-        val asked = requireNotNull(pickerVenueInsets3D(scope.options)?.top)
+        val corner = compactMapCorner(scope.options.chrome, LayoutDirection.Ltr)
+        val asked = requireNotNull(pickerVenueInsets(scope.options, corner).with3D)
         // Measured on the screen, so rounded to its pixels.
-        assertEquals(asked, requireNotNull(told.single().number("top")), 1.0)
+        assertEquals(asked.top, requireNotNull(told.single().number("top")), 1.0)
+        val said = told.single()?.get("corner") as? JsonObject
+        assertEquals(asked.corner?.width, said.number("width"))
+        assertEquals(asked.corner?.height, said.number("height"))
     }
 
     @Test
@@ -91,7 +99,19 @@ public class PickerVenueSketchTest {
         val chrome = SeatLayerPickerChromeOptions(showViewModeControl = false)
 
         assertNull(asked(SeatLayerPickerOptions(chrome = chrome))?.insets3D)
-        assertNull(pickerVenueInsets3D(SeatLayerPickerOptions(enable3D = false)))
+        assertNull(pickerVenueInsets(SeatLayerPickerOptions(enable3D = false), null).with3D)
+    }
+
+    @Test
+    public fun controlsOfTheHostsOwnNameNoCorner() {
+        assertEquals(
+            SeatLayerVenueSketch(
+                ground = "#e9edf4",
+                ink = "#172033",
+                insets3D = SeatLayerPickerViewportInsets(top = 64.0),
+            ),
+            asked(builders = SeatLayerPickerBuilders(mapControls = { _, _ -> })),
+        )
     }
 
     @Test

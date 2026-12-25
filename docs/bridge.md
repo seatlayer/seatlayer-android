@@ -216,11 +216,15 @@ to print. The page sends it only to a picker that says
 `picker.deselectObjects` with its `seatId` takes the light off.
 
 `picker.venueShown` comes only to a picker that says `init.config.venueSketch` at its
-start: `{ ground, ink, insets3D }`, the colour under the map and the colour of the
-text as `#rrggbb`, and what a Map/3D control covers of the map, left out where none
-stands on it. `SeatLayerPickerStateHolder.venueShown` is true from then until a new
-page. The page takes the blocks away with the first `picker.setViewportInsets` after
-`sys.ready`, or half a second after `sys.ready` without one.
+start: `{ ground, ink, insets, insets3D }`, the colour under the map and the colour
+of the text as `#rrggbb`, and what the buttons cover of the map: `insets3D` in a
+venue with a 3D view, where a Map/3D control stands on it, and `insets` otherwise.
+Both are what `picker.setViewportInsets` takes: `{ top, right, bottom, left, corner }`,
+where `corner` is `{ width, height }` from the map's bottom right corner, left out
+where no buttons stand there. `SeatLayerPickerStateHolder.venueShown` is true from
+then until a new page. The page takes the blocks away with the first
+`picker.setViewportInsets` after `sys.ready`, or half a second after `sys.ready`
+without one.
 
 `picker.focusPoint` comes once when the focus is set, then on every camera
 frame while it stands, in the space of `selection[].screenPoint`. It is read

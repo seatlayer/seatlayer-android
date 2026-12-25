@@ -346,6 +346,15 @@ public data class SeatLayerPickerViewportInsets(
     val right: Double = 0.0,
     val bottom: Double = 0.0,
     val left: Double = 0.0,
+    /**
+     * What the buttons in the map's bottom right corner cover.
+     *
+     * Not a strip the map keeps clear: a venue short enough to fit above the
+     * buttons stands there, and a taller one keeps the whole map. Only in a
+     * venue with levels may they never cover seats, so it stands above them or
+     * beside them. An older map ignores it.
+     */
+    val corner: SeatLayerPickerMapCorner? = null,
 ) {
     init {
         require(listOf(top, right, bottom, left).all { it.isFinite() && it >= 0 }) {
@@ -355,6 +364,18 @@ public data class SeatLayerPickerViewportInsets(
 
     public companion object {
         public val Zero: SeatLayerPickerViewportInsets = SeatLayerPickerViewportInsets()
+    }
+}
+
+/** A size measured from the map's bottom right corner, with the air around what stands there. */
+public data class SeatLayerPickerMapCorner(
+    val width: Double,
+    val height: Double,
+) {
+    init {
+        require(listOf(width, height).all { it.isFinite() && it >= 0 }) {
+            "a map corner must have finite sides greater than or equal to zero"
+        }
     }
 }
 

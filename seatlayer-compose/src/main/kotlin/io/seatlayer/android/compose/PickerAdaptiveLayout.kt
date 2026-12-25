@@ -19,7 +19,9 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.seatlayer.android.SeatLayerPickerMapCorner
 import io.seatlayer.android.SeatLayerPickerPhase
 import kotlinx.coroutines.launch
 
@@ -272,6 +274,29 @@ internal fun pickerSceneColumnHeight(
         (count * SeatLayerSizeTokens.MAP_CONTROL_SIZE).dp + PICKER_RAIL_GAP * (count - 1)
     }
 }
+
+/**
+ * What the phone's column covers, from the map's bottom right corner, with the
+ * air a venue keeps from it. Null where the app has turned all its discs off.
+ * Read from right to left the column stands in the other corner, so only its
+ * height counts.
+ */
+internal fun compactMapCorner(
+    chrome: SeatLayerPickerChromeOptions,
+    direction: LayoutDirection,
+): SeatLayerPickerMapCorner? {
+    val discs = compactMapControlCount(chrome)
+    if (!chrome.showMapControls || discs == 0) return null
+    val edge = SeatLayerSizeTokens.MAP_ANCHOR_INSET + PICKER_VENUE_AIR
+    val across = edge + SeatLayerSizeTokens.MAP_CONTROL_SIZE
+    return SeatLayerPickerMapCorner(
+        width = if (direction == LayoutDirection.Ltr) across.toDouble() else 0.0,
+        height = edge + compactMapControlsRequiredHeight(discs).value.toDouble(),
+    )
+}
+
+/** The least room between a venue and the column, as on the web. */
+private const val PICKER_VENUE_AIR = 8
 
 /** Takes every touch inside, without moving the nodes underneath it. */
 internal fun Modifier.pickerSwallowTouches(swallow: Boolean): Modifier =

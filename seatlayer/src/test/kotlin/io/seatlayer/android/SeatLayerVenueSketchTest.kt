@@ -36,6 +36,24 @@ class SeatLayerVenueSketchTest {
     }
 
     @Test
+    fun thePageHearsWhatTheButtonsInTheCornerCover() {
+        val corner = SeatLayerPickerMapCorner(width = 60.0, height = 152.0)
+
+        assertEquals(
+            json(
+                """{"ground":"#e9edf4","ink":"#172033",
+                    "insets":{"top":0.0,"right":0.0,"bottom":0.0,"left":0.0,
+                        "corner":{"width":60.0,"height":152.0}}}""",
+            ),
+            page(light.copy(insets = SeatLayerPickerViewportInsets(corner = corner))).asked,
+        )
+        for (side in listOf(-1.0, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertThrows("$side", IllegalArgumentException::class.java) { corner.copy(width = side) }
+            assertThrows("$side", IllegalArgumentException::class.java) { corner.copy(height = side) }
+        }
+    }
+
+    @Test
     fun aColourThePageCannotReadNeverReachesIt() {
         for (colour in listOf("", "e9edf4", "#e9edf", "#e9edf4ff", "transparent", "#e9edg4")) {
             assertThrows(colour, IllegalArgumentException::class.java) { light.copy(ground = colour) }

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
+import io.seatlayer.android.SeatLayerPickerMapCorner
 import io.seatlayer.android.SeatLayerPickerViewportInsets
 import io.seatlayer.android.SeatLayerVenueSketch
 
@@ -15,13 +16,14 @@ import io.seatlayer.android.SeatLayerVenueSketch
  */
 internal fun pickerVenueSketch(
     theme: SeatLayerPickerTheme,
-    insets3D: SeatLayerPickerViewportInsets? = null,
+    insets: PickerVenueInsets? = null,
 ): SeatLayerVenueSketch? {
     val ground = pickerOpaqueHex(theme.mapTheme.background) ?: return null
     return SeatLayerVenueSketch(
         ground = ground,
         ink = "#%06x".format(theme.text.toArgb() and 0xFFFFFF),
-        insets3D = insets3D,
+        insets3D = insets?.with3D,
+        insets = insets?.flat,
     )
 }
 
@@ -42,16 +44,33 @@ internal fun pickerOpaqueHex(colour: String): String? {
     return "#${long.take(6)}".takeIf { long.length == 6 || long.endsWith("ff") }
 }
 
+/** What the picker's own buttons cover of a map without a 3D view, and of one with it. */
+internal data class PickerVenueInsets(
+    val flat: SeatLayerPickerViewportInsets?,
+    val with3D: SeatLayerPickerViewportInsets?,
+)
+
 /**
- * What the Map/3D control covers at the top of the phone's map, or null where
- * it does not stand there: its own line, and the gap [CompactChrome] keeps
- * under it. The viewport insets say the same once the map is there.
+ * What covers the phone's map as soon as it is there: the column in its
+ * [corner], and the Map/3D control at the top with its own line and the gap
+ * [CompactChrome] keeps under it. The viewport insets say the same once the map
+ * is there.
  */
-internal fun pickerVenueInsets3D(options: SeatLayerPickerOptions): SeatLayerPickerViewportInsets? {
-    if (!options.enable3D || !options.chrome.showViewModeControl) return null
+internal fun pickerVenueInsets(
+    options: SeatLayerPickerOptions,
+    corner: SeatLayerPickerMapCorner?,
+): PickerVenueInsets {
     val line = SeatLayerSizeTokens.MAP_ANCHOR_INSET + SeatLayerSizeTokens.MAP_CONTROL_SIZE
-    return SeatLayerPickerViewportInsets(
-        top = (line + SeatLayerSizeTokens.MAP_ANCHOR_GAP).toDouble(),
+    return PickerVenueInsets(
+        flat = corner?.let { SeatLayerPickerViewportInsets(corner = it) },
+        with3D = if (options.enable3D && options.chrome.showViewModeControl) {
+            SeatLayerPickerViewportInsets(
+                top = (line + SeatLayerSizeTokens.MAP_ANCHOR_GAP).toDouble(),
+                corner = corner,
+            )
+        } else {
+            null
+        },
     )
 }
 
