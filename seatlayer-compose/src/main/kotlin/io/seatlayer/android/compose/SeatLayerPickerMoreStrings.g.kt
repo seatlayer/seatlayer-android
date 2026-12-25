@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -59,6 +59,10 @@ public data class SeatLayerPickerMoreStrings(
     val placesAvailableOne: String = SeatLayerStringTokens.PLACES_AVAILABLE_ONE,
     val placesAvailableOther: String = SeatLayerStringTokens.PLACES_AVAILABLE_OTHER,
     val priceEach: String = SeatLayerStringTokens.PRICE_EACH,
+    val removeSeatsOne: String = SeatLayerStringTokens.REMOVE_SEATS_ONE,
+    val removeSeatsOther: String = SeatLayerStringTokens.REMOVE_SEATS_OTHER,
+    val resale: String = SeatLayerStringTokens.RESALE,
+    val resaleHolder: String = SeatLayerStringTokens.RESALE_HOLDER,
     val rowSeat: String = SeatLayerStringTokens.ROW_SEAT,
     val rowSeats: String = SeatLayerStringTokens.ROW_SEATS,
     val seatAlone: String = SeatLayerStringTokens.SEAT_ALONE,
@@ -69,6 +73,8 @@ public data class SeatLayerPickerMoreStrings(
     val seatsNotRecoveredOther: String = SeatLayerStringTokens.SEATS_NOT_RECOVERED_OTHER,
     val seatsTogether: String = SeatLayerStringTokens.SEATS_TOGETHER,
     val showSeatsFor: String = SeatLayerStringTokens.SHOW_SEATS_FOR,
+    val soldTogetherOne: String = SeatLayerStringTokens.SOLD_TOGETHER_ONE,
+    val soldTogetherOther: String = SeatLayerStringTokens.SOLD_TOGETHER_OTHER,
     val stillHeld: String = SeatLayerStringTokens.STILL_HELD,
     val ticketPrices: String = SeatLayerStringTokens.TICKET_PRICES,
     val ticketWord: String = SeatLayerStringTokens.TICKET_WORD,

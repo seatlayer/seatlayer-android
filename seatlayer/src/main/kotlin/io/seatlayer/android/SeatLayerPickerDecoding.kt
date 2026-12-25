@@ -149,6 +149,7 @@ private fun decodePickerSelectedSeat(value: JsonElement): SeatLayerPickerSelecte
         aisle = root.boolean("aisle") ?: false,
         boothType = root.string("boothType")?.takeIf(String::isNotEmpty),
         entrance = root.string("entrance")?.trim()?.takeIf(String::isNotEmpty),
+        resale = decodeSeatResale(root["resale"]),
     )
 }
 

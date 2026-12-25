@@ -66,7 +66,8 @@ internal data class SeatLayerSeatGlyph(
  *
  * The twelve accommodation keys are the runtime's `accessibility[]` values;
  * `restrictedView`, `obstructedView` and `premium` are its commercial marks;
- * `note` is the organizer's free sentence; `aisle`, `entrance` and `booth` say
+ * `resale` is a seat that its holder sells on; `note` is the organizer's free
+ * sentence; `aisle`, `entrance` and `booth` say
  * where the seat is.
  */
 internal val seatLayerSeatGlyphs: Map<String, SeatLayerSeatGlyph> = mapOf(
@@ -163,6 +164,13 @@ internal val seatLayerSeatGlyphs: Map<String, SeatLayerSeatGlyph> = mapOf(
     "premium" to SeatLayerSeatGlyph(
         paths = listOf(
             "m10 2.5 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7Z",
+        ),
+    ),
+    // Sold on by its holder: one arrow there, one back.
+    "resale" to SeatLayerSeatGlyph(
+        paths = listOf(
+            "M3.5 6.5h11.5M11.7 3.2l3.3 3.3-3.3 3.3",
+            "M16.5 13.5H5M8.3 10.2l-3.3 3.3 3.3 3.3",
         ),
     ),
     // The organizer's own words about this seat — an information mark.

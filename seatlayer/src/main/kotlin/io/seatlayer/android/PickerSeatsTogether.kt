@@ -32,6 +32,25 @@ public data class SeatLayerSeatsTogether(
      * the buyer's limit leaves.
      */
     val most: Int,
+    /**
+     * Whether these seats are sold together and in no other number, as the seats
+     * that one holder sells on are.
+     */
+    val whole: Boolean = false,
+)
+
+/**
+ * What a seat that its holder sells on is sold with.
+ *
+ * Seats that a holder put up together are bought together: the page chooses and
+ * gives back all of them at once.
+ */
+public data class SeatLayerPickerSeatResale(
+    /**
+     * The seats that go together, this one among them, in the order of the map. One
+     * for a seat that is sold on its own.
+     */
+    val seatIds: List<String>,
 )
 
 /** Whether the card of a seat can take the free seats beside it too. */
@@ -63,6 +82,19 @@ public fun SeatLayerPickerSnapshot.seatsTogetherWith(
     return ids.mapNotNull { id -> selection.firstOrNull { it.id == id } }
 }
 
+/** [seat] as it is in the selection, and after it the others there that are sold only with it. */
+public fun SeatLayerPickerSnapshot.seatsSoldWith(
+    seat: SeatLayerPickerSelectedSeat,
+): List<SeatLayerPickerSelectedSeat> {
+    val now = selection.firstOrNull { it.id == seat.id } ?: seat
+    val ids = now.resale?.seatIds.orEmpty()
+    return listOf(now) + selection.filter { it.id != seat.id && it.id in ids }
+}
+
+/** `resale` of a selected seat, or null for a seat that no holder sells. */
+internal fun decodeSeatResale(value: JsonElement?): SeatLayerPickerSeatResale? =
+    (value as? JsonObject)?.let { SeatLayerPickerSeatResale(uniquePickerStrings(it["seatIds"])) }
+
 /** `selection.together`, or null where the page reports none, or one it cannot mean. */
 internal fun decodeSeatsTogether(value: JsonElement?): SeatLayerSeatsTogether? {
     val root = value as? JsonObject ?: return null
@@ -73,5 +105,6 @@ internal fun decodeSeatsTogether(value: JsonElement?): SeatLayerSeatsTogether? {
         seatId = seatId,
         seatIds = seatIds,
         most = exactPickerInteger(root["most"]) ?: seatIds.size,
+        whole = root.boolean("whole") == true,
     )
 }

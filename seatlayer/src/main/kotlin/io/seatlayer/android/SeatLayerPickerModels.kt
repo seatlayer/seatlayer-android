@@ -212,6 +212,8 @@ public data class SeatLayerPickerSelectedSeat(
     val boothType: String? = null,
     /** The way in to this seat ("Door 4"), in the organizer's own words. */
     val entrance: String? = null,
+    /** Set on a seat that its holder sells on, with the seats that go with it. */
+    val resale: SeatLayerPickerSeatResale? = null,
 ) {
     public val buyerFacingLabel: String get() = displayLabel ?: label
     public val isVariableTable: Boolean

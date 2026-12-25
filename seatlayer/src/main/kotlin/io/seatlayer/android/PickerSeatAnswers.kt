@@ -56,7 +56,8 @@ internal fun List<SeatLayerPickerSelectedSeat>.seatToAskAbout(
 
 /**
  * The seats that count as answered: those in [answered], the other seats of a
- * suite one of them belongs to, and those chosen [together] with the pressed one.
+ * suite one of them belongs to, those chosen [together] with the pressed one, and
+ * those that are sold only with one of them, which may join it later.
  */
 internal fun List<SeatLayerPickerSelectedSeat>.answeredIdentities(
     answered: Set<String>,
@@ -65,8 +66,9 @@ internal fun List<SeatLayerPickerSelectedSeat>.answeredIdentities(
     val seats = filter { SeatLayerPickerProjections.seatIdentity(it) in answered }
     val suiteIds = seats.mapNotNull { it.suite?.id }.toSet()
     val alongside = together?.seatIds?.takeIf { seats.any { it.id == together.seatId } }.orEmpty()
+    val soldWith = seats.flatMap { it.resale?.seatIds.orEmpty() }.toSet()
     return filter { seat ->
-        seat in seats || seat.suite?.id in suiteIds || seat.id in alongside
+        seat in seats || seat.suite?.id in suiteIds || seat.id in alongside || seat.id in soldWith
     }.mapTo(linkedSetOf(), SeatLayerPickerProjections::seatIdentity)
 }
 

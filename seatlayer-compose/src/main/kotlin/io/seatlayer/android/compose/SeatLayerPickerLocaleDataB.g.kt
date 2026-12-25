@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -107,8 +107,10 @@ internal object SeatLayerPickerLocaleDataB {
             "previousSeat" to "Sedd flaenorol", "previousSection" to "Adran flaenorol",
             "priceEach" to "{price} yr un", "recentre" to "Ailganoli ar y llwyfan",
             "releaseAndChangeSeats" to "Rhyddhau a newid seddi", "reloadSeatMap" to "Ail-lwytho’r map seddi",
-            "removeSeat" to "Tynnu sedd", "removeTickets.one" to "Tynnu {count} tocyn",
+            "removeSeat" to "Tynnu sedd", "removeSeats.one" to "Tynnu {count} sedd",
+            "removeSeats.other" to "Tynnu {count} sedd", "removeTickets.one" to "Tynnu {count} tocyn",
             "removeTickets.other" to "Tynnu {count} o docynnau", "removeWord" to "Tynnu",
+            "resale" to "Ailwerthu", "resaleHolder" to "Mae deiliad y sedd hon yn ei gwerthu.",
             "reselectSeats.one" to "Dewiswch hi eto", "reselectSeats.other" to "Dewiswch nhw eto",
             "restrictedView" to "Golygfa gyfyngedig", "retry" to "Rhowch gynnig arall arni",
             "rotateVenue" to "Llusgwch i gylchdroi’r lleoliad", "rowSeat" to "Rhes {row}, sedd {seat}",
@@ -133,7 +135,8 @@ internal object SeatLayerPickerLocaleDataB {
             "selectTable" to "Dewis bwrdd", "showLess" to "Dangos llai",
             "showSeatsFor" to "DANGOS SEDDI AR GYFER", "sightline" to "≈ {m} m at y llwyfan",
             "soldOutCopy" to "Nid oes seddi rhifedig ar gael ar gyfer y digwyddiad hwn ar hyn o bryd.", "soldOutEyebrow" to "Y digwyddiad hwn",
-            "soldOutTitle" to "Wedi gwerthu allan", "stillHeld" to "Mae eich seddi’n dal i gael eu cadw.",
+            "soldOutTitle" to "Wedi gwerthu allan", "soldTogether.one" to "Gwerthir y {count} sedd hyn gyda’i gilydd.",
+            "soldTogether.other" to "Gwerthir y {count} sedd hyn gyda’i gilydd.", "stillHeld" to "Mae eich seddi’n dal i gael eu cadw.",
             "tableWord" to "Bwrdd", "takingLonger" to "Mae hyn yn cymryd mwy o amser nag arfer. Arhoswch funud…",
             "testMode" to "Modd profi", "testModeExplained" to "Nid yw'r archebion yma'n real ac ni chodir tâl ar unrhyw gerdyn",
             "testModeLong" to "Modd profi · dim byd yn cael ei archebu", "ticketCount.one" to "{count} tocyn",
@@ -244,8 +247,10 @@ internal object SeatLayerPickerLocaleDataB {
             "previousSeat" to "Forrige plads", "previousSection" to "Forrige sektion",
             "priceEach" to "{price} pr. plads", "recentre" to "Centrér på scenen igen",
             "releaseAndChangeSeats" to "Frigiv og skift pladser", "reloadSeatMap" to "Genindlæs pladsoversigten",
-            "removeSeat" to "Fjern plads", "removeTickets.one" to "Fjern {count} billet",
+            "removeSeat" to "Fjern plads", "removeSeats.one" to "Fjern {count} plads",
+            "removeSeats.other" to "Fjern {count} pladser", "removeTickets.one" to "Fjern {count} billet",
             "removeTickets.other" to "Fjern {count} billetter", "removeWord" to "Fjern",
+            "resale" to "Videresalg", "resaleHolder" to "Indehaveren af denne plads sælger den.",
             "reselectSeats.one" to "Vælg den igen", "reselectSeats.other" to "Vælg dem igen",
             "restrictedView" to "Begrænset udsyn", "retry" to "Prøv igen",
             "rotateVenue" to "Træk for at rotere stedet", "rowSeat" to "Række {row}, plads {seat}",
@@ -270,7 +275,8 @@ internal object SeatLayerPickerLocaleDataB {
             "selectTable" to "Vælg bord", "showLess" to "Vis mindre",
             "showSeatsFor" to "VIS PLADSER TIL", "sightline" to "≈ {m} m til scenen",
             "soldOutCopy" to "Der er i øjeblikket ingen nummererede pladser ledige til dette arrangement.", "soldOutEyebrow" to "Dette arrangement",
-            "soldOutTitle" to "Udsolgt", "stillHeld" to "Dine pladser er stadig reserveret.",
+            "soldOutTitle" to "Udsolgt", "soldTogether.one" to "Denne {count} plads sælges samlet.",
+            "soldTogether.other" to "Disse {count} pladser sælges samlet.", "stillHeld" to "Dine pladser er stadig reserveret.",
             "tableWord" to "Bord", "takingLonger" to "Det tager længere tid end normalt. Vent venligst…",
             "testMode" to "Testtilstand", "testModeExplained" to "Bookinger her er ikke rigtige, og der trækkes ikke fra noget kort",
             "testModeLong" to "Testtilstand · intet bookes", "ticketCount.one" to "{count} billet",
@@ -381,8 +387,10 @@ internal object SeatLayerPickerLocaleDataB {
             "previousSeat" to "Vorheriger Platz", "previousSection" to "Vorheriger Bereich",
             "priceEach" to "{price} pro Platz", "recentre" to "Wieder auf die Bühne zentrieren",
             "releaseAndChangeSeats" to "Freigeben und Plätze ändern", "reloadSeatMap" to "Sitzplan neu laden",
-            "removeSeat" to "Platz entfernen", "removeTickets.one" to "{count} Ticket entfernen",
+            "removeSeat" to "Platz entfernen", "removeSeats.one" to "{count} Platz entfernen",
+            "removeSeats.other" to "{count} Plätze entfernen", "removeTickets.one" to "{count} Ticket entfernen",
             "removeTickets.other" to "{count} Tickets entfernen", "removeWord" to "Entfernen",
+            "resale" to "Wiederverkauf", "resaleHolder" to "Dieser Platz wird von seinem Inhaber verkauft.",
             "reselectSeats.one" to "Erneut auswählen", "reselectSeats.other" to "Erneut auswählen",
             "restrictedView" to "Eingeschränkte Sicht", "retry" to "Erneut versuchen",
             "rotateVenue" to "Ziehen, um den Veranstaltungsort zu drehen", "rowSeat" to "Reihe {row}, Platz {seat}",
@@ -407,7 +415,8 @@ internal object SeatLayerPickerLocaleDataB {
             "selectTable" to "Tisch auswählen", "showLess" to "Weniger anzeigen",
             "showSeatsFor" to "PLÄTZE ANZEIGEN FÜR", "sightline" to "≈ {m} m zur Bühne",
             "soldOutCopy" to "Für diese Veranstaltung sind derzeit keine reservierten Plätze verfügbar.", "soldOutEyebrow" to "Diese Veranstaltung",
-            "soldOutTitle" to "Ausverkauft", "stillHeld" to "Ihre Plätze sind weiterhin reserviert.",
+            "soldOutTitle" to "Ausverkauft", "soldTogether.one" to "Dieser {count} Platz wird zusammen verkauft.",
+            "soldTogether.other" to "Diese {count} Plätze werden zusammen verkauft.", "stillHeld" to "Ihre Plätze sind weiterhin reserviert.",
             "tableWord" to "Tisch", "takingLonger" to "Das dauert länger als sonst. Bitte warten…",
             "testMode" to "Testmodus", "testModeExplained" to "Buchungen hier sind nicht echt, es wird keine Karte abgebucht",
             "testModeLong" to "Testmodus · keine Buchung", "ticketCount.one" to "{count} Ticket",
@@ -518,8 +527,10 @@ internal object SeatLayerPickerLocaleDataB {
             "previousSeat" to "Προηγούμενη θέση", "previousSection" to "Προηγούμενο τμήμα",
             "priceEach" to "{price} ανά θέση", "recentre" to "Επανακεντράρισμα στη σκηνή",
             "releaseAndChangeSeats" to "Αποδέσμευση και αλλαγή θέσεων", "reloadSeatMap" to "Επαναφόρτωση χάρτη θέσεων",
-            "removeSeat" to "Αφαίρεση θέσης", "removeTickets.one" to "Αφαίρεση {count} εισιτηρίου",
+            "removeSeat" to "Αφαίρεση θέσης", "removeSeats.one" to "Αφαίρεση {count} θέσης",
+            "removeSeats.other" to "Αφαίρεση {count} θέσεων", "removeTickets.one" to "Αφαίρεση {count} εισιτηρίου",
             "removeTickets.other" to "Αφαίρεση {count} εισιτηρίων", "removeWord" to "Αφαίρεση",
+            "resale" to "Μεταπώληση", "resaleHolder" to "Ο κάτοχος αυτής της θέσης την πουλά.",
             "reselectSeats.one" to "Επιλέξτε την ξανά", "reselectSeats.other" to "Επιλέξτε τις ξανά",
             "restrictedView" to "Περιορισμένη θέα", "retry" to "Δοκιμάστε ξανά",
             "rotateVenue" to "Σύρετε για περιστροφή του χώρου", "rowSeat" to "Σειρά {row}, θέση {seat}",
@@ -544,7 +555,8 @@ internal object SeatLayerPickerLocaleDataB {
             "selectTable" to "Επιλογή τραπεζιού", "showLess" to "Εμφάνιση λιγότερων",
             "showSeatsFor" to "ΕΜΦΑΝΙΣΗ ΘΕΣΕΩΝ ΓΙΑ", "sightline" to "≈ {m} m από τη σκηνή",
             "soldOutCopy" to "Δεν υπάρχουν αυτή τη στιγμή διαθέσιμες αριθμημένες θέσεις για αυτή την εκδήλωση.", "soldOutEyebrow" to "Αυτή η εκδήλωση",
-            "soldOutTitle" to "Εξαντλήθηκε", "stillHeld" to "Οι θέσεις σας παραμένουν δεσμευμένες.",
+            "soldOutTitle" to "Εξαντλήθηκε", "soldTogether.one" to "Αυτή η {count} θέση πωλείται μαζί.",
+            "soldTogether.other" to "Αυτές οι {count} θέσεις πωλούνται μαζί.", "stillHeld" to "Οι θέσεις σας παραμένουν δεσμευμένες.",
             "tableWord" to "Τραπέζι", "takingLonger" to "Αυτό αργεί περισσότερο από το συνηθισμένο. Περιμένετε…",
             "testMode" to "Δοκιμαστική λειτουργία", "testModeExplained" to "Οι κρατήσεις εδώ δεν είναι πραγματικές και δεν χρεώνεται καμία κάρτα",
             "testModeLong" to "Δοκιμαστική λειτουργία · καμία πραγματική κράτηση", "ticketCount.one" to "{count} εισιτήριο",
@@ -655,8 +667,10 @@ internal object SeatLayerPickerLocaleDataB {
             "previousSeat" to "Previous seat", "previousSection" to "Previous section",
             "priceEach" to "{price} each", "recentre" to "Recentre on the stage",
             "releaseAndChangeSeats" to "Release and change seats", "reloadSeatMap" to "Reload seat map",
-            "removeSeat" to "Remove seat", "removeTickets.one" to "Remove {count} ticket",
+            "removeSeat" to "Remove seat", "removeSeats.one" to "Remove {count} seat",
+            "removeSeats.other" to "Remove {count} seats", "removeTickets.one" to "Remove {count} ticket",
             "removeTickets.other" to "Remove {count} tickets", "removeWord" to "Remove",
+            "resale" to "Resale", "resaleHolder" to "The holder of this seat is selling it.",
             "reselectSeats.one" to "Select it again", "reselectSeats.other" to "Select them again",
             "restrictedView" to "Restricted view", "retry" to "Try again",
             "rotateVenue" to "Drag to rotate the venue", "rowSeat" to "Row {row}, seat {seat}",
@@ -681,7 +695,8 @@ internal object SeatLayerPickerLocaleDataB {
             "selectTable" to "Select table", "showLess" to "Show less",
             "showSeatsFor" to "SHOW SEATS FOR", "sightline" to "≈ {m} m to stage",
             "soldOutCopy" to "No reserved seats are currently available for this event.", "soldOutEyebrow" to "This event",
-            "soldOutTitle" to "Sold out", "stillHeld" to "Your seats are still held.",
+            "soldOutTitle" to "Sold out", "soldTogether.one" to "This {count} seat is sold together.",
+            "soldTogether.other" to "These {count} seats are sold together.", "stillHeld" to "Your seats are still held.",
             "tableWord" to "Table", "takingLonger" to "This is taking longer than usual. Please wait…",
             "testMode" to "Test mode", "testModeExplained" to "Bookings here are not real and no card is charged",
             "testModeLong" to "Test mode · books nothing", "ticketCount.one" to "{count} ticket",

@@ -9,7 +9,7 @@ SeatLayer Android exposes two intentionally separate hosted bridge profiles:
 
 Adding the native picker does not renegotiate or change an existing raw
 integration. Both profiles load the immutable
-`seatlayer-js@1.7.14/mobile.html` runtime.
+`seatlayer-js@1.7.15/mobile.html` runtime.
 
 **Wire names are unchanged in 0.4.0.** The 0.4.0 release renames a number of
 Kotlin symbols to the names every SeatLayer buyer SDK shares, but every
@@ -178,6 +178,15 @@ beside it and names them in `selection.together` of the next snapshot:
 can be. The seat card sends `count: 1` when it opens and the new number at each press.
 `{ seatId: null }` ends the question: seats that were added stay, and when the
 pressed seat is given back, the page gives back the others with it.
+
+A seat that its holder sells on has `resale: { seatIds }` in the snapshot's
+selection: the seats that go together, itself among them. One id is a seat that is sold
+on its own. With `resale-together-v1` the page keeps them together: one chosen chooses
+the others, and one given back gives back the others, in one snapshot. Where the
+buyer's limit leaves no room for all, none is chosen. For such seats
+`selection.together` has all of the ids and `whole: true`: there is no other number of
+them. A seat that comes up for sale while the page is open is named alone at first, and
+with the others in the next snapshot.
 
 `picker.seatStill` (`seatStill`), with `seat-still-3d-v1`, takes `{ seatId, width }`,
 `width` being from 160 to 960 and 720 when it is left out. It answers
@@ -406,7 +415,7 @@ Replies arriving after a timeout, reload, or destroyed session are discarded.
 The exact production page is:
 
 ```text
-https://cdn.seatlayer.io/seatlayer-js@1.7.14/mobile.html
+https://cdn.seatlayer.io/seatlayer-js@1.7.15/mobile.html
 ```
 
 The AndroidX WebKit listener accepts only main-frame messages from the exact
@@ -423,14 +432,14 @@ transport failure instead of a silent blank view.
 
 Use matching versions of the Android core and Compose artifacts. 0.4.0 moves
 the hosted renderer pin from `0.71.5` to `1.2.0`, 0.5.0 to `1.2.1`, 0.6.0 to
-`1.7.9` and 0.7.0 to `1.7.14`. Wire names are unchanged; a command that can place a hold waits at least 45
+`1.7.9`, 0.7.0 to `1.7.14` and the version after it to `1.7.15`. Wire names are unchanged; a command that can place a hold waits at least 45
 seconds, and the page has 45 seconds to report ready.
 
 | Component | Version |
 | --- | --- |
 | Android core | `0.7.0` |
 | Android Compose | `0.7.0` |
-| Hosted SeatLayer mobile runtime | `1.7.14` |
+| Hosted SeatLayer mobile runtime | `1.7.15` |
 | Raw bridge protocol | `1` |
 | Native picker bridge protocol | `2` |
 | Picker snapshot schema | `seatlayer.picker.snapshot/1` |

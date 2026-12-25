@@ -134,7 +134,9 @@ public data class SeatLayerPickerPresentationState(
             items = snapshot?.cartLines.orEmpty(),
             pending = pending,
             suites = snapshot?.suites.orEmpty(),
-            together = pending?.let { snapshot?.seatsTogetherWith(it.id) }.orEmpty(),
+            together = pending?.let { seat ->
+                snapshot?.seatsTogetherWith(seat.id).orEmpty() + snapshot?.seatsSoldWith(seat).orEmpty()
+            }.orEmpty(),
         )
     }
 

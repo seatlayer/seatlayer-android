@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
-// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
-// components.md       SHA-256: b2274cb17c68e8d37138f5d1494f272b9f2f232284d89a958dc8c0c04448d482
-// picker-spec.md      SHA-256: f6aab89d4127a350dcf3fa0efee96da15ab04490c889b2eeb8b7d30239d15653
+// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
+// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
+// components.md       SHA-256: 333cf48de57a02584a9161c4d4eb501fb3dba321811fe088574165ab2c15cbf5
+// picker-spec.md      SHA-256: 2433490ce52b3b08a9da066d06359f253a85f34d36fe00f6ab1974d559c8b604
 
 package io.seatlayer.android.compose
 
@@ -211,10 +211,14 @@ internal object SeatLayerStringTokens {
     internal const val RELEASE_AND_CHANGE_SEATS: String = "Release and change seats"
     internal const val RELOAD_SEAT_MAP: String = "Reload seat map"
     internal const val REMOVE_SEAT: String = "Remove seat"
+    internal const val REMOVE_SEATS_ONE: String = "Remove {count} seat"
+    internal const val REMOVE_SEATS_OTHER: String = "Remove {count} seats"
     internal const val REMOVE_TICKETS: String = "Remove {count} tickets"
     internal const val REMOVE_TICKETS_ONE: String = "Remove {count} ticket"
     internal const val REMOVE_TICKETS_OTHER: String = "Remove {count} tickets"
     internal const val REMOVE_WORD: String = "Remove"
+    internal const val RESALE: String = "Resale"
+    internal const val RESALE_HOLDER: String = "The holder of this seat is selling it."
     internal const val RESELECT_SEATS: String = "Select them again"
     internal const val RESELECT_SEATS_ONE: String = "Select it again"
     internal const val RESELECT_SEATS_OTHER: String = "Select them again"
@@ -271,6 +275,8 @@ internal object SeatLayerStringTokens {
     internal const val SOLD_OUT_COPY: String = "No reserved seats are currently available for this event."
     internal const val SOLD_OUT_EYEBROW: String = "This event"
     internal const val SOLD_OUT_TITLE: String = "Sold out"
+    internal const val SOLD_TOGETHER_ONE: String = "This {count} seat is sold together."
+    internal const val SOLD_TOGETHER_OTHER: String = "These {count} seats are sold together."
     internal const val STILL_HELD: String = "Your seats are still held."
     internal const val TABLE_WORD: String = "Table"
     internal const val TAKING_LONGER: String = "This is taking longer than usual. Please wait…"

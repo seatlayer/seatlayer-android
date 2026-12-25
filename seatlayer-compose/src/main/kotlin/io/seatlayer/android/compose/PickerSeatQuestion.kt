@@ -14,6 +14,7 @@ import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerController
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
+import io.seatlayer.android.seatsSoldWith
 import io.seatlayer.android.seatsTogetherWith
 import io.seatlayer.android.setSelectionFocus
 import kotlinx.coroutines.CoroutineScope
@@ -94,8 +95,12 @@ internal fun pickerSeatsAsked(
     intent: SeatLayerPickerCardIntent,
     snapshot: SeatLayerPickerSnapshot?,
 ): List<SeatLayerPickerSelectedSeat> {
-    if (intent == SeatLayerPickerCardIntent.Remove) return listOf(pressed)
     val together = snapshot?.seatsTogetherWith(pressed.id).orEmpty()
-    val now = together.firstOrNull { it.id == pressed.id } ?: return listOf(pressed)
-    return listOf(now) + together.filterNot { it.id == pressed.id }
+        .takeIf { intent == SeatLayerPickerCardIntent.Add }.orEmpty()
+    val now = together.firstOrNull { it.id == pressed.id }
+    return when {
+        now != null -> listOf(now) + together.filterNot { it.id == pressed.id }
+        snapshot != null && pressed.resale != null -> snapshot.seatsSoldWith(pressed)
+        else -> listOf(pressed)
+    }
 }
