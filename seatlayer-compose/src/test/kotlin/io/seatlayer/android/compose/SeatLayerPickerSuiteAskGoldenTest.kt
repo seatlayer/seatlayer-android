@@ -108,7 +108,7 @@ public class SeatLayerPickerSuiteAskGoldenTest {
         }
     }
 
-    private fun tablet() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+    private fun tablet() = RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
 
     private fun faults() {
         answer = suiteRequestAnswer(

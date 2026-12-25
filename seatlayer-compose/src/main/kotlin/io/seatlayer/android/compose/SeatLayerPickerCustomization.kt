@@ -24,7 +24,27 @@ import io.seatlayer.android.SelectionValidity
 import io.seatlayer.android.SeatLayerPickerState
 import io.seatlayer.android.SeatLayerPickerThemeMode
 
+/**
+ * `Adaptive` puts the prices and the cart in a panel beside the map where the picker is
+ * wide enough, on a tablet. On a phone they stay under it, also when it is held sideways.
+ */
 public enum class SeatLayerPickerLayoutMode { Adaptive, Compact, Wide }
+
+/**
+ * Whether the cart stands beside the map. A phone held sideways is wide enough for that
+ * and not tall enough: the shortest side of the device decides as well. All in dp.
+ */
+internal fun pickerLayoutIsWide(
+    mode: SeatLayerPickerLayoutMode,
+    width: Float,
+    breakpoint: Float,
+    shortestSide: Int,
+): Boolean = when (mode) {
+    SeatLayerPickerLayoutMode.Compact -> false
+    SeatLayerPickerLayoutMode.Wide -> true
+    SeatLayerPickerLayoutMode.Adaptive ->
+        width >= breakpoint && shortestSide >= SeatLayerSizeTokens.TABLET_SHORTEST_SIDE
+}
 
 /**
  * Which pieces of native chrome the ready-made picker draws.

@@ -3688,7 +3688,13 @@ public final class io.seatlayer.android.compose.SeatLayerPickerChromeOptions {
   public io.seatlayer.android.compose.SeatLayerPickerChromeOptions();
     descriptor: ()V
 }
+public final class io.seatlayer.android.compose.SeatLayerPickerCustomizationKt$WhenMappings {
+  public static final int[] $EnumSwitchMapping$0;
+    descriptor: [I
+}
 public final class io.seatlayer.android.compose.SeatLayerPickerCustomizationKt {
+  public static final boolean pickerLayoutIsWide(io.seatlayer.android.compose.SeatLayerPickerLayoutMode, float, float, int);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerLayoutMode;FFI)Z
 }
 public final class io.seatlayer.android.compose.SeatLayerPickerFlight {
   public static final int $stable;
@@ -3805,10 +3811,6 @@ public final class io.seatlayer.android.compose.SeatLayerPickerIconsKt {
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerGlyph;JLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final float getDefaultPickerIconSize();
     descriptor: ()F
-}
-public final class io.seatlayer.android.compose.SeatLayerPickerKt$WhenMappings {
-  public static final int[] $EnumSwitchMapping$0;
-    descriptor: [I
 }
 public final class io.seatlayer.android.compose.SeatLayerPickerKt {
   public static final long PICKER_MAP_FRAMING_GRACE_MS = 700l;
