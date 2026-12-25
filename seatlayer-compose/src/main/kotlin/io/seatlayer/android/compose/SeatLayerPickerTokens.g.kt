@@ -6,8 +6,8 @@
 //
 // tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
 // locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
-// components.md       SHA-256: f9c99513350ebfa1d2ba90069be083cd89bedd381d778aab9c358f928562529f
-// picker-spec.md      SHA-256: 9e38dc73f66d4610deb263a35bc9aaf6be5c6298dd50499a7042ceb9b618726d
+// components.md       SHA-256: 20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4
+// picker-spec.md      SHA-256: df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1
 
 package io.seatlayer.android.compose
 
@@ -15,8 +15,8 @@ package io.seatlayer.android.compose
 internal object SeatLayerDesignSource {
     internal const val TOKENS_SHA256: String = "eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd"
     internal const val LOCALE_STRINGS_SHA256: String = "a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054"
-    internal const val COMPONENTS_SHA256: String = "f9c99513350ebfa1d2ba90069be083cd89bedd381d778aab9c358f928562529f"
-    internal const val PICKER_SPEC_SHA256: String = "9e38dc73f66d4610deb263a35bc9aaf6be5c6298dd50499a7042ceb9b618726d"
+    internal const val COMPONENTS_SHA256: String = "20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4"
+    internal const val PICKER_SPEC_SHA256: String = "df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1"
 }
 
 internal object SeatLayerLightTokens {

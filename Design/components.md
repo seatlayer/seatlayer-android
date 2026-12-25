@@ -585,14 +585,15 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
     most, on one line or two balanced ones. Where its words need more, as with
     very large text, it goes under the others at full width. An app's own button
     that is wider than that stands there too.
-  - **Collapsed** THE ROW ONLY, with the news over it and the by-line under it.
-    No cards rest in the collapsed sheet: a list that unrolled itself on every
-    add read as a panel the buyer had not opened. Never a fixed peek either: a
+  - **Collapsed** THE ROW ONLY, with the news over it. No cards rest in
+    the collapsed sheet: a list that unrolled itself on every add read as a panel
+    the buyer had not opened. Never a fixed peek either: a
     surface clipped to a different height than the content it holds cuts the
     bottom off its own buttons.
   - **Cart region** the CartList in `size.cartTrayPadX` gutters, **height zero
-    while collapsed**; opened, it shows up to `size.cartPeekMaxHeight` (189) —
-    three cards and a sliver of the fourth — scrolling inside its own box, and
+    while collapsed**; opened, it shows up to 240 points, or an app's own
+    `size.cartPeekMaxHeight` — three cards and a good part of the fourth —
+    scrolling inside its own box, and
     also carries the closed-sales statement and, on an empty cart, the
     best-seats form. The extras stay laid out offstage while shut, so the sheet
     opens straight to its height.
@@ -676,10 +677,10 @@ sheet merges `continueButtonStyle` over it) · **Instance override** `style:`
 
 - **Inputs** `cart`, `hold`, busy state, and whether this width may offer the
   best-seats form (`onFindBestSeats`).
-- **Anatomy** full width, `size.checkoutButtonHeight`, radius `radius.button`,
-  `type.bookButton`. Carries its own label only — the total is on the line
-  above it.
-- **States** idle, busy (spinner), disabled with a reason, and — on a phone
+- **Anatomy** as wide as its words in the phone's row, full width in the wide
+  panel, `size.checkoutButtonHeight`, radius `radius.button`, `type.bookButton`.
+  Carries its own label only — the total is beside it or on the line above it.
+- **States** idle, busy, disabled with a reason, and — on a phone
   with an empty cart — an ENABLED `strings.findBestSeatsCta` that opens the
   sheet on the best-seats form (the form lives only in the open sheet). **While
   a confirm card is up the button keeps the label it already had and is simply
