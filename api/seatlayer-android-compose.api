@@ -3785,6 +3785,8 @@ public final class io.seatlayer.android.compose.SeatLayerPickerGlyph extends jav
     descriptor: Lio/seatlayer/android/compose/SeatLayerPickerGlyph;
   public static final io.seatlayer.android.compose.SeatLayerPickerGlyph Accessibility;
     descriptor: Lio/seatlayer/android/compose/SeatLayerPickerGlyph;
+  public static final io.seatlayer.android.compose.SeatLayerPickerGlyph Options;
+    descriptor: Lio/seatlayer/android/compose/SeatLayerPickerGlyph;
   public static final io.seatlayer.android.compose.SeatLayerPickerGlyph Eye;
     descriptor: Lio/seatlayer/android/compose/SeatLayerPickerGlyph;
   public static final io.seatlayer.android.compose.SeatLayerPickerGlyph Cube;
