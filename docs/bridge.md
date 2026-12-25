@@ -117,6 +117,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `venue-sketch-v1` | the venue's own blocks on the page while it builds the map: `init.config.venueSketch` and `picker.venueShown` |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 | `venue-3d-places-v1` | the levels and zones of the 3D view: `snapshot.map.view3dPlaces`, and `picker.setFloor`, `picker.focusSection` and `picker.overview` in 3D |
+| `seat-still-3d-v1` | the view from a seat as a picture, for its card in 3D: `picker.seatStill` |
 
 **Present-only reads.** Three capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
@@ -167,6 +168,13 @@ into `init.config.pricing` when the page starts.
 the last `suite.ask`. It answers `{ sent: true }`, or `{ sent: false }` with
 `fields` (`name`, `email`: what is wrong with each) and `messageText`, in the
 buyer's language. It does not wait for other commands, and they do not wait for it.
+
+`picker.seatStill` (`seatStill`), with `seat-still-3d-v1`, takes `{ seatId, width }`,
+`width` being from 160 to 960 and 720 when it is left out. It answers
+`{ image: "data:image/jpeg;base64,…" }`, a 16:9 picture as the 3D view draws it, or
+`{ image: null }` on the map and where nothing can be drawn. It can take three
+seconds, while the camera flies back from another seat. It does not wait for other
+commands, and they do not wait for it.
 
 ## Picker events
 

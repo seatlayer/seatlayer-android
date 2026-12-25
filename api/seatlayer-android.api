@@ -898,6 +898,18 @@ public final class io.seatlayer.android.PickerControllerPresentationKt {
   public static final java.lang.Object performRestoreSeatLift(io.seatlayer.android.SeatLayerPickerController, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
+public final class io.seatlayer.android.PickerControllerSeatStillKt {
+  public static final java.lang.String SEAT_STILL_CAPABILITY = "seat-still-3d-v1";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String SEAT_STILL_COMMAND = "picker.seatStill";
+    descriptor: Ljava/lang/String;
+  public static final boolean getSupportsSeatStill(io.seatlayer.android.SeatLayerPickerController);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;)Z
+  public static final java.lang.Object seatStill(io.seatlayer.android.SeatLayerPickerController, java.lang.String, java.lang.Integer, kotlin.coroutines.Continuation<? super byte[]>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public static java.lang.Object seatStill$default(io.seatlayer.android.SeatLayerPickerController, java.lang.String, java.lang.Integer, kotlin.coroutines.Continuation, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
 public final class io.seatlayer.android.PickerControllerSelectionKt {
   public static final java.lang.Object performSelectObjects(io.seatlayer.android.SeatLayerPickerController, java.util.List<java.lang.String>, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
