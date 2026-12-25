@@ -1,6 +1,45 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
+
+**The map: 1.7.9 to 1.7.14**
+
+Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.14/`.
+
+- **3D says as much as the map.** A zone has its name and what it starts at, a
+  row with room its letter, and every free chair its number up close. Areas,
+  stages, gates and signs are named, and free accessible places are marked
+  from the first view on.
+- **3D moves with less work.** While the hall moves, only the chairs in the
+  picture are drawn, and of a far chair only the sides that face the eye. On a
+  slow phone the light is filtered in a cheaper way.
+- **3D stands on the ground its map has.** A light map has a light hall and a
+  dark one a dark hall, also when the theme changes while 3D is open. Before, 3D
+  did not follow the colours of the app.
+- **A taken seat in 3D** is folded and dark grey, and a free one stands open in
+  the full colour of its ticket. A seat somebody else takes while the buyer
+  looks gets the ring it has on the map.
+- **A press in 3D** takes a booth anywhere on it, and a whole suite on its room.
+  A press while the camera flies to a seat is not lost.
+- **On the map** a tap beside a block opens it, and a phone turned on its side
+  and back shows the part it showed before.
+- **"Find best seats"** offers only the zones the event sells from, and a
+  balcony right over the stalls too. It looks for the needs the buyer chose
+  under accessibility, and gives wheelchair spaces and companion seats to others
+  last.
+- **The page's advice reaches the buyer** as a short message: that the seats
+  found include a wheelchair space nobody asked for, that some seats are no
+  longer theirs, or that a companion ticket needs the place beside it. Before,
+  the picker showed none of them.
+- **Sports fields and race tracks** are drawn on the map and in 3D, with the
+  names of their stands.
+- **Sofas for two** are drawn as such, and the chairs at a rectangular table
+  face the table.
+- **The price of a buyer's private channel** shows before the hold too, not only
+  after it.
+- **A hold whose answer breaks off on the way** counts as a lost connection, not
+  as a refusal, so a buyer no longer meets their own seats as taken. A seat
+  given back without an answer is remembered.
 
 **Added**
 
@@ -39,6 +78,10 @@
   and `setScreenReaderEnabled(enabled)`.
 - `SeatLayerPickerOptions(enable3DCrowd = false)` draws no people in the standing
   areas of the 3D venue.
+- **A price of 0 reads "Free",** in the prices, on the seat card, in the ticket
+  types and in the cart. Where everything is free the prices name the categories
+  only, under "Seat categories". An app with its own price formatter still writes 0
+  itself. The words are `SeatLayerPickerStrings.free` and `seatCategories`.
 - **Asking for a suite without a price,** with a page that names `suite-ask-v1`.
   An organizer can sell a suite on request. A press on one opens a card with its
   guests, where it is, what comes with it and "Price on request", and a form for a
@@ -58,10 +101,6 @@
   Whole suites have a line of their own where single seats of their category sell
   too, and read "On request" while buyers ask the organizer. For your own layout:
   `SeatLayerPickerCategory.wholeSuites` (`SeatLayerCategorySuites`) and `hasPrice`.
-- **A price of 0 reads "Free",** in the prices, on the seat card, in the ticket
-  types and in the cart. Where everything is free the prices name the categories
-  only, under "Seat categories". An app with its own price formatter still writes 0
-  itself. The words are `SeatLayerPickerStrings.free` and `seatCategories`.
 - **The venue's own blocks while the map loads,** with a page that names
   `venue-sketch-v1`. The loading picture was the same for every venue. Now it
   gives way to this venue's blocks, in the place the map will take, a second or
@@ -70,6 +109,9 @@
   `SeatLayerPickerMap(showVenueWhileLoading = true)` and
   `SeatLayerPickerStateHolder.venueShown`. For a map view of your own:
   `SeatLayerPickerStateHolder.venueSketch` (`SeatLayerVenueSketch`).
+
+**Deprecated names stay one more release.** The 0.4.0 forwarders still work in
+0.7.0 and are removed in 0.8.0.
 
 **Changed**
 
@@ -352,7 +394,7 @@ Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.7.9/`.
   their connection.
 
 **Deprecated names stay one more release.** The 0.4.0 forwarders still work in
-0.6.0 and are removed in 0.7.0.
+0.6.0. They are removed in 0.8.0, one release later than planned.
 
 **Fixed**
 
@@ -434,7 +476,7 @@ Every page loads at `https://cdn.seatlayer.io/seatlayer-js@1.2.1/`. 1.2.1
 changes Season and run pages only.
 
 **Deprecated names stay one more release.** The 0.4.0 forwarders still work in
-0.5.0. They are removed in 0.7.0, one release later than planned.
+0.5.0. They are removed in 0.8.0, later than planned.
 
 **A table booked as one**
 
@@ -627,7 +669,7 @@ Wire names are unchanged.
   [changelog](https://docs.seatlayer.io/changelog/).
 
 **Renamed.** The old names are kept as `@Deprecated` forwarders, which
-0.5.0 and 0.6.0 keep too; they are removed in 0.7.0. See
+0.5.0, 0.6.0 and 0.7.0 keep too; they are removed in 0.8.0. See
 [the 0.3.x migration guide](docs/migration-0.4.md) for the full table.
 `SeatLayerPickerOptions.enableVenue3D` becomes `enable3D`; `holdTtlMillis: Int?`
 becomes `holdTtl: Duration?`; all sixteen `SeatLayerPickerChromeOptions` flags
