@@ -150,7 +150,7 @@ internal fun PickerHoldClock(
             initialValue = 1f,
             targetValue = HoldPillLiterals.DOT_BREATH_FLOOR,
             animationSpec = infiniteRepeatable(
-                animation = tween(SeatLayerMotionTokens.INVITE_BREATHE),
+                animation = tween(HoldPillLiterals.DOT_BREATH_MILLIS),
                 repeatMode = RepeatMode.Reverse,
             ),
             label = "holdPillDotAlpha",
@@ -251,6 +251,7 @@ private object HoldPillLiterals {
     const val DOT_SIZE = 6f
     const val DOT_GAP = 6f
     const val DOT_BREATH_FLOOR = 0.45f
+    const val DOT_BREATH_MILLIS = 2_400
     const val PAD_X = 10f
     const val WORDS_GAP = 4f
 

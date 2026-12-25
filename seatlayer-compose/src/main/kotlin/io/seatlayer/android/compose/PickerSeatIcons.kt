@@ -19,8 +19,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 /**
  * ONE drawing per seat attribute, shared with every other SeatLayer surface.
  *
- * The picker names twelve accommodations, three selling marks and the
- * organizer's own note. Drawing them with whatever platform icon came closest
+ * The picker names twelve accommodations, three selling marks, the organizer's
+ * own note and three facts of the place. Drawing them with whatever platform icon came closest
  * — a wheelchair for every accommodation, an eye for a view restriction, a
  * filled star for premium — is how the same seat came to wear a different mark
  * on every surface, because the platform set is not the set the map and the
@@ -66,7 +66,8 @@ internal data class SeatLayerSeatGlyph(
  *
  * The twelve accommodation keys are the runtime's `accessibility[]` values;
  * `restrictedView`, `obstructedView` and `premium` are its commercial marks;
- * `note` is the organizer's free sentence.
+ * `note` is the organizer's free sentence; `aisle`, `entrance` and `booth` say
+ * where the seat is.
  */
 internal val seatLayerSeatGlyphs: Map<String, SeatLayerSeatGlyph> = mapOf(
     // A seated figure over a wheel — authored as an outline so it does not read
@@ -168,6 +169,18 @@ internal val seatLayerSeatGlyphs: Map<String, SeatLayerSeatGlyph> = mapOf(
     "note" to SeatLayerSeatGlyph(
         circles = listOf(floatArrayOf(10f, 10f, 7.5f)),
         paths = listOf("M10 9.2v4.6M10 6.3h.01"),
+    ),
+    // A seat with a walkway beside it.
+    "aisle" to SeatLayerSeatGlyph(
+        paths = listOf("M2.5 6v7h6.5v-2.5H4.5M3.5 13v3.5M8 13v3.5", "M12.5 3v14M17 3v14"),
+    ),
+    // A doorway, and an arrow into it.
+    "entrance" to SeatLayerSeatGlyph(
+        paths = listOf("M10 3.5h6.5v13H10", "M3 10h8.5M8.5 7l3 3-3 3"),
+    ),
+    // A stand with its awning.
+    "booth" to SeatLayerSeatGlyph(
+        paths = listOf("M3.5 8.5h13v8h-13ZM2.5 8.5 4 4h12l1.5 4.5M8 16.5v-4h4v4"),
     ),
     // NOT a seat attribute, and deliberately not in the shared set: the
     // accessibility sheet's colour row recolours the map rather than picking

@@ -118,6 +118,8 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `chart`, `map` or `venue3d`; left out with `enable3D` off |
 | `venue-3d-places-v1` | the levels and zones of the 3D view: `snapshot.map.view3dPlaces`, and `picker.setFloor`, `picker.focusSection` and `picker.overview` in 3D |
 | `seat-still-3d-v1` | the view from a seat as a picture, for its card in 3D: `picker.seatStill` |
+| `seat-still-map-v1` | the same picture on the map, where `snapshot.features.seatStillOnMap` is true |
+| `seats-together-v1` | the free seats beside the pressed one: `count` in `picker.setSelectionFocus`, and `snapshot.selection.together` |
 
 **Present-only reads.** Three capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
@@ -141,7 +143,7 @@ simply does not ask the map for the extra move.
 
 | Command | Kotlin | What it does |
 | --- | --- | --- |
-| `picker.setSelectionFocus` | `setSelectionFocus` / `forgetSelectionFocus` | marks the seat a card is asking about as the candidate, and clears the mark with the card |
+| `picker.setSelectionFocus` | `setSelectionFocus` / `forgetSelectionFocus` | marks the seat a card is asking about as the candidate, and clears the mark with the card; with `seats-together-v1` it takes the seats beside it too |
 | `picker.setBlockedRegions` | `setBlockedRegions` | tells the map which rectangles native chrome covers, so it never parks a seat under them |
 | `picker.frameSeat` | `frameSeat` | brings one seat into the free part of the map, at a given fraction of the visible height |
 
@@ -169,12 +171,22 @@ the last `suite.ask`. It answers `{ sent: true }`, or `{ sent: false }` with
 `fields` (`name`, `email`: what is wrong with each) and `messageText`, in the
 buyer's language. It does not wait for other commands, and they do not wait for it.
 
+`picker.setSelectionFocus`, with `seats-together-v1`, takes `{ seatId, count }`: the
+pressed seat, and how many seats the buyer wants in all. The page selects free seats
+beside it and names them in `selection.together` of the next snapshot:
+`{ seatId, seatIds, most }`, the seats in the order of their row and the most there
+can be. The seat card sends `count: 1` when it opens and the new number at each press.
+`{ seatId: null }` ends the question: seats that were added stay, and when the
+pressed seat is given back, the page gives back the others with it.
+
 `picker.seatStill` (`seatStill`), with `seat-still-3d-v1`, takes `{ seatId, width }`,
 `width` being from 160 to 960 and 720 when it is left out. It answers
 `{ image: "data:image/jpeg;base64,…" }`, a 16:9 picture as the 3D view draws it, or
-`{ image: null }` on the map and where nothing can be drawn. It can take three
-seconds, while the camera flies back from another seat. It does not wait for other
-commands, and they do not wait for it.
+`{ image: null }` where nothing can be drawn. On the map it draws one with
+`seat-still-map-v1` too, and only where `features.seatStillOnMap` is true: a page can
+know the command and have nothing to draw this venue with. It can take three seconds,
+while the camera flies back from another seat. It does not wait for other commands,
+and they do not wait for it.
 
 ## Picker events
 
@@ -253,8 +265,11 @@ when it does not:
 | `map.canZoomIn` | retires the `+` control at the zoom ceiling |
 | `sections[].accessibleFree` | the accessible count beside a section |
 | `selection[].screenPoint` | where the seat is on screen, so a card can be placed off it |
-| `selection[].accessibility`, `wheelchairSpaceType`, `restrictedView`, `obstructedView`, `premium`, and the organizer's note | the seat-note bands on the seat card, and the same words on the cart card |
-| `selection[].seatViewThumbnail`, `sightlineMetres`, `seatViewConfidence` | the seat-view thumbnail, its distance, and how the view was produced |
+| `features.seatStillOnMap` | the seat card asks for a drawn view on the map too |
+| `selection.together` | the seats one card asks about: their names, their prices and the count on it |
+| `selection[].aisle`, `entrance` and `boothType` | where the seat is, on the seat card |
+| `selection[].accessibility`, `wheelchairSpaceType`, `restrictedView`, `obstructedView`, `premium`, and the organizer's note | the seat notes on the seat card, and the same words on the cart card |
+| `selection[].seatViewThumb`, `sightlineMetres`, `seatViewConfidence` | the photograph from the seat, its distance to the stage, and how the view was produced |
 | `line` | the waiting line as of this snapshot |
 | `suites[]` | each whole suite that is chosen or held, with its words and its price |
 | `selection[].suite` and `cart.items[].suiteId` | the seats and lines of one suite, drawn as one |

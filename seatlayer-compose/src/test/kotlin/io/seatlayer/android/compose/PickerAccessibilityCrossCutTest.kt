@@ -43,6 +43,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 
@@ -51,7 +52,7 @@ import org.robolectric.annotation.GraphicsMode
  *
  * While a decision surface holds the screen, everything painted before it is
  * inert to assistive technology; the surface itself, the toast that answers it
- * and the cart it adds to are not.
+ * and a cart that it does not cover are not.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -69,13 +70,31 @@ public class PickerAccessibilityCrossCutTest {
     }
 
     @Test
-    public fun theCardAndTheCartStayAudibleWhileTheCardAsks() {
+    public fun theCardStaysAudibleAndTheCartUnderItWaits() {
         val scope = pickerEvidenceScope(PickerEvidenceScenario.Confirmation, LIGHT)
         render(scope)
         assertFalse(
             "the card is the surface asking the question",
             hiddenFromAccessibility(node(text = scope.strings.addSeat)),
         )
+        assertTrue(
+            "a finger cannot reach the cart under the card, nor may a reader",
+            hiddenFromAccessibility(node(text = scope.strings.holdAndCheckout)),
+        )
+
+        answerTheCard(scope)
+        assertFalse(
+            "the cart is back as soon as the card is gone",
+            hiddenFromAccessibility(node(text = scope.strings.holdAndCheckout)),
+        )
+    }
+
+    @Test
+    public fun theCartBesideTheWideCardStaysAudible() {
+        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        val scope = pickerEvidenceScope(PickerEvidenceScenario.Confirmation, LIGHT)
+        render(scope)
+        assertFalse(hiddenFromAccessibility(node(text = scope.strings.addSeat)))
         assertFalse(
             "the cart is what the seat is being added to",
             hiddenFromAccessibility(node(text = scope.strings.holdAndCheckout)),
@@ -577,30 +596,6 @@ public class PickerAccessibilityCrossCutTest {
         return said
     }
 
-    /** Everything written inside [node], in tree order. */
-    private fun spokenText(node: SemanticsNode): String {
-        val parts = mutableListOf<String>()
-        fun walk(current: SemanticsNode) {
-            current.config.getOrElseNullable(SemanticsProperties.Text) { null }
-                ?.forEach { parts += it.text }
-            current.children.forEach(::walk)
-        }
-        walk(node)
-        return parts.joinToString(" ")
-    }
-
-    /** Every traversal index between [node] and the root, nearest first. */
-    private fun orderPath(node: SemanticsNode): List<Float> {
-        val path = mutableListOf<Float>()
-        var walk: SemanticsNode? = node
-        while (walk != null) {
-            walk.config.getOrElseNullable(SemanticsProperties.TraversalIndex) { null }
-                ?.let(path::add)
-            walk = walk.parent
-        }
-        return path
-    }
-
     /**
      * Parents whose children are only PARTLY ordered.
      *
@@ -622,14 +617,6 @@ public class PickerAccessibilityCrossCutTest {
         }
         walk(root)
         return broken
-    }
-
-    /** Whether this subtree has a NAME — a role alone is not one. */
-    private fun named(node: SemanticsNode): Boolean {
-        val config = node.config
-        val own = config.contains(SemanticsProperties.ContentDescription) ||
-            config.contains(SemanticsProperties.Text)
-        return own || node.children.any(::named)
     }
 
     /** Whether this subtree has anything to say to a screen reader. */
@@ -659,28 +646,6 @@ public class PickerAccessibilityCrossCutTest {
         walk(composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode())
         assertEquals("exactly one node carries $key", 1, found.size)
         return found.single()
-    }
-
-    /** Whether [node] or anything above it holds focus. */
-    private fun isFocused(node: SemanticsNode): Boolean {
-        var walk: SemanticsNode? = node
-        while (walk != null) {
-            if (walk.config.getOrElseNullable(SemanticsProperties.Focused) { null } == true) {
-                return true
-            }
-            walk = walk.parent
-        }
-        return false
-    }
-
-    /** Whether [node] or anything above it has been marked inert. */
-    private fun hiddenFromAccessibility(node: SemanticsNode): Boolean {
-        var walk: SemanticsNode? = node
-        while (walk != null) {
-            if (walk.config.contains(SemanticsProperties.HideFromAccessibility)) return true
-            walk = walk.parent
-        }
-        return false
     }
 
     /** Raises the one toast the picker itself owns: a removal it can take back. */

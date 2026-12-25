@@ -9,11 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -25,12 +22,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerFloorInfo
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerThemeMode
@@ -52,14 +47,15 @@ public class PickerLittleRoomTest {
     private val strings = SeatLayerPickerStrings.localized("en-US")
 
     @Test
-    public fun ticketTypesThatAllShowLeaveThePriceToTheirRows() {
+    public fun theFirstLineHasThePriceOfTheChosenTicketType() {
         card(600.dp)
 
-        composeRule.onAllNodesWithText(ADULT, useUnmergedTree = true).assertCountEquals(1)
+        composeRule.onAllNodesWithText(ADULT, useUnmergedTree = true).assertCountEquals(2)
+        composeRule.onAllNodesWithText(CHILD, useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test
-    public fun theFirstLineHasThePriceOfTheChosenTypeWhereTheTypesScroll() {
+    public fun itStaysThereWhereTheTypesScroll() {
         card(250.dp)
 
         composeRule.onAllNodesWithText(ADULT, useUnmergedTree = true).assertCountEquals(2)
@@ -70,23 +66,21 @@ public class PickerLittleRoomTest {
 
         composeRule.onAllNodesWithText(ADULT, useUnmergedTree = true).assertCountEquals(1)
         composeRule.onAllNodesWithText(CHILD, useUnmergedTree = true).assertCountEquals(2)
+        composeRule.onNodeWithText(strings.addSeat).assertIsDisplayed()
     }
 
     @Test
-    public fun theCardIsReadSeatThenPriceThenCategory() {
-        card(250.dp)
+    public fun theFirstLinesAreReadPlaceThenSeatThenPrice() {
+        card(600.dp)
 
+        val place = composeRule.boundsOf("Section 102 · Standard")
+        val name = composeRule.boundsOf("Row A, seat 12")
         val price = composeRule.onAllNodesWithText(ADULT, useUnmergedTree = true)[0]
-        val category = composeRule.onNodeWithText("Standard", useUnmergedTree = true)
-        val name = composeRule.onNode(
-            SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription) and
-                SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 0f),
-            useUnmergedTree = true,
-        )
+            .getUnclippedBoundsInRoot()
 
-        name.assertExists()
-        assertEquals(1f, price.order())
-        assertEquals(2f, category.order())
+        assertTrue("$place is over $name", place.bottom <= name.top)
+        assertTrue("$price ends the line of $name", price.left >= name.right)
+        assertTrue(price.top < name.bottom && name.top < price.bottom)
     }
 
     @Test
@@ -106,7 +100,7 @@ public class PickerLittleRoomTest {
         val confirm = composeRule.onNodeWithText(LONG_WORD).getUnclippedBoundsInRoot()
         val cancel = composeRule.onNodeWithText(strings.cancel).getUnclippedBoundsInRoot()
         assertTrue("$confirm is over $cancel", confirm.bottom <= cancel.top)
-        val word = composeRule.onNodeWithText(LONG_WORD, useUnmergedTree = true).layout()
+        val word = composeRule.onNodeWithText(LONG_WORD, useUnmergedTree = true).textLayout()
         assertEquals("the word is whole", 1, word.lineCount)
     }
 
@@ -166,21 +160,15 @@ public class PickerLittleRoomTest {
         composeRule.onNodeWithContentDescription("Floor, Lower").performClick()
         composeRule.waitForIdle()
 
-        val name = composeRule.onNodeWithText(LONG_LEVEL, useUnmergedTree = true).layout()
+        val name = composeRule.onNodeWithText(LONG_LEVEL, useUnmergedTree = true).textLayout()
         assertTrue("on ${name.lineCount} lines", name.lineCount > 1)
         assertFalse(name.hasVisualOverflow)
     }
 
-    private fun card(height: Dp) = show {
-        Box(Modifier.width(360.dp).height(height)) {
-            SeatLayerConfirmCardBody(
-                seat = evidenceCardSeat().copy(accessibility = emptyList()),
-                intent = SeatLayerPickerCardIntent.Add,
-                answered = false,
-                onAnswered = {},
-            )
-        }
-    }
+    private fun card(height: Dp) = composeRule.showSeatCard(
+        evidenceCardScope(evidenceCardSeat().copy(accessibility = emptyList())),
+        height = height,
+    )
 
     private fun show(content: @Composable () -> Unit) {
         val scope = pickerEvidenceScope(
@@ -197,15 +185,6 @@ public class PickerLittleRoomTest {
             }
         }
         composeRule.waitForIdle()
-    }
-
-    private fun SemanticsNodeInteraction.order(): Float? =
-        fetchSemanticsNode().config.getOrNull(SemanticsProperties.TraversalIndex)
-
-    private fun SemanticsNodeInteraction.layout(): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-        return results.single()
     }
 
     private companion object {

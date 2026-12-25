@@ -205,6 +205,8 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
     val covered = pickerDecisionSurfaceUp()
     val suiteForm = rememberPickerSuiteForm(this)
     val still = pickerStandsStill(suiteForm.open)
+    val stage = remember { PickerMapStage() }
+    val sceneFoot = remember { PickerSceneFoot() }
 
     CompositionLocalProvider(
         LocalPickerBlockedRegions provides blockedRegions,
@@ -218,7 +220,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
             .pickerStillSize(still)
             .fillMaxSize()
             .background(theme.background)
-            .pickerSafeDrawing(still),
+            .pickerFootOf(stage) { pickerSafeDrawing(still) },
     ) {
         val wide = when (options.layout) {
             SeatLayerPickerLayoutMode.Compact -> false
@@ -274,20 +276,20 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             }
                             WideMapChrome(builders)
                         }
+                        PickerMapOverlays(builders, wide = true, sceneFoot = sceneFoot)
                         // Outside the band above, which is inert while the card asks.
-                        Box(
-                            Modifier
-                                .matchParentSize()
+                        WideCards(
+                            builders = builders,
+                            stage = stage,
+                            modifier = Modifier
                                 .pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
-                        ) {
-                            WideSeatCard(builders)
-                            PickerSuiteRequestLayer(builders, bottomBand = 0.dp)
-                        }
-                        CommonOverlays(
+                        )
+                        PickerMapNotices(
                             builders = builders,
                             wide = true,
-                            compact = false,
                             bottomPadding = 0.dp,
+                            cardBand = stage.band(0.dp),
+                            sceneFoot = sceneFoot,
                             framing = state.isReady && !mapFramed,
                         )
                     }
@@ -334,50 +336,75 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                         ) { SeatLayerPriceLegend(compact = true) }
                     }
                 }
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP),
-                ) {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP)
-                            .pickerLeavesSuiteOnPress()
-                            .pickerVenueMapRegion()
-                            .pickerMapFocusReturn(covered)
-                            .pickerHiddenFromAccessibility(covered),
-                    ) {
-                        movableMap(Modifier.fillMaxSize(), pickerVenueInsets(options, columnCorner))
-                    }
-                    CompactChrome(
-                        builders = builders,
-                        bottomPadding = (bottomChromePixels / density).dp,
-                        onTopMeasured = { topChromePixels = it },
-                        onBottomMeasured = { bottomChromePixels = it },
-                    )
-                    CommonOverlays(
-                        builders = builders,
-                        wide = false,
-                        compact = true,
-                        bottomPadding = (bottomChromePixels / density).dp,
-                        framing = state.isReady && !mapFramed,
-                    )
-                }
-                if (
-                    options.chrome.showTicketPanel &&
-                    state.isReady &&
-                    !pickerProvenEmpty()
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .pickerReadingOrder(SeatLayerPickerReadingOrder.SHEET),
-                    ) {
-                        PickerCart(builders, compact = true)
-                    }
-                }
+                val topInset = (topChromePixels / density).dp
+                val bottomInset = (bottomChromePixels / density).dp
+                PickerMapOverCart(
+                    stage = stage,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    map = {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP),
+                        ) {
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP)
+                                    .pickerLeavesSuiteOnPress()
+                                    .pickerVenueMapRegion()
+                                    .pickerMapFocusReturn(covered)
+                                    .pickerHiddenFromAccessibility(covered),
+                            ) {
+                                movableMap(
+                                    Modifier.fillMaxSize(),
+                                    pickerVenueInsets(options, columnCorner),
+                                )
+                            }
+                            CompactChrome(
+                                builders = builders,
+                                bottomPadding = bottomInset,
+                                onTopMeasured = { topChromePixels = it },
+                                onBottomMeasured = { bottomChromePixels = it },
+                            )
+                            PickerMapOverlays(builders, wide = false, sceneFoot = sceneFoot)
+                        }
+                    },
+                    cart = {
+                        if (
+                            options.chrome.showTicketPanel &&
+                            state.isReady &&
+                            !pickerProvenEmpty()
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .pickerReadingOrder(SeatLayerPickerReadingOrder.SHEET)
+                                    // A card stands over it, and it waits for the answer.
+                                    .pickerHiddenFromAccessibility(cardOverMap && !panorama),
+                            ) {
+                                PickerCart(builders, compact = true)
+                            }
+                        }
+                    },
+                    over = { CompactCards(builders, stage, topInset, bottomInset) },
+                    notices = {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .pickerReadingOrder(SeatLayerPickerReadingOrder.NOTICE),
+                        ) {
+                            PickerMapNotices(
+                                builders = builders,
+                                wide = false,
+                                bottomPadding = bottomInset,
+                                cardBand = stage.band(topInset),
+                                sceneFoot = sceneFoot,
+                                framing = state.isReady && !mapFramed,
+                            )
+                        }
+                    },
+                )
             }
         }
 

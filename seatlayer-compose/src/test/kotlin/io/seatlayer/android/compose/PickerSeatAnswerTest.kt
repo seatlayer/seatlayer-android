@@ -74,9 +74,17 @@ public class PickerSeatAnswerTest {
         val seat = requireNotNull(scope.state.presentation.candidateSeat)
 
         coroutineScope {
-            val answers = SeatCardAnswers(this)
-            assertTrue(answers.give(scope, seat, SeatLayerPickerCardIntent.Remove))
-            assertFalse(answers.give(scope, seat, SeatLayerPickerCardIntent.Remove))
+            val answers = PickerSeatAnswers(this)
+            val ask = PickerSeatAsk(
+                seat = seat,
+                intent = SeatLayerPickerCardIntent.Remove,
+                question = PickerSeatQuestion(this),
+            )
+            answers.give(scope, ask)
+            answers.give(scope, ask)
+            assertTrue(ask.question.answering)
+            // Nor can the card be closed under it.
+            assertFalse(answers.close(scope, ask))
         }
 
         assertEquals(1, commands.count { it == "picker.removeCartLine" })

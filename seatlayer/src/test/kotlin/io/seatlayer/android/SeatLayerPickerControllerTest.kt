@@ -213,6 +213,25 @@ class SeatLayerPickerControllerTest {
     }
 
     @Test
+    fun aTicketTypeIsSentOnlyWhereTheAnswerNamesAnotherOneOfTheSeat() = runTest {
+        val listed = json(tierSnapshot(2, "child"))
+        // The page names the type of the seat, and offers no choice of it.
+        val unlisted = json(
+            """{"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"session-a","revision":2,
+                "event":{"key":"ev"},"selection":{"seats":[{
+                  "id":"seat-1","label":"G-1","price":100,"currency":"EUR","tierId":"adult"}]}}""",
+        )
+        for ((snapshot, tierId) in listOf(listed to "child", unlisted to null)) {
+            val fixture = PickerFixture(revisionWaitMillis = 0) { _, _ -> json("{}") }
+            fixture.holder.acceptSnapshot(snapshot)
+
+            assertTrue(fixture.controller.confirmPending(tierId))
+            assertEquals(emptyList<String>(), fixture.commands)
+            assertEquals(null, fixture.holder.state.value.presentation.candidateSeat)
+        }
+    }
+
+    @Test
     fun overlappingCheckoutHandoffsInvokeHostExactlyOnce() = runTest {
         val callbacks = AtomicInteger()
         val fixture = PickerFixture { command, _ ->

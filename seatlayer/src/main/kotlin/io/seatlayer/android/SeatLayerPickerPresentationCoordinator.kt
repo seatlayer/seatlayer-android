@@ -77,8 +77,8 @@ internal class SeatLayerPickerPresentationCoordinator(
         if (stateHolder.state.value.presentation.actionInFlight) return false
         stateHolder.setActionInFlight(true)
         return try {
-            if (!whole && selectedTier?.id != pending.tierId) {
-                controller.setSeatTier(pending.id, selectedTier?.id)
+            if (selectedTier != null && selectedTier.id != pending.tierId) {
+                controller.setSeatTier(pending.id, selectedTier.id)
             }
             stateHolder.confirmPendingSeat()
             true

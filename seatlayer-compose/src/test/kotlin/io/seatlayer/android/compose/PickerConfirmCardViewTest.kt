@@ -1,16 +1,15 @@
 package io.seatlayer.android.compose
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
@@ -24,16 +23,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.seatlayer.android.BuyerAccessToken
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerCardIntent
-import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerSeatConfidence
 import io.seatlayer.android.SeatLayerPickerSeatViewThumbnail
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
@@ -50,11 +46,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.util.Base64
 
-/** Over the 3D venue a seat's card opens with what that seat sees. */
+/** A seat's card opens with what that seat sees, over the 3D venue and over the map. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PickerConfirmCardViewTest {
@@ -67,37 +61,38 @@ public class PickerConfirmCardViewTest {
     private val opened = mutableListOf<String>()
 
     /** What the page answers when it is asked for a picture. */
-    private var drawn: suspend () -> JsonElement? = { still(url()) }
+    private var drawn: suspend () -> JsonElement? = { evidenceStill() }
 
     @Test
     public fun theCardOpensWithTheViewThePageDraws() {
-        phone()
-        card(scope())
-        waitForPicture()
+        composeRule.showSeatCard(scope())
+        composeRule.waitForSeatPicture()
 
         assertEquals(
             listOf<JsonElement?>(JsonObject(mapOf("seatId" to JsonPrimitive(SEAT)))),
             sentAs(STILL),
         )
+        // From edge to edge, over everything the card says.
         val view = frame()
-        val card = composeRule.onNodeWithTag(CARD).getUnclippedBoundsInRoot()
+        val card = composeRule.onNodeWithTag(SEAT_CARD_AREA).getUnclippedBoundsInRoot()
         assertEquals(card.top.value, view.top.value, 0.6f)
+        assertEquals(card.left.value, view.left.value, 0.6f)
         assertEquals(card.width.value, view.width.value, 0.6f)
-        assertEquals(844 * 0.22f, view.height.value, 1f)
-        val name = composeRule.onNodeWithContentDescription(PLACE, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        assertTrue("$view is over $name", view.bottom <= name.top)
-        // One way to look: the picture's.
+        assertEquals(168f, view.height.value, 0.6f)
+        assertTrue(view.bottom <= composeRule.boundsOf(PLACE).top)
+        // The way to look stands on it, and not a second time beside the answer.
         ways(1)
+        assertTrue(composeRule.onNodeWithContentDescription(strings.lookAround).bounds() isIn view)
+        assertTrue(composeRule.onNodeWithContentDescription(strings.cancel).bounds() isIn view)
     }
 
     @Test
     public fun aPressGoesToTheSeatAndThePictureLeavesUntilTheBuyerIsBack() {
         val scope = scope()
-        card(scope)
-        waitForPicture()
+        composeRule.showSeatCard(scope)
+        composeRule.waitForSeatPicture()
 
-        composeRule.onNodeWithTag(VIEW).performClick()
+        composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
         assertEquals(
             JsonObject(
@@ -110,9 +105,11 @@ public class PickerConfirmCardViewTest {
             sentAs("picker.setBuyerView").single(),
         )
 
+        // At the seat the buyer has the view itself.
         scope.lookFrom(SEAT)
         noFrame()
-        ways(1)
+        ways(0)
+        composeRule.onNodeWithContentDescription(strings.viewFromThisSeat).assertExists()
         composeRule.onNodeWithText(strings.addSeat).assertExists()
 
         // Back over the venue the picture is there again, and nobody draws it anew.
@@ -127,23 +124,25 @@ public class PickerConfirmCardViewTest {
         val ready = CompletableDeferred<Unit>()
         drawn = {
             ready.await()
-            still(url())
+            evidenceStill()
         }
-        card(scope())
+        composeRule.showSeatCard(scope())
         waitForStills(1)
 
         val before = frame()
+        val answer = composeRule.boundsOf(strings.addSeat)
         composeRule.onAllNodesWithTag(PICTURE, useUnmergedTree = true).assertCountEquals(0)
         ready.complete(Unit)
-        waitForPicture()
+        composeRule.waitForSeatPicture()
 
         assertEquals(before, frame())
+        assertEquals(answer, composeRule.boundsOf(strings.addSeat))
     }
 
     @Test
     public fun aViewThatCannotBeDrawnLeavesNoEmptyFrame() {
         drawn = { JsonObject(mapOf("image" to JsonNull)) }
-        card(scope())
+        composeRule.showSeatCard(scope())
 
         waitForNoFrame()
         ways(1)
@@ -154,7 +153,7 @@ public class PickerConfirmCardViewTest {
     public fun aRefusalIsNoPictureAndNoError() {
         drawn = { throw SeatLayerException.Transport("The page is gone.") }
         val scope = scope()
-        card(scope)
+        composeRule.showSeatCard(scope)
 
         waitForNoFrame()
         assertTrue(errors.isEmpty())
@@ -163,7 +162,7 @@ public class PickerConfirmCardViewTest {
 
     @Test
     public fun aPageThatDrawsNoneIsAskedForNone() {
-        card(scope(capabilities = emptyList()))
+        composeRule.showSeatCard(scope(capabilities = emptyList()))
 
         noFrame()
         ways(1)
@@ -172,16 +171,53 @@ public class PickerConfirmCardViewTest {
 
     @Test
     public fun aPickerWithoutSeatViewsShowsNone() {
-        card(scope(options = SeatLayerPickerOptions(enableSeatView = false)))
+        composeRule.showSeatCard(scope(options = SeatLayerPickerOptions(enableSeatView = false)))
 
         noFrame()
-        ways(0)
         assertTrue(sentAs(STILL).isEmpty())
     }
 
     @Test
-    public fun theCardOnTheMapShowsNone() {
-        card(scope(PickerEvidenceScenario.Confirmation), immersive = false)
+    public fun anAppCanLeaveTheViewOut() {
+        composeRule.showSeatCard(
+            scope(
+                options = SeatLayerPickerOptions(
+                    seatCard = SeatLayerSeatCardOptions(showView = false),
+                ),
+            ),
+        )
+
+        noFrame()
+        ways(1)
+        assertTrue(sentAs(STILL).isEmpty())
+    }
+
+    @Test
+    public fun onTheMapThePageDrawsItToo() {
+        composeRule.showSeatCard(onTheMap(capabilities = listOf(STILL_CAPABILITY, MAP_CAPABILITY)))
+        composeRule.waitForSeatPicture()
+
+        assertEquals(1, sentAs(STILL).size)
+        ways(1)
+        composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, sentAs("picker.setBuyerView").size)
+    }
+
+    @Test
+    public fun aPageThatDrawsItIn3DAloneIsNotAskedOnTheMap() {
+        composeRule.showSeatCard(onTheMap(capabilities = listOf(STILL_CAPABILITY)))
+
+        noFrame()
+        ways(1)
+        assertTrue(sentAs(STILL).isEmpty())
+    }
+
+    @Test
+    public fun aMapThatDrawsNoneIsNotWaitedFor() {
+        composeRule.showSeatCard(
+            onTheMap(capabilities = listOf(STILL_CAPABILITY, MAP_CAPABILITY), offered = false),
+        )
 
         noFrame()
         assertTrue(sentAs(STILL).isEmpty())
@@ -189,11 +225,13 @@ public class PickerConfirmCardViewTest {
 
     @Test
     public fun theVenuesOwnPhotographComesFirst() {
-        card(scope(capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY)), PHOTOGRAPHED)
-        waitForPicture()
+        composeRule.showSeatCard(
+            scope(seat = PHOTOGRAPHED, capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY)),
+        )
+        composeRule.waitForSeatPicture()
 
         assertTrue(sentAs(STILL).isEmpty())
-        composeRule.onNodeWithTag(VIEW).performClick()
+        composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
         assertEquals(
             JsonObject(mapOf("seatId" to JsonPrimitive(SEAT))),
@@ -201,55 +239,64 @@ public class PickerConfirmCardViewTest {
         )
         assertEquals(listOf(SEAT), opened)
         assertTrue(sentAs("picker.setBuyerView").isEmpty())
-    }
-
-    @Test
-    public fun withoutItsPhotographTheDrawnViewTakesThePlace() {
-        card(
-            scope(capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY)),
-            PHOTOGRAPHED,
-            photograph = { throw IOException("missing") },
-        )
-        waitForPicture()
-
-        assertEquals(1, sentAs(STILL).size)
-        composeRule.onNodeWithTag(VIEW).performClick()
+        // The plate on it goes to the seat in 3D.
+        composeRule.onNodeWithContentDescription(strings.lookAround).performClick()
         composeRule.waitForIdle()
         assertEquals(1, sentAs("picker.setBuyerView").size)
     }
 
     @Test
-    public fun itIsLowerBesideTicketTypes() {
-        phone()
-        card(scope(), evidenceCardSeat())
+    public fun withoutItsPhotographTheDrawnViewTakesThePlace() {
+        composeRule.showSeatCard(
+            scope(seat = PHOTOGRAPHED, capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY)),
+            photograph = { throw IOException("missing") },
+        )
+        composeRule.waitForSeatPicture()
 
-        assertEquals(84f, frame().height.value, 0.6f)
+        assertEquals(1, sentAs(STILL).size)
+        composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, sentAs("picker.setBuyerView").size)
+        assertTrue(sentAs("picker.openSeatView").isEmpty())
     }
 
     @Test
-    public fun itIsLowerOnAShortMap() {
-        phone()
-        card(scope(), room = 240.dp)
+    public fun itGivesWayToTheWordsWhereTheCardIsShortOfRoom() {
+        var room by mutableStateOf(600.dp)
+        composeRule.showSeatCard(scope()) {
+            Box(Modifier.heightIn(max = room)) { SeatLayerConfirmCard() }
+        }
+        composeRule.waitForSeatPicture()
+        val words = composeRule.seatCard().getUnclippedBoundsInRoot().height - 168.dp
+        fun give(view: Float) {
+            room = words + view.dp
+            composeRule.waitForIdle()
+            assertTrue(composeRule.boundsOf(strings.addSeat).height > 0.dp)
+            assertTrue(
+                composeRule.boundsOf(strings.addSeat).bottom <=
+                    composeRule.seatCard().getUnclippedBoundsInRoot().bottom,
+            )
+        }
 
-        assertEquals(84f, frame().height.value, 0.6f)
-        composeRule.onNodeWithText(strings.addSeat).assertExists()
-    }
-
-    @Test
-    public fun theAnswersKeepTheirRoomWhereThereIsTooLittleForAView() {
-        phone()
-        card(scope(), room = 180.dp)
-
+        // Lower first, and then none at all: half a picture says nothing.
+        give(140f)
+        assertEquals(140f, frame().height.value, 1f)
+        give(109f)
+        assertEquals(109f, frame().height.value, 1f)
+        give(100f)
         noFrame()
         ways(1)
-        val answer = composeRule.onNodeWithText(strings.addSeat).getUnclippedBoundsInRoot()
-        assertTrue("$answer is whole", answer.height >= 44.dp)
+        // In a greater height it is tried again, and nobody draws it anew.
+        give(168f)
+        assertEquals(168f, frame().height.value, 1f)
+        composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true).assertExists()
+        assertEquals(1, sentAs(STILL).size)
     }
 
     @Test
     public fun aScreenReaderHearsOneButtonForIt() {
-        card(scope())
-        waitForPicture()
+        composeRule.showSeatCard(scope())
+        composeRule.waitForSeatPicture()
 
         composeRule.onNodeWithContentDescription(strings.viewFromThisSeat)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
@@ -260,29 +307,32 @@ public class PickerConfirmCardViewTest {
 
     @Test
     public fun aBusyPickerTakesNoPressOnIt() {
-        card(scope(busy = true))
+        composeRule.showSeatCard(scope(busy = true))
 
-        composeRule.onNodeWithTag(VIEW).assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription(strings.viewFromThisSeat).assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription(strings.lookAround).assertIsNotEnabled()
     }
 
     @Test
-    public fun theWayBesideThePassportStepsBackToo() {
-        val scope = scope(capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY))
-        card(scope, SEEN.copy(seatViewConfidence = CONFIDENCE))
-        waitForPicture()
+    public fun thePassportStaysWhileThePictureIsAway() {
+        val scope = scope(
+            seat = SEEN.copy(seatViewConfidence = CONFIDENCE),
+            capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY),
+        )
+        composeRule.showSeatCard(scope)
+        composeRule.waitForSeatPicture()
 
-        composeRule.onNodeWithContentDescription(strings.passport).assertExists()
-        ways(1)
+        composeRule.onNodeWithText(CONFIDENCE.headline).assertExists()
         scope.lookFrom(SEAT)
         noFrame()
-        ways(1)
+        composeRule.onNodeWithText(CONFIDENCE.headline).assertExists()
     }
 
     @Test
     public fun anotherSeatStartsAnew() {
-        val scope = scope(presented = SEEN)
-        show(scope) { SeatLayerConfirmCard() }
-        waitForPicture()
+        val scope = scope()
+        composeRule.showSeatCard(scope)
+        composeRule.waitForSeatPicture()
 
         scope.changeEvidence {
             it.copy(
@@ -298,21 +348,6 @@ public class PickerConfirmCardViewTest {
     }
 
     @Test
-    public fun theCardOfYourOwnLayoutHasItInPlaceOfItsStrip() {
-        show(
-            scope(
-                capabilities = listOf(STILL_CAPABILITY, THUMBNAIL_CAPABILITY),
-                presented = PHOTOGRAPHED,
-            ),
-        ) { SeatLayerConfirmCard() }
-        waitForPicture()
-
-        ways(1)
-        composeRule.onAllNodesWithContentDescription(strings.viewFromHere).assertCountEquals(0)
-        composeRule.onAllNodesWithContentDescription(strings.seeItIn3D).assertCountEquals(0)
-    }
-
-    @Test
     public fun theRemoveQuestionInTheSceneHasIt() {
         whole(SeatLayerPickerCardIntent.Remove)
 
@@ -325,42 +360,38 @@ public class PickerConfirmCardViewTest {
         RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
         whole(SeatLayerPickerCardIntent.Add)
 
-        assertEquals(768 * 0.22f, frame().height.value, 1f)
+        // The scene does not say where a seat is drawn: the phone's card stands at its foot.
+        assertEquals(168f, frame().height.value, 1f)
     }
 
     @Test
     public fun viewLight() {
-        phone()
         whole(SeatLayerPickerCardIntent.Add)
         composeRule.captureReference("seat-card-3d-view-light")
     }
 
     @Test
     public fun viewDark() {
-        phone()
         whole(SeatLayerPickerCardIntent.Add, mode = SeatLayerPickerThemeMode.Dark)
         composeRule.captureReference("seat-card-3d-view-dark")
     }
 
-    private fun phone() = RuntimeEnvironment.setQualifiers("+w390dp-h844dp")
-
     private fun frame(): DpRect = composeRule.onNodeWithTag(VIEW).getUnclippedBoundsInRoot()
+
+    private fun SemanticsNodeInteraction.bounds(): DpRect =
+        getUnclippedBoundsInRoot()
+
+    private infix fun DpRect.isIn(other: DpRect): Boolean =
+        left >= other.left && top >= other.top && right <= other.right && bottom <= other.bottom
 
     private fun noFrame() {
         composeRule.waitForIdle()
         composeRule.onAllNodesWithTag(VIEW).assertCountEquals(0)
     }
 
-    /** How many ways to look from the seat the card offers. */
+    /** How many ways to the seat in 3D the card offers. */
     private fun ways(count: Int) {
-        composeRule.onAllNodesWithContentDescription(strings.viewFromThisSeat)
-            .assertCountEquals(count)
-    }
-
-    // The bytes become a picture off the main thread, which no idle test waits for.
-    private fun waitForPicture() = composeRule.waitUntil(WAIT) {
-        composeRule.onAllNodesWithTag(PICTURE, useUnmergedTree = true)
-            .fetchSemanticsNodes().isNotEmpty()
+        composeRule.onAllNodesWithContentDescription(strings.lookAround).assertCountEquals(count)
     }
 
     private fun waitForNoFrame() = composeRule.waitUntil(WAIT) {
@@ -386,81 +417,39 @@ public class PickerConfirmCardViewTest {
     }
 
     private fun scope(
-        scenario: PickerEvidenceScenario = PickerEvidenceScenario.Venue3D,
+        seat: SeatLayerPickerSelectedSeat = SEEN,
         capabilities: List<String> = listOf(STILL_CAPABILITY),
         options: SeatLayerPickerOptions = SeatLayerPickerOptions(),
         mode: SeatLayerPickerThemeMode = SeatLayerPickerThemeMode.Light,
-        presented: SeatLayerPickerSelectedSeat? = null,
         intent: SeatLayerPickerCardIntent = SeatLayerPickerCardIntent.Add,
+        inScene: Boolean = true,
         busy: Boolean = false,
-    ): SeatLayerPickerScope = pickerEvidenceScope(
-        scenario = scenario,
-        themeMode = mode,
+        features: Set<String> = emptySet(),
+    ): SeatLayerPickerScope = evidenceCardScope(
+        seat = seat,
+        intent = intent,
         options = options,
         callbacks = SeatLayerPickerCallbacks(
             onError = errors::add,
             onSeatViewOpened = opened::add,
-            onSeatConfidence = { _ -> },
         ),
-        extraCapabilities = capabilities,
-        presentationOverride = SeatLayerPickerPresentationState(
-            candidateSeat = presented,
-            cardIntent = intent,
-            actionInFlight = busy,
-        ),
-        extraCommands = listOf(STILL),
+        capabilities = capabilities,
+        mode = mode,
+        inScene = inScene,
+        busy = busy,
         answer = { name, payload ->
             sent += name to payload
             if (name == STILL) drawn() else null
         },
-        snapshotEdit = { it.inTheScene(places = null) },
+        snapshotEdit = { it.copy(capabilities = it.capabilities + features) },
     )
 
-    private fun card(
-        scope: SeatLayerPickerScope,
-        seat: SeatLayerPickerSelectedSeat = SEEN,
-        immersive: Boolean = true,
-        room: Dp = 700.dp,
-        photograph: () -> ByteArray = ::picture,
-    ) = show(scope, room, photograph) {
-        SeatLayerConfirmCardBody(
-            seat = seat,
-            intent = SeatLayerPickerCardIntent.Add,
-            answered = false,
-            onAnswered = {},
-            immersive = immersive,
-        )
-    }
-
-    private fun show(
-        scope: SeatLayerPickerScope,
-        room: Dp = 700.dp,
-        photograph: () -> ByteArray = ::picture,
-        content: @Composable () -> Unit,
-    ) {
-        val assets = SeatLayerBuyerAssetLoader(
-            eventKey = scope.stateHolder.configuration.event,
-            token = BuyerAccessToken(token = "test-bearer"),
-            fetch = { _, _ -> photograph() },
-        )
-        composeRule.setContent {
-            SeatLayerPickerThemeProvider(
-                mode = SeatLayerPickerThemeMode.Light,
-                explicitTheme = scope.theme,
-                branding = null,
-            ) {
-                CompositionLocalProvider(
-                    LocalSeatLayerPickerScope provides scope.following(),
-                    LocalSeatLayerBuyerAssets provides assets,
-                ) {
-                    Box(Modifier.width(342.dp).height(room)) {
-                        Box(Modifier.testTag(CARD)) { content() }
-                    }
-                }
-            }
-        }
-        composeRule.waitForIdle()
-    }
+    /** The same over the flat map, where the event says whether a picture is [offered]. */
+    private fun onTheMap(capabilities: List<String>, offered: Boolean = true) = scope(
+        capabilities = capabilities,
+        inScene = false,
+        features = if (offered) setOf("seatStillOnMap") else emptySet(),
+    )
 
     /** The ready-made picker in the scene, with the card up and its picture on it. */
     private fun whole(
@@ -468,51 +457,23 @@ public class PickerConfirmCardViewTest {
         mode: SeatLayerPickerThemeMode = SeatLayerPickerThemeMode.Light,
     ) {
         composeRule.showWholePicker(
-            scope(mode = mode, presented = SEEN, intent = intent),
+            scope(mode = mode, intent = intent),
             PickerEvidenceScenario.Venue3D,
         )
-        waitForPicture()
+        composeRule.waitForSeatPicture()
         composeRule.settle()
     }
-
-    /** A stage between two walls, large enough to tell its sides apart. */
-    private fun picture(): ByteArray {
-        val bitmap = Bitmap.createBitmap(PICTURE_WIDTH, PICTURE_HEIGHT, Bitmap.Config.ARGB_8888)
-        for (x in 0 until PICTURE_WIDTH) {
-            for (y in 0 until PICTURE_HEIGHT) {
-                val stage = x in 8..23 && y in 5..11
-                val color = when {
-                    stage -> 0xFFE0A050
-                    y > 11 -> 0xFF6E6257
-                    x < 16 -> 0xFF26324A
-                    else -> 0xFF4A2632
-                }
-                bitmap.setPixel(x, y, color.toInt())
-            }
-        }
-        val sink = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, sink)
-        return sink.toByteArray()
-    }
-
-    private fun url(): String =
-        "data:image/png;base64," + Base64.getEncoder().encodeToString(picture())
-
-    private fun still(image: String): JsonElement =
-        JsonObject(mapOf("image" to JsonPrimitive(image)))
 
     private companion object {
         const val STILL = "picker.seatStill"
         const val STILL_CAPABILITY = "seat-still-3d-v1"
+        const val MAP_CAPABILITY = "seat-still-map-v1"
         const val THUMBNAIL_CAPABILITY = "seat-view-thumbnail-v1"
         const val VIEW = PICKER_SEAT_VIEW_TAG
         const val PICTURE = PICKER_SEAT_PICTURE_TAG
-        const val CARD = "card"
         const val SEAT = "seat-a12"
-        const val PLACE = "Section 102 · Row A · Seat 12"
+        const val PLACE = "Section 102 · Standard"
         const val WAIT = 5_000L
-        const val PICTURE_WIDTH = 32
-        const val PICTURE_HEIGHT = 18
 
         /** A seat with one price. */
         val SEEN = evidenceCardSeat().copy(

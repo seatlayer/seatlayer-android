@@ -119,9 +119,10 @@ internal fun Modifier.pickerReadingOrderGroup(): Modifier = semantics {
  * Modality is a property of the layout parent, not of the surface that took the
  * screen: while a decision surface is up, everything painted before it — the
  * map, its chrome, the dock, the header and the rail — is hidden, exactly as a
- * modal route hides the page under it. The toast band and the cart stay
- * audible: the toast is the answer to the press, and the cart is what the seat
- * is being added to.
+ * modal route hides the page under it. The toast band stays audible, because
+ * the toast is the answer to the press, and so does the cart of the wide
+ * layout, which the seat is being added to. On a phone the card stands over the
+ * cart, and hides it as well.
  */
 internal fun Modifier.pickerHiddenFromAccessibility(hidden: Boolean): Modifier =
     if (!hidden) this else semantics { hideFromAccessibility() }

@@ -101,16 +101,3 @@ internal fun pickerSuiteNames(snapshot: SeatLayerPickerSnapshot?): Map<String, S
         }
     }
 }
-
-/** The two cells a suite's card names it with: its name and its guests. */
-internal fun pickerSuiteCells(
-    suite: PickerSuiteFace,
-    strings: SeatLayerPickerStrings,
-): List<SeatLayerIdentityCell> = listOfNotNull(
-    SeatLayerIdentityCell(
-        eyebrow = strings.sectionWord,
-        value = suite.name,
-    ),
-    SeatLayerIdentityCell(eyebrow = strings.guestsWord, value = suite.guests.toString())
-        .takeIf { suite.guests > 0 },
-)

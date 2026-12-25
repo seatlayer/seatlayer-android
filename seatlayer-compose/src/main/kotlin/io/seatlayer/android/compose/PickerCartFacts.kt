@@ -147,7 +147,7 @@ internal fun pickerCartSpokenLabel(
     offer?.let(::add)
     if (amount.isNotEmpty()) add(amount)
     notes.forEach { note ->
-        val title = pickerSeatNoteTitle(strings, note.labelKey)
+        val title = seatLayerSeatNoteTitle(note.labelKey, strings)
         add(if (note.note.isNullOrBlank()) title else "$title: ${note.note}")
     }
 }.joinToString(separator = ", ")

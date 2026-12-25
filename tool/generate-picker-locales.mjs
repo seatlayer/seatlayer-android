@@ -27,7 +27,7 @@ import {
 
 const OUT_DIR = 'seatlayer-compose/src/main/kotlin/io/seatlayer/android/compose';
 const LOCALE_FILE_PREFIX = 'SeatLayerPickerLocaleData';
-const LOCALE_GROUPS = 8;
+const LOCALE_GROUPS = 10;
 const LINE_LIMIT = 800;
 
 /**
@@ -50,24 +50,47 @@ const MORE_STRINGS = Object.freeze([
   'accessibleSectionsOther',
   'activeFiltersOne',
   'activeFiltersOther',
+  'addSeatsOne',
+  'addSeatsOther',
+  'aisleSeat',
   'backOnline',
   'backToSeatMap',
+  'boothTypeCorner',
+  'boothTypeInline',
+  'boothTypeIsland',
+  'boothTypePeninsula',
   'couldNotReachCheckout',
   'dismissError',
+  'entrance',
+  'fewerSeats',
   'floorWord',
   'free',
   'holdLapsedBodyOne',
   'holdLapsedBodyOther',
+  'listLast',
+  'listMiddle',
+  'listPair',
   'loadingTakingLonger',
+  'lookAround',
+  'moreSeats',
   'offline',
   'onlyLeftOne',
   'onlyLeftOther',
   'openInteractive3dVenue',
+  'placeSeat',
+  'placeSeats',
   'placesAvailableOne',
   'placesAvailableOther',
+  'priceEach',
+  'rowSeat',
+  'rowSeats',
+  'seatAlone',
   'seatCategories',
+  'seatRange',
+  'seatsAlone',
   'seatsNotRecoveredOne',
   'seatsNotRecoveredOther',
+  'seatsTogether',
   'showSeatsFor',
   'stillHeld',
   'ticketPrices',
@@ -115,6 +138,17 @@ const SIGNATURES = Object.freeze({
   placesAvailable: [['count', 'Int', '{count}']],
   venueMap: [['venue', 'String', '{venue}']],
   seatIdentity: [['parts', 'List<String>', '{parts}']],
+  rowSeat: [['row', 'String', '{row}'], ['seat', 'String', '{seat}']],
+  rowSeats: [['row', 'String', '{row}'], ['seats', 'String', '{seats}']],
+  placeSeat: [['place', 'String', '{place}'], ['seat', 'String', '{seat}']],
+  placeSeats: [['place', 'String', '{place}'], ['seats', 'String', '{seats}']],
+  seatAlone: [['seat', 'String', '{seat}']],
+  seatsAlone: [['seats', 'String', '{seats}']],
+  seatRange: [['from', 'String', '{from}'], ['to', 'String', '{to}']],
+  listPair: [['first', 'String', '{first}'], ['second', 'String', '{second}']],
+  listMiddle: [['first', 'String', '{first}'], ['second', 'String', '{second}']],
+  listLast: [['first', 'String', '{first}'], ['second', 'String', '{second}']],
+  priceEach: [['price', 'String', '{price}']],
 });
 
 /** The wire keys of the twelve accommodations, and the token naming each one. */
@@ -131,6 +165,14 @@ const ACCESS_NEEDS = Object.freeze({
   'sensory-friendly': 'accessSensoryFriendly',
   'plus-size': 'accessPlusSize',
   'lift-armrest': 'accessLiftArmrest',
+});
+
+/** The wire keys of the kinds of booth, and the token naming each one. */
+const BOOTH_TYPES = Object.freeze({
+  inline: 'boothTypeInline',
+  corner: 'boothTypeCorner',
+  peninsula: 'boothTypePeninsula',
+  island: 'boothTypeIsland',
 });
 
 /** Chrome this platform draws that the shared design has no token for. */
@@ -203,7 +245,9 @@ function plan(strings) {
 
   const names = new Set(fields.map((field) => field.name));
   for (const [name, parameters] of Object.entries(SIGNATURES)) {
-    if (!names.has(name)) throw new Error(`SIGNATURES names an unknown field ${name}.`);
+    if (!names.has(name) && !more.has(name)) {
+      throw new Error(`SIGNATURES names an unknown field ${name}.`);
+    }
     for (const [, , placeholder] of parameters) {
       if (!strings[name].includes(placeholder)) {
         throw new Error(`strings.${name} does not carry ${placeholder}.`);
@@ -226,6 +270,9 @@ function plan(strings) {
   for (const [wire, token] of Object.entries(ACCESS_NEEDS)) {
     if (!Object.hasOwn(strings, token)) throw new Error(`tokens.json has no strings.${token}.`);
     if (wire.length === 0) throw new Error('an accommodation wire key must not be empty.');
+  }
+  for (const token of Object.values(BOOTH_TYPES)) {
+    if (!more.has(token)) throw new Error(`MORE_STRINGS has no ${token}.`);
   }
   return { fields, pairs, more: [...more].sort() };
 }
@@ -269,6 +316,7 @@ function grownPluralSource(name, parameter, placeholder) {
 
 /** The string field a locale key fills: `x.one` is `xOne`, `x.other` is `xOther`. */
 function fieldFor(key) {
+  if (key.startsWith('boothTypes.')) return BOOTH_TYPES[key.slice('boothTypes.'.length)] ?? key;
   if (key.endsWith('.one')) return `${key.slice(0, -'.one'.length)}One`;
   if (key.endsWith('.other')) return `${key.slice(0, -'.other'.length)}Other`;
   return key;
@@ -362,6 +410,14 @@ function renderStrings(design, planned) {
   lines.push('    /** The translated name of one accommodation, or its wire key. */');
   lines.push('    public fun accessNeed(key: String): String = accessNeeds[key] ?: key');
   lines.push('');
+  lines.push('    /** The translated name of a kind of booth, or null for a kind without one. */');
+  lines.push('    public fun boothType(key: String): String? = when (key) {');
+  for (const [wire, token] of Object.entries(BOOTH_TYPES)) {
+    lines.push(`        ${kotlinString(wire)} -> ${token}`);
+  }
+  lines.push('        else -> null');
+  lines.push('    }');
+  lines.push('');
   lines.push('    public companion object {');
   lines.push('        /** The English name of every accommodation the runtime reports. */');
   lines.push('        @JvmStatic');
@@ -385,42 +441,7 @@ function renderStrings(design, planned) {
   lines.push('            val tag = resolveLanguageTag(languageTag)');
   lines.push('            val dictionary = SeatLayerPickerLocaleData.dictionaries.getValue(tag) +');
   lines.push('                overrides.filterValues(String::isNotEmpty)');
-  lines.push('            val defaults = SeatLayerPickerStrings(languageTag = tag)');
-  lines.push('            fun text(key: String, fallback: String): String = dictionary[key] ?: fallback');
-  lines.push('            return defaults.copy(');
-  const localeKeys = new Set(Object.keys(design.locales.strings.en));
-  const names = new Set(fields.map((field) => field.name));
-  const localized = [];
-  const localizedLater = [];
-  for (const key of [...localeKeys].sort()) {
-    if (key.startsWith('accessNeeds.')) continue;
-    const field = fieldFor(key);
-    if (!names.has(field) && !later.has(field)) continue;
-    localized.push(field);
-    // A language with one plural form says `x.other` for one as well.
-    const other = `${key.slice(0, -'.one'.length)}.other`;
-    const fallback = key.endsWith('.one') && localeKeys.has(other)
-      ? `text(${kotlinString(other)}, defaults.${field})`
-      : `defaults.${field}`;
-    if (later.has(field)) {
-      localizedLater.push(
-        `                    ${field} = text(${kotlinString(key)}, ${fallback}),`,
-      );
-      continue;
-    }
-    lines.push(`                ${field} = text(${kotlinString(key)}, ${fallback}),`);
-  }
-  if (names.has('continueWithTotal')) {
-    lines.push('                continueWithTotal = text("continueWord", defaults.continueWord)');
-    lines.push('                    .let { word -> "$word \\u00b7 {money}" },');
-  }
-  lines.push('                accessNeeds = defaults.accessNeeds.mapValues { (key, name) ->');
-  lines.push('                    text("accessNeeds.$key", name)');
-  lines.push('                },');
-  lines.push('                more = defaults.more.copy(');
-  lines.push(...localizedLater);
-  lines.push('                ),');
-  lines.push('            )');
+  lines.push('            return localizedPickerStrings(tag, dictionary)');
   lines.push('        }');
   lines.push('');
   lines.push('        private fun resolveLanguageTag(requested: String): String {');
@@ -439,6 +460,65 @@ function renderStrings(design, planned) {
   lines.push('            ) ?: "en"');
   lines.push('        }');
   lines.push('    }');
+  lines.push('}');
+  lines.push('');
+  return lines.join('\n');
+}
+
+/**
+ * The strings of one language, read out of its dictionary.
+ *
+ * @param {ReturnType<typeof loadDesign>} design @param {ReturnType<typeof plan>} planned
+ */
+function renderLocalized(design, planned) {
+  const { fields, more } = planned;
+  const later = new Set(more);
+  const lines = [];
+  lines.push(generatedHeader({
+    generator: 'generate-picker-locales.mjs',
+    sha256: sourceDigests(design, sha256),
+  }));
+  lines.push('/** The strings of [tag], with English where its [dictionary] has no words. */');
+  lines.push('internal fun localizedPickerStrings(');
+  lines.push('    tag: String,');
+  lines.push('    dictionary: Map<String, String>,');
+  lines.push('): SeatLayerPickerStrings {');
+  lines.push('    val defaults = SeatLayerPickerStrings(languageTag = tag)');
+  lines.push('    fun text(key: String, fallback: String): String = dictionary[key] ?: fallback');
+  lines.push('    return defaults.copy(');
+  const localeKeys = new Set(Object.keys(design.locales.strings.en));
+  const names = new Set(fields.map((field) => field.name));
+  const localized = [];
+  const localizedLater = [];
+  for (const key of [...localeKeys].sort()) {
+    if (key.startsWith('accessNeeds.')) continue;
+    const field = fieldFor(key);
+    if (!names.has(field) && !later.has(field)) continue;
+    localized.push(field);
+    // A language with one plural form says `x.other` for one as well.
+    const other = `${key.slice(0, -'.one'.length)}.other`;
+    const fallback = key.endsWith('.one') && localeKeys.has(other)
+      ? `text(${kotlinString(other)}, defaults.${field})`
+      : `defaults.${field}`;
+    if (later.has(field)) {
+      localizedLater.push(
+        `            ${field} = text(${kotlinString(key)}, ${fallback}),`,
+      );
+      continue;
+    }
+    lines.push(`        ${field} = text(${kotlinString(key)}, ${fallback}),`);
+  }
+  if (names.has('continueWithTotal')) {
+    lines.push('        continueWithTotal = text("continueWord", defaults.continueWord)');
+    lines.push('            .let { word -> "$word \\u00b7 {money}" },');
+  }
+  lines.push('        accessNeeds = defaults.accessNeeds.mapValues { (key, name) ->');
+  lines.push('            text("accessNeeds.$key", name)');
+  lines.push('        },');
+  lines.push('        more = defaults.more.copy(');
+  lines.push(...localizedLater);
+  lines.push('        ),');
+  lines.push('    )');
   lines.push('}');
   lines.push('');
   return { source: lines.join('\n'), localized };
@@ -524,9 +604,10 @@ function main() {
   const design = loadDesign('.');
   validateDesign(design.tokens, design.locales);
   const planned = plan(design.tokens.strings);
-  const strings = renderStrings(design, planned);
+  const strings = renderLocalized(design, planned);
   const files = {
-    'SeatLayerPickerStrings.g.kt': strings.source,
+    'SeatLayerPickerStrings.g.kt': renderStrings(design, planned),
+    'SeatLayerPickerLocalizedStrings.g.kt': strings.source,
     'SeatLayerPickerMoreStrings.g.kt': renderMoreStrings(design, planned),
     ...renderLocales(design, readableLocales(design, planned)),
   };

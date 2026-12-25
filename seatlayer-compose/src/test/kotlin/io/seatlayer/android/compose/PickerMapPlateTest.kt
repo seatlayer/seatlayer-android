@@ -72,9 +72,9 @@ class PickerMapPlateTest {
     @Test
     fun theWordOnTheRemoveButtonIsReadableInBothLooks() {
         listOf(SeatLayerPickerTheme.light(), SeatLayerPickerTheme.dark()).forEach { theme ->
-            val ratio = pickerContrastRatio(pickerInkOnError(theme.error), theme.error)
+            // It is a quiet button: the text's own ink, on the ground of the quiet boxes.
+            val ratio = pickerContrastRatio(theme.text, pickerQuietGround(theme))
             assertTrue("the word measured $ratio", ratio >= 4.5f)
         }
-        assertEquals(Color.White, pickerInkOnError(Color(0xFFB3261E)))
     }
 }

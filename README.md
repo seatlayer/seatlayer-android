@@ -323,6 +323,21 @@ SeatLayerPickerScope(
 }
 ```
 
+**The seat card** opens with the view from the seat, names it, and offers the free
+seats beside it with one count, so three seats together are one press on "Add 3
+seats". Say what it shows, and add a line of your own:
+
+```kotlin
+options = SeatLayerPickerOptions(
+    seatCard = SeatLayerSeatCardOptions(
+        showSeatsTogether = true, // needs a page that names seats-together-v1
+        text = { seat, _ ->
+            if (seat.sectionLabel == "Floor") listOf("Standing room in front of you") else null
+        },
+    ),
+)
+```
+
 **Your own prices.** Show the prices your backend charges on the price rail, the
 seat card and the cart, by category and by single seat:
 
@@ -614,11 +629,17 @@ beside a field or that it was sent, and `controller.dismissSuiteRequest()` takes
 the light off the suite. `suiteRequests = false` switches it off: a press on such a
 suite then does nothing.
 
-**The view from a seat** opens its card in 3D without any code: the venue's own
-photograph, or else the picture the 3D view draws. On a card of your own,
-`controller.seatStill(seatId)` answers that picture as a JPEG, or null where there
-is none, and `controller.openSeatView(seatId)` opens the view itself. `seatStill`
-and `supportsSeatStill` are extensions: import them from `io.seatlayer.android`.
+**The view from a seat** opens its card without any code: the venue's own
+photograph, or else the picture the page draws, in 3D and on the map. On a card of
+your own, `controller.seatStill(seatId)` answers that picture as a JPEG, or null
+where there is none, and `controller.openSeatView(seatId)` opens the view itself.
+`supportsSeatStill` (3D) and `supportsSeatStillOnMap` say whether the page draws one.
+They are extensions: import them from `io.seatlayer.android`.
+
+**Seats together** need no code either. On a card of your own, call
+`controller.setSelectionFocus(seatId, count = 3)` for the pressed seat and two free
+ones beside it. `snapshot.together` names them, and `confirmPending()` puts all of
+them in the cart.
 
 **A lost connection** is said on the map ("You’re offline", "Updating…", "Back
 online"), once your app has [`ACCESS_NETWORK_STATE`](#requirements). In a layout

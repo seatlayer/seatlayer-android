@@ -77,16 +77,23 @@ internal suspend fun SeatLayerPickerController.performFocusNextAccessibleSection
  * Marks the seat a card is asking about, or clears the mark.
  *
  * The seat is painted as a candidate, not as a selection: it is in no cart and
- * in no total until the card is answered.
+ * in no total until the card is answered. With [count] the page also chooses free
+ * seats beside it, that many in all, where it can.
  */
-internal suspend fun SeatLayerPickerController.performSetSelectionFocus(seatId: String?) {
+internal suspend fun SeatLayerPickerController.performSetSelectionFocus(
+    seatId: String?,
+    count: Int? = null,
+) {
     seatId?.let { requireNonEmptyValue(it, "seatId") }
-    if (!supportsCommand("picker.setSelectionFocus")) return
+    if (!supportsCommand(SELECTION_FOCUS_COMMAND)) return
     // Before the command: the page reports the seat's place as soon as the
     // focus is set, and that first point belongs to this seat.
     stateHolder.focusSeat(seatId)
-    presentation(
-        "picker.setSelectionFocus",
-        jsonObject("seatId" to (seatId?.let(::JsonPrimitive) ?: JsonNull)),
-    )
+    val seat = "seatId" to (seatId?.let(::JsonPrimitive) ?: JsonNull)
+    if (count == null || !supportsSeatsTogether) {
+        presentation(SELECTION_FOCUS_COMMAND, jsonObject(seat))
+    } else {
+        // Answered with the revision whose snapshot names the seats.
+        mutation(SELECTION_FOCUS_COMMAND, jsonObject(seat, "count" to JsonPrimitive(count)))
+    }
 }

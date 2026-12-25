@@ -259,6 +259,8 @@ public data class SeatLayerPickerOptions(
      * press, as a page without `prepare-3d-v1` always does.
      */
     val prepare3D: Boolean = true,
+    /** What the seat card shows, and your own words on it. */
+    val seatCard: SeatLayerSeatCardOptions = SeatLayerSeatCardOptions(),
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D
@@ -356,6 +358,10 @@ public data class SeatLayerPickerCallbacks(
     val onSelectedObjectUnavailable: (List<String>) -> Unit = {},
     val onThemeResolved: (SeatLayerPickerTheme) -> Unit = {},
     val onSectionFocused: (SeatLayerPickerSectionSummary?) -> Unit = {},
+    /**
+     * A seat is in the cart, in the ticket type chosen on its card. Several seats added
+     * together come one after the other, the one the buyer has pressed first.
+     */
     val onSeatSelected: (SeatLayerPickerSelectedSeat) -> Unit = {},
     val onSeatRemoved: (SeatLayerPickerSelectedSeat) -> Unit = {},
     val onSeatViewOpened: (String) -> Unit = {},

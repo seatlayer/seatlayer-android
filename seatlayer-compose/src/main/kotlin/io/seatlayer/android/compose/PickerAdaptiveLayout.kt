@@ -3,6 +3,7 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,15 +21,17 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import io.seatlayer.android.SeatLayerPickerMapCorner
 import io.seatlayer.android.SeatLayerPickerPhase
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
+internal fun BoxScope.CompactChrome(
     builders: SeatLayerPickerBuilders,
-    bottomPadding: androidx.compose.ui.unit.Dp,
+    bottomPadding: Dp,
     onTopMeasured: (Int) -> Unit,
     onBottomMeasured: (Int) -> Unit,
 ) {
@@ -200,38 +203,31 @@ internal fun androidx.compose.foundation.layout.BoxScope.CompactChrome(
             }
         }
     }
+}
 
-    // The card is a fixed sheet at the foot of the map, not a centred modal:
-    // the MAP moves to keep the seat clear of it. It is mounted for a retap
-    // even with no pending add, or the runtime reports the second tap and
-    // nothing appears.
-    if ((regularMap || venue3D) && scope.options.chrome.showConfirmCard) {
-        SeatLayerConfirmCardLayer(
-            bottomBand = if (dockVisible) bottomPadding else 0.dp,
-            modifier = Modifier.pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
-            immersive = venue3D,
-        ) { seat, intent, answered, onAnswered ->
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.ConfirmCard,
-                builders[SeatLayerPickerPart.ConfirmCard],
-            ) {
-                SeatLayerConfirmCardBody(
-                    seat = seat,
-                    intent = intent,
-                    answered = answered,
-                    onAnswered = onAnswered,
-                    modifier = if (venue3D) Modifier.pickerSceneCardWidth() else Modifier,
-                    immersive = venue3D,
-                )
-            }
-        }
-    }
-    if (regularMap || venue3D) {
-        PickerSuiteRequestLayer(
-            builders = builders,
-            bottomBand = if (dockVisible) bottomPadding else 0.dp,
-            modifier = Modifier.pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
-        )
+/**
+ * The cards of the phone, on the foot of the screen.
+ *
+ * It is the MAP that moves, to keep the seat clear of its card. The seat's card is
+ * composed also while nothing asks: a second press on a seat in the cart raises it as
+ * well.
+ */
+@Composable
+internal fun CompactCards(
+    builders: SeatLayerPickerBuilders,
+    stage: PickerMapStage,
+    topInset: Dp,
+    bottomInset: Dp,
+) {
+    val place = PickerCardPlace(
+        stage = stage,
+        docked = true,
+        topInset = topInset,
+        bottomInset = bottomInset,
+    )
+    Box(Modifier.fillMaxSize().pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT)) {
+        PickerSeatCardLayer(place, SeatLayerPickerPart.ConfirmCard, builders)
+        PickerSuiteRequestLayer(place, builders)
     }
 }
 
@@ -246,7 +242,7 @@ internal fun compactMapControlCount(chrome: SeatLayerPickerChromeOptions): Int =
         (if (chrome.zoomControlsFor(phone = true)) 1 else 0) +
         (if (chrome.zoomToFitControlFor(phone = true)) 1 else 0)
 
-internal fun compactMapControlsRequiredHeight(controlCount: Int): androidx.compose.ui.unit.Dp =
+internal fun compactMapControlsRequiredHeight(controlCount: Int): Dp =
     if (controlCount <= 0) {
         0.dp
     } else {
@@ -260,7 +256,7 @@ internal fun compactMapControlsRequiredHeight(controlCount: Int): androidx.compo
 internal fun pickerSceneColumnHeight(
     chrome: SeatLayerPickerChromeOptions,
     wide: Boolean,
-): androidx.compose.ui.unit.Dp {
+): Dp {
     if (!wide) return compactMapControlsRequiredHeight(compactMapControlCount(chrome))
     val count = listOf(
         chrome.zoomToFitControlFor(phone = false),
@@ -323,7 +319,7 @@ internal fun pickerFloorStripWanted(
     (chrome.showFloorStrip && builders[SeatLayerPickerPart.FloorStrip] != null)
 
 @Composable
-internal fun androidx.compose.foundation.layout.BoxScope.WideMapChrome(
+internal fun BoxScope.WideMapChrome(
     builders: SeatLayerPickerBuilders,
 ) {
     val scope = LocalSeatLayerPickerScope.current
@@ -451,24 +447,21 @@ internal fun PickerCart(
     }
 }
 
+/** What stands over the map on every width: the controls of a scene, and the prompts. */
 @Composable
-internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
+internal fun BoxScope.PickerMapOverlays(
     builders: SeatLayerPickerBuilders,
     wide: Boolean,
-    compact: Boolean,
-    bottomPadding: androidx.compose.ui.unit.Dp,
-    framing: Boolean = false,
+    sceneFoot: PickerSceneFoot,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val panorama = scope.state.seatView != null
     val venue3D = scope.state.snapshot?.map?.isVenue3D == true
-    val immersive = panorama || venue3D
     // The map's own column stands over the scene, so the scene leaves its row of
     // zoom buttons out. On a wide map the column has the way back to the map too.
     val sceneColumn = !panorama && scope.options.chrome.showMapControls &&
         scope.state.snapshot?.map?.scenePlaces != null
     val switchInColumn = sceneColumn && wide && builders[SeatLayerPickerPart.MapControls] == null
-    val sceneFoot = remember { PickerSceneFoot() }
     // The overlays are grouped by the rung they are READ at, in the order they
     // are PAINTED. A stack's paint order is not a reading order, and a group
     // with some ordered members falls back to geometry for the rest — so every
@@ -510,7 +503,6 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
                 builders[SeatLayerPickerPart.SeatViewChrome],
             ) { SeatLayerSeatViewChrome() }
         }
-        SeatLayerSelectionFlight(wide = wide, bottomPadding = bottomPadding)
     }
     Box(
         Modifier
@@ -526,7 +518,26 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
             builders[SeatLayerPickerPart.TablePrompt],
         ) { SeatLayerPickerTablePrompt() }
     }
+}
 
+/**
+ * What the picker says over the map: messages, and the states that cover it. It stands
+ * above a card, for a message is the reply to the press that opened the card.
+ */
+@Composable
+internal fun BoxScope.PickerMapNotices(
+    builders: SeatLayerPickerBuilders,
+    wide: Boolean,
+    bottomPadding: Dp,
+    cardBand: Dp,
+    sceneFoot: PickerSceneFoot,
+    framing: Boolean,
+) {
+    val scope = LocalSeatLayerPickerScope.current
+    val panorama = scope.state.seatView != null
+    val venue3D = scope.state.snapshot?.map?.isVenue3D == true
+    val immersive = panorama || venue3D
+    SeatLayerSelectionFlight(wide = wide, bottomPadding = bottomPadding)
     val toasts = rememberSeatLayerPickerToastQueue()
     Box(
         Modifier
@@ -556,11 +567,11 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommonOverlays(
         PickerToastLayer(
             modifier = Modifier.align(Alignment.BottomCenter),
             bottomInset = if (cardUp) {
-                bottomPadding
+                max(bottomPadding, cardBand)
             } else {
                 pickerNoticeInset(bottomPadding, sceneFoot.height, panorama)
             },
-            lifted = cardUp,
+            lifted = false,
             queue = toasts,
             builder = builders[SeatLayerPickerPart.Toast],
         )

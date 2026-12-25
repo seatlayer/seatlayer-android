@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
-// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
-// components.md       SHA-256: 20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4
-// picker-spec.md      SHA-256: df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1
+// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
+// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
+// components.md       SHA-256: 2a3d732fabd9d9925889ebd9f602345d7500c9c90c473576ea2fe6ec7842aaba
+// picker-spec.md      SHA-256: caa05fe3d4b31c3286f6bd8dfa7639738f5805d0fb62deb178e431924a8bb2b0
 
 package io.seatlayer.android.compose
 
@@ -269,24 +269,47 @@ public data class SeatLayerPickerStrings(
     public val accessibleSectionsOther: String get() = more.accessibleSectionsOther
     public val activeFiltersOne: String get() = more.activeFiltersOne
     public val activeFiltersOther: String get() = more.activeFiltersOther
+    public val addSeatsOne: String get() = more.addSeatsOne
+    public val addSeatsOther: String get() = more.addSeatsOther
+    public val aisleSeat: String get() = more.aisleSeat
     public val backOnline: String get() = more.backOnline
     public val backToSeatMap: String get() = more.backToSeatMap
+    public val boothTypeCorner: String get() = more.boothTypeCorner
+    public val boothTypeInline: String get() = more.boothTypeInline
+    public val boothTypeIsland: String get() = more.boothTypeIsland
+    public val boothTypePeninsula: String get() = more.boothTypePeninsula
     public val couldNotReachCheckout: String get() = more.couldNotReachCheckout
     public val dismissError: String get() = more.dismissError
+    public val entrance: String get() = more.entrance
+    public val fewerSeats: String get() = more.fewerSeats
     public val floorWord: String get() = more.floorWord
     public val free: String get() = more.free
     public val holdLapsedBodyOne: String get() = more.holdLapsedBodyOne
     public val holdLapsedBodyOther: String get() = more.holdLapsedBodyOther
+    public val listLast: String get() = more.listLast
+    public val listMiddle: String get() = more.listMiddle
+    public val listPair: String get() = more.listPair
     public val loadingTakingLonger: String get() = more.loadingTakingLonger
+    public val lookAround: String get() = more.lookAround
+    public val moreSeats: String get() = more.moreSeats
     public val offline: String get() = more.offline
     public val onlyLeftOne: String get() = more.onlyLeftOne
     public val onlyLeftOther: String get() = more.onlyLeftOther
     public val openInteractive3dVenue: String get() = more.openInteractive3dVenue
+    public val placeSeat: String get() = more.placeSeat
+    public val placeSeats: String get() = more.placeSeats
     public val placesAvailableOne: String get() = more.placesAvailableOne
     public val placesAvailableOther: String get() = more.placesAvailableOther
+    public val priceEach: String get() = more.priceEach
+    public val rowSeat: String get() = more.rowSeat
+    public val rowSeats: String get() = more.rowSeats
+    public val seatAlone: String get() = more.seatAlone
     public val seatCategories: String get() = more.seatCategories
+    public val seatRange: String get() = more.seatRange
+    public val seatsAlone: String get() = more.seatsAlone
     public val seatsNotRecoveredOne: String get() = more.seatsNotRecoveredOne
     public val seatsNotRecoveredOther: String get() = more.seatsNotRecoveredOther
+    public val seatsTogether: String get() = more.seatsTogether
     public val showSeatsFor: String get() = more.showSeatsFor
     public val stillHeld: String get() = more.stillHeld
     public val ticketPrices: String get() = more.ticketPrices
@@ -356,6 +379,18 @@ public data class SeatLayerPickerStrings(
     public fun labelsNoLongerAvailable(labels: String): String = labelsNoLongerAvailable
         .replace("{labels}", labels)
 
+    public fun listLast(first: String, second: String): String = listLast
+        .replace("{first}", first)
+        .replace("{second}", second)
+
+    public fun listMiddle(first: String, second: String): String = listMiddle
+        .replace("{first}", first)
+        .replace("{second}", second)
+
+    public fun listPair(first: String, second: String): String = listPair
+        .replace("{first}", first)
+        .replace("{second}", second)
+
     public fun maxTicketsForOrder(count: Int): String = maxTicketsForOrder
         .replace("{count}", count.toString())
 
@@ -375,6 +410,14 @@ public data class SeatLayerPickerStrings(
         .replace("{count}", count.toString())
         .replace("{total}", total)
 
+    public fun placeSeat(place: String, seat: String): String = placeSeat
+        .replace("{place}", place)
+        .replace("{seat}", seat)
+
+    public fun placeSeats(place: String, seats: String): String = placeSeats
+        .replace("{place}", place)
+        .replace("{seats}", seats)
+
     public fun placesAvailable(count: Int): String {
         // A host's own wording of the sentence for every count still stands.
         val own = placesAvailable.takeIf { it != SeatLayerStringTokens.PLACES_AVAILABLE }
@@ -384,11 +427,32 @@ public data class SeatLayerPickerStrings(
             .replace("{count}", count.toString())
     }
 
+    public fun priceEach(price: String): String = priceEach
+        .replace("{price}", price)
+
+    public fun rowSeat(row: String, seat: String): String = rowSeat
+        .replace("{row}", row)
+        .replace("{seat}", seat)
+
+    public fun rowSeats(row: String, seats: String): String = rowSeats
+        .replace("{row}", row)
+        .replace("{seats}", seats)
+
+    public fun seatAlone(seat: String): String = seatAlone
+        .replace("{seat}", seat)
+
     public fun seatIdentity(parts: List<String>): String = seatIdentity
         .replace("{parts}", parts.joinToString(separator = " \u00b7 "))
 
     public fun seatJustTakenByAnother(label: String): String = seatJustTakenByAnother
         .replace("{label}", label)
+
+    public fun seatRange(from: String, to: String): String = seatRange
+        .replace("{from}", from)
+        .replace("{to}", to)
+
+    public fun seatsAlone(seats: String): String = seatsAlone
+        .replace("{seats}", seats)
 
     public fun seatsHeldForNeedMoreTime(time: String): String = seatsHeldForNeedMoreTime
         .replace("{time}", time)
@@ -419,6 +483,9 @@ public data class SeatLayerPickerStrings(
         .replace("{count}", count.toString())
 
     public fun activeFilters(count: Int): String = (if (count == 1) activeFiltersOne else activeFiltersOther)
+        .replace("{count}", count.toString())
+
+    public fun addSeats(count: Int): String = (if (count == 1) addSeatsOne else addSeatsOther)
         .replace("{count}", count.toString())
 
     public fun findBestSeats(count: Int): String = (if (count == 1) findBestSeatsOne else findBestSeatsOther)
@@ -460,6 +527,15 @@ public data class SeatLayerPickerStrings(
     /** The translated name of one accommodation, or its wire key. */
     public fun accessNeed(key: String): String = accessNeeds[key] ?: key
 
+    /** The translated name of a kind of booth, or null for a kind without one. */
+    public fun boothType(key: String): String? = when (key) {
+        "inline" -> boothTypeInline
+        "corner" -> boothTypeCorner
+        "peninsula" -> boothTypePeninsula
+        "island" -> boothTypeIsland
+        else -> null
+    }
+
     public companion object {
         /** The English name of every accommodation the runtime reports. */
         @JvmStatic
@@ -492,252 +568,7 @@ public data class SeatLayerPickerStrings(
             val tag = resolveLanguageTag(languageTag)
             val dictionary = SeatLayerPickerLocaleData.dictionaries.getValue(tag) +
                 overrides.filterValues(String::isNotEmpty)
-            val defaults = SeatLayerPickerStrings(languageTag = tag)
-            fun text(key: String, fallback: String): String = dictionary[key] ?: fallback
-            return defaults.copy(
-                aboutBestSeats = text("aboutBestSeats", defaults.aboutBestSeats),
-                accessExpiredCopy = text("accessExpiredCopy", defaults.accessExpiredCopy),
-                accessExpiredTitle = text("accessExpiredTitle", defaults.accessExpiredTitle),
-                accessFreeCount = text("accessFreeCount", defaults.accessFreeCount),
-                accessJumpFirstSection = text("accessJumpFirstSection", defaults.accessJumpFirstSection),
-                accessJumpNextSection = text("accessJumpNextSection", defaults.accessJumpNextSection),
-                accessNeedWithCount = text("accessNeedWithCount", defaults.accessNeedWithCount),
-                accessPausedCopy = text("accessPausedCopy", defaults.accessPausedCopy),
-                accessPausedTitle = text("accessPausedTitle", defaults.accessPausedTitle),
-                accessRefresh = text("accessRefresh", defaults.accessRefresh),
-                accessRevokedCopy = text("accessRevokedCopy", defaults.accessRevokedCopy),
-                accessRevokedTitle = text("accessRevokedTitle", defaults.accessRevokedTitle),
-                accessUnverifiedCopy = text("accessUnverifiedCopy", defaults.accessUnverifiedCopy),
-                accessUnverifiedTitle = text("accessUnverifiedTitle", defaults.accessUnverifiedTitle),
-                accessibility = text("accessibility", defaults.accessibility),
-                accessibilityTitle = text("accessibilityTitle", defaults.accessibilityTitle),
-                accessiblePhysicalSeat = text("accessiblePhysicalSeat", defaults.accessiblePhysicalSeat),
-                accessibleStep = text("accessibleStep", defaults.accessibleStep),
-                addMinutes = text("addMinutes", defaults.addMinutes),
-                addSeat = text("addSeat", defaults.addSeat),
-                addTickets = text("addTickets", defaults.addTickets),
-                added = text("added", defaults.added),
-                addingEllipsis = text("addingEllipsis", defaults.addingEllipsis),
-                adjustSelection = text("adjustSelection", defaults.adjustSelection),
-                allFloors = text("allFloors", defaults.allFloors),
-                allPrices = text("allPrices", defaults.allPrices),
-                allSetTitle = text("allSetTitle", defaults.allSetTitle),
-                anyTicketType = text("anyTicketType", defaults.anyTicketType),
-                anyVenueZone = text("anyVenueZone", defaults.anyVenueZone),
-                areas = text("areas", defaults.areas),
-                backToMap = text("backToMap", defaults.backToMap),
-                backToVenue = text("backToVenue", defaults.backToVenue),
-                bestSeats = text("bestSeats", defaults.bestSeats),
-                cancel = text("cancel", defaults.cancel),
-                checkConnection = text("checkConnection", defaults.checkConnection),
-                chooseGuestsCopy = text("chooseGuestsCopy", defaults.chooseGuestsCopy),
-                chooseMinMaxGuests = text("chooseMinMaxGuests", defaults.chooseMinMaxGuests),
-                chooseMore = text("chooseMore", defaults.chooseMore),
-                chooseSeats = text("chooseSeats", defaults.chooseSeats),
-                chooseTickets = text("chooseTickets", defaults.chooseTickets),
-                close = text("close", defaults.close),
-                closestGroupChosenInstantly = text("closestGroupChosenInstantly", defaults.closestGroupChosenInstantly),
-                collapseCart = text("collapseCart", defaults.collapseCart),
-                colorblindSafe = text("colorblindSafe", defaults.colorblindSafe),
-                companionPairRequired = text("companionPairRequired", defaults.companionPairRequired),
-                companionSeatsNote = text("companionSeatsNote", defaults.companionSeatsNote),
-                confirmOrCancelSeat = text("confirmOrCancelSeat", defaults.confirmOrCancelSeat),
-                confirmYourTickets = text("confirmYourTickets", defaults.confirmYourTickets),
-                confirmedAndOnWay = text("confirmedAndOnWay", defaults.confirmedAndOnWay),
-                continueToCheckout = text("continueToCheckout", defaults.continueToCheckout),
-                continueWord = text("continueWord", defaults.continueWord),
-                couldNotAddMoreTime = text("couldNotAddMoreTime", defaults.couldNotAddMoreTime),
-                couldNotFindSeatsTogether = text("couldNotFindSeatsTogether", defaults.couldNotFindSeatsTogether),
-                couldNotRemoveLabel = text("couldNotRemoveLabel", defaults.couldNotRemoveLabel),
-                displayOptions = text("displayOptions", defaults.displayOptions),
-                emptyTrayHint = text("emptyTrayHint", defaults.emptyTrayHint),
-                emptyWheelchairSpace = text("emptyWheelchairSpace", defaults.emptyWheelchairSpace),
-                errorMessage = text("errorMessage", defaults.errorMessage),
-                eventUnavailable = text("eventUnavailable", defaults.eventUnavailable),
-                expandCart = text("expandCart", defaults.expandCart),
-                fewerGuests = text("fewerGuests", defaults.fewerGuests),
-                fewerTickets = text("fewerTickets", defaults.fewerTickets),
-                findBestSeatsOne = text("findBestSeats.one", text("findBestSeats.other", defaults.findBestSeatsOne)),
-                findBestSeatsOther = text("findBestSeats.other", defaults.findBestSeatsOther),
-                findBestSeatsCta = text("findBestSeatsCta", defaults.findBestSeatsCta),
-                findSeats = text("findSeats", defaults.findSeats),
-                findSeatsTogether = text("findSeatsTogether", defaults.findSeatsTogether),
-                findingBestSeats = text("findingBestSeats", defaults.findingBestSeats),
-                fitVenue = text("fitVenue", defaults.fitVenue),
-                fitWholeVenue = text("fitWholeVenue", defaults.fitWholeVenue),
-                flat2dMap = text("flat2dMap", defaults.flat2dMap),
-                fromPrice = text("fromPrice", defaults.fromPrice),
-                generalAdmission = text("generalAdmission", defaults.generalAdmission),
-                guestChoiceClosed = text("guestChoiceClosed", defaults.guestChoiceClosed),
-                guestsOnly = text("guestsOnly", defaults.guestsOnly),
-                guestsWord = text("guestsWord", defaults.guestsWord),
-                hideLimitedView = text("hideLimitedView", defaults.hideLimitedView),
-                holdAlreadyHeldBody = text("holdAlreadyHeldBody", defaults.holdAlreadyHeldBody),
-                holdAlreadyHeldTitle = text("holdAlreadyHeldTitle", defaults.holdAlreadyHeldTitle),
-                holdAndCheckout = text("holdAndCheckout", defaults.holdAndCheckout),
-                holdExpired = text("holdExpired", defaults.holdExpired),
-                holdInCheckoutBody = text("holdInCheckoutBody", defaults.holdInCheckoutBody),
-                holdInCheckoutTitle = text("holdInCheckoutTitle", defaults.holdInCheckoutTitle),
-                holdLapsedAllTakenOne = text("holdLapsedAllTaken.one", text("holdLapsedAllTaken.other", defaults.holdLapsedAllTakenOne)),
-                holdLapsedAllTakenOther = text("holdLapsedAllTaken.other", defaults.holdLapsedAllTakenOther),
-                holdLapsedSomeTakenOne = text("holdLapsedSomeTaken.one", text("holdLapsedSomeTaken.other", defaults.holdLapsedSomeTakenOne)),
-                holdLapsedSomeTakenOther = text("holdLapsedSomeTaken.other", defaults.holdLapsedSomeTakenOther),
-                holdLapsedStillFreeOne = text("holdLapsedStillFree.one", text("holdLapsedStillFree.other", defaults.holdLapsedStillFreeOne)),
-                holdLapsedStillFreeOther = text("holdLapsedStillFree.other", defaults.holdLapsedStillFreeOther),
-                holdLapsedTitle = text("holdLapsedTitle", defaults.holdLapsedTitle),
-                holdMinutesLeftOne = text("holdMinutesLeft.one", text("holdMinutesLeft.other", defaults.holdMinutesLeftOne)),
-                holdMinutesLeftOther = text("holdMinutesLeft.other", defaults.holdMinutesLeftOther),
-                holdSecondsLeftOne = text("holdSecondsLeft.one", text("holdSecondsLeft.other", defaults.holdSecondsLeftOne)),
-                holdSecondsLeftOther = text("holdSecondsLeft.other", defaults.holdSecondsLeftOther),
-                interactive3dVenueView = text("interactive3dVenueView", defaults.interactive3dVenueView),
-                labelNoLongerAvailable = text("labelNoLongerAvailable", defaults.labelNoLongerAvailable),
-                labelsNoLongerAvailable = text("labelsNoLongerAvailable", defaults.labelsNoLongerAvailable),
-                levels = text("levels", defaults.levels),
-                levelsAndAreas = text("levelsAndAreas", defaults.levelsAndAreas),
-                loading = text("loading", defaults.loading),
-                maintenancePausedOne = text("maintenancePaused.one", text("maintenancePaused.other", defaults.maintenancePausedOne)),
-                maintenancePausedOther = text("maintenancePaused.other", defaults.maintenancePausedOther),
-                maintenancePausedShortly = text("maintenancePausedShortly", defaults.maintenancePausedShortly),
-                mapDidNotLoad = text("mapDidNotLoad", defaults.mapDidNotLoad),
-                mapView = text("mapView", defaults.mapView),
-                maxOneTicketForOrder = text("maxOneTicketForOrder", defaults.maxOneTicketForOrder),
-                maxTicketsForOrder = text("maxTicketsForOrder", defaults.maxTicketsForOrder),
-                moreCount = text("moreCount", defaults.moreCount),
-                moreGuests = text("moreGuests", defaults.moreGuests),
-                moreTickets = text("moreTickets", defaults.moreTickets),
-                moreTimeAdded = text("moreTimeAdded", defaults.moreTimeAdded),
-                moveVenue = text("moveVenue", defaults.moveVenue),
-                nextSeat = text("nextSeat", defaults.nextSeat),
-                nextSection = text("nextSection", defaults.nextSection),
-                noSeatsSelected = text("noSeatsSelected", defaults.noSeatsSelected),
-                noSelectableSeats = text("noSelectableSeats", defaults.noSelectableSeats),
-                notAvailable = text("notAvailable", defaults.notAvailable),
-                numberOfGuests = text("numberOfGuests", defaults.numberOfGuests),
-                obstructedView = text("obstructedView", defaults.obstructedView),
-                openVenue360 = text("openVenue360", defaults.openVenue360),
-                openingCheckout = text("openingCheckout", defaults.openingCheckout),
-                orbitMode = text("orbitMode", defaults.orbitMode),
-                organizerNote = text("organizerNote", defaults.organizerNote),
-                overview = text("overview", defaults.overview),
-                panMode = text("panMode", defaults.panMode),
-                passport = text("passport", defaults.passport),
-                peekSecured = text("peekSecured", defaults.peekSecured),
-                pickYourSeats = text("pickYourSeats", defaults.pickYourSeats),
-                placeWord = text("placeWord", defaults.placeWord),
-                poweredBy = text("poweredBy", defaults.poweredBy),
-                premiumSeat = text("premiumSeat", defaults.premiumSeat),
-                previousSeat = text("previousSeat", defaults.previousSeat),
-                previousSection = text("previousSection", defaults.previousSection),
-                recentre = text("recentre", defaults.recentre),
-                releaseAndChangeSeats = text("releaseAndChangeSeats", defaults.releaseAndChangeSeats),
-                reloadSeatMap = text("reloadSeatMap", defaults.reloadSeatMap),
-                removeSeat = text("removeSeat", defaults.removeSeat),
-                removeTicketsOne = text("removeTickets.one", text("removeTickets.other", defaults.removeTicketsOne)),
-                removeTicketsOther = text("removeTickets.other", defaults.removeTicketsOther),
-                removeWord = text("removeWord", defaults.removeWord),
-                reselectSeatsOne = text("reselectSeats.one", text("reselectSeats.other", defaults.reselectSeatsOne)),
-                reselectSeatsOther = text("reselectSeats.other", defaults.reselectSeatsOther),
-                restrictedView = text("restrictedView", defaults.restrictedView),
-                retry = text("retry", defaults.retry),
-                rotateVenue = text("rotateVenue", defaults.rotateVenue),
-                rowWord = text("rowWord", defaults.rowWord),
-                salesClosed = text("salesClosed", defaults.salesClosed),
-                salesClosedCopy = text("salesClosedCopy", defaults.salesClosedCopy),
-                salesClosedCta = text("salesClosedCta", defaults.salesClosedCta),
-                salesClosedPill = text("salesClosedPill", defaults.salesClosedPill),
-                salesClosedToast = text("salesClosedToast", defaults.salesClosedToast),
-                savedSeatsNotRestored = text("savedSeatsNotRestored", defaults.savedSeatsNotRestored),
-                seatHeldForRenewal = text("seatHeldForRenewal", defaults.seatHeldForRenewal),
-                seatJustTakenByAnother = text("seatJustTakenByAnother", defaults.seatJustTakenByAnother),
-                seatRemoved = text("seatRemoved", defaults.seatRemoved),
-                seatUnavailable = text("seatUnavailable", defaults.seatUnavailable),
-                seatWord = text("seatWord", defaults.seatWord),
-                seatsFreeOne = text("seatsFree.one", text("seatsFree.other", defaults.seatsFreeOne)),
-                seatsFreeOther = text("seatsFree.other", defaults.seatsFreeOther),
-                seatsHeldForNeedMoreTime = text("seatsHeldForNeedMoreTime", defaults.seatsHeldForNeedMoreTime),
-                seatsJustTaken = text("seatsJustTaken", defaults.seatsJustTaken),
-                seatsLeft = text("seatsLeft", defaults.seatsLeft),
-                seatsLeftInSectionOne = text("seatsLeftInSection.one", text("seatsLeftInSection.other", defaults.seatsLeftInSectionOne)),
-                seatsLeftInSectionOther = text("seatsLeftInSection.other", defaults.seatsLeftInSectionOther),
-                seatsNoLongerAvailableTryAnother = text("seatsNoLongerAvailableTryAnother", defaults.seatsNoLongerAvailableTryAnother),
-                seatsSecuredOpeningCheckout = text("seatsSecuredOpeningCheckout", defaults.seatsSecuredOpeningCheckout),
-                sectionWord = text("sectionWord", defaults.sectionWord),
-                secureMore = text("secureMore", defaults.secureMore),
-                secureMoreAndCheckout = text("secureMoreAndCheckout", defaults.secureMoreAndCheckout),
-                securingSeats = text("securingSeats", defaults.securingSeats),
-                seeItIn3D = text("seeItIn3D", defaults.seeItIn3D),
-                select = text("select", defaults.select),
-                selectSeats = text("selectSeats", defaults.selectSeats),
-                selectTable = text("selectTable", defaults.selectTable),
-                showLess = text("showLess", defaults.showLess),
-                sightline = text("sightline", defaults.sightline),
-                soldOutCopy = text("soldOutCopy", defaults.soldOutCopy),
-                soldOutEyebrow = text("soldOutEyebrow", defaults.soldOutEyebrow),
-                soldOutTitle = text("soldOutTitle", defaults.soldOutTitle),
-                tableWord = text("tableWord", defaults.tableWord),
-                takingLonger = text("takingLonger", defaults.takingLonger),
-                testMode = text("testMode", defaults.testMode),
-                testModeExplained = text("testModeExplained", defaults.testModeExplained),
-                testModeLong = text("testModeLong", defaults.testModeLong),
-                ticketCountOne = text("ticketCount.one", text("ticketCount.other", defaults.ticketCountOne)),
-                ticketCountOther = text("ticketCount.other", defaults.ticketCountOther),
-                ticketOptionNotApplicable = text("ticketOptionNotApplicable", defaults.ticketOptionNotApplicable),
-                ticketType = text("ticketType", defaults.ticketType),
-                ticketTypeSoldOut = text("ticketTypeSoldOut", defaults.ticketTypeSoldOut),
-                tierCompanionGuidance = text("tierCompanionGuidance", defaults.tierCompanionGuidance),
-                tooManyAttempts = text("tooManyAttempts", defaults.tooManyAttempts),
-                undo = text("undo", defaults.undo),
-                updateTable = text("updateTable", defaults.updateTable),
-                venue3D = text("venue3D", defaults.venue3D),
-                venueMap = text("venueMap", defaults.venueMap),
-                venueMapHint = text("venueMapHint", defaults.venueMapHint),
-                venueView = text("venueView", defaults.venueView),
-                venueZone = text("venueZone", defaults.venueZone),
-                viewFromHere = text("viewFromHere", defaults.viewFromHere),
-                viewFromThisSeat = text("viewFromThisSeat", defaults.viewFromThisSeat),
-                viewFromYourSeat = text("viewFromYourSeat", defaults.viewFromYourSeat),
-                viewGroupTitle = text("viewGroupTitle", defaults.viewGroupTitle),
-                zoomIn = text("zoomIn", defaults.zoomIn),
-                zoomOut = text("zoomOut", defaults.zoomOut),
-                continueWithTotal = text("continueWord", defaults.continueWord)
-                    .let { word -> "$word \u00b7 {money}" },
-                accessNeeds = defaults.accessNeeds.mapValues { (key, name) ->
-                    text("accessNeeds.$key", name)
-                },
-                more = defaults.more.copy(
-                    accessibilityFiltersActiveOne = text("accessibilityFiltersActive.one", text("accessibilityFiltersActive.other", defaults.accessibilityFiltersActiveOne)),
-                    accessibilityFiltersActiveOther = text("accessibilityFiltersActive.other", defaults.accessibilityFiltersActiveOther),
-                    accessibleSectionsOne = text("accessibleSections.one", text("accessibleSections.other", defaults.accessibleSectionsOne)),
-                    accessibleSectionsOther = text("accessibleSections.other", defaults.accessibleSectionsOther),
-                    activeFiltersOne = text("activeFilters.one", text("activeFilters.other", defaults.activeFiltersOne)),
-                    activeFiltersOther = text("activeFilters.other", defaults.activeFiltersOther),
-                    backOnline = text("backOnline", defaults.backOnline),
-                    backToSeatMap = text("backToSeatMap", defaults.backToSeatMap),
-                    couldNotReachCheckout = text("couldNotReachCheckout", defaults.couldNotReachCheckout),
-                    dismissError = text("dismissError", defaults.dismissError),
-                    floorWord = text("floorWord", defaults.floorWord),
-                    free = text("free", defaults.free),
-                    holdLapsedBodyOne = text("holdLapsedBody.one", text("holdLapsedBody.other", defaults.holdLapsedBodyOne)),
-                    holdLapsedBodyOther = text("holdLapsedBody.other", defaults.holdLapsedBodyOther),
-                    loadingTakingLonger = text("loadingTakingLonger", defaults.loadingTakingLonger),
-                    offline = text("offline", defaults.offline),
-                    onlyLeftOne = text("onlyLeft.one", text("onlyLeft.other", defaults.onlyLeftOne)),
-                    onlyLeftOther = text("onlyLeft.other", defaults.onlyLeftOther),
-                    openInteractive3dVenue = text("openInteractive3dVenue", defaults.openInteractive3dVenue),
-                    placesAvailableOne = text("placesAvailable.one", text("placesAvailable.other", defaults.placesAvailableOne)),
-                    placesAvailableOther = text("placesAvailable.other", defaults.placesAvailableOther),
-                    seatCategories = text("seatCategories", defaults.seatCategories),
-                    seatsNotRecoveredOne = text("seatsNotRecovered.one", text("seatsNotRecovered.other", defaults.seatsNotRecoveredOne)),
-                    seatsNotRecoveredOther = text("seatsNotRecovered.other", defaults.seatsNotRecoveredOther),
-                    showSeatsFor = text("showSeatsFor", defaults.showSeatsFor),
-                    stillHeld = text("stillHeld", defaults.stillHeld),
-                    ticketPrices = text("ticketPrices", defaults.ticketPrices),
-                    ticketWord = text("ticketWord", defaults.ticketWord),
-                    totalWord = text("totalWord", defaults.totalWord),
-                    updating = text("updating", defaults.updating),
-                    yourSeats = text("yourSeats", defaults.yourSeats),
-                ),
-            )
+            return localizedPickerStrings(tag, dictionary)
         }
 
         private fun resolveLanguageTag(requested: String): String {

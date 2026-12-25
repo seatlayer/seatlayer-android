@@ -169,6 +169,50 @@ class SeatLayerPickerSnapshotFieldsTest {
     }
 
     @Test
+    fun whereASeatIsStandsAmongItsNotes() {
+        val seat = seat(
+            """{"id":"a","label":"A-1","accessibility":["hearing"],"aisle":true,
+               "boothType":"corner","entrance":" Door 4 ",
+               "commercial":{"premium":true,"note":"Bring photo ID"}}""",
+        )
+
+        assertTrue(seat.aisle)
+        assertEquals("corner", seat.boothType)
+        assertEquals("Door 4", seat.entrance)
+        assertEquals(
+            listOf(
+                "booth:corner",
+                "access:hearing",
+                "place:aisle",
+                "mark:premium",
+                "place:entrance",
+            ),
+            seat.seatNotes().map { it.key },
+        )
+        val place = seat.seatNotes().filter { it.tone == SeatLayerPickerSeatNoteTone.Place }
+        assertEquals(listOf("booth", "aisle", "entrance"), place.map { it.iconKey })
+        assertEquals(listOf("boothType.corner", "aisleSeat", "entrance"), place.map { it.labelKey })
+        // Only the way in has words of its own.
+        assertEquals(listOf(null, null, "Door 4"), place.map { it.note })
+    }
+
+    @Test
+    fun whereASeatIsIsPresentOnly() {
+        val plain = seat("""{"id":"a","label":"A-1"}""")
+        assertFalse(plain.aisle)
+        assertNull(plain.boothType)
+        assertNull(plain.entrance)
+
+        val odd = seat(
+            """{"id":"a","label":"A-1","aisle":"yes","boothType":"round","entrance":"  "}""",
+        )
+        assertFalse(odd.aisle)
+        assertNull(odd.entrance)
+        // A kind of booth this build does not know is not printed raw.
+        assertEquals(emptyList<SeatLayerPickerSeatNote>(), odd.seatNotes())
+    }
+
+    @Test
     fun anOrganizerSentenceWithNoMarkToExplainIsItsOwnRow() {
         val notes = seat(
             """{"id":"a","label":"A-1","commercial":{"note":"Bring photo ID"}}""",

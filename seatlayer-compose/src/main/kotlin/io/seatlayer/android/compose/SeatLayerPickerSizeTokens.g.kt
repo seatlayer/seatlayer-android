@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: eb92a2e6e4b03ab4a2b48287c904064b2d419440af49834c4066e1aec82fb8fd
-// locale_strings.json SHA-256: a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054
-// components.md       SHA-256: 20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4
-// picker-spec.md      SHA-256: df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1
+// tokens.json         SHA-256: e7963c272a568545e54ccfa1879a6e2404bd4adb2b8eb14f46f359fc2d5db710
+// locale_strings.json SHA-256: acdc6e3af83361611b10b65d5be172f8009ca39d4f035763e9f6f287fba2cb7c
+// components.md       SHA-256: 2a3d732fabd9d9925889ebd9f602345d7500c9c90c473576ea2fe6ec7842aaba
+// picker-spec.md      SHA-256: caa05fe3d4b31c3286f6bd8dfa7639738f5805d0fb62deb178e431924a8bb2b0
 
 package io.seatlayer.android.compose
 
@@ -75,59 +75,74 @@ internal object SeatLayerSizeTokens {
     internal const val CART_TRAY_PAD_TOP: Float = 10.0f
     internal const val CART_TRAY_PAD_X: Float = 14.0f
     internal const val CHECKOUT_BUTTON_HEIGHT: Float = 44.0f
-    internal const val CONFIDENCE_TEASER_BADGE_FONT: Float = 11.0f
-    internal const val CONFIDENCE_TEASER_DETAIL_FONT: Float = 9.5f
-    internal const val CONFIDENCE_TEASER_HEAD_FONT: Float = 11.0f
-    internal const val CONFIDENCE_TEASER_MIN_HEIGHT: Float = 44.0f
-    internal const val CONFIDENCE_TEASER_PAD_X: Float = 10.0f
-    internal const val CONFIDENCE_TEASER_PAD_Y: Float = 8.0f
-    internal const val CONFIDENCE_TEASER_RADIUS: Float = 9.0f
-    internal const val CONFIDENCE_TEASER_TOP: Float = 8.0f
-    internal const val CONFIRM3D_FONT_SIZE: Float = 12.0f
-    internal const val CONFIRM3D_GAP: Float = 6.0f
-    internal const val CONFIRM3D_PAD_X: Float = 11.0f
-    internal const val CONFIRM_ACTION_HEIGHT: Float = 44.0f
-    internal const val CONFIRM_ACTION_ICON_SIZE: Float = 15.0f
+    internal const val CONFIRM_ACTION_GAP: Float = 8.0f
+    internal const val CONFIRM_ACTION_HEIGHT: Float = 50.0f
+    internal const val CONFIRM_ACTION_PAD_BOTTOM: Float = 16.0f
+    internal const val CONFIRM_ACTION_PAD_TOP: Float = 8.0f
     internal const val CONFIRM_BAND_HEIGHT: Float = 30.0f
+    internal const val CONFIRM_BODY_GAP: Float = 14.0f
+    internal const val CONFIRM_BODY_PAD_BOTTOM: Float = 6.0f
+    internal const val CONFIRM_BODY_PAD_TOP: Float = 16.0f
+    internal const val CONFIRM_BODY_PAD_TOP_BARE: Float = 24.0f
+    internal const val CONFIRM_BODY_PAD_X: Float = 16.0f
     internal const val CONFIRM_CARD_CLEARANCE: Float = 18.0f
     internal const val CONFIRM_CARD_GUTTER: Float = 12.0f
-    internal const val CONFIRM_CARD_IMMERSIVE_MAX_WIDTH: Float = 342.0f
-    internal const val CONFIRM_CARD_IMMERSIVE_REST_INSET: Float = 10.0f
     internal const val CONFIRM_CARD_MAX_WIDTH: Float = 330.0f
     internal const val CONFIRM_CARD_REST_INSET: Float = 14.0f
     internal const val CONFIRM_CARD_SEAT_GAP: Float = 12.0f
     internal const val CONFIRM_CARD_TOP_INSET: Float = 12.0f
-    internal const val CONFIRM_CARD_WIDE_MAX_WIDTH: Float = 372.0f
+    internal const val CONFIRM_CARD_WIDE_MAX_WIDTH: Float = 330.0f
     internal const val CONFIRM_CARD_WIDE_MIN_HEIGHT: Float = 240.0f
     internal const val CONFIRM_CARD_WIDE_SEAT_GAP: Float = 56.0f
-    internal const val CONFIRM_DOT: Float = 10.0f
-    internal const val CONFIRM_HEAD_GAP: Float = 8.0f
-    internal const val CONFIRM_HEAD_GAP_BELOW: Float = 10.0f
-    internal const val CONFIRM_HEAD_PAD_TOP: Float = 11.0f
-    internal const val CONFIRM_HEAD_PAD_X: Float = 12.0f
+    internal const val CONFIRM_CLOSE_ICON_SIZE: Float = 18.0f
+    internal const val CONFIRM_CLOSE_SIZE: Float = 44.0f
+    internal const val CONFIRM_DOT: Float = 9.0f
+    internal const val CONFIRM_HEAD_GAP: Float = 7.0f
     internal const val CONFIRM_IDENTITY_HEIGHT: Float = 42.0f
-    internal const val CONFIRM_IMMERSIVE_ACTION_GAP: Float = 7.0f
-    internal const val CONFIRM_IMMERSIVE_BODY_BOTTOM: Float = 9.0f
-    internal const val CONFIRM_IMMERSIVE_BODY_TOP: Float = 8.0f
-    internal const val CONFIRM_IMMERSIVE_INSPECT_GAP: Float = 9.0f
-    internal const val CONFIRM_INSPECT_CHIP_FONT_SIZE: Float = 11.5f
-    internal const val CONFIRM_INSPECT_CHIP_HEIGHT: Float = 40.0f
-    internal const val CONFIRM_META_FONT_SIZE: Float = 11.5f
+    internal const val CONFIRM_LOOK_FONT_SIZE: Float = 14.0f
+    internal const val CONFIRM_LOOK_GAP: Float = 7.0f
+    internal const val CONFIRM_LOOK_ICON_SIZE: Float = 15.0f
+    internal const val CONFIRM_LOOK_PAD_X: Float = 14.0f
+    internal const val CONFIRM_META_FONT_SIZE: Float = 14.0f
     internal const val CONFIRM_META_GAP: Float = 3.0f
-    internal const val CONFIRM_NAME_FONT_SIZE: Float = 15.0f
-    internal const val CONFIRM_PHOTO_HEIGHT: Float = 64.0f
-    internal const val CONFIRM_PILL_HEIGHT: Float = 28.0f
-    internal const val CONFIRM_PRICE_FONT_SIZE: Float = 15.0f
-    internal const val CONFIRM_PRIMARY_FONT_SIZE: Float = 13.0f
+    internal const val CONFIRM_NAME_FONT_SIZE: Float = 21.0f
+    internal const val CONFIRM_NAME_LONG_FONT_SIZE: Float = 18.0f
+    internal const val CONFIRM_NOTE_FONT_SIZE: Float = 14.0f
+    internal const val CONFIRM_NOTE_GAP: Float = 10.0f
+    internal const val CONFIRM_NOTE_ICON_SIZE: Float = 18.0f
+    internal const val CONFIRM_NOTE_PAD_X: Float = 13.0f
+    internal const val CONFIRM_NOTE_PAD_Y: Float = 11.0f
+    internal const val CONFIRM_PHOTO_HEIGHT: Float = 168.0f
+    internal const val CONFIRM_PILL_HEIGHT: Float = 44.0f
+    internal const val CONFIRM_PRICE_FONT_SIZE: Float = 21.0f
+    internal const val CONFIRM_PRICE_GAP: Float = 12.0f
+    internal const val CONFIRM_PRIMARY_FONT_SIZE: Float = 16.0f
+    internal const val CONFIRM_QUIET_FONT_SIZE: Float = 15.0f
     internal const val CONFIRM_RAIL_HEIGHT: Float = 44.0f
     internal const val CONFIRM_SCRIM_BLUR: Float = 4.0f
     internal const val CONFIRM_SCRIM_CLEAR_RADIUS: Float = 56.0f
     internal const val CONFIRM_SCRIM_FEATHER_RADIUS: Float = 88.0f
-    internal const val CONFIRM_SIGHT_FONT: Float = 10.0f
-    internal const val CONFIRM_SIGHT_PAD_X: Float = 8.0f
-    internal const val CONFIRM_SIGHT_PAD_Y: Float = 3.0f
-    internal const val CONFIRM_TIER_GAP: Float = 4.0f
-    internal const val CONFIRM_TIER_HEIGHT: Float = 44.0f
+    internal const val CONFIRM_SHEET_MAX_WIDTH: Float = 440.0f
+    internal const val CONFIRM_SIGHT_FONT: Float = 12.0f
+    internal const val CONFIRM_SIGHT_PAD_X: Float = 10.0f
+    internal const val CONFIRM_SIGHT_PAD_Y: Float = 5.0f
+    internal const val CONFIRM_STEP_FONT_SIZE: Float = 22.0f
+    internal const val CONFIRM_STEP_GAP: Float = 4.0f
+    internal const val CONFIRM_STEP_SIZE: Float = 44.0f
+    internal const val CONFIRM_TIER_FONT_SIZE: Float = 15.0f
+    internal const val CONFIRM_TIER_GAP: Float = 8.0f
+    internal const val CONFIRM_TIER_HEIGHT: Float = 48.0f
+    internal const val CONFIRM_TIER_MARK: Float = 18.0f
+    internal const val CONFIRM_TIER_MARK_GAP: Float = 11.0f
+    internal const val CONFIRM_TIER_NOTE_FONT_SIZE: Float = 13.0f
+    internal const val CONFIRM_TIER_PAD_X: Float = 13.0f
+    internal const val CONFIRM_TIER_PAD_Y: Float = 6.0f
+    internal const val CONFIRM_TOGETHER_COUNT_FONT_SIZE: Float = 17.0f
+    internal const val CONFIRM_TOGETHER_COUNT_WIDTH: Float = 40.0f
+    internal const val CONFIRM_TOGETHER_FONT_SIZE: Float = 15.0f
+    internal const val CONFIRM_VIEW_INSET: Float = 8.0f
+    internal const val CONFIRM_VIEW_MIN_HEIGHT: Float = 108.0f
+    internal const val CONFIRM_VIEW_WIDE_HEIGHT: Float = 150.0f
     internal const val CONNECTION_STATUS_HEIGHT: Float = 36.0f
     internal const val CONNECTION_STATUS_LINE_FONT: Float = 12.5f
     internal const val CONNECTION_STATUS_PAD_END: Float = 14.0f
@@ -201,14 +216,6 @@ internal object SeatLayerSizeTokens {
     internal const val MAP_CONTROL_SHADOW_DROP: Float = 4.0f
     internal const val MAP_CONTROL_SIZE: Float = 40.0f
     internal const val MINIMUM_HIT_TARGET: Float = 44.0f
-    internal const val NOTE_COMPACT_ICON_SIZE: Float = 15.0f
-    internal const val NOTE_COMPACT_PAD_LEADING: Float = 15.0f
-    internal const val NOTE_COMPACT_PAD_X: Float = 12.0f
-    internal const val NOTE_COMPACT_PAD_Y: Float = 7.0f
-    internal const val NOTE_ICON_GAP: Float = 9.0f
-    internal const val NOTE_ICON_SIZE: Float = 17.0f
-    internal const val NOTE_PAD_X: Float = 14.0f
-    internal const val NOTE_PAD_Y: Float = 9.0f
     internal const val OFFER_MARK_LARGE_SIZE: Float = 18.0f
     internal const val OFFER_MARK_SIZE: Float = 14.0f
     internal const val OFFER_PAD: Float = 12.0f
@@ -230,7 +237,7 @@ internal object SeatLayerSizeTokens {
     internal const val TEST_CHIP_DOT_SIZE: Float = 7.0f
     internal const val TEST_CHIP_FONT_SIZE: Float = 11.0f
     internal const val TEST_CHIP_HEIGHT: Float = 26.0f
-    internal const val TOAST_CARD_LIFT: Float = 232.0f
+    internal const val TOAST_CARD_LIFT: Float = 320.0f
     internal const val TOP_RAIL_HEIGHT: Float = 44.0f
     internal const val VIEW_MODE_BUTTON_HEIGHT: Float = 28.0f
     internal const val VIEW_MODE_BUTTON_MIN_WIDTH: Float = 38.0f

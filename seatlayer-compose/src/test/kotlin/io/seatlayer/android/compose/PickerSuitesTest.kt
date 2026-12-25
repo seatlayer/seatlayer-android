@@ -15,10 +15,16 @@ public class PickerSuitesTest {
 
     @Test
     public fun aSuiteIsNamedByItsNameAndItsGuests() {
-        val cells = pickerSuiteCells(suite, strings)
+        val names = pickerSeatCardNames(
+            seats = listOf(evidenceSuiteSeat()),
+            snapshot = null,
+            strings = strings,
+            category = null,
+            suite = suite,
+        )
 
-        assertEquals(listOf(strings.sectionWord, strings.guestsWord), cells.map { it.eyebrow })
-        assertEquals(listOf("Suite 4", "12"), cells.map { it.value })
+        assertEquals("12 guests", names.place)
+        assertEquals("Suite 4", names.title)
     }
 
     @Test
