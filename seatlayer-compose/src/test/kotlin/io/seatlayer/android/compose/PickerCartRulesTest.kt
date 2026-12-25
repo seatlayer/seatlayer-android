@@ -90,7 +90,7 @@ public class PickerCartRulesTest {
     }
 
     @Test
-    public fun theOpenCartStopsAtThreeCardsAndASliver() {
+    public fun theOpenCartStopsInsideTheFourthCard() {
         val sixCards = 6 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
             5 * SeatLayerSizeTokens.CART_CARD_GAP
         val detents = pickerSheetDetents(
@@ -101,17 +101,13 @@ public class PickerCartRulesTest {
             hasTickets = true,
         )
         val tray = SeatLayerSizeTokens.CART_TRAY_PAD_TOP + CartSheetLiterals.LIST_PAD_BOTTOM
-        assertEquals(SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT + tray, detents.content, 0.001f)
+        assertEquals(CartSheetLiterals.LIST_MAX_HEIGHT, detents.content, 0.001f)
         val threeCards = 3 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
             2 * SeatLayerSizeTokens.CART_CARD_GAP
-        assertTrue(
-            "three cards fit under the cap",
-            SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT > threeCards,
-        )
+        assertTrue("three cards fit under the cap", detents.content > threeCards + tray)
         assertTrue(
             "the fourth does not",
-            SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT <
-                threeCards + SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT,
+            detents.content < threeCards + tray + SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT,
         )
     }
 
@@ -230,7 +226,7 @@ public class PickerCartRulesTest {
     public fun theEmptyTrayIsNeverCappedByTheCartsOwnCeiling() {
         // The best-seats form is taller than three cards, and the empty rest
         // must offer all of it: the cart ceiling belongs to the card list.
-        val form = SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT + 100f
+        val form = CartSheetLiterals.LIST_MAX_HEIGHT + 60f
         val foot = 60f
         val empty = pickerSheetDetents(
             screenHeight = 844f,
@@ -242,7 +238,7 @@ public class PickerCartRulesTest {
         assertEquals(form, empty.content, 0.001f)
         assertTrue(
             "the cart's own ceiling is not what limits the tray",
-            empty.content > SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT,
+            empty.content > CartSheetLiterals.LIST_MAX_HEIGHT,
         )
         assertTrue(
             "the form fits under the empty ceiling",

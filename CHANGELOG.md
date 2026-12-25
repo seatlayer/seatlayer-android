@@ -25,6 +25,8 @@
 - **Loading leaves the phone to the map.** The drawing of a venue that stands there
   while the map loads is only painted as it moves, and so is the dot of a hold in
   its last minute. Before, both were built again for every frame.
+- **The open cart on a phone shows as much of its list as on the web:** 240 points
+  before it scrolls, where it was 227.
 
 **Fixed**
 

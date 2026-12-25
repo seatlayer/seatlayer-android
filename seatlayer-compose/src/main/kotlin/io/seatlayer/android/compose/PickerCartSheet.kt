@@ -251,14 +251,14 @@ internal fun pickerSheetDetents(
     }
     val maxSheet = min(screenHeight * fraction, ceiling)
     val maxBody = (maxSheet - footHeight).coerceIn(0f, screenHeight)
-    // Three whole cards and a sliver of the fourth, then the region scrolls.
+    // Its padding is part of what the list may take, then the region scrolls.
     val tray = if (cartNatural > 0f) {
         SeatLayerSizeTokens.CART_TRAY_PAD_TOP + CartSheetLiterals.LIST_PAD_BOTTOM
     } else {
         0f
     }
     val openNatural = offerNatural +
-        min(cartNatural, SeatLayerSizeTokens.CART_PEEK_MAX_HEIGHT) + tray + extrasNatural
+        min(cartNatural + tray, CartSheetLiterals.LIST_MAX_HEIGHT) + extrasNatural
     val fullCeiling =
         (screenHeight * SeatLayerSizeTokens.SHEET_FULL_HEIGHT_FRACTION - footHeight)
             .coerceIn(0f, screenHeight)
@@ -378,6 +378,9 @@ private fun PickerCartRegion(
  * decision the design source never took.
  */
 internal object CartSheetLiterals {
+    /** The open list: three cards and a good part of the fourth. */
+    const val LIST_MAX_HEIGHT = 240f
+
     /** The last card stands as clear of the foot as the first of the map. */
     const val LIST_PAD_BOTTOM = 10f
     const val SEAT_LINE_FONT_SIZE = 12f

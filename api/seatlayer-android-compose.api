@@ -89,6 +89,8 @@ public final class io.seatlayer.android.compose.CartCardLiterals {
 public final class io.seatlayer.android.compose.CartSheetLiterals {
   public static final io.seatlayer.android.compose.CartSheetLiterals INSTANCE;
     descriptor: Lio/seatlayer/android/compose/CartSheetLiterals;
+  public static final float LIST_MAX_HEIGHT = 240.0f;
+    descriptor: F
   public static final float LIST_PAD_BOTTOM = 10.0f;
     descriptor: F
   public static final float SEAT_LINE_FONT_SIZE = 12.0f;
@@ -2551,9 +2553,9 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String LOCALE_STRINGS_SHA256 = "a9468ad9e38723a1b3f6f7dd8cefa368b3bf064c3b38d61cf343276161a5a054";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String COMPONENTS_SHA256 = "f9c99513350ebfa1d2ba90069be083cd89bedd381d778aab9c358f928562529f";
+  public static final java.lang.String COMPONENTS_SHA256 = "20df72d1c320f1e0bd0863988862c45e7c47e5df23b19cab6eafafe361fe11a4";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "9e38dc73f66d4610deb263a35bc9aaf6be5c6298dd50499a7042ceb9b618726d";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "df9745e5e7b9ec3c3f67fb45dc61967260e150bc7792c8ac5899b599f03d94f1";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
