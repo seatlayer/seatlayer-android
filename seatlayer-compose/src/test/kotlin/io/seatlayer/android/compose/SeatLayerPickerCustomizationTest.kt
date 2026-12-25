@@ -61,13 +61,16 @@ class SeatLayerPickerCustomizationTest {
         val own = SeatLayerPickerOptions().behavior()
         assertEquals(SeatLayer3DTouchNavigation.Map, own.touchNavigation3D)
         assertTrue(own.enable3DCrowd)
+        assertTrue(own.prepare3D)
 
         val chosen = SeatLayerPickerOptions(
             touchNavigation3D = SeatLayer3DTouchNavigation.Classic,
             enable3DCrowd = false,
+            prepare3D = false,
         ).behavior()
         assertEquals(SeatLayer3DTouchNavigation.Classic, chosen.touchNavigation3D)
         assertFalse(chosen.enable3DCrowd)
+        assertFalse(chosen.prepare3D)
     }
 
     @Test

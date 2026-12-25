@@ -154,6 +154,7 @@ runtime fails clearly instead of showing controls that cannot work.
 | `suiteRequests` | Whether a press on a suite that shows no price opens a card and a form to ask the organizer for it. Unset is on in the ready-made picker while `showConfirmCard` is on, and off in a layout of your own. Needs `suite-ask-v1`; a read-only picker never asks |
 | `touchNavigation3D` | How fingers move the 3D venue. `Map`, the default: one finger moves it, a pinch zooms, a two-finger twist turns it and a two-finger drag tilts it. `Classic` keeps the earlier gestures: one finger turns it until the buyer presses the move button |
 | `enable3DCrowd` | Whether the 3D venue draws people in its standing areas. On by default |
+| `prepare3D` | Whether 3D is made ready while the buyer looks at the map, so that a press on 3D shows it at once. On by default. It downloads about 330 kB the first time, also for a buyer who never opens 3D. Needs `prepare-3d-v1` |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
 | `initialHoldId` | Restores an opaque host-owned hold into a new session |
 | `max3DSeats` | Caps the selected-seat set offered to venue 3D |
