@@ -2,11 +2,6 @@ package io.seatlayer.android.compose
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,9 +25,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -50,14 +42,11 @@ import androidx.compose.ui.unit.dp
  * The two answers, and the choreography of pressing one.
  */
 
-/** How far the invitation halo reaches beyond the button's own edge. */
-private val INVITE_HALO: Dp = 6.dp
-
 /** The mark before the primary answer's word, and the gap after it. */
 private val PRIMARY_MARK: Dp = 16.dp
 private val PRIMARY_MARK_GAP: Dp = 7.dp
 
-private val EASE_ENTER = CubicBezierEasing(
+internal val SEATLAYER_EASE_ENTER = CubicBezierEasing(
     SeatLayerCurveTokens.EASE_ENTER_X1,
     SeatLayerCurveTokens.EASE_ENTER_Y1,
     SeatLayerCurveTokens.EASE_ENTER_X2,
@@ -136,26 +125,9 @@ private fun SeatLayerPrimaryAnswerButton(
     val scope = LocalSeatLayerPickerScope.current
     val ground = if (destructive) scope.theme.error else scope.theme.accent
     val ink = if (destructive) pickerInkOnError(ground) else scope.theme.onAccent
-    val animate = !pickerReducedMotion()
-    // The halo is drawn OUTSIDE the button's own clip: inside it, the growth
-    // that is supposed to read as breathing is cut off at the corner radius
-    // and never appears at all.
-    val breathe = if (invite && animate) rememberInviteBreathe() else 0f
-    Box(
-        modifier = modifier
-            .drawBehind {
-                if (breathe <= 0f) return@drawBehind
-                val reach = INVITE_HALO.toPx() * breathe
-                drawRoundRect(
-                    color = ground.copy(alpha = 0.28f * (1f - breathe)),
-                    topLeft = Offset(-reach, -reach),
-                    size = Size(size.width + reach * 2, size.height + reach * 2),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(
-                        (SeatLayerRadiusTokens.BUTTON.dp.toPx() + reach),
-                    ),
-                )
-            },
-    ) {
+    val invitation = rememberSeatLayerInvite(invite && !pickerReducedMotion())
+    // The ring is drawn OUTSIDE the button's own clip, which would cut it off.
+    Box(modifier = modifier.seatLayerInviteRing(invitation, ground)) {
         Surface(
             onClick = onClick,
             enabled = enabled,
@@ -174,7 +146,10 @@ private fun SeatLayerPrimaryAnswerButton(
             color = ground,
             contentColor = ink,
         ) {
-            Box(Modifier.clipToBounds(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.clipToBounds().seatLayerInviteLight(invitation, ink),
+                contentAlignment = Alignment.Center,
+            ) {
                 if (sweep > 0f) {
                     // The button filling with its OWN ink: the acknowledgement
                     // is a change of weight, not a change of colour.
@@ -253,25 +228,6 @@ private fun DrawScope.drawAnswerMark(progress: Float, color: Color) {
     if (second > 0f) drawLine(color, b, between(b, c, second), width, StrokeCap.Round)
 }
 
-/** The halo's ~2 % breath, restarting for as long as the invitation stands. */
-@Composable
-private fun rememberInviteBreathe(): Float {
-    val transition = rememberInfiniteTransition(label = "seatlayer.invite")
-    val value by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = SeatLayerMotionTokens.INVITE_BREATHE,
-                easing = LinearEasing,
-            ),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "seatlayer.invite.breathe",
-    )
-    return value
-}
-
 /**
  * The press sweep, run once and then held.
  *
@@ -297,7 +253,7 @@ internal fun rememberPressSweep(
             1f,
             animationSpec = tween(
                 durationMillis = SeatLayerMotionTokens.PRESS_SWEEP,
-                easing = EASE_ENTER,
+                easing = SEATLAYER_EASE_ENTER,
             ),
         )
     }

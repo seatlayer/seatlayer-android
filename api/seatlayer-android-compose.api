@@ -1001,6 +1001,8 @@ public final class io.seatlayer.android.compose.PickerColorContrastKt {
     descriptor: (JJ)Z
 }
 public final class io.seatlayer.android.compose.PickerConfirmCardActionsKt {
+  public static final androidx.compose.animation.core.CubicBezierEasing getSEATLAYER_EASE_ENTER();
+    descriptor: ()Landroidx/compose/animation/core/CubicBezierEasing;
   public static final void SeatLayerConfirmActions(java.lang.String, java.util.List<java.lang.String>, java.lang.String, boolean, boolean, float, boolean, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerCardLook, io.seatlayer.android.compose.SeatLayerCardLook, androidx.compose.ui.focus.FocusRequester, boolean, androidx.compose.runtime.Composer, int, int, int);
     descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ZZFZZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerCardLook;Lio/seatlayer/android/compose/SeatLayerCardLook;Landroidx/compose/ui/focus/FocusRequester;ZLandroidx/compose/runtime/Composer;III)V
   public static final void SeatLayerAnswerMark-3IgeMak(float, long, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
@@ -1079,6 +1081,18 @@ public final class io.seatlayer.android.compose.PickerConfirmCardViewKt {
     descriptor: Ljava/lang/String;
   public static final void SeatLayerSeatViewSlot(java.lang.String, io.seatlayer.android.compose.SeatLayerCardView, boolean, io.seatlayer.android.SeatLayerPickerSeatViewThumbnail, kotlin.jvm.functions.Function0<kotlin.Unit>, boolean, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Ljava/lang/String;Lio/seatlayer/android/compose/SeatLayerCardView;ZLio/seatlayer/android/SeatLayerPickerSeatViewThumbnail;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+public final class io.seatlayer.android.compose.PickerConfirmInviteKt {
+  public static final io.seatlayer.android.compose.SeatLayerInvite rememberSeatLayerInvite(boolean, androidx.compose.runtime.Composer, int);
+    descriptor: (ZLandroidx/compose/runtime/Composer;I)Lio/seatlayer/android/compose/SeatLayerInvite;
+  public static final androidx.compose.ui.Modifier seatLayerInviteRing-mxwnekA(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerInvite, long);
+    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerInvite;J)Landroidx/compose/ui/Modifier;
+  public static final androidx.compose.ui.Modifier seatLayerInviteLight-mxwnekA(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerInvite, long);
+    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerInvite;J)Landroidx/compose/ui/Modifier;
+  public static final void drawInviteRing-mxwnekA(androidx.compose.ui.graphics.drawscope.DrawScope, float, long);
+    descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;FJ)V
+  public static final void drawInviteLight-mxwnekA(androidx.compose.ui.graphics.drawscope.DrawScope, float, long);
+    descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;FJ)V
 }
 public final class io.seatlayer.android.compose.PickerConnectionStatusKt$WhenMappings {
   public static final int[] $EnumSwitchMapping$0;
@@ -2653,6 +2667,16 @@ public final class io.seatlayer.android.compose.SeatLayerIdentityCell {
     descriptor: ()I
   public boolean equals(java.lang.Object);
     descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.compose.SeatLayerInvite {
+  public static final int $stable;
+    descriptor: I
+  public io.seatlayer.android.compose.SeatLayerInvite();
+    descriptor: ()V
+  public final androidx.compose.animation.core.Animatable<java.lang.Float, androidx.compose.animation.core.AnimationVector1D> getLight$seatlayer_compose();
+    descriptor: ()Landroidx/compose/animation/core/Animatable;
+  public final androidx.compose.animation.core.Animatable<java.lang.Float, androidx.compose.animation.core.AnimationVector1D> getBreath$seatlayer_compose();
+    descriptor: ()Landroidx/compose/animation/core/Animatable;
 }
 public final class io.seatlayer.android.compose.SeatLayerLightTokens {
   public static final io.seatlayer.android.compose.SeatLayerLightTokens INSTANCE;

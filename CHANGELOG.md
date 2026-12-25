@@ -13,6 +13,21 @@
 - **For your own card in 3D:** `SeatLayerPickerController.seatStill()` answers that
   picture as a JPEG, and `supportsSeatStill` says whether the page draws one.
 
+**Improved**
+
+- **"Add seat" asks for the press as it does on the web.** When the card opens, a
+  soft light crosses the button once, and then a ring of its own colour fades in
+  and out around it. Before, there was no light, and the ring ran outward like a
+  ripple. The first touch on the card ends it, and with reduced motion there is
+  none.
+- **An open seat card works less.** That movement is only painted. Before, the
+  button was built again for every frame of it.
+
+**Fixed**
+
+- **Nothing points at "Remove seat" any more.** The card that takes a seat out of
+  the cart asked for the press the same way.
+
 ## 0.7.0
 
 **The map: 1.7.9 to 1.7.14**
