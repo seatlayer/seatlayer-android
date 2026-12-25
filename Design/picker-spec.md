@@ -2539,8 +2539,9 @@ tickets are removed **only after** a new group is secured.
 **file** `lib/src/picker/picker_toast.dart`
 
 **Anatomy.** One centred card in the bottom-centre region, lifted by the dock
-when it is up and moved above the seat card when one is open. Ground
-`color.*.surface`, hairline, corner 16 pt (a fixed recipe), ink `color.*.text`,
+when it is up and moved above the seat card when one is open. On a phone it is as
+wide as the map, so it stands over the level button (§3.7.1) where there is one.
+Ground `color.*.surface`, hairline, corner 16 pt (a fixed recipe), ink `color.*.text`,
 type at `type.peekSummary` weight, and it **wraps** — a toast is a sentence, not
 a chip. With an action it becomes a row: the sentence, then a pill at
 `radius.pill` on the accent.

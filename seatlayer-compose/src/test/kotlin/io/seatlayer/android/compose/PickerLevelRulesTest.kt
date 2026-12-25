@@ -1,11 +1,15 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import io.seatlayer.android.SeatLayerPickerFloorInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,6 +54,22 @@ class PickerLevelRulesTest {
     }
 
     @Test
+    fun aMessageOnAPhoneKnowsHowHighTheButtonStands() {
+        val chrome = SeatLayerPickerChromeOptions()
+        val levels = listOf(
+            SeatLayerPickerFloorInfo("lower", "Lower", 1),
+            SeatLayerPickerFloorInfo("upper", "Upper", 2),
+        )
+
+        // On the middle of the round button opposite.
+        assertEquals(14.dp, foot(levels, chrome))
+        // Over the colour-blind toggle in the same corner.
+        assertEquals(66.dp, foot(levels, SeatLayerPickerChromeOptions(showColorblindControl = true)))
+        assertNull(foot(levels.take(1), chrome))
+        assertNull(foot(levels, SeatLayerPickerChromeOptions(showFloorSelector = false)))
+    }
+
+    @Test
     fun theListOpensOverTheButtonInLineWithItsStart() {
         assertEquals(IntOffset(14, 600 - 8 - 150), open(BUTTON, LayoutDirection.Ltr))
         val end = IntRect(266, 600, 376, 636)
@@ -72,6 +92,11 @@ class PickerLevelRulesTest {
             IntSize(168, 700),
         )
         assertEquals(0, tall.y)
+    }
+
+    private fun foot(levels: List<SeatLayerPickerFloorInfo>, chrome: SeatLayerPickerChromeOptions): Dp? {
+        val map = requireNotNull(pickerAccessScope().state.snapshot?.map)
+        return pickerLevelButtonFoot(map.copy(floors = levels), chrome, ownStrip = false, phone = true)
     }
 
     private fun wanted(

@@ -564,12 +564,20 @@ internal fun BoxScope.PickerMapNotices(
         val cardUp = !panorama && (
             scope.cardOverMap || (!venue3D && scope.state.presentation.candidateSeat != null)
             )
+        // On a phone a message is as wide as the map, so it stands over the level button.
+        val levels = if (wide || panorama) null else pickerLevelButtonFoot(
+            map = scope.state.snapshot?.map,
+            chrome = scope.options.chrome,
+            ownStrip = builders[SeatLayerPickerPart.FloorStrip] != null,
+            phone = true,
+        )
+        val levelsBand = levels?.let { bottomPadding + it + SeatLayerSizeTokens.LEVEL_BUTTON_HEIGHT.dp } ?: 0.dp
         PickerToastLayer(
             modifier = Modifier.align(Alignment.BottomCenter),
             bottomInset = if (cardUp) {
                 max(bottomPadding, cardBand)
             } else {
-                pickerNoticeInset(bottomPadding, sceneFoot.height, panorama)
+                max(levelsBand, pickerNoticeInset(bottomPadding, sceneFoot.height, panorama))
             },
             lifted = false,
             queue = toasts,

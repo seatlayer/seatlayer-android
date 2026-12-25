@@ -468,24 +468,13 @@ internal fun BoxScope.PickerMapLevels(
     modifier: Modifier = Modifier,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val map = scope.state.snapshot?.map ?: return
-    val chrome = scope.options.chrome
-    val places = map.scenePlaces
-    val wanted = if (places != null) {
-        // The strip is the map's alone, so in 3D the button is there beside it too.
-        chrome.showFloorSelector && pickerSceneChoice(places) != null
-    } else {
-        pickerLevelButtonWanted(
-            chrome = chrome,
-            ownStrip = builders[SeatLayerPickerPart.FloorStrip] != null,
-            phone = phone,
-        ) && map.floors.pickerAuthoredFloors().size >= 2
-    }
-    if (!wanted) return
+    val foot = pickerLevelButtonFoot(
+        map = scope.state.snapshot?.map,
+        chrome = scope.options.chrome,
+        ownStrip = builders[SeatLayerPickerPart.FloorStrip] != null,
+        phone = phone,
+    ) ?: return
     val disc = SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp
-    val toggle = phone && chrome.showMapControls &&
-        chrome.colorblindControlFor(phone = true)
-    val lift = if (toggle) disc + SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp else 0.dp
     PickerMapChromeRegion(
         modifier = modifier
             .align(Alignment.BottomStart)
@@ -493,8 +482,7 @@ internal fun BoxScope.PickerMapLevels(
                 start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
                 // Clear of the column of buttons opposite.
                 end = (SeatLayerSizeTokens.MAP_ANCHOR_INSET + SeatLayerSizeTokens.MAP_ANCHOR_GAP).dp + disc,
-                bottom = bottomBand + lift + SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp +
-                    max(0.dp, disc - SeatLayerSizeTokens.LEVEL_BUTTON_HEIGHT.dp) / 2,
+                bottom = bottomBand + foot,
             )
             .pickerFadeUnderCard(cardUp),
     ) {
@@ -503,6 +491,37 @@ internal fun BoxScope.PickerMapLevels(
             builders[SeatLayerPickerPart.FloorSelector],
         ) { SeatLayerPickerFloorSelector() }
     }
+}
+
+/**
+ * How far over what else stands on the map's foot the level button starts; null where
+ * there is no choice of a level, and so no button.
+ */
+internal fun pickerLevelButtonFoot(
+    map: SeatLayerPickerMapState?,
+    chrome: SeatLayerPickerChromeOptions,
+    ownStrip: Boolean,
+    phone: Boolean,
+): Dp? {
+    if (map == null) return null
+    val places = map.scenePlaces
+    val wanted = if (places != null) {
+        // The strip is the map's alone, so in 3D the button is there beside it too.
+        chrome.showFloorSelector && pickerSceneChoice(places) != null
+    } else {
+        pickerLevelButtonWanted(
+            chrome = chrome,
+            ownStrip = ownStrip,
+            phone = phone,
+        ) && map.floors.pickerAuthoredFloors().size >= 2
+    }
+    if (!wanted) return null
+    val disc = SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp
+    val toggle = phone && chrome.showMapControls &&
+        chrome.colorblindControlFor(phone = true)
+    val lift = if (toggle) disc + SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp else 0.dp
+    return lift + SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp +
+        max(0.dp, disc - SeatLayerSizeTokens.LEVEL_BUTTON_HEIGHT.dp) / 2
 }
 
 /**
