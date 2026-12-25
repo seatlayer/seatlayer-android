@@ -122,33 +122,7 @@ internal fun SeatLayerPickerThemeProvider(
         SeatLayerPickerThemeMode.Light -> false
         else -> isSystemInDarkTheme()
     }
-    val base = explicitTheme ?: if (dark) {
-        SeatLayerPickerTheme.dark()
-    } else {
-        SeatLayerPickerTheme.light()
-    }
-    val resolved = if (explicitTheme == null) {
-        base.copy(
-            accent = parseColor(branding?.accent) ?: base.accent,
-            onAccent = parseColor(branding?.accentInk) ?: base.onAccent,
-            background = parseColor(branding?.background) ?: base.background,
-            surface = parseColor(branding?.surface) ?: base.surface,
-            text = parseColor(branding?.text) ?: base.text,
-            mutedText = parseColor(branding?.muted) ?: base.mutedText,
-            divider = parseColor(branding?.line) ?: base.divider,
-            mapTheme = base.mapTheme.copy(
-                background = branding?.background ?: base.mapTheme.background,
-                rowLabel = branding?.text ?: base.mapTheme.rowLabel,
-                text = branding?.text ?: base.mapTheme.text,
-                selection = branding?.accent ?: base.mapTheme.selection,
-            ),
-            radius = branding?.radius
-                ?.takeIf { it.isFinite() && it >= 0 }
-                ?.dp ?: base.radius,
-        )
-    } else {
-        base
-    }
+    val resolved = explicitTheme ?: pickerOrganizerTheme(dark, branding)
     val colors = if (dark) {
         darkColorScheme(
             primary = resolved.accent,
@@ -176,6 +150,58 @@ internal fun SeatLayerPickerThemeProvider(
         MaterialTheme(colorScheme = colors, content = content)
     }
 }
+
+/**
+ * The picker's own light or dark side in the organizer's brand.
+ *
+ * The side owns the ground, its inks and its lines, and the brand never does: a
+ * chart drawn on a dark ground says only that ground, and the light side's dark
+ * words on it could not be read. The accent, its ink and the radius are the
+ * organizer's on both sides.
+ */
+internal fun pickerOrganizerTheme(
+    dark: Boolean,
+    branding: SeatLayerPickerBranding?,
+): SeatLayerPickerTheme {
+    val side = if (dark) SeatLayerPickerTheme.dark() else SeatLayerPickerTheme.light()
+    val accent = parseColor(branding?.accent)
+    return side.copy(
+        accent = accent ?: side.accent,
+        onAccent = pickerInkOnAccent(accent, parseColor(branding?.accentInk), side),
+        mapTheme = if (accent == null) {
+            side.mapTheme
+        } else {
+            side.mapTheme.copy(selection = requireNotNull(branding?.accent))
+        },
+        radius = branding?.radius
+            ?.takeIf { it.isFinite() && it >= 0 }
+            ?.dp ?: side.radius,
+    )
+}
+
+/**
+ * The ink of words on an organizer's [accent]: the organizer's own where it can
+ * be read there, else white, and a warm near-black where white cannot be read.
+ * Without an accent of the organizer's it is the picker's own pair.
+ */
+private fun pickerInkOnAccent(
+    accent: Color?,
+    organizerInk: Color?,
+    side: SeatLayerPickerTheme,
+): Color {
+    val ground = accent ?: side.accent
+    // Words on the accent are bold and 15sp or larger, which reads from 3:1.
+    fun reads(ink: Color) = pickerContrastRatio(ink, ground) >= PICKER_MARK_CONTRAST
+    return when {
+        organizerInk != null && reads(organizerInk) -> organizerInk
+        accent == null -> side.onAccent
+        reads(Color.White) -> Color.White
+        else -> PICKER_DARK_ON_ACCENT
+    }
+}
+
+/** The web picker's ink on an accent that is too pale for white. */
+private val PICKER_DARK_ON_ACCENT = Color(0xFF1A1200)
 
 internal fun parseColor(value: String?): Color? {
     val raw = value?.removePrefix("#") ?: return null

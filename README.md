@@ -661,7 +661,7 @@ of system UI.
 `SeatLayerPickerThemeMode.Auto` follows Android system light or dark appearance
 and updates both native chrome and renderer color roles without remounting the
 session. A host can pass an explicit mode or theme. Event branding supplies
-defaults; an explicit `SeatLayerPickerTheme`, `SeatLayerPickerStyles`, or
+the accent, and light or dark the ground; an explicit `SeatLayerPickerTheme`, `SeatLayerPickerStyles`, or
 per-part style wins. Interactive geometry never shrinks below 48dp even when
 visual padding or radius is customized.
 

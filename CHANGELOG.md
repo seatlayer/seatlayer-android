@@ -33,6 +33,12 @@
 
 **Fixed**
 
+- **A light picker stays light over a chart with a dark ground.** The chart's own
+  ground was painted behind the prices, the cart and the map, with the light side's
+  dark words on it. As on the web, light or dark now decides the ground, its words
+  and its lines, and the organizer's branding the accent.
+- **Words on a pale accent can be read.** Where the organizer's accent has no ink of
+  its own, or one that cannot be read on it, the picker takes white or a near-black.
 - **Nothing points at "Remove seat" any more.** The card that takes a seat out of
   the cart asked for the press the same way.
 

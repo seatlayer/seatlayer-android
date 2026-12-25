@@ -227,7 +227,9 @@ a later source change; each has a no-op default.
 ## Theme, localized copy, and per-part styles
 
 The picker follows light/dark system appearance by default and applies event
-branding when the host does not supply an explicit theme.
+branding when the host does not supply an explicit theme. Branding is the accent, the
+ink on it and the corner radius. The ground, its words and its lines are those of the
+light or dark side, also for a chart that was drawn on another ground.
 
 ```kotlin
 val styles = SeatLayerPickerStyles(
