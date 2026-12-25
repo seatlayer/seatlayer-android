@@ -50,8 +50,27 @@ internal class PickerSeatQuestion(
 
     private var asking: Job? = null
 
+    /**
+     * Asks for one seat more ([step] 1) or one less (-1), of at most [most].
+     *
+     * It counts from the last number asked for, else from the [told] seats the page has
+     * named, and never from what the card shows: the next press can come before the card
+     * is drawn again.
+     */
+    fun stepSeats(
+        controller: SeatLayerPickerController,
+        seatId: String,
+        step: Int,
+        told: Int,
+        most: Int,
+    ) {
+        val now = askedSeats ?: told
+        val next = (now + step).coerceAtMost(most).coerceAtLeast(1)
+        if (next != now) askSeats(controller, seatId, next)
+    }
+
     /** Asks the page for [count] seats together, the one named [seatId] among them. */
-    fun askSeats(controller: SeatLayerPickerController, seatId: String, count: Int) {
+    private fun askSeats(controller: SeatLayerPickerController, seatId: String, count: Int) {
         askedSeats = count
         val before = asking
         val request = coroutineScope.launch {

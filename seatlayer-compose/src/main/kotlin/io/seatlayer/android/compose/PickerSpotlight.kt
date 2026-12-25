@@ -1,8 +1,12 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -14,7 +18,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerFocusPoint
+import io.seatlayer.android.SeatLayerPickerScreenPoint
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import kotlin.math.hypot
 
 /*
  * The map behind glass, with a hole in it.
@@ -22,8 +28,8 @@ import io.seatlayer.android.SeatLayerPickerSelectedSeat
  * The card rests over a map that was otherwise fully legible, so the moment of
  * decision competed with several thousand other seats. The veil quiets the map;
  * the hole is what makes it a spotlight rather than a curtain — the buyer is
- * being asked about ONE seat and can still see it. The feather is what stops the
- * hole reading as a drawn circle.
+ * being asked about ONE seat, or a few beside each other, and can still see
+ * them. The feather is what stops the hole reading as a drawn circle.
  */
 
 /**
@@ -40,12 +46,18 @@ import io.seatlayer.android.SeatLayerPickerSelectedSeat
  * every camera frame, whoever moved the camera, and the hole is cut there; the
  * sum above stands until its first point, and on runtimes without it.
  *
+ * With more than one seat in [asked] the hole is one circle over all of them:
+ * its middle moves off [seat], and it grows by what they spread. The camera only
+ * pans while a card is up, so what the snapshot says of the seats' places beside
+ * each other holds while the point above moves.
+ *
  * A runtime that reports no screen point gets the same card over flat glass,
  * which is a correct state rather than a degraded one.
  */
 @Composable
 internal fun SeatLayerSpotlightGlass(
     seat: SeatLayerPickerSelectedSeat,
+    asked: List<SeatLayerPickerSelectedSeat>,
     anchorDy: Float,
     modifier: Modifier = Modifier,
 ) {
@@ -59,6 +71,15 @@ internal fun SeatLayerSpotlightGlass(
     // Read only while drawing: a point every camera frame redraws the glass
     // and recomposes nothing.
     val focusPoint = scope.stateHolder.focusPoint.collectAsState()
+    // The light of another seat's card starts at that seat, not on its way from this one.
+    val reach = key(seat.id) {
+        rememberSpotlightReach(
+            seatLayerSpotlightReach(
+                pressed = asked.firstOrNull { it.id == seat.id }?.screenPoint,
+                asked = asked.map { it.screenPoint },
+            ),
+        )
+    }
     Canvas(
         modifier
             .clearAndSetSemantics { }
@@ -68,13 +89,18 @@ internal fun SeatLayerSpotlightGlass(
     ) {
         drawRect(veil)
         val point = seatLayerSpotlightCentre(seat, anchorDy, focusPoint.value) ?: return@Canvas
-        val clear = with(density) { SeatLayerSizeTokens.CONFIRM_SCRIM_CLEAR_RADIUS.dp.toPx() }
-        val feather = with(density) {
-            SeatLayerSizeTokens.CONFIRM_SCRIM_FEATHER_RADIUS.dp.toPx()
+        val (offset, spread) = reach()
+        // Both radii grow by the same, so the soft edge keeps its width.
+        val clear = with(density) {
+            (SeatLayerSizeTokens.CONFIRM_SCRIM_CLEAR_RADIUS + spread).dp.toPx()
         }
-        // The seat's point arrives in the map's own CSS pixels, which are this
+        val feather = with(density) {
+            (SeatLayerSizeTokens.CONFIRM_SCRIM_FEATHER_RADIUS + spread).dp.toPx()
+        }
+        // The seats' points arrive in the map's own CSS pixels, which are this
         // platform's density-independent pixels.
-        val centre = with(density) { Offset(point.x.dp.toPx(), point.y.dp.toPx()) }
+        val middle = point + offset
+        val centre = with(density) { Offset(middle.x.dp.toPx(), middle.y.dp.toPx()) }
         drawCircle(
             brush = Brush.radialGradient(
                 colorStops = arrayOf(
@@ -92,8 +118,50 @@ internal fun SeatLayerSpotlightGlass(
     }
 }
 
+/** How the light over all the asked seats differs from the one over the pressed seat alone. */
+internal data class PickerSpotlightReach(
+    /** From the pressed seat to the middle of the light, in the map's CSS pixels. */
+    val offset: Offset,
+    /** How much wider the light is on every side, in the same pixels. */
+    val spread: Float,
+)
+
 /**
- * Where the hole goes, in the map's CSS pixels, or null for flat glass.
+ * The light over the seats that stand at [asked], one of them the [pressed] one.
+ *
+ * Its middle is that of the box around them, and it reaches the farthest of them. A seat
+ * without a point is left out; without the pressed seat's there is nothing to measure
+ * from, and the light stays that of one seat.
+ */
+internal fun seatLayerSpotlightReach(
+    pressed: SeatLayerPickerScreenPoint?,
+    asked: List<SeatLayerPickerScreenPoint?>,
+): PickerSpotlightReach {
+    if (pressed == null) return PickerSpotlightReach(Offset.Zero, 0f)
+    val points = asked.filterNotNull() + pressed
+    val middleX = (points.minOf { it.x } + points.maxOf { it.x }) / 2
+    val middleY = (points.minOf { it.y } + points.maxOf { it.y }) / 2
+    return PickerSpotlightReach(
+        offset = Offset((middleX - pressed.x).toFloat(), (middleY - pressed.y).toFloat()),
+        spread = points.maxOf { hypot(it.x - middleX, it.y - middleY) }.toFloat(),
+    )
+}
+
+/**
+ * [reach], and after a change the way there from the one before. It is read while drawing,
+ * so the way there recomposes nothing.
+ */
+@Composable
+private fun rememberSpotlightReach(reach: PickerSpotlightReach): () -> PickerSpotlightReach {
+    val motion = if (pickerReducedMotion()) snap<Float>() else tween<Float>(SeatLayerMotionTokens.POP)
+    val x = animateFloatAsState(reach.offset.x, motion, label = "seatlayer-spotlight-x")
+    val y = animateFloatAsState(reach.offset.y, motion, label = "seatlayer-spotlight-y")
+    val spread = animateFloatAsState(reach.spread, motion, label = "seatlayer-spotlight-spread")
+    return { PickerSpotlightReach(Offset(x.value, y.value), spread.value) }
+}
+
+/**
+ * Where the hole of one seat goes, in the map's CSS pixels, or null for flat glass.
  *
  * The runtime's newest point for this seat, else the seat's snapshot point plus
  * the pan standing over that snapshot. A point for another seat is another
