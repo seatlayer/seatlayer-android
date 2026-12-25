@@ -1473,6 +1473,8 @@ public final class io.seatlayer.android.compose.PickerLevelButtonKt {
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final void PickerMapLevels-jIwJxvA(androidx.compose.foundation.layout.BoxScope, io.seatlayer.android.compose.SeatLayerPickerBuilders, boolean, float, boolean, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/foundation/layout/BoxScope;Lio/seatlayer/android/compose/SeatLayerPickerBuilders;ZFZLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final androidx.compose.ui.unit.Dp pickerLevelButtonFoot(io.seatlayer.android.SeatLayerPickerMapState, io.seatlayer.android.compose.SeatLayerPickerChromeOptions, boolean, boolean);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerMapState;Lio/seatlayer/android/compose/SeatLayerPickerChromeOptions;ZZ)Landroidx/compose/ui/unit/Dp;
   public static final boolean pickerLevelButtonWanted(io.seatlayer.android.compose.SeatLayerPickerChromeOptions, boolean, boolean);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerChromeOptions;ZZ)Z
 }
@@ -2899,7 +2901,7 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String COMPONENTS_SHA256 = "3abdd9b41fe4a77ac9158ff371572349ebce4de910133c7b69c527d975c3a37e";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "38acc31faddfae8898174a6a4c6c04fade8e31b2137cc114d59113f96ac7a857";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "ee2822a49c3b570a1368b74c913ecd982801139c8d3bdffc26df347d01c11912";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
