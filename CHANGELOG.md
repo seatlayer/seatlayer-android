@@ -22,6 +22,9 @@
   none.
 - **An open seat card works less.** That movement is only painted. Before, the
   button was built again for every frame of it.
+- **Loading leaves the phone to the map.** The drawing of a venue that stands there
+  while the map loads is only painted as it moves, and so is the dot of a hold in
+  its last minute. Before, both were built again for every frame.
 
 **Fixed**
 

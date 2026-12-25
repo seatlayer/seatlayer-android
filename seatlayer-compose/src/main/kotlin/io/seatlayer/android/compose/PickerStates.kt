@@ -31,8 +31,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -338,16 +338,19 @@ private fun AccessBadge(spinning: Boolean) {
     // nothing is a button that looks broken. It still stops turning for a
     // viewer who asked for less movement, who gets the disabled button.
     val turning = spinning && !pickerReducedMotion()
-    val transition = rememberInfiniteTransition(label = "seatlayer-access-retry")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = if (turning) 360f else 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(ACCESS_SPIN_MS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "seatlayer-access-retry-angle",
-    )
+    val angle = if (turning) {
+        rememberInfiniteTransition(label = "seatlayer-access-retry").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(ACCESS_SPIN_MS, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "seatlayer-access-retry-angle",
+        )
+    } else {
+        null
+    }
     Box(
         modifier = Modifier
             .size(ACCESS_BADGE_SIZE.dp)
@@ -361,7 +364,9 @@ private fun AccessBadge(spinning: Boolean) {
         SeatLayerPickerIcon(
             SeatLayerPickerGlyph.Recentre,
             scope.theme.accent,
-            Modifier.size(ACCESS_BADGE_GLYPH.dp).rotate(angle),
+            Modifier
+                .size(ACCESS_BADGE_GLYPH.dp)
+                .graphicsLayer { rotationZ = angle?.value ?: 0f },
         )
     }
 }

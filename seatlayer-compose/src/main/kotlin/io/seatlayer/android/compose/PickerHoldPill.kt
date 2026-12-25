@@ -28,7 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -154,9 +154,9 @@ internal fun PickerHoldClock(
                 repeatMode = RepeatMode.Reverse,
             ),
             label = "holdPillDotAlpha",
-        ).value
+        )
     } else {
-        1f
+        null
     }
 
     Surface(
@@ -181,7 +181,8 @@ internal fun PickerHoldClock(
             Spacer(
                 Modifier
                     .size(HoldPillLiterals.DOT_SIZE.dp)
-                    .alpha(breathe)
+                    // Read while drawing, so that a breath composes nothing.
+                    .graphicsLayer { alpha = breathe?.value ?: 1f }
                     .background(ink, CircleShape),
             )
             Spacer(Modifier.width(HoldPillLiterals.DOT_GAP.dp))
