@@ -214,7 +214,7 @@ class SeatLayerSeasonTest {
         controller.shellTarget.shellBeginLoading()
         controller.shellTarget.shellConnect(
             SeatLayerPickerCommandTransport { name, payload -> answer(name, payload) },
-            decodeBundle(json("""{"bundle":"1.7.15","protocol":{"min":2,"max":2},"capabilities":[],"events":[],"commands":[]}""")),
+            decodeBundle(json("""{"bundle":"1.7.16","protocol":{"min":2,"max":2},"capabilities":[],"events":[],"commands":[]}""")),
         )
         controller.shellTarget.shellReady(decodeReady(json("""{"protocol":2}""")))
     }
