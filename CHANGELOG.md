@@ -95,6 +95,8 @@
   closed. Seats that are held already can still be paid for.
 - **A press while sales are closed chooses nothing,** and a short message says why. In a
   layout of your own, `stateHolder.refusedPresses` reports it.
+- **Two tickets taken out of the cart one right after the other both leave it.** The second
+  one stayed.
 - **A ticket that leaves the cart closes its place.** The cards under it jumped up. A
   swiped card goes on out, and comes back if its ticket stays. A red bar stood in its
   place until the page had removed the ticket, and for good where it could not.

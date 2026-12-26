@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCartLine
 import io.seatlayer.android.SeatLayerPickerSeatNote
+import io.seatlayer.android.SeatLayerPickerTicketIdentity
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -88,8 +90,9 @@ public fun SeatLayerPickerCartList(
     if (confirmed.items.isEmpty()) return
     // Another event has another cart: nothing of this one closes in it.
     val event = scope.state.snapshot?.event?.key
+    val leaving = remember(event) { mutableStateListOf<SeatLayerPickerTicketIdentity>() }
     val tickets = pickerStandingAsOne(pickerSuitesAsOne(confirmed.items))
-        .map { scope.cartTicket(it, coroutineScope, changesGuests) }
+        .map { scope.cartTicket(it, coroutineScope, changesGuests, leaving) }
     val still = pickerReducedMotion()
     val places = remember(event) { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
     val arrivals = remember(event) { PickerCartArrivals() }

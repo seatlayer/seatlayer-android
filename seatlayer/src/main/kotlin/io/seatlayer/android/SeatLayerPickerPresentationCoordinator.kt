@@ -2,6 +2,8 @@ package io.seatlayer.android
 
 import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal class SeatLayerPickerPresentationCoordinator(
     private val stateHolder: SeatLayerPickerStateHolder,
@@ -11,6 +13,10 @@ internal class SeatLayerPickerPresentationCoordinator(
     private val closeLock = Any()
     private var handoffFlight: CompletableDeferred<SeatLayerPickerCheckoutHandoff>? = null
     private var closeFlight: CompletableDeferred<Unit>? = null
+    private val removals = Mutex()
+
+    /** The labels on their way out of the cart, or waiting for that. */
+    private val leaving = mutableSetOf<String>()
 
     suspend fun handoffCheckout(
         handler: suspend (SeatLayerPickerCheckoutHandoff) -> Unit,
@@ -100,13 +106,40 @@ internal class SeatLayerPickerPresentationCoordinator(
 
     fun dismissError() = stateHolder.recordActionError(null)
 
-    suspend fun removeWithUndo(line: SeatLayerPickerCartLine): Boolean =
+    suspend fun removeWithUndo(line: SeatLayerPickerCartLine): Boolean = inTurn(listOf(line)) {
         remove(line, offersUndo = true) { controller.removeObject(line.label) }
+    }
 
     suspend fun removeTogether(lines: List<SeatLayerPickerCartLine>): Boolean {
         val first = lines.firstOrNull() ?: return false
-        return remove(first, offersUndo = false) {
-            controller.removeCartLines(lines.map(SeatLayerPickerCartLine::label))
+        return inTurn(lines) {
+            remove(first, offersUndo = false) {
+                controller.removeCartLines(lines.map(SeatLayerPickerCartLine::label))
+            }
+        }
+    }
+
+    /**
+     * Runs [remove] after the removals before it. One of the same tickets does nothing:
+     * they are on their way out already.
+     */
+    private suspend fun inTurn(
+        lines: List<SeatLayerPickerCartLine>,
+        remove: suspend () -> Boolean,
+    ): Boolean {
+        val labels = lines.map(SeatLayerPickerCartLine::label).toSet()
+        val waits = synchronized(leaving) {
+            if (labels.any(leaving::contains)) return false
+            leaving.isNotEmpty().also { leaving += labels }
+        }
+        try {
+            return removals.withLock {
+                // Seats that are sold together leave the cart together.
+                val cart = stateHolder.state.value.snapshot?.cartLines.orEmpty()
+                if (waits && cart.none { it.label in labels }) false else remove()
+            }
+        } finally {
+            synchronized(leaving) { leaving -= labels }
         }
     }
 

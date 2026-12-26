@@ -66,6 +66,8 @@ internal fun SeatLayerPickerScope.cartTicket(
     line: SeatLayerPickerCartLine,
     coroutineScope: CoroutineScope,
     changesGuests: Boolean = false,
+    /** The tickets of this cart that are asked for already, also those that wait their turn. */
+    leaving: MutableList<SeatLayerPickerTicketIdentity>? = null,
 ): PickerCartTicket {
     val snapshot = state.snapshot
     val seat = pickerSeatBehind(line, snapshot?.selection.orEmpty())
@@ -84,10 +86,13 @@ internal fun SeatLayerPickerScope.cartTicket(
     // One line of the same standing tickets stands for all of them.
     val standing = pickerStandingKey(line)
     val behind = pickerStandingBehind(line, snapshot?.cartLines.orEmpty())
+    // The first of the same standing tickets may go while the others stay.
+    val identity = standing?.let { SeatLayerPickerTicketIdentity("standing:$it", null, null, null) }
+        ?: SeatLayerPickerProjections.ticketIdentity(line)
     val undo = state.presentation.removalUndo
     // Seats that are sold only together leave together.
     val soldWith = seat?.resale?.seatIds.orEmpty()
-    val removing = undo != null &&
+    val removing = leaving != null && identity in leaving || undo != null &&
         (
             behind.any { SeatLayerPickerProjections.sameTicket(undo.line, it) } ||
                 suite != null && undo.line.suiteId == suite.id ||
@@ -107,9 +112,7 @@ internal fun SeatLayerPickerScope.cartTicket(
         coroutineScope.launch { performAction(action) }
     }
     return PickerCartTicket(
-        // The first of the same standing tickets may go while the others stay.
-        identity = standing?.let { SeatLayerPickerTicketIdentity("standing:$it", null, null, null) }
-            ?: SeatLayerPickerProjections.ticketIdentity(line),
+        identity = identity,
         words = words,
         amount = amount,
         priced = line.total > 0 && amount.isNotEmpty(),
@@ -137,9 +140,10 @@ internal fun SeatLayerPickerScope.cartTicket(
         swipes = changeable && !removing,
         remove = {
             if (!removing) {
+                leaving?.add(identity)
                 coroutineScope.launch {
                     if (standing == null) removeFromCart(line, seat) else removeStanding(behind)
-                }
+                }.invokeOnCompletion { leaving?.remove(identity) }
             }
         },
         openView = seat?.id?.takeIf { suite == null && canOpenSeatView(seat) }?.let { seatId ->

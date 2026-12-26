@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,10 @@ import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerRemovalUndo
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -190,6 +195,47 @@ public class PickerCartPlacesTest {
     }
 
     @Test
+    public fun twoCardsSwipedAwayStayOutUntilTheirTurn() {
+        val asked = mutableListOf<String>()
+        val answers = List(2) { CompletableDeferred<JsonElement?>() }
+        seats = listOf("A 1", "B 1", "C 1")
+        val scope = pickerEvidenceScope(
+            scenario = PickerEvidenceScenario.SectionFocus,
+            themeMode = SeatLayerPickerThemeMode.Light,
+            presentationOverride = SeatLayerPickerPresentationState(),
+            answer = { command, payload ->
+                if (command == "picker.removeCartLine") {
+                    asked += requireNotNull(payload).jsonObject.getValue("label").jsonPrimitive.content
+                    answers[asked.size - 1].await()
+                } else {
+                    null
+                }
+            },
+            snapshotEdit = {
+                it.copy(cartLines = seats.map(::line), ticketCount = seats.size, selection = emptyList())
+            },
+        )
+        composeRule.setContent { Cart(scope.following(), LayoutDirection.Ltr) }
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        val home = one("A 1").getUnclippedBoundsInRoot().left
+
+        swipe("A 1") { swipeLeft(startX = right, endX = left) }
+        settle()
+        swipe("B 1") { swipeLeft(startX = right, endX = left) }
+        settle()
+
+        assertEquals(listOf("A 1"), asked)
+        listOf("A 1", "B 1").forEach {
+            assertTrue(it, one(it).getUnclippedBoundsInRoot().left < home - 200.dp)
+        }
+        answers.first().complete(null)
+        settle()
+        assertEquals(listOf("A 1", "B 1"), asked)
+        answers.last().complete(null)
+    }
+
+    @Test
     public fun aCardStaysUnderTheFingerThatMovesIt() {
         show("A 1", "B 1")
         val home = one("A 1").getUnclippedBoundsInRoot()
@@ -329,24 +375,29 @@ public class PickerCartPlacesTest {
                     )
                 },
             )
-            SeatLayerPickerThemeProvider(
-                mode = SeatLayerPickerThemeMode.Light,
-                explicitTheme = scope.theme,
-                branding = null,
-            ) {
-                CompositionLocalProvider(
-                    LocalSeatLayerPickerScope provides scope,
-                    LocalLayoutDirection provides direction,
-                ) {
-                    Column(Modifier.width(360.dp).testTag(LIST)) {
-                        SeatLayerPickerCartList()
-                        Box(Modifier.fillMaxWidth().height(1.dp).testTag(UNDER))
-                    }
-                }
-            }
+            Cart(scope, direction)
         }
         composeRule.waitForIdle()
         composeRule.mainClock.autoAdvance = false
+    }
+
+    @Composable
+    private fun Cart(scope: SeatLayerPickerScope, direction: LayoutDirection) {
+        SeatLayerPickerThemeProvider(
+            mode = SeatLayerPickerThemeMode.Light,
+            explicitTheme = scope.theme,
+            branding = null,
+        ) {
+            CompositionLocalProvider(
+                LocalSeatLayerPickerScope provides scope,
+                LocalLayoutDirection provides direction,
+            ) {
+                Column(Modifier.width(360.dp).testTag(LIST)) {
+                    SeatLayerPickerCartList()
+                    Box(Modifier.fillMaxWidth().height(1.dp).testTag(UNDER))
+                }
+            }
+        }
     }
 
     private fun line(seat: String) =
