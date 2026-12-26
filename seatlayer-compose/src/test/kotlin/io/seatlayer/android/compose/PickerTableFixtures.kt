@@ -127,6 +127,7 @@ internal class TablePage(
 
     private suspend fun answer(command: String, payload: JsonElement?): JsonElement? {
         sent += "$command ${payload?.let(Json::encodeToString)}"
+        if (command == "picker.seatStill") return evidenceStill()
         if (command == "picker.setTableQuantity") {
             seats(requireNotNull(payload).jsonObject.getValue("quantity").jsonPrimitive.content.toInt())
         }
