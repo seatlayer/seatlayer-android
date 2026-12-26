@@ -1197,6 +1197,8 @@ public final class io.seatlayer.android.compose.PickerConfirmCardKt {
     descriptor: (Lio/seatlayer/android/compose/PickerSeatAsk;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;ZLandroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.PickerConfirmCardPartsKt {
+  public static final int seatLayerGuestsOf(io.seatlayer.android.SeatLayerPickerSelectedSeat);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;)I
   public static final java.util.List<io.seatlayer.android.compose.SeatLayerIdentityCell> seatLayerTableIdentityCells(io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.compose.SeatLayerPickerStrings, boolean);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Lio/seatlayer/android/compose/SeatLayerPickerStrings;Z)Ljava/util/List;
   public static java.util.List seatLayerTableIdentityCells$default(io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.compose.SeatLayerPickerStrings, boolean, int, java.lang.Object);
