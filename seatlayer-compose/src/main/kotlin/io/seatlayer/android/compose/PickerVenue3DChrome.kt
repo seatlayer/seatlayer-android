@@ -144,7 +144,7 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
                 snapshot.capabilities.contains("seatView")
             PickerImmersiveDeck(
                 glyphs = if (seated) SEATED_ROUND_CHIPS else 0,
-                words = if (seated && panorama) 2 else 1,
+                words = if (seated && !panorama) 0 else 1,
             ) { word ->
                 if (seated) {
                     // Seat-to-seat travel along the authored row. Section-to-
@@ -177,15 +177,17 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
                         glyph = SeatLayerPickerGlyph.Recentre,
                         showsLabel = false,
                     ) { scope.controller.venue3D(SeatLayerPickerVenue3DAction.Recenter) }
+                } else {
+                    // The way home from any depth, and it is never dimmed: the
+                    // camera facts in a snapshot are only as fresh as the last
+                    // state change, and a pinch changes no state. From a seat the
+                    // back pill is that way, and the row has no room for a second one.
+                    PickerImmersiveChip(
+                        label = scope.strings.fitWholeVenue,
+                        glyph = SeatLayerPickerGlyph.Fit,
+                        modifier = word,
+                    ) { scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back) }
                 }
-                // The way home from any depth, and it is never dimmed: the
-                // camera facts in a snapshot are only as fresh as the last
-                // state change, and a pinch changes no state.
-                PickerImmersiveChip(
-                    label = scope.strings.fitWholeVenue,
-                    glyph = SeatLayerPickerGlyph.Fit,
-                    modifier = word,
-                ) { scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back) }
             }
         }
     }

@@ -194,6 +194,9 @@ public class PickerSceneLevelsTest {
         composeRule.onNodeWithContentDescription(strings.nextSeat).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(strings.accessibility).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Levels & zones").assertDoesNotExist()
+        // One way back to the whole venue, and the row ends inside the screen.
+        composeRule.onNodeWithContentDescription(strings.backToVenue).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(strings.fitWholeVenue).assertDoesNotExist()
     }
 
     @Test
