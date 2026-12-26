@@ -241,8 +241,14 @@ public class PickerCartPlacesTest {
 
         assertEquals(stands, width("A 1"), 0f)
         assertTrue(width("B 1") < stands)
-        composeRule.mainClock.advanceTimeBy(SeatLayerMotionTokens.STAGGER.toLong())
-        assertTrue("${width("C 1")} against ${width("B 1")}", width("C 1") < width("B 1"))
+        val film = List(FRAMES) {
+            (width("B 1") to width("C 1")).also {
+                composeRule.mainClock.advanceTimeByFrame()
+                composeRule.waitForIdle()
+            }
+        }
+        assertTrue("$film", film.any { (first, second) -> second < first })
+        assertTrue("$film", film.none { (first, second) -> second > first })
         settle()
         listOf("A 1", "B 1", "C 1").forEach { assertEquals(it, stands, width(it), ROUNDING) }
     }
