@@ -610,6 +610,16 @@ public data class SeatLayerPickerBehavior(
      * press, as a page without `prepare-3d-v1` always does.
      */
     val prepare3D: Boolean = true,
+    /**
+     * Whether a picker that opened in 3D goes back to the map on a device that
+     * draws 3D too slowly: fewer than 8 pictures in each of the first 3 seconds
+     * of movement.
+     *
+     * A buyer who chose a seat there, or pressed 3D, stays in it. A message says
+     * that 3D is slow either way, once. Needs a page that names
+     * `leave-slow-3d-v1`; an older one does nothing.
+     */
+    val leaveSlow3D: Boolean = false,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

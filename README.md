@@ -289,7 +289,9 @@ Three layers can be mixed without forking the SDK:
    ready-made picker. `SeatLayerPickerOptions(max3DSeats = ...)`: 3D opens for venues up to 60,000 seats; on a touch screen the default is 30,000 unless you set this option.
    A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
    `initialBuyerView = SeatLayerInitialBuyerView.Map` or `.Venue3D` to decide it
-   in the app. Where 3D cannot be shown the map stays. `enable3DCrowd = false`
+   in the app. Where 3D cannot be shown the map stays. `leaveSlow3D = true` takes a
+   picker that opened in 3D back to the map, with a message, on a device that draws
+   3D too slowly; it needs a page that names `leave-slow-3d-v1`. `enable3DCrowd = false`
    removes the standing crowd from 3D, and
    `touchNavigation3D = SeatLayer3DTouchNavigation.Classic` keeps the earlier 3D
    gestures with their button. While the buyer looks at the map the page makes 3D
