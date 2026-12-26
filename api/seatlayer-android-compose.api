@@ -77,8 +77,6 @@ public final class io.seatlayer.android.compose.CartCardLiterals {
     descriptor: F
   public static final float HELD_WASH = 0.07f;
     descriptor: F
-  public static final float NOTE_HAIRLINE = 0.6f;
-    descriptor: F
   public static final float HELD_BORDER = 0.45f;
     descriptor: F
   public static final float SWIPE_GLYPH_SIZE = 16.0f;
