@@ -1789,10 +1789,11 @@ one before it (web 0.84.1):
 
 The chip is a labelled pill, not an anonymous dot: what left the card is a
 specific seat, and the buyer should be able to read which one on its way to a
-summary that has already counted it. It appears at just over half size, reaches
-full size a fifth of the way along, and shrinks as it lands; its ink is black
-or white chosen against the category colour, which nobody picked for
-legibility. For several seats it carries their number. Dart: `PickerFlyingSeat`
+summary that has already counted it. It flies straight, is at the cart early,
+goes a little past it and comes back. It appears at just over half size, reaches
+full size after a fifth of its time, and shrinks and fades with the time, not
+with the way, until the count takes over; its ink is black or white chosen
+against the category colour, which nobody picked for legibility. For several seats it carries their number. Dart: `PickerFlyingSeat`
 in `lib/src/picker/picker_seat_card_primary.dart`.
 
 **Commit-on-press ordering is fixed.** The cart, the totals and every snapshot-
@@ -3202,7 +3203,7 @@ works nothing out.
   - Wide row: the mark after the name, `previousPrice` (11, muted, struck
     through) before the amount.
   - Ticket type on the seat card: the mark (13) and the offer's name (11 / w700)
-    under the type's name.
+    beside the type's name, and under it where one line has no room for both.
   - Cart card: the mark after the name.
   - Each of them reads out the offer's name. A sold-out price shows neither the
     mark nor the price before.

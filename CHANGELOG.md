@@ -20,6 +20,8 @@
   of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`.
 - **A lost connection and a test event are told in 3D too.** Both stood over the flat
   map only.
+- **The ticket stays readable until it lands in the cart.** It faded on its way, and the
+  number answered a third of a second after it was gone.
 - **No wheelchair on the map of a venue without accessible seats.** The button
   opens only how the map is drawn there, and has two sliders for a mark now.
 

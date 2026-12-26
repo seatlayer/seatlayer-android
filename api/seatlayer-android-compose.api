@@ -2915,7 +2915,7 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String COMPONENTS_SHA256 = "3abdd9b41fe4a77ac9158ff371572349ebce4de910133c7b69c527d975c3a37e";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "ee2822a49c3b570a1368b74c913ecd982801139c8d3bdffc26df347d01c11912";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "0d8b9fabdfc32a141a7f79abb4d076176992d9e84ce7468e5bcef457832b2dbe";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
@@ -4644,6 +4644,8 @@ public final class io.seatlayer.android.compose.SeatLayerPickerSelectionMotionKt
   public static final float seatLayerFlightScale(float);
     descriptor: (F)F
   public static final float seatLayerFlightOpacity(float);
+    descriptor: (F)F
+  public static final float seatLayerFlightWay(float);
     descriptor: (F)F
 }
 public final class io.seatlayer.android.compose.SeatLayerPickerStrings$Companion {

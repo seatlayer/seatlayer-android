@@ -2,6 +2,7 @@ package io.seatlayer.android.compose
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -55,7 +56,8 @@ internal fun SeatLayerSelectionFlight(
     val state = LocalSeatLayerPickerFlight.current
     val flight = state.flight
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val progress = remember(flight?.id) { Animatable(0f) }
+    // How much of the flight's time is over.
+    val time = remember(flight?.id) { Animatable(0f) }
 
     // The landing is the chip's to report, and it is reported EXACTLY once per
     // flight — including when the chip is taken off screen mid-flight, which
@@ -72,11 +74,11 @@ internal fun SeatLayerSelectionFlight(
     }
     LaunchedEffect(flight?.id) {
         val leaving = flight ?: return@LaunchedEffect
-        progress.animateTo(
+        time.animateTo(
             1f,
             animationSpec = tween(
                 durationMillis = SeatLayerMotionTokens.CONFIRM_FLIGHT,
-                easing = FLIGHT_SPRING,
+                easing = LinearEasing,
             ),
         )
         scope.controller.setCartLanding(SeatLayerPickerCartLanding.Landed)
@@ -103,18 +105,21 @@ internal fun SeatLayerSelectionFlight(
         // line of the collapsed sheet, just above the foot of the screen.
         val to = flight.to?.minus(origin)
             ?: Offset(if (wide) width - aim else width / 2f, height - aim)
-        val raw = progress.value
+        val raw = time.value
+        // The spring is at the cart early, goes a little past it and comes back.
+        // The chip stays readable all that time: it fades with the time, not the way.
+        val way = seatLayerFlightWay(raw)
         val point = Offset(
-            from.x + (to.x - from.x) * raw,
-            from.y + (to.y - from.y) * raw,
+            from.x + (to.x - from.x) * way,
+            from.y + (to.y - from.y) * way,
         )
         val ink = seatLayerPickerConfirmBandInk(flight.color)
         Surface(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .graphicsLayer {
-                    // It appears at just over half size, reaches full size a
-                    // fifth of the way along, and shrinks as it lands.
+                    // It appears at just over half size, reaches full size after
+                    // a fifth of the time, and shrinks until the count takes over.
                     scaleX = seatLayerFlightScale(raw)
                     scaleY = scaleX
                     alpha = seatLayerFlightOpacity(raw)
@@ -141,7 +146,7 @@ internal fun SeatLayerSelectionFlight(
     }
 }
 
-/** When the chip reaches full size, as a fraction of its flight. */
+/** When the chip reaches full size, as a fraction of its flight's time. */
 private const val FLY_RISE = 0.22f
 
 internal fun seatLayerFlightScale(raw: Float): Float = if (raw < FLY_RISE) {
@@ -157,6 +162,9 @@ internal fun seatLayerFlightOpacity(raw: Float): Float = (
         1f - 0.85f * ((raw - FLY_RISE) / (1f - FLY_RISE))
     }
     ).coerceIn(0f, 1f)
+
+/** How far along its way the chip is: past the cart once, and back. */
+internal fun seatLayerFlightWay(raw: Float): Float = FLIGHT_SPRING.transform(raw)
 
 private val FLIGHT_SPRING = CubicBezierEasing(
     SeatLayerCurveTokens.SPRING_X1,
