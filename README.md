@@ -294,7 +294,11 @@ Three layers can be mixed without forking the SDK:
    `touchNavigation3D = SeatLayer3DTouchNavigation.Classic` keeps the earlier 3D
    gestures with their button. While the buyer looks at the map the page makes 3D
    ready, so that it opens at once; `prepare3D = false` waits for the press and
-   saves a download of about 330 kB for buyers who never open it.
+   saves a download of about 330 kB for buyers who never open it. With a map page
+   that names `seat-list-v1` the buyer can choose from a list too: the sections,
+   the rows of the one that is open, and a button for every free seat. It is a
+   third part of the Map | 3D control; `setBuyerView("list")` opens it from a
+   button of your own.
 2. Use `SeatLayerPickerBuilders` to decorate, replace or remove any of 29
    independent parts.
 3. Use `SeatLayerPickerScope` and public components such as
