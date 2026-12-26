@@ -1015,8 +1015,8 @@ fits**; a row whose name wraps grows, with 6 above and below the name:
 | switch | `size.accessSwitchWidth` × `size.accessSwitchHeight` | drawn, not the platform's |
 
 Side padding is `size.accessRowPaddingX`, the press ripple takes
-`radius.button`, and each row is closed by a hairline of `color.*.divider` at
-35 per cent — the last row of a group carries none. **The whole line is the
+`radius.button`, and each row is closed by a hairline of `color.*.divider`
+as it is — the last row of a group carries none. **The whole line is the
 control**, so the buyer aims at the words rather than at the toggle. The switch
 is a track at `radius.pill` with a knob of `size.accessSwitchKnob`; off is the
 muted colour at low opacity, on is the accent. Disabled rows dim and stop
@@ -2370,7 +2370,7 @@ check one seat after another without reopening the cart each time. A card
 whose line carries no selected seat is not pressable.
 
 **Notes.** What the organizer said about the seat, said ONCE and in WORDS, on
-the card, under a hairline of the divider at 72 per cent inside it, with
+the card, under a hairline of `color.*.divider` as it is inside it, with
 `size.cartNotePadTop` above and below the rule and `size.cartNoteGap` between
 lines. The rows are exactly the rows of §3.8.9 — `seatLayerCartNoteLines` maps
 `seatLayerSeatNotesFor` one to one — so the order is fixed: accommodations,

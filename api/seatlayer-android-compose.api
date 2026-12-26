@@ -2933,7 +2933,7 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String COMPONENTS_SHA256 = "4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "5fde7c9c0cd0058ce5b11764af4accb76eae6a9f4b2364195ee7d2c0fd5778e9";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "ba7bb8ef9f2031254dabe22f38e256800e5c7e00f81d49a801a43e5f4c6b8dae";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I

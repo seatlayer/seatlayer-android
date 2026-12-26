@@ -67,6 +67,8 @@
 - **A hold whose answer never came is asked for again,** and the buyer keeps the seats they
   had when other seats are taken instead.
 - **A curved block carries its name in its middle.**
+- **The thin lines over a ticket's notes and between the filters are as light as every
+  other line.** They were drawn almost black.
 
 ## 0.8.0
 
