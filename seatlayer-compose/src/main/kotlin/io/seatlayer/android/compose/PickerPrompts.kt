@@ -40,89 +40,78 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import io.seatlayer.android.SeatLayerPickerAmounts
 import io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea
 import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.amountsOf
 import kotlin.math.ceil
 import kotlinx.coroutines.launch
 
+/**
+ * Asks how many tickets of the standing area the buyer has pressed, in the look of the
+ * seat card. An area that is sold to one party asks for its guests.
+ *
+ * It draws nothing while no area is asked about. The ready-made picker shows it over its
+ * map; in a layout of your own it opens over the whole screen, so it can stand anywhere
+ * in it. [SeatLayerPickerOptions.seatCard] says what it shows, as for a seat.
+ */
 @Composable
 public fun SeatLayerPickerGeneralAdmissionPrompt(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    val prompt = scope.state.presentation.activePrompt as?
-        SeatLayerPickerPrompt.GeneralAdmission ?: return
-    Dialog(onDismissRequest = scope.stateHolder::dismissGeneralAdmissionCandidate) {
-        GeneralAdmissionDialog(prompt.area, modifier)
+    val area = (scope.state.presentation.activePrompt as? SeatLayerPickerPrompt.GeneralAdmission)?.area
+    val question = rememberPickerPlacesQuestion(area?.id)
+    val amounts = area?.let { scope.state.snapshot?.amountsOf(it) }
+    val ask = if (area == null || amounts == null) null else PickerAreaAsk(area, amounts, question)
+    PickerPromptCard(ask, onAway = { ask?.leave(scope) }) { asked, wide ->
+        PickerAreaCard(asked, modifier, wide)
+    }
+}
+
+/** The standing area the card is about, and what can be asked for there. */
+private class PickerAreaAsk(
+    val area: SeatLayerPickerGeneralAdmissionArea,
+    val amounts: SeatLayerPickerAmounts,
+    override val question: PickerPlacesQuestion,
+) : PickerPlacesAsk {
+    fun leave(scope: SeatLayerPickerScope) {
+        if (question.leave(scope)) scope.stateHolder.dismissGeneralAdmissionCandidate()
     }
 }
 
 @Composable
-private fun GeneralAdmissionDialog(
-    area: SeatLayerPickerGeneralAdmissionArea,
-    modifier: Modifier,
-) {
+private fun PickerAreaCard(ask: PickerAreaAsk, modifier: Modifier, wide: Boolean) {
     val scope = LocalSeatLayerPickerScope.current
-    val maximum = minOf(
-        area.available ?: scope.state.snapshot?.maxSelection ?: 10,
-        scope.state.snapshot?.maxSelection ?: 10,
-    ).coerceAtLeast(1)
-    var quantity by remember(area.id, maximum) { mutableIntStateOf(1) }
-    var tier by remember(area.id) { mutableStateOf(area.tiers.firstOrNull()) }
-    val coroutineScope = rememberCoroutineScope()
     val presses = LocalPickerPresses.current
-    PromptSurface(modifier) {
-        Text(
-            area.label ?: scope.strings.generalAdmission,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-        area.available?.let { free ->
-            Text(
-                scope.strings.placesAvailable(free),
-                color = scope.theme.mutedText,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        QuantityStepper(
-            value = quantity,
-            minimum = 1,
-            maximum = maximum,
-            label = scope.strings.chooseTickets,
-            fewerLabel = scope.strings.fewerTickets,
-            moreLabel = scope.strings.moreTickets,
-            onValue = { quantity = it },
-        )
-        if (area.tiers.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            TierChoices(
-                tiers = area.tiers,
-                selectedTierId = tier?.id,
-                currency = area.currency ?: scope.state.snapshot?.currency.orEmpty(),
-                enabled = !scope.state.presentation.actionInFlight,
-                onTierSelected = { id -> tier = area.tiers.firstOrNull { it.id == id } },
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        PromptActions(
-            confirmLabel = scope.strings.addTickets,
-            onCancel = scope.stateHolder::dismissGeneralAdmissionCandidate,
-            onConfirm = {
-                coroutineScope.launch {
-                    presses.waitingFor {
-                        scope.performAction {
-                            scope.controller.setGeneralAdmissionQuantity(
-                                areaId = area.id,
-                                quantity = quantity,
-                                tierId = tier?.id,
-                                ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
-                            )
-                        }
-                    }
-                }
-            },
-        )
-    }
+    val area = ask.area
+    val question = ask.question
+    val tier = area.tiers.firstOrNull { it.id == question.tierId } ?: area.tiers.firstOrNull()
+    val quantity = question.count(ask.amounts)
+    PickerPlacesCard(
+        words = scope.areaWords(area, ask.amounts, quantity, tier),
+        choice = PickerPlacesChoice(
+            categoryKey = area.categoryKey,
+            currency = area.currency ?: scope.state.snapshot?.currency.orEmpty(),
+            tiers = area.tiers,
+            tier = tier,
+            amounts = ask.amounts,
+        ),
+        question = question,
+        part = SeatLayerPickerPart.GeneralAdmissionPrompt,
+        wide = wide,
+        onAnswer = {
+            question.answer(scope, presses) {
+                scope.controller.setGeneralAdmissionQuantity(
+                    areaId = area.id,
+                    quantity = quantity,
+                    tierId = tier?.id,
+                    ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
+                )
+            }
+        },
+        onClose = { ask.leave(scope) },
+        modifier = modifier,
+    )
 }
 
 @Composable

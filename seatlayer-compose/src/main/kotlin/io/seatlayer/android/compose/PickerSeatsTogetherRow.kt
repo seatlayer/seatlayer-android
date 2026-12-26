@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,19 +44,77 @@ internal fun PickerSeatsTogetherRow(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalSeatLayerPickerScope.current.strings
+    PickerCountRow(
+        words = PickerCountWords(
+            title = strings.seatsTogether,
+            fewer = strings.fewerSeats,
+            more = strings.moreSeats,
+        ),
+        count = count,
+        range = 1..most,
+        onStep = onStep,
+        modifier = modifier,
+    )
+}
+
+/** What a row that counts says: what it counts, and what its two buttons do. */
+internal data class PickerCountWords(
+    val title: String,
+    val fewer: String,
+    val more: String,
+    /** A small line under [title]: how many there are, or why there can be no more. */
+    val detail: String? = null,
+)
+
+/**
+ * How many of something the card asks for: [count], and a step either way inside [range].
+ *
+ * Where there is only one number the row says it and has no buttons.
+ */
+@Composable
+internal fun PickerCountRow(
+    words: PickerCountWords,
+    count: Int,
+    range: IntRange,
+    onStep: ((Int) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val steps = range.first < range.last
     fun press(step: Int): (() -> Unit)? =
-        if (onStep == null || count + step !in 1..most) null else ({ onStep(step) })
+        if (onStep == null || count + step !in range) null else ({ onStep(step) })
     Row(
         modifier = modifier.fillMaxWidth().semantics { isTraversalGroup = true },
         horizontalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CONFIRM_STEP_GAP.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SeatLayerPickerText(
-            strings.seatsTogether,
-            modifier = Modifier.weight(1f),
-            style = togetherStyle(SeatLayerSizeTokens.CONFIRM_TOGETHER_FONT_SIZE, FontWeight.W500),
-        )
-        Step(SeatLayerPickerGlyph.Minus, strings.fewerSeats, press(-1))
+        Column(Modifier.weight(1f)) {
+            SeatLayerPickerText(
+                words.title,
+                modifier = Modifier.fillMaxWidth(),
+                style = togetherStyle(
+                    SeatLayerSizeTokens.CONFIRM_TOGETHER_FONT_SIZE,
+                    FontWeight.W500,
+                ),
+            )
+            if (!words.detail.isNullOrBlank()) {
+                SeatLayerPickerText(
+                    words.detail,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = DETAIL_GAP)
+                        // It changes at the last number, and says why that is the last.
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    style = togetherStyle(
+                        SeatLayerSizeTokens.CONFIRM_META_FONT_SIZE,
+                        FontWeight.W400,
+                    ).copy(
+                        color = LocalSeatLayerPickerScope.current.theme.mutedText,
+                        lineHeight = 1.3.em,
+                    ),
+                )
+            }
+        }
+        if (steps) Step(SeatLayerPickerGlyph.Minus, words.fewer, press(-1))
         SeatLayerPickerText(
             count.toString(),
             modifier = Modifier
@@ -65,7 +125,7 @@ internal fun PickerSeatsTogetherRow(
                 FontWeight.W700,
             ).copy(textAlign = TextAlign.Center),
         )
-        Step(SeatLayerPickerGlyph.Plus, strings.moreSeats, press(1))
+        if (steps) Step(SeatLayerPickerGlyph.Plus, words.more, press(1))
     }
 }
 
@@ -107,3 +167,6 @@ private fun togetherStyle(size: Float, weight: FontWeight): TextStyle {
 
 /** The ink of a step past the first seat or the last one. */
 private const val IDLE_INK = 0.45f
+
+/** The gap between a title and the small line under it. */
+private val DETAIL_GAP = 2.dp

@@ -52,14 +52,23 @@ const MORE_STRINGS = Object.freeze([
   'activeFiltersOther',
   'addSeatsOne',
   'addSeatsOther',
+  'addTable',
+  'addTableFor',
+  'addTicketsForOne',
+  'addTicketsForOther',
   'aisleSeat',
+  'atThisTable',
   'back',
   'backOnline',
   'backToSeatMap',
+  'bookWholeArea',
+  'bookWord',
   'boothTypeCorner',
   'boothTypeInline',
   'boothTypeIsland',
   'boothTypePeninsula',
+  'changeGuests',
+  'changeWord',
   'chooseFromList',
   'couldNotReachCheckout',
   'dismissError',
@@ -67,8 +76,12 @@ const MORE_STRINGS = Object.freeze([
   'fewerSeats',
   'floorWord',
   'free',
+  'guestCountOne',
+  'guestCountOther',
   'holdLapsedBodyOne',
   'holdLapsedBodyOther',
+  'howManyTickets',
+  'keepGuests',
   'listLast',
   'listMiddle',
   'listPair',
@@ -80,6 +93,7 @@ const MORE_STRINGS = Object.freeze([
   'onlyLeftOne',
   'onlyLeftOther',
   'openInteractive3dVenue',
+  'perGuestPrice',
   'placeSeat',
   'placeSeats',
   'placesAvailableOne',
@@ -87,6 +101,7 @@ const MORE_STRINGS = Object.freeze([
   'priceEach',
   'removeSeatsOne',
   'removeSeatsOther',
+  'removeTable',
   'resale',
   'resaleHolder',
   'rowSeat',
@@ -106,6 +121,8 @@ const MORE_STRINGS = Object.freeze([
   'ticketWord',
   'totalWord',
   'updating',
+  'wholeTable',
+  'wholeTableNote',
   'yourSeats',
 ]);
 
@@ -158,6 +175,17 @@ const SIGNATURES = Object.freeze({
   listMiddle: [['first', 'String', '{first}'], ['second', 'String', '{second}']],
   listLast: [['first', 'String', '{first}'], ['second', 'String', '{second}']],
   priceEach: [['price', 'String', '{price}']],
+  perGuestPrice: [['price', 'String', '{price}']],
+  addTableFor: [['count', 'Int', '{count}']],
+  atThisTable: [['minimum', 'Int', '{min}'], ['maximum', 'Int', '{max}']],
+  wholeTableNote: [['guests', 'String', '{guests}']],
+  keepGuests: [['guests', 'String', '{guests}']],
+  changeGuests: [['guests', 'String', '{guests}']],
+});
+
+/** Plural families that take more than the count, and what each argument fills. */
+const PLURAL_SIGNATURES = Object.freeze({
+  addTicketsFor: [['count', 'Int', '{count}'], ['price', 'String', '{price}']],
 });
 
 /** The wire keys of the twelve accommodations, and the token naming each one. */
@@ -413,7 +441,8 @@ function renderStrings(design, planned) {
   }
   for (const base of [...pairs.keys()].sort()) {
     if (Object.hasOwn(SIGNATURES, base)) continue;
-    lines.push(functionSource(base, [['count', 'Int', '{count}']], true));
+    const parameters = PLURAL_SIGNATURES[base] ?? [['count', 'Int', '{count}']];
+    lines.push(functionSource(base, parameters, true));
     lines.push('');
   }
   lines.push('    /** The translated name of one accommodation, or its wire key. */');

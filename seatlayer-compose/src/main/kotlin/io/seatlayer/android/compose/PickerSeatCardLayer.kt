@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerHapticCue
+import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.setSelectionFocus
 import kotlinx.coroutines.launch
 
@@ -42,7 +43,10 @@ internal fun PickerSeatCardLayer(
     val scope = LocalSeatLayerPickerScope.current
     if (!scope.options.chrome.showConfirmCard) return
     val suiteAsked = scope.suiteOnCard != null
-    val candidate = scope.state.presentation.candidateSeat.takeIf { !suiteAsked }
+    val presentation = scope.state.presentation
+    val candidate = presentation.candidateSeat
+        // One card at a time: the newest press is the one that is asked about.
+        .takeIf { !suiteAsked && presentation.activePrompt !is SeatLayerPickerPrompt.GeneralAdmission }
     val answers = rememberPickerSeatAnswers()
     // The card stays for the length of its own sweep after the seat is in the cart: the
     // cart is told on the press, and only the departure waits.

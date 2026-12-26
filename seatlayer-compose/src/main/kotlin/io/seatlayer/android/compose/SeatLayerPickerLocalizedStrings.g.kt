@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 684b43265b5af81c24c3e0e6c9ab0575d1f5f12d05d5545e821f71ecd73c002b
-// locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
+// tokens.json         SHA-256: 8d667c4379b9ebf917c86bd3219867a317a734929518a48ceebe391bd77099a0
+// locale_strings.json SHA-256: c2c663de794329e0e0e687d8f750fd4c46ff88375359c6358bc00ba71050dca4
 // components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
-// picker-spec.md      SHA-256: 9d084269d81b6220fe7e2b44858cdb9552e466eb5eb7bf2f8422fccafb6e5e18
+// picker-spec.md      SHA-256: 5efca2b543593612e3a1559b9d9f0fac5934ded49ac308a6895ba24523213b60
 
 package io.seatlayer.android.compose
 
@@ -237,14 +237,23 @@ internal fun localizedPickerStrings(
             activeFiltersOther = text("activeFilters.other", defaults.activeFiltersOther),
             addSeatsOne = text("addSeats.one", text("addSeats.other", defaults.addSeatsOne)),
             addSeatsOther = text("addSeats.other", defaults.addSeatsOther),
+            addTable = text("addTable", defaults.addTable),
+            addTableFor = text("addTableFor", defaults.addTableFor),
+            addTicketsForOne = text("addTicketsFor.one", text("addTicketsFor.other", defaults.addTicketsForOne)),
+            addTicketsForOther = text("addTicketsFor.other", defaults.addTicketsForOther),
             aisleSeat = text("aisleSeat", defaults.aisleSeat),
+            atThisTable = text("atThisTable", defaults.atThisTable),
             back = text("back", defaults.back),
             backOnline = text("backOnline", defaults.backOnline),
             backToSeatMap = text("backToSeatMap", defaults.backToSeatMap),
+            bookWholeArea = text("bookWholeArea", defaults.bookWholeArea),
+            bookWord = text("bookWord", defaults.bookWord),
             boothTypeCorner = text("boothTypes.corner", defaults.boothTypeCorner),
             boothTypeInline = text("boothTypes.inline", defaults.boothTypeInline),
             boothTypeIsland = text("boothTypes.island", defaults.boothTypeIsland),
             boothTypePeninsula = text("boothTypes.peninsula", defaults.boothTypePeninsula),
+            changeGuests = text("changeGuests", defaults.changeGuests),
+            changeWord = text("changeWord", defaults.changeWord),
             chooseFromList = text("chooseFromList", defaults.chooseFromList),
             couldNotReachCheckout = text("couldNotReachCheckout", defaults.couldNotReachCheckout),
             dismissError = text("dismissError", defaults.dismissError),
@@ -252,8 +261,12 @@ internal fun localizedPickerStrings(
             fewerSeats = text("fewerSeats", defaults.fewerSeats),
             floorWord = text("floorWord", defaults.floorWord),
             free = text("free", defaults.free),
+            guestCountOne = text("guestCount.one", text("guestCount.other", defaults.guestCountOne)),
+            guestCountOther = text("guestCount.other", defaults.guestCountOther),
             holdLapsedBodyOne = text("holdLapsedBody.one", text("holdLapsedBody.other", defaults.holdLapsedBodyOne)),
             holdLapsedBodyOther = text("holdLapsedBody.other", defaults.holdLapsedBodyOther),
+            howManyTickets = text("howManyTickets", defaults.howManyTickets),
+            keepGuests = text("keepGuests", defaults.keepGuests),
             listLast = text("listLast", defaults.listLast),
             listMiddle = text("listMiddle", defaults.listMiddle),
             listPair = text("listPair", defaults.listPair),
@@ -265,6 +278,7 @@ internal fun localizedPickerStrings(
             onlyLeftOne = text("onlyLeft.one", text("onlyLeft.other", defaults.onlyLeftOne)),
             onlyLeftOther = text("onlyLeft.other", defaults.onlyLeftOther),
             openInteractive3dVenue = text("openInteractive3dVenue", defaults.openInteractive3dVenue),
+            perGuestPrice = text("perGuestPrice", defaults.perGuestPrice),
             placeSeat = text("placeSeat", defaults.placeSeat),
             placeSeats = text("placeSeats", defaults.placeSeats),
             placesAvailableOne = text("placesAvailable.one", text("placesAvailable.other", defaults.placesAvailableOne)),
@@ -272,6 +286,7 @@ internal fun localizedPickerStrings(
             priceEach = text("priceEach", defaults.priceEach),
             removeSeatsOne = text("removeSeats.one", text("removeSeats.other", defaults.removeSeatsOne)),
             removeSeatsOther = text("removeSeats.other", defaults.removeSeatsOther),
+            removeTable = text("removeTable", defaults.removeTable),
             resale = text("resale", defaults.resale),
             resaleHolder = text("resaleHolder", defaults.resaleHolder),
             rowSeat = text("rowSeat", defaults.rowSeat),
@@ -291,6 +306,8 @@ internal fun localizedPickerStrings(
             ticketWord = text("ticketWord", defaults.ticketWord),
             totalWord = text("totalWord", defaults.totalWord),
             updating = text("updating", defaults.updating),
+            wholeTable = text("wholeTable", defaults.wholeTable),
+            wholeTableNote = text("wholeTableNote", defaults.wholeTableNote),
             yourSeats = text("yourSeats", defaults.yourSeats),
         ),
     )

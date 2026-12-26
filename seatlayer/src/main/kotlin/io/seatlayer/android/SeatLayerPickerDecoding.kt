@@ -377,6 +377,14 @@ internal fun decodeSeatLayerPickerGeneralAdmissionArea(
         price = finitePickerDouble(root["price"]),
         currency = root.string("currency"),
         tiers = decodePickerList(root["tiers"], ::decodePickerTier),
+        displayLabel = root.words("displayLabel"),
+        displayType = root.words("displayType"),
+        entrance = root.words("entrance"),
+        bookingMode = root.words("bookingMode"),
+        minOccupancy = exactPickerInteger(root["minOccupancy"]),
+        maxOccupancy = exactPickerInteger(root["maxOccupancy"]),
+        wheelchairPlaces = exactPickerInteger(root["wheelchairPlaces"]),
+        wheelchairAvailable = exactPickerInteger(root["wheelchairAvailable"]),
     )
 }
 

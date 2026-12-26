@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: 684b43265b5af81c24c3e0e6c9ab0575d1f5f12d05d5545e821f71ecd73c002b
-// locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
+// tokens.json         SHA-256: 8d667c4379b9ebf917c86bd3219867a317a734929518a48ceebe391bd77099a0
+// locale_strings.json SHA-256: c2c663de794329e0e0e687d8f750fd4c46ff88375359c6358bc00ba71050dca4
 // components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
-// picker-spec.md      SHA-256: 9d084269d81b6220fe7e2b44858cdb9552e466eb5eb7bf2f8422fccafb6e5e18
+// picker-spec.md      SHA-256: 5efca2b543593612e3a1559b9d9f0fac5934ded49ac308a6895ba24523213b60
 
 package io.seatlayer.android.compose
 
@@ -54,7 +54,11 @@ internal object SeatLayerStringTokens {
     internal const val ADD_SEAT: String = "Add seat"
     internal const val ADD_SEATS_ONE: String = "Add {count} seat"
     internal const val ADD_SEATS_OTHER: String = "Add {count} seats"
+    internal const val ADD_TABLE: String = "Add table"
+    internal const val ADD_TABLE_FOR: String = "Add table for {count}"
     internal const val ADD_TICKETS: String = "Add tickets"
+    internal const val ADD_TICKETS_FOR_ONE: String = "Add {count} ticket · {price}"
+    internal const val ADD_TICKETS_FOR_OTHER: String = "Add {count} tickets · {price}"
     internal const val ADD_TIME: String = "Add time"
     internal const val ADDED: String = "Added"
     internal const val ADDING_ELLIPSIS: String = "Adding…"
@@ -66,17 +70,22 @@ internal object SeatLayerStringTokens {
     internal const val ANY_TICKET_TYPE: String = "Any ticket type"
     internal const val ANY_VENUE_ZONE: String = "Any venue zone"
     internal const val AREAS: String = "Zones"
+    internal const val AT_THIS_TABLE: String = "{min} to {max} at this table"
     internal const val BACK: String = "Back"
     internal const val BACK_ONLINE: String = "Back online"
     internal const val BACK_TO_MAP: String = "Back to map"
     internal const val BACK_TO_SEAT_MAP: String = "Back to seat map"
     internal const val BACK_TO_VENUE: String = "Back to venue"
     internal const val BEST_SEATS: String = "Best seats"
+    internal const val BOOK_WHOLE_AREA: String = "Book the whole area"
+    internal const val BOOK_WORD: String = "Book"
     internal const val BOOTH_TYPE_CORNER: String = "Corner booth · 2 open sides"
     internal const val BOOTH_TYPE_INLINE: String = "Inline booth · 1 open side"
     internal const val BOOTH_TYPE_ISLAND: String = "Island booth · 4 open sides"
     internal const val BOOTH_TYPE_PENINSULA: String = "Peninsula booth · 3 open sides"
     internal const val CANCEL: String = "Cancel"
+    internal const val CHANGE_GUESTS: String = "Change to {guests}"
+    internal const val CHANGE_WORD: String = "Change"
     internal const val CHECK_CONNECTION: String = "Check your connection and try again."
     internal const val CHOOSE_FROM_LIST: String = "Choose seats from a list"
     internal const val CHOOSE_GUESTS_COPY: String = "Choose how many guests will sit together. This table is held exclusively for your party."
@@ -128,6 +137,8 @@ internal object SeatLayerStringTokens {
     internal const val FROM_PRICE: String = "From {price}"
     internal const val GENERAL_ADMISSION: String = "General admission"
     internal const val GUEST_CHOICE_CLOSED: String = "Seat choice isn’t open right now."
+    internal const val GUEST_COUNT_ONE: String = "{count} guest"
+    internal const val GUEST_COUNT_OTHER: String = "{count} guests"
     internal const val GUESTS_ONLY: String = "This event is for invited guests."
     internal const val GUESTS_WORD: String = "Guests"
     internal const val HELD_FOR: String = "{clock}"
@@ -152,7 +163,9 @@ internal object SeatLayerStringTokens {
     internal const val HOLD_MINUTES_LEFT_OTHER: String = "{count} minutes left"
     internal const val HOLD_SECONDS_LEFT_ONE: String = "{count} second left"
     internal const val HOLD_SECONDS_LEFT_OTHER: String = "{count} seconds left"
+    internal const val HOW_MANY_TICKETS: String = "How many tickets?"
     internal const val INTERACTIVE3D_VENUE_VIEW: String = "Interactive 3D venue view"
+    internal const val KEEP_GUESTS: String = "Keep {guests}"
     internal const val LABEL_NO_LONGER_AVAILABLE: String = "{labels} is no longer available. Choose another seat."
     internal const val LABELS_NO_LONGER_AVAILABLE: String = "{labels} are no longer available. Choose another group."
     internal const val LEVELS: String = "Levels"
@@ -197,6 +210,7 @@ internal object SeatLayerStringTokens {
     internal const val PAN_MODE: String = "Move venue"
     internal const val PASSPORT: String = "Passport"
     internal const val PEEK_SECURED: String = "✓ {count} secured · {total}. You won’t be charged yet"
+    internal const val PER_GUEST_PRICE: String = "{price} per guest"
     internal const val PICK_YOUR_SEATS: String = "Pick your seats"
     internal const val PLACE_NUMBER_IDENTITY: String = "Place {place}"
     internal const val PLACE_SEAT: String = "{place}, seat {seat}"
@@ -216,6 +230,7 @@ internal object SeatLayerStringTokens {
     internal const val REMOVE_SEAT: String = "Remove seat"
     internal const val REMOVE_SEATS_ONE: String = "Remove {count} seat"
     internal const val REMOVE_SEATS_OTHER: String = "Remove {count} seats"
+    internal const val REMOVE_TABLE: String = "Remove table"
     internal const val REMOVE_TICKETS: String = "Remove {count} tickets"
     internal const val REMOVE_TICKETS_ONE: String = "Remove {count} ticket"
     internal const val REMOVE_TICKETS_OTHER: String = "Remove {count} tickets"
@@ -309,6 +324,8 @@ internal object SeatLayerStringTokens {
     internal const val VIEW_FROM_THIS_SEAT: String = "View from this seat"
     internal const val VIEW_FROM_YOUR_SEAT: String = "view from your seat"
     internal const val VIEW_GROUP_TITLE: String = "VIEW"
+    internal const val WHOLE_TABLE: String = "The whole table"
+    internal const val WHOLE_TABLE_NOTE: String = "{guests}. Nobody else sits here."
     internal const val YOUR_SEATS: String = "Your seats"
     internal const val ZOOM_IN: String = "Zoom in"
     internal const val ZOOM_OUT: String = "Zoom out"

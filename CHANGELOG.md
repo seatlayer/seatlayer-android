@@ -23,6 +23,17 @@
   listed one under the other. A ticket alone in its row is one line instead of two. The
   line under the total names the section and a shared row once as well: "215 · Row 28 ·
   5, 6, 10".
+- **Standing tickets have the seat card.** It says what the place is and costs, and how
+  many tickets are left, and the button carries the number and the total: "Add 2 tickets ·
+  €50". At the limit of the order it says why the count stops. An area that is sold to one
+  party asks for its guests. `SeatLayerPickerGeneralAdmissionPrompt` is that card in a
+  layout of your own too, and an answer the server refuses now leaves it up and says why.
+  A `generalAdmissionPrompt` of your own has the room of the seat card, over the cart.
+- **A press on a standing area with nothing left to choose asks nothing.** Where only the
+  limit of the order is in the way, a short message says it. For a card of your own,
+  `snapshot.amountsOf(area)` gives the least and the most a buyer can ask for, and an area
+  has its `displayLabel`, `displayType`, `entrance`, `bookingMode`, `minOccupancy`,
+  `maxOccupancy`, `wheelchairPlaces` and `wheelchairAvailable`.
 - **Standing tickets that are the same are one line in the cart,** "Dance Floor · 3
   tickets", and one × takes them off. With a map page that names `cart-lines-remove-v1`
   that is one command. The list of booked tickets shows them once too. In your own cart:

@@ -423,6 +423,22 @@ public data class SeatLayerPickerGeneralAdmissionArea(
     val price: Double?,
     val currency: String?,
     val tiers: List<SeatLayerPickerCategoryTier>,
+    /** What the buyer reads: the area's own name and kind, where the organizer gave them. */
+    val displayLabel: String? = null,
+    val displayType: String? = null,
+    /** The way in to the area ("Door 4"), or to its section. */
+    val entrance: String? = null,
+    /**
+     * `whole` or `variable` where the area is sold to one party and to nobody
+     * beside it: all of its places, or any number from [minOccupancy] to
+     * [maxOccupancy]. Null where its tickets are sold one by one.
+     */
+    val bookingMode: String? = null,
+    val minOccupancy: Int? = null,
+    val maxOccupancy: Int? = null,
+    /** How many of its places are wheelchair spaces, and how many of those are left. */
+    val wheelchairPlaces: Int? = null,
+    val wheelchairAvailable: Int? = null,
 )
 
 public data class SeatLayerPickerMapState(

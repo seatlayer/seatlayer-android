@@ -63,11 +63,7 @@ internal fun SeatLayerSpotlightGlass(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val density = LocalDensity.current
-    // A host that wants a flat wash over the whole map names its own colour.
-    // The map is a web view that nothing here can blur, so the veil takes the
-    // strength the design source gives a veil that stands alone.
-    val veil = scope.styles.scrimColor
-        ?: Color.Black.copy(alpha = SeatLayerOpacityTokens.CONFIRM_SCRIM_FLAT)
+    val veil = scope.cardVeil()
     // Read only while drawing: a point every camera frame redraws the glass
     // and recomposes nothing.
     val focusPoint = scope.stateHolder.focusPoint.collectAsState()
@@ -117,6 +113,16 @@ internal fun SeatLayerSpotlightGlass(
         )
     }
 }
+
+/**
+ * The colour of the veil behind a card on a phone.
+ *
+ * A host that wants a flat wash over the whole map names its own colour. The map is a
+ * web view that nothing here can blur, so the veil takes the strength the design source
+ * gives a veil that stands alone.
+ */
+internal fun SeatLayerPickerScope.cardVeil(): Color =
+    styles.scrimColor ?: Color.Black.copy(alpha = SeatLayerOpacityTokens.CONFIRM_SCRIM_FLAT)
 
 /** How the light over all the asked seats differs from the one over the pressed seat alone. */
 internal data class PickerSpotlightReach(

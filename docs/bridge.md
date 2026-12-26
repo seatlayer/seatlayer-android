@@ -282,6 +282,9 @@ when it does not:
 | `selection[].screenPoint` | where the seat is on screen, so a card can be placed off it |
 | `features.seatStillOnMap` | the seat card asks for a drawn view on the map too |
 | `selection.together` | the seats one card asks about: their names, their prices and the count on it |
+| `gaAreas[].displayLabel`, `displayType` and `entrance` | what the card of a standing area calls it, and the way in |
+| `gaAreas[].bookingMode`, `minOccupancy` and `maxOccupancy` | an area that is sold to one party: its card asks for guests |
+| `gaAreas[].wheelchairPlaces` and `wheelchairAvailable` | how many wheelchair spaces of an area are left |
 | `selection[].aisle`, `entrance` and `boothType` | where the seat is, on the seat card |
 | `selection[].accessibility`, `wheelchairSpaceType`, `restrictedView`, `obstructedView`, `premium`, and the organizer's note | the seat notes on the seat card, and the same words on the cart card |
 | `selection[].seatViewThumb`, `sightlineMetres`, `seatViewConfidence` | the photograph from the seat, its distance to the stage, and how the view was produced |

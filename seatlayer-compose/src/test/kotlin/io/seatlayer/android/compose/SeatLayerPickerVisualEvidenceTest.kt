@@ -73,7 +73,8 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun generalAdmissionQuantityAndTiers() {
         render(PickerEvidenceScenario.GeneralAdmission)
         composeRule.onNodeWithText("Standing floor").assertIsDisplayed()
-        composeRule.onNodeWithText("Choose tickets").assertIsDisplayed()
+        composeRule.onNodeWithText("How many tickets?").assertIsDisplayed()
+        composeRule.onNodeWithText("Add 1 ticket · USD 78.00").assertIsDisplayed()
     }
 
     @Test

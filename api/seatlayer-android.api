@@ -577,8 +577,10 @@ public final class io.seatlayer.android.FloorInfo {
     descriptor: (Ljava/lang/Object;)Z
 }
 public final class io.seatlayer.android.GeneralAdmissionArea {
-  public io.seatlayer.android.GeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.CategoryTier>);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;)V
+  public io.seatlayer.android.GeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.CategoryTier>, java.lang.String, java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+  public io.seatlayer.android.GeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List, java.lang.String, java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final java.lang.String getId();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String getLabel();
@@ -595,6 +597,12 @@ public final class io.seatlayer.android.GeneralAdmissionArea {
     descriptor: ()Ljava/lang/String;
   public final java.util.List<io.seatlayer.android.CategoryTier> getTiers();
     descriptor: ()Ljava/util/List;
+  public final java.lang.String getDisplayLabel();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getDisplayType();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getEntrance();
+    descriptor: ()Ljava/lang/String;
   public final java.lang.String component1();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String component2();
@@ -611,10 +619,16 @@ public final class io.seatlayer.android.GeneralAdmissionArea {
     descriptor: ()Ljava/lang/String;
   public final java.util.List<io.seatlayer.android.CategoryTier> component8();
     descriptor: ()Ljava/util/List;
-  public final io.seatlayer.android.GeneralAdmissionArea copy(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.CategoryTier>);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;)Lio/seatlayer/android/GeneralAdmissionArea;
-  public static io.seatlayer.android.GeneralAdmissionArea copy$default(io.seatlayer.android.GeneralAdmissionArea, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/GeneralAdmissionArea;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/seatlayer/android/GeneralAdmissionArea;
+  public final java.lang.String component9();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component10();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component11();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.GeneralAdmissionArea copy(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.CategoryTier>, java.lang.String, java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/seatlayer/android/GeneralAdmissionArea;
+  public static io.seatlayer.android.GeneralAdmissionArea copy$default(io.seatlayer.android.GeneralAdmissionArea, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List, java.lang.String, java.lang.String, java.lang.String, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/GeneralAdmissionArea;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/GeneralAdmissionArea;
   public java.lang.String toString();
     descriptor: ()Ljava/lang/String;
   public int hashCode();
@@ -807,6 +821,16 @@ final class io.seatlayer.android.PendingCommand {
     descriptor: ()I
   public boolean equals(java.lang.Object);
     descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.PickerAmountsKt {
+  public static final io.seatlayer.android.SeatLayerPickerAmounts amountsOf(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;)Lio/seatlayer/android/SeatLayerPickerAmounts;
+  public static final boolean limitClosesArea(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;)Z
+  public static final int getTicketsOfLimit(io.seatlayer.android.SeatLayerPickerSnapshot);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;)I
+  public static final io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea now(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;)Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;
 }
 public final class io.seatlayer.android.PickerBridgeContractKt {
   public static final io.seatlayer.android.SeatLayerPickerSeatFrame decodeSeatLayerPickerSeatFrame(kotlinx.serialization.json.JsonElement);
@@ -2342,6 +2366,32 @@ public final class io.seatlayer.android.SeatLayerPickerActionFailure {
   public boolean equals(java.lang.Object);
     descriptor: (Ljava/lang/Object;)Z
 }
+public final class io.seatlayer.android.SeatLayerPickerAmounts {
+  public io.seatlayer.android.SeatLayerPickerAmounts(int, int, java.lang.Integer);
+    descriptor: (IILjava/lang/Integer;)V
+  public final int getLeast();
+    descriptor: ()I
+  public final int getMost();
+    descriptor: ()I
+  public final java.lang.Integer getAvailable();
+    descriptor: ()Ljava/lang/Integer;
+  public final int component1();
+    descriptor: ()I
+  public final int component2();
+    descriptor: ()I
+  public final java.lang.Integer component3();
+    descriptor: ()Ljava/lang/Integer;
+  public final io.seatlayer.android.SeatLayerPickerAmounts copy(int, int, java.lang.Integer);
+    descriptor: (IILjava/lang/Integer;)Lio/seatlayer/android/SeatLayerPickerAmounts;
+  public static io.seatlayer.android.SeatLayerPickerAmounts copy$default(io.seatlayer.android.SeatLayerPickerAmounts, int, int, java.lang.Integer, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerAmounts;IILjava/lang/Integer;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerAmounts;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
 public final class io.seatlayer.android.SeatLayerPickerAvailabilityOutcome$Companion {
   public final io.seatlayer.android.SeatLayerPickerAvailabilityOutcome getUnsupported();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerAvailabilityOutcome;
@@ -3547,8 +3597,10 @@ public final class io.seatlayer.android.SeatLayerPickerFocusPoints {
     descriptor: ()V
 }
 public final class io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea {
-  public io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;)V
+  public io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)V
+  public io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final java.lang.String getId();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String getLabel();
@@ -3565,6 +3617,22 @@ public final class io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea {
     descriptor: ()Ljava/lang/String;
   public final java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier> getTiers();
     descriptor: ()Ljava/util/List;
+  public final java.lang.String getDisplayLabel();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getDisplayType();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getEntrance();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getBookingMode();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.Integer getMinOccupancy();
+    descriptor: ()Ljava/lang/Integer;
+  public final java.lang.Integer getMaxOccupancy();
+    descriptor: ()Ljava/lang/Integer;
+  public final java.lang.Integer getWheelchairPlaces();
+    descriptor: ()Ljava/lang/Integer;
+  public final java.lang.Integer getWheelchairAvailable();
+    descriptor: ()Ljava/lang/Integer;
   public final java.lang.String component1();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String component2();
@@ -3581,10 +3649,26 @@ public final class io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea {
     descriptor: ()Ljava/lang/String;
   public final java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier> component8();
     descriptor: ()Ljava/util/List;
-  public final io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea copy(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;)Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;
-  public static io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea copy$default(io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;
+  public final java.lang.String component9();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component10();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component11();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component12();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.Integer component13();
+    descriptor: ()Ljava/lang/Integer;
+  public final java.lang.Integer component14();
+    descriptor: ()Ljava/lang/Integer;
+  public final java.lang.Integer component15();
+    descriptor: ()Ljava/lang/Integer;
+  public final java.lang.Integer component16();
+    descriptor: ()Ljava/lang/Integer;
+  public final io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea copy(java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;
+  public static io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea copy$default(io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, java.lang.Double, java.lang.String, java.util.List, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.lang.Integer, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;
   public java.lang.String toString();
     descriptor: ()Ljava/lang/String;
   public int hashCode();

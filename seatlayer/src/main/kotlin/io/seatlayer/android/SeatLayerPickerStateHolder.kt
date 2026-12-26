@@ -385,8 +385,15 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptGeneralAdmissionCandidate(value: JsonElement?) {
         val area = decodeSeatLayerPickerGeneralAdmissionArea(
             (value as? kotlinx.serialization.json.JsonObject)?.get("area") ?: value,
-        ) ?: return
+        )?.let { state.value.snapshot?.now(it) ?: it } ?: return
         if (state.value.isReady) {
+            val snapshot = state.value.snapshot
+            if (snapshot != null && snapshot.amountsOf(area) == null) {
+                // Nothing of it can be asked for. Where that is the order's own limit,
+                // it is said as for a seat.
+                if (snapshot.limitClosesArea(area)) mutableSelectionLimits.tryEmit(snapshot.maxSelection)
+                return
+            }
             updateWithoutSuite { presentation ->
                 if (presentation.activePrompt != null) presentation
                 else presentation.copy(
@@ -663,8 +670,10 @@ public class SeatLayerPickerStateHolder(
         } else {
             null
         }
-        val retainedPrompt = current.activePrompt
-            .takeIf { it is SeatLayerPickerPrompt.GeneralAdmission }
+        // The area as it is now. One that has nothing left to give is asked about no longer.
+        val retainedPrompt = (current.activePrompt as? SeatLayerPickerPrompt.GeneralAdmission)
+            ?.let { SeatLayerPickerPrompt.GeneralAdmission(snapshot.now(it.area)) }
+            ?.takeIf { snapshot.amountsOf(it.area) != null }
         // A page that takes the app's word for a booking says it itself: there a
         // hold that only leaves the map is no sale. On an older page a hold the
         // host took to checkout, gone without an expiry, is taken for one.

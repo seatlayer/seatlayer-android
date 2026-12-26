@@ -131,7 +131,8 @@ internal fun pickerNoticeInset(
 /**
  * The wide layout's cards.
  *
- * On the map a seat's card stands beside its seat. In the 3D venue the seat is the
+ * On the map a seat's card stands beside its seat, and one that asks how many in the
+ * middle. In the 3D venue the seat is the
  * picture, so the card rests at the foot of the scene, as the card of a suite without a
  * price does everywhere.
  */
@@ -148,11 +149,9 @@ internal fun WideCards(
             .fillMaxSize()
             .onSizeChanged { stage.mapHeight = (it.height / density).dp },
     ) {
-        PickerSeatCardLayer(
-            place = PickerCardPlace(stage, beside = !inScene),
-            part = SeatLayerPickerPart.SeatConfirmation,
-            builders = builders,
-        )
+        val place = PickerCardPlace(stage, beside = !inScene)
+        PickerSeatCardLayer(place, SeatLayerPickerPart.SeatConfirmation, builders)
+        PickerPromptLayer(place, builders)
         PickerSuiteRequestLayer(PickerCardPlace(stage), builders)
     }
 }

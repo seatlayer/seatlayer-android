@@ -337,7 +337,7 @@ layouts unless the last column says otherwise:
 | `BestAvailable` | `bestAvailable` | `SeatLayerBestSeatsForm` | Phone: in the open cart sheet. Wide: in the side panel |
 | `SeatConfirmation` | `seatConfirmation` | `SeatLayerPickerSeatConfirmation`, tier selector and tier choices | **Wide layout only**, on the map |
 | `ConfirmCard` | `confirmCard` | `SeatLayerConfirmCard` | **Phone only**, on the map |
-| `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` | Both, in a window over the picker |
+| `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` | Both, where the card of a seat stands |
 | `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` | Both, in a window over the picker |
 | `CartList` | `cartList` | `SeatLayerPickerCartList` | Phone: in the open cart sheet. Wide: in the side panel |
 | `CartSheet` | `cartSheet` | `SeatLayerPickerCartSheet` | **Phone only**: the whole cart |
@@ -572,8 +572,14 @@ contract does not.
 - `confirmPending(tierId)` dispatches `picker.setSeatTier` before accepting the
   pending seat. A tier failure leaves confirmation open and cannot momentarily
   add the wrong-priced line to cart.
-- GA uses runtime area capacity, available count, category, price, currency, and
-  tier metadata. The quantity prompt creates one authoritative hold mutation.
+- A press on a standing area opens the look of the seat card: what the area is and
+  costs, its notes and ticket types, how many tickets, and a button with the number and
+  the total. An area that is sold to one party (`bookingMode` `whole` or `variable`)
+  asks for its guests. The answer creates one authoritative hold mutation; a refused one
+  leaves the card up with the reason, and `setGeneralAdmissionQuantity` throws it.
+- `snapshot.amountsOf(area)` is what a buyer can ask for there now: `least`, `most` and
+  how many are `available`. Null is nothing, and then no prompt comes up. Where only the
+  order's limit is in the way, `stateHolder.selectionLimits` reports it.
 - Variable tables use capacity plus min/max occupancy. The prompt prevents an
   out-of-bounds quantity before the controller validates it again.
 - Selection validity, maximum selection, in-flight mutations, read-only mode,

@@ -285,6 +285,7 @@ internal fun CompactCards(
     )
     Box(Modifier.fillMaxSize().pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT)) {
         PickerSeatCardLayer(place, SeatLayerPickerPart.ConfirmCard, builders)
+        PickerPromptLayer(place, builders)
         PickerSuiteRequestLayer(place, builders)
     }
 }
@@ -580,10 +581,6 @@ internal fun BoxScope.PickerMapOverlays(
             .matchParentSize()
             .pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
     ) {
-        SeatLayerPickerPart(
-            SeatLayerPickerPart.GeneralAdmissionPrompt,
-            builders[SeatLayerPickerPart.GeneralAdmissionPrompt],
-        ) { SeatLayerPickerGeneralAdmissionPrompt() }
         SeatLayerPickerPart(
             SeatLayerPickerPart.TablePrompt,
             builders[SeatLayerPickerPart.TablePrompt],
