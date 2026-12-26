@@ -18,6 +18,8 @@
 - **In 3D the pressed seat stays in view over its card,** with a map page that names
   `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card
   of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`.
+- **A lost connection and a test event are told in 3D too.** Both stood over the flat
+  map only.
 - **No wheelchair on the map of a venue without accessible seats.** The button
   opens only how the map is drawn there, and has two sliders for a mark now.
 
