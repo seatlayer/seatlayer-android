@@ -87,7 +87,8 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
             Box(
                 Modifier
                     .align(Alignment.TopStart)
-                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
+                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp)
+                    .pickerSceneWayBack(),
             ) {
                 SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_RAIL) {
                     PickerImmersiveBackPill {

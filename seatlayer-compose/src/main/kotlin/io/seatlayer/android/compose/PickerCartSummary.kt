@@ -8,10 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerCartLine
 import io.seatlayer.android.SeatLayerPickerSnapshot
+import kotlinx.coroutines.flow.first
 
 /** What the foot says about the cart: the same words on the phone and in the panel. */
 internal data class PickerCartSummary(
@@ -87,27 +90,27 @@ internal fun pickerCartSeatLine(
 internal fun pickerLandingSwell(token: String): Float {
     val scope = LocalSeatLayerPickerScope.current
     val reducedMotion = pickerReducedMotion()
-    val landing = scope.state.presentation.cartLanding
+    val landing by rememberUpdatedState(scope.state.presentation.cartLanding)
     var value by remember { mutableFloatStateOf(0f) }
-    var armed by remember { mutableStateOf(false) }
     var last by remember { mutableStateOf(token) }
     LaunchedEffect(token) {
-        if (token != last) {
-            last = token
-            if (!reducedMotion) armed = true
+        if (token == last) return@LaunchedEffect
+        last = token
+        if (reducedMotion) return@LaunchedEffect
+        // The landing goes on to its next step while the total swells, so it is waited for
+        // here and is no key: as one it cut the swell off.
+        snapshotFlow { landing }.first { it != SeatLayerPickerCartLanding.Flying }
+        try {
+            animate(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = SeatLayerMotionTokens.BUMP),
+            ) { fraction, _ ->
+                value = pickerSwellCurve(fraction)
+            }
+        } finally {
+            value = 0f
         }
-    }
-    LaunchedEffect(armed, landing) {
-        if (!armed || landing == SeatLayerPickerCartLanding.Flying) return@LaunchedEffect
-        armed = false
-        animate(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = SeatLayerMotionTokens.BUMP),
-        ) { fraction, _ ->
-            value = pickerSwellCurve(fraction)
-        }
-        value = 0f
     }
     return value
 }

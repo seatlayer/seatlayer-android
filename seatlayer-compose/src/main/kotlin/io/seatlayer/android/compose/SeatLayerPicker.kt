@@ -215,6 +215,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         LocalPickerMapReader provides remember(controller) { PickerMapReader() },
         LocalPickerSuiteForm provides suiteForm,
         LocalPickerBuilders provides builders,
+        LocalPickerSceneFoot provides sceneFoot,
     ) {
     BoxWithConstraints(
         modifier = modifier

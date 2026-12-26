@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCartLanding
+import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -43,7 +45,9 @@ class PickerSelectionFlightTest {
         assertEquals(0.55f, seatLayerFlightScale(1f), TOLERANCE)
         assertEquals(0f, seatLayerFlightOpacity(0f), TOLERANCE)
         assertEquals(1f, seatLayerFlightOpacity(0.22f), TOLERANCE)
-        assertTrue(seatLayerFlightOpacity(1f) < 0.2f)
+        assertTrue(seatLayerFlightOpacity(0.99f) < 0.2f)
+        // Gone while the tray acknowledges it.
+        assertEquals(0f, seatLayerFlightOpacity(1f), TOLERANCE)
     }
 
     /** The spring is at the cart early: a chip that faded with its way was gone before the count. */
@@ -128,6 +132,40 @@ class PickerSelectionFlightTest {
         assertEquals(SeatLayerPickerCartLanding.Released, scope.state.presentation.cartLanding)
     }
 
+    /** The landing goes on while the total swells, and the swell plays to its end. */
+    @Test
+    fun theTotalSwellsOnceTheTicketHasLanded() {
+        var landing by mutableStateOf(SeatLayerPickerCartLanding.Flying)
+        var token by mutableStateOf("1 ticket")
+        var swell = 0f
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            val scope = remember(landing) {
+                flightScope(SeatLayerPickerPresentationState(cartLanding = landing))
+            }
+            CompositionLocalProvider(LocalSeatLayerPickerScope provides scope) {
+                swell = pickerLandingSwell(token)
+            }
+        }
+        composeRule.runOnUiThread { token = "2 tickets" }
+        val inTheAir = pumpSwell(SeatLayerMotionTokens.BUMP) { swell }
+        assertEquals(0f, inTheAir.max(), TOLERANCE)
+
+        composeRule.runOnUiThread { landing = SeatLayerPickerCartLanding.Landed }
+        val landed = pumpSwell(SeatLayerMotionTokens.BUMP / 2) { swell }
+        composeRule.runOnUiThread { landing = SeatLayerPickerCartLanding.Released }
+        val released = pumpSwell(SeatLayerMotionTokens.BUMP) { swell }
+        assertTrue("$landed $released", (landed + released).max() > 0.8f)
+        assertEquals(0f, released.last(), TOLERANCE)
+    }
+
+    private fun pumpSwell(millis: Int, read: () -> Float): List<Float> =
+        List((millis / FRAME).toInt() + 2) {
+            composeRule.mainClock.advanceTimeBy(FRAME)
+            composeRule.waitForIdle()
+            read()
+        }
+
     @Test
     fun theChipTravelsBetweenTheTwoMeasuredAnchors() {
         val state = SeatLayerPickerFlightState()
@@ -184,10 +222,12 @@ class PickerSelectionFlightTest {
         }
     }
 
-    private fun flightScope() = pickerEvidenceScope(
-        scenario = PickerEvidenceScenario.Confirmation,
-        themeMode = SeatLayerPickerThemeMode.Light,
-    )
+    private fun flightScope(presentation: SeatLayerPickerPresentationState? = null) =
+        pickerEvidenceScope(
+            scenario = PickerEvidenceScenario.Confirmation,
+            themeMode = SeatLayerPickerThemeMode.Light,
+            presentationOverride = presentation,
+        )
 
     private companion object {
         const val TOLERANCE = 0.001f

@@ -157,7 +157,7 @@ public final class io.seatlayer.android.compose.ComposableSingletons$PickerAdapt
     descriptor: ()Lkotlin/jvm/functions/Function2;
   public final kotlin.jvm.functions.Function3<androidx.compose.foundation.layout.BoxScope, androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-978965516$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function3;
-  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-414865672$seatlayer_compose();
+  public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-389432072$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function2;
   public final kotlin.jvm.functions.Function2<androidx.compose.runtime.Composer, java.lang.Integer, kotlin.Unit> getLambda$-2067924040$seatlayer_compose();
     descriptor: ()Lkotlin/jvm/functions/Function2;
@@ -1931,6 +1931,10 @@ public final class io.seatlayer.android.compose.PickerSceneFoot {
     descriptor: ()F
   public final void setColumn-0680j_4(float);
     descriptor: (F)V
+  public final androidx.compose.ui.geometry.Rect getWayBack();
+    descriptor: ()Landroidx/compose/ui/geometry/Rect;
+  public final void setWayBack(androidx.compose.ui.geometry.Rect);
+    descriptor: (Landroidx/compose/ui/geometry/Rect;)V
   public final boolean columnFillsTheEdge-0680j_4(float);
     descriptor: (F)Z
 }
@@ -1939,6 +1943,10 @@ public final class io.seatlayer.android.compose.PickerSceneFootKt {
     descriptor: ()Landroidx/compose/runtime/ProvidableCompositionLocal;
   public static final androidx.compose.ui.Modifier pickerSceneFoot(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+  public static final androidx.compose.ui.Modifier pickerSceneWayBack(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+  public static final void PickerWayBackOverCard(androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/runtime/Composer;I)V
   public static final float pickerNoticeInset-Md-fbLM(float, float, boolean);
     descriptor: (FFZ)F
   public static final void WideCards(io.seatlayer.android.compose.SeatLayerPickerBuilders, io.seatlayer.android.compose.PickerMapStage, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);

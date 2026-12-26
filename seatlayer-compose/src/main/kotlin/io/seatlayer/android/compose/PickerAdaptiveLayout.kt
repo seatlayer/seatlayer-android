@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -548,16 +547,14 @@ internal fun BoxScope.PickerMapOverlays(
             sceneLine.end = 0
         }
         if (venue3D && !panorama) PickerSceneTruths(sceneLine, wide)
-        CompositionLocalProvider(LocalPickerSceneFoot provides sceneFoot) {
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.Venue3D,
-                builders[SeatLayerPickerPart.Venue3D],
-            ) { SeatLayerVenue3D(Modifier, showSceneControls = !sceneColumn) }
-            SeatLayerPickerPart(
-                SeatLayerPickerPart.SeatViewChrome,
-                builders[SeatLayerPickerPart.SeatViewChrome],
-            ) { SeatLayerSeatViewChrome() }
-        }
+        SeatLayerPickerPart(
+            SeatLayerPickerPart.Venue3D,
+            builders[SeatLayerPickerPart.Venue3D],
+        ) { SeatLayerVenue3D(Modifier, showSceneControls = !sceneColumn) }
+        SeatLayerPickerPart(
+            SeatLayerPickerPart.SeatViewChrome,
+            builders[SeatLayerPickerPart.SeatViewChrome],
+        ) { SeatLayerSeatViewChrome() }
     }
     Box(
         Modifier
