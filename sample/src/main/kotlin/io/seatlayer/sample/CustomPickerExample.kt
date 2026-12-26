@@ -93,6 +93,9 @@ public fun CustomPickerExample(
             (!panorama && !venue3D &&
                 (state.presentation.candidateSeat != null ||
                     state.presentation.activePrompt != null))
+        // While sales are closed the map stays in sight, and the cart says why.
+        val soldOut = state.snapshot?.event?.salesClosed != true &&
+            SeatLayerPickerProjections.isProvenEmpty(state.snapshot)
         LaunchedEffect(blocked, state.isReady) {
             if (state.isReady) controller.setMapInteractionEnabled(!blocked)
         }
@@ -169,18 +172,11 @@ public fun CustomPickerExample(
                     is SeatLayerPickerPhase.Failed -> SeatLayerPickerErrorView(
                         onRetry = controller::retry,
                     )
-                    is SeatLayerPickerPhase.Ready -> if (
-                        SeatLayerPickerProjections.isProvenEmpty(state.snapshot)
-                    ) {
-                        SeatLayerPickerEmptyView()
-                    }
+                    is SeatLayerPickerPhase.Ready -> if (soldOut) SeatLayerPickerEmptyView()
                     SeatLayerPickerPhase.Destroyed -> Unit
                 }
             }
-            if (
-                state.isReady &&
-                !SeatLayerPickerProjections.isProvenEmpty(state.snapshot)
-            ) {
+            if (state.isReady && !soldOut) {
                 SeatLayerPickerCartSheet(
                     compact = true,
                     cartList = { SeatLayerPickerCartList(compact = true) },
