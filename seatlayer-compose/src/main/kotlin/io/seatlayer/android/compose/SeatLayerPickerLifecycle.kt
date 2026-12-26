@@ -31,7 +31,9 @@ public fun SeatLayerPickerLifecycle() {
     var lastSent by remember(scope.stateHolder) { mutableStateOf<String?>(null) }
 
     fun dispatch(next: String) {
-        if (!currentScope.state.isReady || lastSent == next) return
+        // Not the scope's own state: nothing is composed while the app is in the
+        // background, and the page may be gone since.
+        if (!currentScope.controller.isReady || lastSent == next) return
         lastSent = next
         coroutineScope.launch {
             currentScope.performAction { currentScope.controller.lifecycle(next) }
