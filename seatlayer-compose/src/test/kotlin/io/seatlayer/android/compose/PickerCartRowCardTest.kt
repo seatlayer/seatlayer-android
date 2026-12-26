@@ -109,12 +109,16 @@ public class PickerCartRowCardTest {
 
     @Test
     public fun aPriceLongerThanHalfOfTheLineHasOneOfItsOwn() {
-        show(line("5", price = 2_075.75, currency = "KWD"), line("6", price = 2_075.75, currency = "KWD"), width = 240.dp)
+        show(
+            line("5", price = 2_075.75, currency = "KWD"),
+            line("6", price = 2_075.75, currency = "KWD"),
+            width = 200.dp,
+        )
 
         val heading = bounds("215\u00a0· Row\u00a028")
         val price = text("2 × ", substring = true)[0].getUnclippedBoundsInRoot()
         assertTrue("$price is not under $heading", price.top >= heading.bottom)
-        assertTrue("$price leaves the card", price.right <= 240.dp)
+        assertTrue("$price leaves the card", price.right <= 200.dp)
         assertTrue("$price is not at the end", price.left > heading.left)
     }
 

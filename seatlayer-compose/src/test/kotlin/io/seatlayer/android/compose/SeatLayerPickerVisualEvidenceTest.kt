@@ -90,11 +90,10 @@ public class SeatLayerPickerVisualEvidenceTest {
     @Test
     public fun expandedCartWithHold() {
         render(PickerEvidenceScenario.Cart)
-        // One card per ticket: the card names the section and the line under it
-        // carries the row and the seat.
-        composeRule.onAllNodesWithText("Section 102").assertCountEquals(3)
-        listOf("Seat\u00a012", "Seat\u00a013", "Seat\u00a014")
-            .forEach { composeRule.onNodeWithText(it, substring = true).assertIsDisplayed() }
+        // One card for the row: it names the section and the row once, and each
+        // seat by its number.
+        composeRule.onNodeWithText("Section 102\u00a0· Row\u00a0A").assertIsDisplayed()
+        listOf("12", "13", "14").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
         // A live hold moves the ladder on from "Hold seats & checkout".
         composeRule.onNodeWithText("Continue to checkout").assertIsDisplayed()
     }
