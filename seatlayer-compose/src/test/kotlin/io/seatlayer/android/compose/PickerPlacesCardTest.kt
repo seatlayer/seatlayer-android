@@ -160,7 +160,7 @@ public class PickerPlacesCardTest {
     public fun aPressBesideItPutsItAway() {
         open(LAWN)
 
-        composeRule.onRoot().performTouchInput { click(Offset(60f, 200f)) }
+        composeRule.onRoot().performTouchInput { click(Offset(width * 0.3f, height * 0.4f)) }
 
         composeRule.seatCardIsGone()
         assertTrue(sent.isEmpty())
