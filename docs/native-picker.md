@@ -156,6 +156,7 @@ runtime fails clearly instead of showing controls that cannot work.
 | `enable3DCrowd` | Whether the 3D venue draws people in its standing areas. On by default |
 | `prepare3D` | Whether 3D is made ready while the buyer looks at the map, so that a press on 3D shows it at once. On by default. It downloads about 330 kB the first time, also for a buyer who never opens 3D. Needs `prepare-3d-v1` |
 | `leaveSlow3D` | Whether a picker that opened in 3D goes back to the map on a device that draws 3D too slowly. A buyer who chose a seat there, or pressed 3D, stays; a message says that 3D is slow either way, once. Off by default. Needs `leave-slow-3d-v1` |
+| `unselectableAsUnavailable` | Whether the free seats left out of the configuration's `selectableObjects` show as unavailable, on the map, in 3D and in the list. They look free otherwise, and a press on one does nothing. Off by default. Needs `unselectable-unavailable-v1` |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
 | `initialHoldId` | Restores an opaque host-owned hold into a new session |
 | `max3DSeats` | Caps the selected-seat set offered to venue 3D |

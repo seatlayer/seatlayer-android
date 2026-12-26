@@ -291,6 +291,14 @@ public data class SeatLayerPickerOptions(
      * `leave-slow-3d-v1`; an older one does nothing.
      */
     val leaveSlow3D: Boolean = false,
+    /**
+     * Whether the free seats left out of
+     * [io.seatlayer.android.SeatLayerConfiguration.selectableObjects] show as unavailable.
+     *
+     * They look free otherwise, and a press on one does nothing. Needs a page
+     * that names `unselectable-unavailable-v1`; an older one does nothing.
+     */
+    val unselectableAsUnavailable: Boolean = false,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D
@@ -323,6 +331,7 @@ public data class SeatLayerPickerOptions(
         suiteRequests = suiteRequests,
         prepare3D = prepare3D,
         leaveSlow3D = leaveSlow3D,
+        unselectableAsUnavailable = unselectableAsUnavailable,
     )
 }
 

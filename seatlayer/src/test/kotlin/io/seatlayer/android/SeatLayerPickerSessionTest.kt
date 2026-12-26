@@ -88,6 +88,14 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitShowsTheSeatsLeftOutAsUnavailableOnlyWhereTheAppAsksForIt() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["unselectableAsUnavailable"].toString()
+
+        assertEquals("false", sent(SeatLayerPickerBehavior()))
+        assertEquals("true", sent(SeatLayerPickerBehavior(unselectableAsUnavailable = true)))
+    }
+
+    @Test
     fun pickerInitSaysWhatThePickerOpensOn() = runTest {
         fun sent(view: SeatLayerInitialBuyerView) =
             initConfig(SeatLayerPickerBehavior(initialBuyerView = view)).string("initialBuyerView")
