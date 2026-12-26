@@ -2166,6 +2166,28 @@ public final class io.seatlayer.android.SeatLayerPagePrepareKt {
   public static final kotlinx.serialization.json.JsonObject pagePreparePayload(io.seatlayer.android.SeatLayerConfiguration);
     descriptor: (Lio/seatlayer/android/SeatLayerConfiguration;)Lkotlinx/serialization/json/JsonObject;
 }
+final class io.seatlayer.android.SeatLayerPageRecovery$Companion {
+  public io.seatlayer.android.SeatLayerPageRecovery$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+public final class io.seatlayer.android.SeatLayerPageRecovery {
+  public static final long WINDOW_MILLIS = 60000l;
+    descriptor: J
+  public static final int LIMIT = 2;
+    descriptor: I
+  public io.seatlayer.android.SeatLayerPageRecovery(kotlin.jvm.functions.Function0<java.lang.Long>);
+    descriptor: (Lkotlin/jvm/functions/Function0;)V
+  public io.seatlayer.android.SeatLayerPageRecovery(kotlin.jvm.functions.Function0, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final boolean lost();
+    descriptor: ()Z
+  public final boolean replaceNow(boolean);
+    descriptor: (Z)Z
+  public final void loading();
+    descriptor: ()V
+  public io.seatlayer.android.SeatLayerPageRecovery();
+    descriptor: ()V
+}
 public final class io.seatlayer.android.SeatLayerPageUnreachable extends java.io.IOException {
   public io.seatlayer.android.SeatLayerPageUnreachable(java.lang.String);
     descriptor: (Ljava/lang/String;)V
@@ -4358,6 +4380,22 @@ public final class io.seatlayer.android.SeatLayerPickerRefusalsKt {
   public static java.lang.Object answering$default(io.seatlayer.android.SeatLayerPickerController, java.lang.String, kotlinx.serialization.json.JsonElement, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation, int, java.lang.Object);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
+public final class io.seatlayer.android.SeatLayerPickerReloadHold {
+  public io.seatlayer.android.SeatLayerPickerReloadHold(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+  public final java.lang.String getWaiting();
+    descriptor: ()Ljava/lang/String;
+  public final void leave(io.seatlayer.android.SeatLayerPickerState);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerState;)V
+  public final kotlinx.serialization.json.JsonObject starting(kotlinx.serialization.json.JsonObject);
+    descriptor: (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/serialization/json/JsonObject;
+  public final void answered(boolean);
+    descriptor: (Z)V
+}
+public final class io.seatlayer.android.SeatLayerPickerReloadHoldKt {
+  public static final java.lang.Object takeUpHold(io.seatlayer.android.SeatLayerPickerController, io.seatlayer.android.SeatLayerPickerReloadHold, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lio/seatlayer/android/SeatLayerPickerReloadHold;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
 public final class io.seatlayer.android.SeatLayerPickerRemovalPhase$Companion {
   public final java.lang.String getAwaitingRemove-2OaXB1c();
     descriptor: ()Ljava/lang/String;
@@ -5165,6 +5203,8 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: ()Lio/seatlayer/android/SeatLayerVenueSketch;
   public final void setVenueSketch(io.seatlayer.android.SeatLayerVenueSketch);
     descriptor: (Lio/seatlayer/android/SeatLayerVenueSketch;)V
+  public final io.seatlayer.android.SeatLayerPickerReloadHold getReloadHold$seatlayer();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerReloadHold;
   public final io.seatlayer.android.SeatLayerPickerBridgeProfile getBridgeProfile$seatlayer();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerBridgeProfile;
   public final kotlinx.coroutines.flow.StateFlow<io.seatlayer.android.SeatLayerPickerState> getState();
@@ -5209,6 +5249,8 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerHapticCue;)V
   public final void requestReload$seatlayer();
     descriptor: ()V
+  public final boolean getAnswersReload$seatlayer();
+    descriptor: ()Z
   public final io.seatlayer.android.SeatLayerPickerSnapshot acceptSnapshot$seatlayer(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)Lio/seatlayer/android/SeatLayerPickerSnapshot;
   public final boolean acceptSnapshot$seatlayer(io.seatlayer.android.SeatLayerPickerSnapshot);
@@ -5809,10 +5851,10 @@ final class io.seatlayer.android.SeatLayerRendererHost$Companion {
 public final class io.seatlayer.android.SeatLayerRendererHost implements io.seatlayer.android.BridgeChannel {
   public static final java.lang.String BRIDGE_OBJECT = "seatlayerAndroid";
     descriptor: Ljava/lang/String;
-  public io.seatlayer.android.SeatLayerRendererHost(android.content.Context, android.view.ViewGroup, boolean, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function2<? super java.lang.String, ? super java.lang.Throwable, kotlin.Unit>, java.lang.String);
-    descriptor: (Landroid/content/Context;Landroid/view/ViewGroup;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/String;)V
-  public io.seatlayer.android.SeatLayerRendererHost(android.content.Context, android.view.ViewGroup, boolean, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
-    descriptor: (Landroid/content/Context;Landroid/view/ViewGroup;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public io.seatlayer.android.SeatLayerRendererHost(android.content.Context, android.view.ViewGroup, boolean, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function2<? super java.lang.String, ? super java.lang.Throwable, kotlin.Unit>, java.lang.String, kotlin.jvm.functions.Function0<kotlin.Unit>);
+    descriptor: (Landroid/content/Context;Landroid/view/ViewGroup;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+  public io.seatlayer.android.SeatLayerRendererHost(android.content.Context, android.view.ViewGroup, boolean, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, java.lang.String, kotlin.jvm.functions.Function0, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Landroid/content/Context;Landroid/view/ViewGroup;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final boolean isDestroyed();
     descriptor: ()Z
   public final boolean isSupported();

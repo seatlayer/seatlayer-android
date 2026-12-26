@@ -7,6 +7,9 @@ import android.os.Trace
 import android.util.AttributeSet
 import android.widget.FrameLayout
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -24,6 +27,8 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
     private var boundStateHolder: SeatLayerPickerStateHolder? = null
     private var rendererHost: SeatLayerRendererHost? = null
     private var destroyed = false
+    private val recovery = SeatLayerPageRecovery()
+    private val replacing = MainScope()
 
     public val stateHolder: SeatLayerPickerStateHolder?
         get() = boundStateHolder
@@ -36,18 +41,20 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
     public suspend fun load(stateHolder: SeatLayerPickerStateHolder): ReadyInfo =
         withContext(Dispatchers.Main.immediate) {
             check(!destroyed) { "SeatLayerPickerMapView was destroyed" }
+            recovery.loading()
             SeatLayerPickerPrewarmer.awaitPendingStartup()
             val traceCookie = System.identityHashCode(this@SeatLayerPickerMapView)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 Trace.beginAsyncSection("SeatLayer.Picker.Load", traceCookie)
             }
             try {
-                val renderer = rendererHost ?: SeatLayerRendererHost(
+                val renderer = rendererHost?.takeUnless { it.isDestroyed } ?: SeatLayerRendererHost(
                     context = context,
                     parent = this@SeatLayerPickerMapView,
                     requireHostedAdapter = true,
                     onMessage = { session?.ingest(it) },
                     onTransportFailure = { message, cause -> session?.failTransport(message, cause) },
+                    onPageLost = ::pageLost,
                 ).also { rendererHost = it }
                 if (!renderer.isSupported) {
                     throw SeatLayerException.Transport(
@@ -74,6 +81,38 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
             }
         }
 
+    /** The system ended the page: another one takes its place, or the load has failed. */
+    private fun pageLost() {
+        val holder = boundStateHolder ?: return
+        if (!holder.state.value.isReady) {
+            session?.failTransport("The Android WebView renderer exited.")
+        } else if (!recovery.lost()) {
+            session?.failTransport("The system keeps closing the SeatLayer page.")
+        } else {
+            session?.closeForReload()
+            holder.beginLoading()
+            replaceLostPage(shown = windowVisibility == VISIBLE)
+        }
+    }
+
+    /**
+     * The system mostly ends a page of an app in the background. Loaded again
+     * there it would only be ended again, so it waits until it can be seen.
+     */
+    private fun replaceLostPage(shown: Boolean) {
+        val holder = boundStateHolder ?: return
+        if (destroyed || !recovery.replaceNow(shown)) return
+        if (holder.answersReload) return holder.requestReload()
+        // Nobody else loads the map again, so it does it itself. A failure is
+        // in the state.
+        replacing.launch { runCatching { load(holder) } }
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        replaceLostPage(shown = visibility == VISIBLE)
+    }
+
     /** View/XML spelling for binding the same lifecycle-neutral state owner. */
     public suspend fun bind(stateHolder: SeatLayerPickerStateHolder): ReadyInfo =
         load(stateHolder)
@@ -96,6 +135,7 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
     public fun destroy() {
         if (destroyed) return
         destroyed = true
+        replacing.cancel()
         session?.closeForReload()
         session = null
         boundStateHolder?.let {

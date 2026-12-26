@@ -83,6 +83,8 @@ public class SeatLayerPickerStateHolder(
     @Volatile
     public var venueSketch: SeatLayerVenueSketch? = null
 
+    internal val reloadHold = SeatLayerPickerReloadHold(behavior.initialHoldId)
+
     internal val bridgeProfile: SeatLayerPickerBridgeProfile =
         SeatLayerPickerBridgeProfile.create(
             enable3D = behavior.enable3D,
@@ -185,6 +187,7 @@ public class SeatLayerPickerStateHolder(
         if (state.value.phase is SeatLayerPickerPhase.Destroyed) {
             throw SeatLayerException.Destroyed()
         }
+        reloadHold.leave(state.value)
         controller.resetForLoad()
         focusPoints.reset()
         lineFeed.reset()
@@ -232,6 +235,10 @@ public class SeatLayerPickerStateHolder(
     internal fun requestReload() {
         mutableReloadRequests.tryEmit(Unit)
     }
+
+    /** Whether the picker or the app answers [reloadRequests]. */
+    internal val answersReload: Boolean
+        get() = mutableReloadRequests.subscriptionCount.value > 0
 
     internal fun acceptSnapshot(value: JsonElement?): SeatLayerPickerSnapshot? =
         decodeSeatLayerPickerSnapshot(value)?.takeIf(::acceptSnapshot)
