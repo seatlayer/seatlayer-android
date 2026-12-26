@@ -164,7 +164,9 @@ public class SeatLayerPickerVisualEvidenceTest {
     @Test
     public fun salesClosedState() {
         render(PickerEvidenceScenario.SalesClosed)
-        composeRule.onNodeWithText("Sold out").assertIsDisplayed()
+        // In the header, and in the cart's row; the map is not covered.
+        composeRule.onAllNodesWithText("Sales are closed").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Sold out").assertCountEquals(0)
     }
 
     @Test

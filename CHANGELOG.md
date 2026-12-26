@@ -89,6 +89,9 @@
 
 **Fixed**
 
+- **An event whose sales are closed is not called sold out.** "Sold out" stood over the
+  whole map. The map stays in sight, and the header and the cart say that sales are
+  closed. Seats that are held already can still be paid for.
 - **A ticket that leaves the cart closes its place.** The cards under it jumped up. A
   swiped card goes on out, and comes back if its ticket stays. A red bar stood in its
   place until the page had removed the ticket, and for good where it could not.

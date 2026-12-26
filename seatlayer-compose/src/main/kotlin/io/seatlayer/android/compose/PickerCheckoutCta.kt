@@ -237,7 +237,8 @@ internal fun rememberCheckoutCtaState(
         strings = scope.strings,
         label = scope.strings.holdAndCheckout,
         canCheckout = scope.controller.canCheckout,
-        salesClosed = snapshot?.event?.salesClosed == true,
+        // Seats that are held already can still be paid for.
+        salesClosed = snapshot?.event?.salesClosed == true && !snapshot.hold.active,
         promptUnanswered = when (presentation.activePrompt) {
             null -> false
             is SeatLayerPickerPrompt.GeneralAdmission -> true

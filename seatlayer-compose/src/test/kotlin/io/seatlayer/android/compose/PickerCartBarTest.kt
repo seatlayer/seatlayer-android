@@ -141,6 +141,24 @@ public class PickerCartBarTest {
         composeRule.onAllNodesWithText(strings.salesClosedCta).assertCountEquals(0)
     }
 
+    @Test
+    public fun heldSeatsCanStillBePaidForWhenSalesClose() {
+        val held = pickerEvidenceScope(
+            PickerEvidenceScenario.Cart,
+            SeatLayerPickerThemeMode.Light,
+            snapshotEdit = {
+                it.copy(
+                    event = it.event.copy(salesClosed = true),
+                    hold = it.hold.copy(active = true, owner = "picker"),
+                )
+            },
+        )
+        show(held)
+
+        text(strings.ticketCount(3))
+        composeRule.onAllNodesWithText(strings.salesClosedCta).assertCountEquals(0)
+    }
+
     private fun text(words: String, substring: Boolean = false): DpRect =
         node(words, substring).getUnclippedBoundsInRoot()
 

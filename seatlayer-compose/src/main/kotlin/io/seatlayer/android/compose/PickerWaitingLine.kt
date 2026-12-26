@@ -62,14 +62,22 @@ internal fun <T> pickerLinePart(read: (SeatLayerWaitingLine?) -> T): T {
 @Composable
 internal fun pickerLineSpeaks(): Boolean = pickerLinePart { it?.speaks == true }
 
-/** Whether there is nothing here to choose, with what the line says now. */
+/**
+ * Whether there is nothing here to choose, with what the line says now.
+ *
+ * Closed sales are not a sold-out event: the header and the cart say so, and
+ * the map stays in sight.
+ */
 @Composable
 internal fun pickerProvenEmpty(): Boolean {
     val holder = LocalSeatLayerPickerScope.current.stateHolder
     val snapshot = LocalSeatLayerPickerScope.current.state.snapshot
     val line = holder.waitingLine.collectAsStateWithLifecycle()
     val empty by remember(line, snapshot) {
-        derivedStateOf { SeatLayerPickerProjections.isProvenEmpty(snapshot, line.value) }
+        derivedStateOf {
+            val closed = snapshot?.event?.salesClosed == true && line.value?.speaks != true
+            !closed && SeatLayerPickerProjections.isProvenEmpty(snapshot, line.value)
+        }
     }
     return empty
 }
