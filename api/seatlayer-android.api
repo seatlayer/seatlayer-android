@@ -2141,6 +2141,8 @@ public final class io.seatlayer.android.SeatLayerInitialBuyerView extends java.l
     descriptor: Lio/seatlayer/android/SeatLayerInitialBuyerView;
   public static final io.seatlayer.android.SeatLayerInitialBuyerView Venue3D;
     descriptor: Lio/seatlayer/android/SeatLayerInitialBuyerView;
+  public static final io.seatlayer.android.SeatLayerInitialBuyerView List;
+    descriptor: Lio/seatlayer/android/SeatLayerInitialBuyerView;
   public final java.lang.String getRaw$seatlayer();
     descriptor: ()Ljava/lang/String;
   public static io.seatlayer.android.SeatLayerInitialBuyerView[] values();

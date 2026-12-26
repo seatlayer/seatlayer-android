@@ -11,6 +11,8 @@
   of the map, TalkBack goes into the list, and Back goes from the rows to the sections and
   on to the map. In your own layout: `setBuyerView("list")`, `supportsSeatList` and
   `snapshot.map.isList`.
+- **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
+  with a map page that names `first-view-list-v1`. An older page opens on the map.
 
 **Fixed**
 

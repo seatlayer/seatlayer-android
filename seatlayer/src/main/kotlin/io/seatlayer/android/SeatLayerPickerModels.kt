@@ -586,7 +586,7 @@ public data class SeatLayerPickerBehavior(
     val languages: List<String> = emptyList(),
     /** Your own prices from the first picture on; see [SeatLayerPickerController.setPricing]. */
     val pricing: SeatLayerHostPricing? = null,
-    /** What the picker opens on. Not sent where [enable3D] is off: the map is all there is. */
+    /** What the picker opens on. Where [enable3D] is off it is the map, or the list if you ask for it. */
     val initialBuyerView: SeatLayerInitialBuyerView = SeatLayerInitialBuyerView.Chart,
     /** How fingers move the 3D venue. */
     val touchNavigation3D: SeatLayer3DTouchNavigation = SeatLayer3DTouchNavigation.Map,

@@ -90,6 +90,23 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitAsksForTheListOnlyWhereThePageOpensInIt() = runTest {
+        val list = SeatLayerPickerBehavior(
+            enable3D = false,
+            initialBuyerView = SeatLayerInitialBuyerView.List,
+        )
+
+        val current = initConfig(list, capabilities = listOf("first-view-list-v1"))
+        assertEquals("list", current.string("initialBuyerView"))
+        assertFalse("venueSketch" in current)
+
+        // An older page would refuse to start. It has the list all the same, as its third view.
+        val older = initConfig(list, capabilities = listOf("first-view-v1", "seat-list-v1"))
+        assertEquals("map", older.string("initialBuyerView"))
+        assertTrue("venueSketch" in older)
+    }
+
+    @Test
     fun anAppWithout3DDoesNotSayWhatThePickerOpensOn() = runTest {
         val config = initConfig(
             SeatLayerPickerBehavior(
@@ -351,23 +368,30 @@ class SeatLayerPickerSessionTest {
     }
 
     /** The config the page is started with. */
-    private fun initConfig(behavior: SeatLayerPickerBehavior): JsonObject {
+    private fun initConfig(
+        behavior: SeatLayerPickerBehavior,
+        capabilities: List<String>? = null,
+    ): JsonObject {
         val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"), behavior)
+        if (capabilities != null) holder.venueSketch = SeatLayerVenueSketch(ground = "#ffffff", ink = "#111111")
         val outbound = mutableListOf<Envelope>()
         val session = SeatLayerPickerSession(holder)
         session.beginHandshake(BridgeChannel(outbound::add))
         session.ingest(
-            Envelope(kind = "hello", type = "hello", payload = hello(holder)).encode(),
+            Envelope(kind = "hello", type = "hello", payload = hello(holder, capabilities.orEmpty())).encode(),
         )
         return requireNotNull((outbound.single().payload as JsonObject).objectValue("config"))
     }
 
-    private fun hello(holder: SeatLayerPickerStateHolder): JsonObject = JsonObject(
+    private fun hello(
+        holder: SeatLayerPickerStateHolder,
+        capabilities: List<String> = emptyList(),
+    ): JsonObject = JsonObject(
         mapOf(
             "bundle" to JsonPrimitive("1.7.16"),
             "protocol" to holder.bridgeProfile.protocolRange.toJson(),
             "capabilities" to JsonArray(
-                holder.bridgeProfile.requiredCapabilities.map(::JsonPrimitive),
+                (holder.bridgeProfile.requiredCapabilities + capabilities).map(::JsonPrimitive),
             ),
             "events" to JsonArray(
                 holder.bridgeProfile.requiredEvents.map(::JsonPrimitive),

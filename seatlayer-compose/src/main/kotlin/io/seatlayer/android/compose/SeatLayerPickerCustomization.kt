@@ -241,11 +241,11 @@ public data class SeatLayerPickerOptions(
     val manageSystemOverlays: Boolean = true,
     val pricing: SeatLayerPickerPricing? = null,
     /**
-     * What the picker opens on: the view the chart's author chose, the map, or
-     * the venue in 3D.
+     * What the picker opens on: the view the chart's author chose, the map, the
+     * venue in 3D, or the list of seats.
      *
-     * The map is drawn first, and the buyer can always go back to it. A runtime
-     * without `first-view-v1` opens on the map.
+     * The buyer can always go to the map. A runtime without `first-view-v1` opens
+     * on the map.
      */
     val initialBuyerView: SeatLayerInitialBuyerView = SeatLayerInitialBuyerView.Chart,
     /**
