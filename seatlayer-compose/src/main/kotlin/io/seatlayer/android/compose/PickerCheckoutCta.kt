@@ -228,6 +228,7 @@ internal fun rememberCheckoutCtaState(
     val snapshot = scope.state.snapshot
     val presentation = scope.state.presentation
     val confirmed = presentation.confirmedCart(snapshot)
+    val closed = pickerClosedForThisBuyer(snapshot)
     val busy = when {
         presentation.checkoutHoldsTheCart -> SeatLayerPickerCheckoutBusy.OpeningCheckout
         securing -> SeatLayerPickerCheckoutBusy.SecuringSeats
@@ -237,8 +238,7 @@ internal fun rememberCheckoutCtaState(
         strings = scope.strings,
         label = scope.strings.holdAndCheckout,
         canCheckout = scope.controller.canCheckout,
-        // Seats that are held already can still be paid for.
-        salesClosed = snapshot?.event?.salesClosed == true && !snapshot.hold.active,
+        salesClosed = closed,
         promptUnanswered = when (presentation.activePrompt) {
             null -> false
             is SeatLayerPickerPrompt.GeneralAdmission -> true
@@ -255,7 +255,13 @@ internal fun rememberCheckoutCtaState(
         },
         holdActive = snapshot?.hold?.active == true,
         canOfferFind = canOfferFind,
-    ).let { if (label == scope.strings.holdAndCheckout) it else it.copy(label = label) }
+    ).let {
+        when {
+            closed -> it.copy(label = pickerSalesClosedWords(snapshot, scope.strings).button)
+            label == scope.strings.holdAndCheckout -> it
+            else -> it.copy(label = label)
+        }
+    }
 }
 
 /**

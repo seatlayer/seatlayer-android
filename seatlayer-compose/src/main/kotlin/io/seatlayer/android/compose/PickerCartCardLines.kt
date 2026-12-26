@@ -278,9 +278,9 @@ internal fun PickerCardMark(held: Boolean, color: Color?) {
     )
 }
 
-/** The mark a held card wears instead of its category dot. */
+/** A held card's mark instead of its category dot, and the header's beside closed sales. */
 @Composable
-private fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
+internal fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier = modifier) {
         val stroke = size.minDimension * 0.14f
         val bodyTop = size.height * 0.44f

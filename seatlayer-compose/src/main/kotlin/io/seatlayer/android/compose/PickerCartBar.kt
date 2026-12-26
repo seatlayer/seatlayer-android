@@ -118,9 +118,7 @@ internal fun PickerCartBar(
     val snapshot = LocalSeatLayerPickerScope.current.state.snapshot
     // The sale is over and no seat is held: the row says so, and a button that
     // could do nothing is not drawn.
-    val closed = snapshot?.event?.salesClosed == true &&
-        !snapshot.hold.active &&
-        !pickerLineSpeaks()
+    val closed = pickerClosedForThisBuyer(snapshot) && !pickerLineSpeaks()
     PickerCartBarLayout(
         modifier = modifier
             .fillMaxWidth()
@@ -255,7 +253,14 @@ internal fun PickerCartBarWords(
     // Keyed on nothing, so that a row drawn again under a finger keeps the press.
     val currentOnPress by rememberUpdatedState(onPress)
     val summary = if (closed) {
-        PickerCartSummary(scope.strings.salesClosed, total = "", seats = null, wraps = true)
+        val snapshot = scope.state.snapshot
+        PickerCartSummary(
+            pickerSalesClosedWords(snapshot, scope.strings).title,
+            total = "",
+            seats = null,
+            wraps = true,
+            date = snapshot?.event?.startsAtLabel,
+        )
     } else {
         pickerCartSummary()
     }
@@ -344,9 +349,9 @@ private fun PickerCartBarLines(summary: PickerCartSummary, room: Dp) {
                     total(Modifier.alignByBaseline(), totalStyle)
                 }
             }
-            summary.seats?.let { seats ->
+            (summary.seats ?: summary.date)?.let { under ->
                 Text(
-                    text = seats,
+                    text = under,
                     color = scope.theme.mutedText,
                     fontSize = SeatLayerTypeTokens.CART_BAR_NAMES_SIZE.sp,
                     fontWeight = FontWeight(SeatLayerTypeTokens.CART_BAR_NAMES_WEIGHT),

@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 8d667c4379b9ebf917c86bd3219867a317a734929518a48ceebe391bd77099a0
-// locale_strings.json SHA-256: c2c663de794329e0e0e687d8f750fd4c46ff88375359c6358bc00ba71050dca4
+// tokens.json         SHA-256: 75730d246b059e9ecca5554058fa00ce26aeee76db28aed4014c2c650db293ec
+// locale_strings.json SHA-256: 31c034203fcb017ee75a633223dbd4711948bdf310b75f7c530e2cc3780d69c7
 // components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
-// picker-spec.md      SHA-256: 5efca2b543593612e3a1559b9d9f0fac5934ded49ac308a6895ba24523213b60
+// picker-spec.md      SHA-256: 8bb880f26c1745bdb8ac67a7f4f8aafdeb84d2a1d83048ed24cf7a44e3f155f9
 
 package io.seatlayer.android.compose
 

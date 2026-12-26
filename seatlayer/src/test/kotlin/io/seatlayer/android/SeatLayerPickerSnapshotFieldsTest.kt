@@ -32,6 +32,19 @@ class SeatLayerPickerSnapshotFieldsTest {
     }
 
     @Test
+    fun whySalesAreClosedIsThePagesOwnWord() {
+        val paused = snapshot(
+            event = """{"key":"ev","salesClosed":true,"salesState":"paused","venueSelling":true}""",
+        ).event
+        assertEquals("paused", paused.salesState)
+        assertEquals(true, paused.venueSelling)
+
+        val older = snapshot(event = """{"key":"ev","salesClosed":true}""").event
+        assertNull(older.salesState)
+        assertEquals(false, older.venueSelling)
+    }
+
+    @Test
     fun accessibleSpacesAreCountedOnlyWhenTheRuntimeCountsThem() {
         val counted = snapshot(
             sections = """[{"id":"s1","accessibleFree":{"wheelchair":2,"companion":1}}]""",

@@ -88,10 +88,12 @@ private fun PickerPanelParts(builders: SeatLayerPickerBuilders) {
                         inset.padding(top = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp),
                     )
                     if (!ticketsOnly) PickerPanelChoices(builders)
-                    PickerPanelHeading(
-                        words = scope.strings.yourSeats,
-                        above = SeatLayerSizeTokens.WIDE_PANEL_SEATS_HEADING_PAD_TOP,
-                    )
+                    if (holdsTickets || !pickerSaysSalesClosed()) {
+                        PickerPanelHeading(
+                            words = scope.strings.yourSeats,
+                            above = SeatLayerSizeTokens.WIDE_PANEL_SEATS_HEADING_PAD_TOP,
+                        )
+                    }
                     // The empty cart's way to seats: a ticket takes its place.
                     if (!holdsTickets && scope.options.enableBestAvailable) {
                         SeatLayerPickerPart(

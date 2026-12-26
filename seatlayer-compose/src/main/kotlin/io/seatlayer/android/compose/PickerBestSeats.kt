@@ -75,6 +75,8 @@ public fun SeatLayerBestSeatsForm(modifier: Modifier = Modifier) {
     // A runtime that does not advertise the command does not offer the
     // feature: the form is withheld silently, never drawn to fail.
     if (!scope.controller.supportsCommand("picker.bestAvailable")) return
+    // There are no seats to find while sales are closed.
+    if (pickerSaysSalesClosed()) return
     val theme = scope.theme
     val forSale = snapshot.categories.filterNot(SeatLayerPickerCategory::notForSale)
     val zones = snapshot.bestAvailableZones
