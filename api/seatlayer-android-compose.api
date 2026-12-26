@@ -1225,6 +1225,8 @@ public final class io.seatlayer.android.compose.PickerConnectionStatusKt {
     descriptor: F
   public static final void SeatLayerPickerConnectionStatus(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final androidx.compose.ui.Modifier pickerClearOfSwitch(androidx.compose.ui.Modifier, io.seatlayer.android.compose.PickerMapTopLine);
+    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/PickerMapTopLine;)Landroidx/compose/ui/Modifier;
   public static final void PickerConnectionStatusOnMap-6PoWaU8(io.seatlayer.android.compose.PickerMapTopLine, androidx.compose.ui.Modifier, boolean, float, float, androidx.compose.runtime.Composer, int, int);
     descriptor: (Lio/seatlayer/android/compose/PickerMapTopLine;Landroidx/compose/ui/Modifier;ZFFLandroidx/compose/runtime/Composer;II)V
   public static final long pickerConnectionSignColor(io.seatlayer.android.SeatLayerConnectionShown, io.seatlayer.android.compose.SeatLayerPickerTheme);
