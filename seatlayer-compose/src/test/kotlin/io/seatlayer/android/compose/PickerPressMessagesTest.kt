@@ -133,6 +133,15 @@ public class PickerPressMessagesTest {
         composeRule.onNodeWithText(strings.soldOutTitle).assertExists()
     }
 
+    @Test
+    public fun aPressOnAnEventThatIsOverSaysThatItHasEnded() {
+        val scope = pickerAccessScope(salesClosed = true, salesState = "ended")
+        show(scope, PickerPresses())
+
+        scope.refuses(SeatLayerPickerRefusedPress.SalesClosed)
+        composeRule.onNodeWithText(strings.eventEndedToast).assertExists()
+    }
+
     @Suppress("UNCHECKED_CAST")
     private fun SeatLayerPickerScope.refuses(press: SeatLayerPickerRefusedPress) {
         val field = stateHolder.javaClass.getDeclaredField("mutableRefusedPresses")

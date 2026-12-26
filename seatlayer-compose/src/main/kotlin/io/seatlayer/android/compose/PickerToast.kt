@@ -47,6 +47,7 @@ import io.seatlayer.android.SeatLayerPickerProjections
 import io.seatlayer.android.SeatLayerPickerRefusedPress
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerRemovalUndo
+import io.seatlayer.android.SeatLayerPickerSnapshot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -218,6 +219,7 @@ private fun pickerRemovedWords(undo: SeatLayerPickerRemovalUndo): String {
 private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
     val scope = LocalSeatLayerPickerScope.current
     val strings by rememberUpdatedState(scope.strings)
+    val snapshot by rememberUpdatedState(scope.state.snapshot)
     LaunchedEffect(scope.stateHolder, queue) {
         scope.stateHolder.notices.collect { queue.show(pickerNoticeToast(it)) }
     }
@@ -231,7 +233,7 @@ private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
     }
     LaunchedEffect(scope.stateHolder, queue) {
         scope.stateHolder.refusedPresses.collect { press ->
-            val words = pickerRefusedPressWords(press, strings) ?: return@collect
+            val words = pickerRefusedPressWords(press, snapshot, strings) ?: return@collect
             queue.dismiss()
             queue.show(SeatLayerPickerToast(words, SeatLayerPickerToastTone.Warning))
         }
@@ -241,9 +243,10 @@ private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
 /** Why a press was not taken, or null for a reason this version does not know. */
 private fun pickerRefusedPressWords(
     press: SeatLayerPickerRefusedPress,
+    snapshot: SeatLayerPickerSnapshot?,
     strings: SeatLayerPickerStrings,
 ): String? = when (press) {
-    SeatLayerPickerRefusedPress.SalesClosed -> strings.salesClosedToast
+    SeatLayerPickerRefusedPress.SalesClosed -> pickerSalesClosedWords(snapshot, strings).toast
     SeatLayerPickerRefusedPress.SoldOut -> strings.soldOutTitle
     else -> null
 }
