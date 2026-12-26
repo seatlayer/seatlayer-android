@@ -78,22 +78,23 @@ picker says "Updating…" where it should say "You’re offline". The SDK asks f
 
 ## Install
 
-Version 0.8.0 adds a new seat card with the view from the seat, seats together and
-resale seats. Version 0.7.0 added ticket offers, levels in 3D and choosing seats
-with TalkBack, 0.6.0 the waiting line and whole suites, and 0.5.0 the Season and run pickers.
+Version 0.9.0 adds choosing seats from a list. Version 0.8.0 added a new seat card with
+the view from the seat, seats together and resale seats, 0.7.0 ticket offers, levels in
+3D and choosing seats with TalkBack, 0.6.0 the waiting line and whole suites, and 0.5.0
+the Season and run pickers.
 Version 0.4.0 gave the public API the names every SeatLayer buyer SDK shares.
 The `0.2.x` `SeatLayerView` API is unchanged. Apps on `0.3.x` follow the [0.3.x migration guide](docs/migration-0.4.md).
 
-> **Aligned release:** Use `0.8.0` for both Android artifacts. Pin the exact
+> **Aligned release:** Use `0.9.0` for both Android artifacts. Pin the exact
 > version in production so core and Compose cannot drift.
 
-Add both aligned `0.8.0` artifacts for the native picker:
+Add both aligned `0.9.0` artifacts for the native picker:
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.seatlayer:seatlayer-android:0.8.0")
-    implementation("io.seatlayer:seatlayer-android-compose:0.8.0")
+    implementation("io.seatlayer:seatlayer-android:0.9.0")
+    implementation("io.seatlayer:seatlayer-android-compose:0.9.0")
 }
 ```
 
@@ -814,7 +815,7 @@ place `SeatLayerPicker` in a bounded screen with your event configuration. It
 already includes the interactive seating chart, filters, seat confirmation,
 cart, holds, 3D/panorama controls for venues up to 60,000 seats, and checkout
 handoff. Existing production apps on `0.2.x` can continue to use
-`SeatLayerView` and migrate to `0.8.0` when ready.
+`SeatLayerView` and migrate to `0.9.0` when ready.
 
 ### What is native in the SeatLayer Android SDK?
 

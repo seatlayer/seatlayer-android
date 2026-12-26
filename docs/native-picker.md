@@ -1,6 +1,6 @@
 # Native Android picker
 
-SeatLayer Android `0.8.0` ships two aligned artifacts with one
+SeatLayer Android `0.9.0` ships two aligned artifacts with one
 release version:
 
 - `seatlayer-android` contains the hardened map host, protocol-1 raw API, and
@@ -45,12 +45,12 @@ The public entry points form a customization ladder:
 
 ## Install
 
-Add the aligned `0.8.0` artifacts:
+Add the aligned `0.9.0` artifacts:
 
 ```kotlin
 dependencies {
-    implementation("io.seatlayer:seatlayer-android:0.8.0")
-    implementation("io.seatlayer:seatlayer-android-compose:0.8.0")
+    implementation("io.seatlayer:seatlayer-android:0.9.0")
+    implementation("io.seatlayer:seatlayer-android-compose:0.9.0")
 }
 ```
 
