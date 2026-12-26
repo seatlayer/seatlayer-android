@@ -67,6 +67,8 @@ public final class io.seatlayer.android.BridgeClient {
     descriptor: (Lio/seatlayer/android/BridgeClient;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
   public final void sendInit(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void sendPrepare(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void ingest(io.seatlayer.android.Envelope);
     descriptor: (Lio/seatlayer/android/Envelope;)V
   public final void close();
@@ -2159,6 +2161,10 @@ public final class io.seatlayer.android.SeatLayerJoinLineFlight {
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final void reset();
     descriptor: ()V
+}
+public final class io.seatlayer.android.SeatLayerPagePrepareKt {
+  public static final kotlinx.serialization.json.JsonObject pagePreparePayload(io.seatlayer.android.SeatLayerConfiguration);
+    descriptor: (Lio/seatlayer/android/SeatLayerConfiguration;)Lkotlinx/serialization/json/JsonObject;
 }
 public final class io.seatlayer.android.SeatLayerPageUnreachable extends java.io.IOException {
   public io.seatlayer.android.SeatLayerPageUnreachable(java.lang.String);

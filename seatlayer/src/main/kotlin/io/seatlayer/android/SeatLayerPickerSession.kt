@@ -108,6 +108,8 @@ internal class SeatLayerPickerSession(
 
     private fun handleEvent(name: String, payload: JsonElement?) {
         when (name) {
+            // Its scripts are still coming. The chart can come beside them.
+            "page.opening" -> stateHolder.configuration.pagePreparePayload()?.let { client?.sendPrepare(it) }
             "sys.ready" -> handleReady(payload)
             "sys.incompatible" -> {
                 val root = payload as? JsonObject

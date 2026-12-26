@@ -119,6 +119,43 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun aPageThatIsStillLoadingLearnsWhichPublicEventToAskFor() = runTest {
+        val opening = Envelope(kind = "evt", type = "page.opening").encode()
+        fun answerTo(configuration: SeatLayerConfiguration): List<Envelope> {
+            val outbound = mutableListOf<Envelope>()
+            val session = SeatLayerPickerSession(SeatLayerPickerStateHolder(configuration))
+            session.beginHandshake(BridgeChannel(outbound::add))
+            session.ingest(opening)
+            return outbound
+        }
+
+        val prepare = answerTo(
+            SeatLayerConfiguration(event = "ev", apiBase = "https://api.test", publicKey = "pk_live_1"),
+        ).single()
+        assertEquals("cmd", prepare.kind)
+        assertEquals("page.prepare", prepare.type)
+        // Nothing waits for an answer to it.
+        assertEquals(null, prepare.id)
+        val payload = prepare.payload as JsonObject
+        assertEquals("ev", payload.string("event"))
+        assertEquals("pk_live_1", payload.string("publicKey"))
+        assertEquals("https://api.test", payload.string("apiBase"))
+
+        // Without a public key, or with a buyer's own access, only `init` can say it.
+        assertEquals(emptyList<Envelope>(), answerTo(SeatLayerConfiguration(event = "ev")))
+        assertEquals(
+            emptyList<Envelope>(),
+            answerTo(
+                SeatLayerConfiguration(
+                    event = "ev",
+                    publicKey = "pk_live_1",
+                    buyerAccessTokenProvider = { BuyerAccessToken("private") },
+                ),
+            ),
+        )
+    }
+
+    @Test
     fun handshakeSendsPickerInitAndPublishesReadySnapshot() = runTest {
         val holder = SeatLayerPickerStateHolder(SeatLayerConfiguration(event = "ev"))
         val outbound = mutableListOf<Envelope>()
