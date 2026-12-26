@@ -98,7 +98,7 @@ public class PickerConnectionStatusTest {
 
     @Test
     public fun inThe3DVenueItGoesUnderTheWayBackFromASeat() {
-        val scope = show(SeatLayerConnectionShown.Offline, PickerEvidenceScenario.Venue3D)
+        val scope = show(SeatLayerConnectionShown.Offline, PickerEvidenceScenario.Venue3D, live = true)
         val back = composeRule.onNodeWithText(strings.backToVenue, useUnmergedTree = true)
         val under = offline()
         assertTrue("$under", under.top >= back.getUnclippedBoundsInRoot().bottom)
@@ -113,12 +113,13 @@ public class PickerConnectionStatusTest {
 
     @Test
     public fun aTestEventIsNamedInThe3DVenueToo() {
-        val scope = show(SeatLayerConnectionShown.None, PickerEvidenceScenario.Venue3D)
+        val scope = show(SeatLayerConnectionShown.None, PickerEvidenceScenario.Venue3D, live = true)
         composeRule.onNodeWithText(strings.testMode).assertDoesNotExist()
 
         scope.changeEvidence { state ->
             state.copy(snapshot = state.snapshot?.let { it.copy(event = it.event.copy(mode = EventMode.Test)) })
         }
+        composeRule.waitForIdle()
         composeRule.onNodeWithText(strings.testMode).assertExists()
     }
 
@@ -193,10 +194,11 @@ public class PickerConnectionStatusTest {
         shown: SeatLayerConnectionShown,
         scenario: PickerEvidenceScenario = PickerEvidenceScenario.Overview,
         fontScale: Float = 1f,
+        live: Boolean = false,
     ): SeatLayerPickerScope {
         val scope = scope(scenario)
         scope.stateHolder.showConnection(shown)
-        composeRule.showWholePicker(scope, scenario, fontScale)
+        composeRule.showWholePicker(scope, scenario, fontScale, live = live)
         return scope
     }
 
