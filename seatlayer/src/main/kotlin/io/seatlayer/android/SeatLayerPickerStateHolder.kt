@@ -757,6 +757,7 @@ private fun SeatLayerPickerBehavior.bridgeConfig(): kotlinx.serialization.json.J
         "holdTtlMs" to jsonNumber(holdTtlMillis),
         "initialHoldId" to jsonString(initialHoldId),
         "max3DSeats" to jsonNumber(max3DSeats),
+        "open3DFromSeats" to jsonNumber(open3DFromSeats.takeIf { enable3D }),
         "hideEventDetails" to kotlinx.serialization.json.JsonPrimitive(hideEventDetails),
         "panelCollapsed" to kotlinx.serialization.json.JsonPrimitive(panelInitiallyCollapsed),
         "languages" to languages.takeIf { it.isNotEmpty() }?.let(::jsonStrings),
