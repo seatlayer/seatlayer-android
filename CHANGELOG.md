@@ -1,9 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
+
+**The map: 1.7.16 to 1.7.19**
 
 **Added**
 
+- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control
+  has a third part, List: the sections, the rows of the one that is open, and a button for
+  every free seat. It is for a buyer who knows the row already, and for one who gets on
+  better with a list than with a map. The seat card, the filters and the cart are the ones
+  of the map, TalkBack goes into the list, and Back goes from the rows to the sections and
+  on to the map. In your own layout: `setBuyerView("list")`, `supportsSeatList` and
+  `snapshot.map.isList`.
+- **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
+  with a map page that names `first-view-list-v1`. An older page opens on the map.
+- **3D opens at once from the map.** The venue is drawn behind the map while the buyer
+  looks at it, and again when they come back to the app.
+- **A Season or a run opens with the seat card of any event:** the view from the seat, the
+  price for the dates chosen, the ticket types and seats together. The dates open in the
+  card, and a press on one leaves it out.
+- **A very large hall opens sooner in a Season or a run.**
 - **`open3DFromSeats = 500` opens a large hall in 3D,** where the chart's author left
   "Opens in" on Automatic, with a map page that names `first-view-by-size-v1`. A smaller
   hall opens in the map, as every such chart did.
@@ -73,34 +90,9 @@
   place until the page had removed the ticket, and for good where it could not.
 - **A ticket can be swiped away in a right-to-left language.** The card went against the
   finger, so it never left the cart.
-
-## 0.9.0
-
-**The map: 1.7.16 to 1.7.18**
-
-**Added**
-
-- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control
-  has a third part, List: the sections, the rows of the one that is open, and a button for
-  every free seat. It is for a buyer who knows the row already, and for one who gets on
-  better with a list than with a map. The seat card, the filters and the cart are the ones
-  of the map, TalkBack goes into the list, and Back goes from the rows to the sections and
-  on to the map. In your own layout: `setBuyerView("list")`, `supportsSeatList` and
-  `snapshot.map.isList`.
-- **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
-  with a map page that names `first-view-list-v1`. An older page opens on the map.
-- **3D opens at once from the map.** The venue is drawn behind the map while the buyer
-  looks at it, and again when they come back to the app.
-- **A Season or a run opens with the seat card of any event:** the view from the seat, the
-  price for the dates chosen, the ticket types and seats together. The dates open in the
-  card, and a press on one leaves it out.
-- **A very large hall opens sooner in a Season or a run.**
-
-**Fixed**
-
 - **The card of a table that is sold whole says what all of its guests cost.** It gave
   the price of one guest, and the cart then the whole amount. The price of one stands
-  under it.
+  over it.
 - **A map page that Android ended is loaded again.** Android ends the process that draws
   the map when it needs the memory. The picker then showed its error view, and "Try
   again" crashed the app. Now the map loads by itself, when the buyer can see it, and
