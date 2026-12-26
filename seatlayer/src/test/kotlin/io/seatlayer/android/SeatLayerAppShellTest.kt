@@ -90,6 +90,27 @@ class SeatLayerAppShellTest {
     }
 
     @Test
+    fun aPageIsUpFromReadyUntilItFailsOrIsClosed() = runTest {
+        val spec = SeatLayerSeasonConfiguration(season = "sea_1").appShellSpec()
+        val session = SeatLayerAppShellSession(spec, RecordingTarget())
+        fun boot() {
+            session.beginHandshake(BridgeChannel { })
+            assertFalse(session.isUp)
+            session.ingest(helloFor(SeatLayerAppShellSurface.Season))
+            assertFalse(session.isUp)
+            session.ingest(event("sys.ready", """{"protocol":2}"""))
+            assertTrue(session.isUp)
+        }
+
+        boot()
+        session.failTransport("gone")
+        assertFalse(session.isUp)
+        boot()
+        session.close()
+        assertFalse(session.isUp)
+    }
+
+    @Test
     fun aPageWithoutTheSurfaceFailsClosed() = runTest {
         val target = RecordingTarget()
         val outbound = mutableListOf<Envelope>()

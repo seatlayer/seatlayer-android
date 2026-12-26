@@ -217,7 +217,12 @@ public class SeatLayerSeasonController {
             "season.setThemeMode",
             JsonObject(mapOf("mode" to (mode?.raw?.let(::JsonPrimitive) ?: JsonNull))),
         )
+        paintedSide = mode
     }
+
+    /** The side [setThemeMode] painted last: a page that takes the place of a lost one opens on it. */
+    internal var paintedSide: SeatLayerPickerThemeMode? = null
+        private set
 
     /** Space the page keeps clear at its edges, in dp. */
     public suspend fun setViewportInsets(

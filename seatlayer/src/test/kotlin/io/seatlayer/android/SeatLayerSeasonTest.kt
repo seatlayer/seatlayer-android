@@ -55,6 +55,23 @@ class SeatLayerSeasonTest {
     }
 
     @Test
+    fun theSideThePagePaintedIsKeptForThePageAfterIt() = runTest {
+        var refuses = false
+        val controller = readyController { _, _ ->
+            if (refuses) throw SeatLayerException.Transport("gone")
+            json("{}")
+        }
+        assertNull(controller.paintedSide)
+        controller.setThemeMode(SeatLayerPickerThemeMode.Dark)
+        assertEquals(SeatLayerPickerThemeMode.Dark, controller.paintedSide)
+
+        refuses = true
+        runCatching { controller.setThemeMode(SeatLayerPickerThemeMode.Light) }
+        controller.dropPage()
+        assertEquals(SeatLayerPickerThemeMode.Dark, controller.paintedSide)
+    }
+
+    @Test
     fun commandsSendTheirNamesAndDecodeTheAnswers() = runTest {
         val sent = mutableListOf<Pair<String, JsonObject>>()
         val controller = readyController { name, payload ->
