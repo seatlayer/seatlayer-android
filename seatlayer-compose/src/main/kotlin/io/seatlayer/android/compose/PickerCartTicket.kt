@@ -10,6 +10,7 @@ import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerTicketIdentity
 import io.seatlayer.android.SeatLayerPriceOffer
 import io.seatlayer.android.priceOfferOf
+import io.seatlayer.android.removeTogether
 import io.seatlayer.android.seatsSoldWith
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -71,12 +72,15 @@ internal fun SeatLayerPickerScope.cartTicket(
     }
     // A whole suite has a price of its own, which no category's offer sets.
     val offer = snapshot?.priceOfferOf(line.categoryKey, line.tierId).takeIf { suite == null }
+    // One line of the same standing tickets stands for all of them.
+    val standing = pickerStandingKey(line)
+    val behind = pickerStandingBehind(line, snapshot?.cartLines.orEmpty())
     val undo = state.presentation.removalUndo
     // Seats that are sold only together leave together.
     val soldWith = seat?.resale?.seatIds.orEmpty()
     val removing = undo != null &&
         (
-            SeatLayerPickerProjections.sameTicket(undo.line, line) ||
+            behind.any { SeatLayerPickerProjections.sameTicket(undo.line, it) } ||
                 suite != null && undo.line.suiteId == suite.id ||
                 undo.line.seatId in soldWith
             ) &&
@@ -89,7 +93,9 @@ internal fun SeatLayerPickerScope.cartTicket(
         coroutineScope.launch { performAction(action) }
     }
     return PickerCartTicket(
-        identity = SeatLayerPickerProjections.ticketIdentity(line),
+        // The first of the same standing tickets may go while the others stay.
+        identity = standing?.let { SeatLayerPickerTicketIdentity("standing:$it", null, null, null) }
+            ?: SeatLayerPickerProjections.ticketIdentity(line),
         words = words,
         amount = amount,
         priced = line.total > 0 && amount.isNotEmpty(),
@@ -120,7 +126,11 @@ internal fun SeatLayerPickerScope.cartTicket(
         swipes = removable && !removing &&
             (state.presentation.canMutateCart(snapshot) || ofTheHost && line.held == false),
         remove = {
-            if (!removing) coroutineScope.launch { removeFromCart(line, seat) }
+            if (!removing) {
+                coroutineScope.launch {
+                    if (standing == null) removeFromCart(line, seat) else removeStanding(behind)
+                }
+            }
         },
         openView = seat?.id?.takeIf { suite == null && canOpenSeatView(seat) }?.let { seatId ->
             press { controller.openSeatView(seatId) }
@@ -152,6 +162,15 @@ private suspend fun SeatLayerPickerScope.removeFromCart(
     if (removed) leaving.forEach(callbacks.onSeatRemoved)
 }
 
+/** Takes the standing tickets [lines] off the cart together. */
+private suspend fun SeatLayerPickerScope.removeStanding(lines: List<SeatLayerPickerCartLine>) {
+    controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
+    val selection = state.snapshot?.selection.orEmpty()
+    val leaving = lines.mapNotNull { line -> selection.firstOrNull { it.label == line.label } }
+    val removed = performAnswered { controller.removeTogether(lines) }
+    if (removed) leaving.forEach(callbacks.onSeatRemoved)
+}
+
 /**
  * What the × is called: the words for removing, and what it removes. Named down
  * to the seat, because three buttons in one section that all read "Remove seat"
@@ -164,6 +183,8 @@ private fun pickerCartRemoveLabel(
     strings: SeatLayerPickerStrings,
 ): String = if (suite != null) {
     "${suite.told?.removeText ?: strings.removeSeat} ${words.name}"
+} else if (line.objectType == "ga") {
+    "${strings.removeTickets(line.quantity)} ${words.name}"
 } else {
     listOfNotNull(
         strings.removeSeat,

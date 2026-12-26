@@ -99,26 +99,35 @@ internal class SeatLayerPickerPresentationCoordinator(
 
     fun dismissError() = stateHolder.recordActionError(null)
 
-    suspend fun removeWithUndo(line: SeatLayerPickerCartLine): Boolean {
+    suspend fun removeWithUndo(line: SeatLayerPickerCartLine): Boolean =
+        remove(line, offersUndo = true) { controller.removeObject(line.label) }
+
+    suspend fun removeTogether(lines: List<SeatLayerPickerCartLine>): Boolean {
+        val first = lines.firstOrNull() ?: return false
+        return remove(first, offersUndo = false) {
+            controller.removeCartLines(lines.map(SeatLayerPickerCartLine::label))
+        }
+    }
+
+    private suspend fun remove(
+        line: SeatLayerPickerCartLine,
+        offersUndo: Boolean,
+        send: suspend () -> Unit,
+    ): Boolean {
         val presentation = stateHolder.state.value.presentation
         if (presentation.actionInFlight) return false
         val sessionId = stateHolder.state.value.snapshot?.sessionId ?: return false
         stateHolder.setActionInFlight(true)
-        stateHolder.setRemovalUndo(
-            SeatLayerPickerRemovalUndo(
-                line = line,
-                sessionId = sessionId,
-                phase = SeatLayerPickerRemovalPhase.AwaitingRemove,
-            ),
+        val undo = SeatLayerPickerRemovalUndo(
+            line = line,
+            sessionId = sessionId,
+            phase = SeatLayerPickerRemovalPhase.AwaitingRemove,
         )
+        stateHolder.setRemovalUndo(undo)
         return try {
-            controller.removeObject(line.label)
+            send()
             stateHolder.setRemovalUndo(
-                SeatLayerPickerRemovalUndo(
-                    line = line,
-                    sessionId = sessionId,
-                    phase = SeatLayerPickerRemovalPhase.UndoWindow,
-                ),
+                undo.copy(phase = SeatLayerPickerRemovalPhase.UndoWindow).takeIf { offersUndo },
             )
             true
         } catch (error: CancellationException) {

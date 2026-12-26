@@ -120,6 +120,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `seat-still-3d-v1` | the view from a seat as a picture, for its card in 3D: `picker.seatStill` |
 | `seat-still-map-v1` | the same picture on the map, where `snapshot.features.seatStillOnMap` is true |
 | `seats-together-v1` | the free seats beside the pressed one: `count` in `picker.setSelectionFocus`, and `snapshot.selection.together` |
+| `cart-lines-remove-v1` | several lines taken off the cart at once: `labels` in `picker.removeCartLine` |
 
 **Present-only reads.** Three capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
@@ -170,6 +171,11 @@ into `init.config.pricing` when the page starts.
 the last `suite.ask`. It answers `{ sent: true }`, or `{ sent: false }` with
 `fields` (`name`, `email`: what is wrong with each) and `messageText`, in the
 buyer's language. It does not wait for other commands, and they do not wait for it.
+
+`picker.removeCartLine` takes `{ label }`. With `cart-lines-remove-v1` it takes
+`{ labels }` too and gives all of those lines back in one step, such as the standing
+tickets of one area (`removeCartLines`). A page without it is sent one command for each
+line.
 
 `picker.setSelectionFocus`, with `seats-together-v1`, takes `{ seatId, count }`: the
 pressed seat, and how many seats the buyer wants in all. The page selects free seats

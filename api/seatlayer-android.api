@@ -814,6 +814,14 @@ public final class io.seatlayer.android.PickerBridgeContractKt {
   public static final io.seatlayer.android.SeatLayerPickerAccessibleStep decodeSeatLayerPickerAccessibleStep(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)Lio/seatlayer/android/SeatLayerPickerAccessibleStep;
 }
+public final class io.seatlayer.android.PickerCartLinesKt {
+  public static final java.lang.String CART_LINES_REMOVE_CAPABILITY = "cart-lines-remove-v1";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.Object removeCartLines(io.seatlayer.android.SeatLayerPickerController, java.util.List<java.lang.String>, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public static final java.lang.Object removeTogether(io.seatlayer.android.SeatLayerPickerController, java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
 public final class io.seatlayer.android.PickerControllerAccessibilityKt {
   public static final java.lang.Object performSetAccessibilityFilter(io.seatlayer.android.SeatLayerPickerController, java.util.List<java.lang.String>, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3023,6 +3031,8 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerStateHolder;
   public final long getRevisionWaitMillis$seatlayer();
     descriptor: ()J
+  public final io.seatlayer.android.SeatLayerPickerPresentationCoordinator getPresentationCoordinator$seatlayer();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerPresentationCoordinator;
   public final io.seatlayer.android.SeatLayerSuiteAsking getSuiteAsking$seatlayer();
     descriptor: ()Lio/seatlayer/android/SeatLayerSuiteAsking;
   public final io.seatlayer.android.SeatLayerPickerSnapshot getSnapshot();
@@ -4069,6 +4079,8 @@ public final class io.seatlayer.android.SeatLayerPickerPresentationCoordinator {
     descriptor: ()V
   public final java.lang.Object removeWithUndo(io.seatlayer.android.SeatLayerPickerCartLine, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerCartLine;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final java.lang.Object removeTogether(java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
+    descriptor: (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object undoLastRemoval(kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final void dismissRemovalUndo();

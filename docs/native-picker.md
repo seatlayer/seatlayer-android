@@ -915,7 +915,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `bestAvailable`, `holdSelection` |
 | Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView`, `seatStill` |
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets`, `setScreenReaderEnabled` |
-| Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
+| Cart and holds | `removeObject`, `removeCartLines`, `removeWithUndo`, `removeTogether`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
 | Host prices | `setPricing` |
 | A suite without a price | `suiteRequest`, `sendSuiteRequest`, `dismissSuiteRequest`, `leaveSuiteRequest` |

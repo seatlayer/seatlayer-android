@@ -24,7 +24,7 @@ public class SeatLayerPickerController internal constructor(
     internal val revisionWaitMillis: Long = 2_000,
 ) {
     private val mutationMutex = Mutex()
-    private val presentationCoordinator =
+    internal val presentationCoordinator =
         SeatLayerPickerPresentationCoordinator(stateHolder, this)
 
     @Volatile

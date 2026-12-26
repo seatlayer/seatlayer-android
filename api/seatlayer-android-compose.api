@@ -2540,6 +2540,54 @@ public final class io.seatlayer.android.compose.PickerSpotlightReach {
   public io.seatlayer.android.compose.PickerSpotlightReach(long, float, kotlin.jvm.internal.DefaultConstructorMarker);
     descriptor: (JFLkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
+public final class io.seatlayer.android.compose.PickerStandingKey {
+  public static final int $stable;
+    descriptor: I
+  public io.seatlayer.android.compose.PickerStandingKey(java.lang.String, java.lang.String, java.lang.String, double, java.lang.String, boolean);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLjava/lang/String;Z)V
+  public final java.lang.String getArea();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getCategoryKey();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String getTierId();
+    descriptor: ()Ljava/lang/String;
+  public final double getUnitPrice();
+    descriptor: ()D
+  public final java.lang.String getCurrency();
+    descriptor: ()Ljava/lang/String;
+  public final boolean getUnheld();
+    descriptor: ()Z
+  public final java.lang.String component1();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component2();
+    descriptor: ()Ljava/lang/String;
+  public final java.lang.String component3();
+    descriptor: ()Ljava/lang/String;
+  public final double component4();
+    descriptor: ()D
+  public final java.lang.String component5();
+    descriptor: ()Ljava/lang/String;
+  public final boolean component6();
+    descriptor: ()Z
+  public final io.seatlayer.android.compose.PickerStandingKey copy(java.lang.String, java.lang.String, java.lang.String, double, java.lang.String, boolean);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLjava/lang/String;Z)Lio/seatlayer/android/compose/PickerStandingKey;
+  public static io.seatlayer.android.compose.PickerStandingKey copy$default(io.seatlayer.android.compose.PickerStandingKey, java.lang.String, java.lang.String, java.lang.String, double, java.lang.String, boolean, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/PickerStandingKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLjava/lang/String;ZILjava/lang/Object;)Lio/seatlayer/android/compose/PickerStandingKey;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+}
+public final class io.seatlayer.android.compose.PickerStandingTicketsKt {
+  public static final io.seatlayer.android.compose.PickerStandingKey pickerStandingKey(io.seatlayer.android.SeatLayerPickerCartLine);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerCartLine;)Lio/seatlayer/android/compose/PickerStandingKey;
+  public static final java.util.List<io.seatlayer.android.SeatLayerPickerCartLine> pickerStandingAsOne(java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>);
+    descriptor: (Ljava/util/List;)Ljava/util/List;
+  public static final java.util.List<io.seatlayer.android.SeatLayerPickerCartLine> pickerStandingBehind(io.seatlayer.android.SeatLayerPickerCartLine, java.util.List<io.seatlayer.android.SeatLayerPickerCartLine>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerCartLine;Ljava/util/List;)Ljava/util/List;
+}
 public final class io.seatlayer.android.compose.PickerStatesKt {
   public static final boolean seatLayerPickerIsSoldOut(io.seatlayer.android.SeatLayerPickerState);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerState;)Z

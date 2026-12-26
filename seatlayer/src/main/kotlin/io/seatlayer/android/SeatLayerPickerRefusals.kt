@@ -87,7 +87,8 @@ private fun SeatLayerPickerController.failureOf(
     command: String,
     payload: JsonObject?,
 ): SeatLayerPickerActionFailure {
-    val label = payload?.string("label")
+    // Lines that go together have one name to the buyer.
+    val label = payload?.string("label") ?: uniquePickerStrings(payload?.get("labels")).firstOrNull()
     val line = label?.let { name -> snapshot?.cartLines?.firstOrNull { it.label == name } }
     return SeatLayerPickerActionFailure(
         command = command,

@@ -23,6 +23,12 @@
   listed one under the other. A ticket alone in its row is one line instead of two. The
   line under the total names the section and a shared row once as well: "215 · Row 28 ·
   5, 6, 10".
+- **Standing tickets that are the same are one line in the cart,** "Dance Floor · 3
+  tickets", and one × takes them off. With a map page that names `cart-lines-remove-v1`
+  that is one command. The list of booked tickets shows them once too. In your own cart:
+  `controller.removeCartLines(labels)`, or `controller.removeTogether(lines)`, which marks
+  them as leaving meanwhile. They come without an Undo: a standing ticket has no place on
+  the map that could be chosen again.
 - **`SeatLayerPickerPrewarmer.prewarm(context, configuration)` prepares the picker of one
   event.** The page is kept for the next picker, and with a page that names
   `page-prepare-v1` the event's map is there already. `cancelPrewarm()` lets it go.

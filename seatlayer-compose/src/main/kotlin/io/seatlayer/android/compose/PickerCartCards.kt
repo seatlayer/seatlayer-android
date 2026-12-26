@@ -67,7 +67,8 @@ import kotlin.math.roundToInt
  * the room that one of them took before. The open sheet caps the list, and
  * scrolls.
  *
- * A whole suite is one card however many seats it has, at its own price.
+ * A whole suite is one card however many seats it has, at its own price. So are
+ * the standing tickets of one area that are the same, with their number.
  */
 @Composable
 public fun SeatLayerPickerCartList(
@@ -80,7 +81,8 @@ public fun SeatLayerPickerCartList(
     val coroutineScope = rememberCoroutineScope()
     val confirmed = scope.state.presentation.confirmedCart(scope.state.snapshot)
     if (confirmed.items.isEmpty()) return
-    val tickets = pickerSuitesAsOne(confirmed.items).map { scope.cartTicket(it, coroutineScope) }
+    val tickets = pickerStandingAsOne(pickerSuitesAsOne(confirmed.items))
+        .map { scope.cartTicket(it, coroutineScope) }
     val still = pickerReducedMotion()
     val places = remember { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
     val arrivals = remember { PickerCartArrivals() }
@@ -137,7 +139,8 @@ public fun SeatLayerPickerCartList(
  *
  * A text too long for the line wraps, and nothing is cut. A [line] of a whole
  * suite draws the suite: its name, its guests, where they sit and its price.
- * Removing it gives back every seat of the suite.
+ * Removing it gives back every seat of the suite. A line of standing tickets that
+ * says their number removes as many of them.
  */
 @Composable
 public fun SeatLayerCartCard(

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCartLine
+import io.seatlayer.android.SeatLayerPickerCategory
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
@@ -72,7 +73,8 @@ internal fun pickerCartWords(
             place = suite.told?.placeText?.takeIf(String::isNotBlank),
         )
     }
-    val type = pickerChosenTier(line, seat)?.let(::PickerCartFact)
+    val category = snapshot?.categories?.firstOrNull { it.key == line.categoryKey }
+    val type = pickerChosenTier(line, seat, category)?.let(::PickerCartFact)
     val label = line.displayLabel ?: line.label
     if (line.objectType == "ga") {
         // A standing area is a place of its own, and the line names it.
@@ -95,8 +97,7 @@ internal fun pickerCartWords(
             ),
         )
     }
-    val category = snapshot?.categories?.firstOrNull { it.key == line.categoryKey }?.label
-    val name = section ?: category ?: label
+    val name = section ?: category?.label ?: label
     val row = pickerRowLabel(rowLabel, section, pickerSectionCode(snapshot, section))
         .takeIf(String::isNotEmpty)
         ?.let { PickerCartFact(seat?.let { seatLayerRowWord(seat, strings) } ?: strings.rowWord, it) }
@@ -126,12 +127,16 @@ internal fun pickerCartWords(
 private fun firstWord(vararg words: String?): String? =
     words.firstNotNullOfOrNull { it?.trim()?.takeIf(String::isNotEmpty) }
 
-/** The ticket type of [line], where the buyer had more than one to choose from. */
+/**
+ * The ticket type of [line], where the buyer had more than one to choose from. A
+ * line without a seat of its own has the types of its [category].
+ */
 private fun pickerChosenTier(
     line: SeatLayerPickerCartLine,
     seat: SeatLayerPickerSelectedSeat?,
+    category: SeatLayerPickerCategory?,
 ): String? {
-    val tiers = seat?.tiers.orEmpty()
+    val tiers = seat?.tiers ?: category?.tiers.orEmpty()
     if (tiers.size < 2) return null
     val id = line.tierId ?: seat?.tierId
     return tiers.firstOrNull { it.id == id }?.name?.trim()?.takeIf(String::isNotEmpty)
