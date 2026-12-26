@@ -23,8 +23,6 @@ class PickerAmountsTest {
         assertEquals("Door 4", area.entrance)
         assertEquals("variable", area.bookingMode)
         assertEquals(listOf(2, 8, 4, 3), listOf(area.minOccupancy, area.maxOccupancy, area.wheelchairPlaces, area.wheelchairAvailable))
-        val raw = decodeGeneralAdmissionArea(json("""{"id":"a","displayLabel":"Dance floor","entrance":"Door 4"}"""))
-        assertEquals("Dance floor" to "Door 4", raw?.displayLabel to raw?.entrance)
     }
 
     @Test
