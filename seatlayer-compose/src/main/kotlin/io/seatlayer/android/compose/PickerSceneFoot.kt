@@ -1,20 +1,38 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.round
+import io.seatlayer.android.SeatLayerPickerVenue3DAction
+import kotlinx.coroutines.launch
 
 /*
  * What stands on the picture while the buyer is inside it: the 3D venue, or the
@@ -32,6 +50,9 @@ internal class PickerSceneFoot {
 
     /** How tall the map's own column of buttons over the scene is, its inset included. */
     var column: Dp by mutableStateOf(0.dp)
+
+    /** Where the way back from a seat to the venue stands, in the window; null without one. */
+    var wayBack: Rect? by mutableStateOf(null)
 
     /** Whether that column reaches into the upper end corner of a map as low as this. */
     fun columnFillsTheEdge(map: Dp): Boolean =
@@ -52,6 +73,47 @@ internal fun Modifier.pickerSceneFoot(): Modifier {
     val density = LocalDensity.current.density
     DisposableEffect(foot) { onDispose { foot.height = 0.dp } }
     return onSizeChanged { foot.height = (it.height / density).dp }
+}
+
+/** Reports where the way back from a seat to the venue stands, for as long as it is drawn. */
+@Composable
+internal fun Modifier.pickerSceneWayBack(): Modifier {
+    val foot = LocalPickerSceneFoot.current ?: return this
+    DisposableEffect(foot) { onDispose { foot.wayBack = null } }
+    return onGloballyPositioned { foot.wayBack = it.boundsInWindow() }
+}
+
+/**
+ * The way back to the venue while a card is up: the card's layer lies over the scene, and
+ * a press beside the card closes it. So the layer has a button of its own where the
+ * scene draws the way back, and the card stays.
+ */
+@Composable
+internal fun PickerWayBackOverCard() {
+    val scope = LocalSeatLayerPickerScope.current
+    val drawn = LocalPickerSceneFoot.current?.wayBack ?: return
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val coroutineScope = rememberCoroutineScope()
+    val size = with(LocalDensity.current) { drawn.size.toDpSize() }
+    Box(
+        Modifier.fillMaxSize().onGloballyPositioned { origin = it.boundsInWindow().topLeft },
+        contentAlignment = AbsoluteAlignment.TopLeft,
+    ) {
+        Box(
+            Modifier
+                .absoluteOffset { (drawn.topLeft - origin).round() }
+                .size(size)
+                .clip(RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp))
+                .clickable(role = Role.Button) {
+                    coroutineScope.launch {
+                        scope.performAction {
+                            scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back)
+                        }
+                    }
+                }
+                .semantics { contentDescription = scope.strings.backToVenue },
+        )
+    }
 }
 
 /**

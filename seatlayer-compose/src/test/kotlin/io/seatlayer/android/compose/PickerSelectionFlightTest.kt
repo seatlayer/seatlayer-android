@@ -43,7 +43,9 @@ class PickerSelectionFlightTest {
         assertEquals(0.55f, seatLayerFlightScale(1f), TOLERANCE)
         assertEquals(0f, seatLayerFlightOpacity(0f), TOLERANCE)
         assertEquals(1f, seatLayerFlightOpacity(0.22f), TOLERANCE)
-        assertTrue(seatLayerFlightOpacity(1f) < 0.2f)
+        assertTrue(seatLayerFlightOpacity(0.99f) < 0.2f)
+        // Gone while the tray acknowledges it.
+        assertEquals(0f, seatLayerFlightOpacity(1f), TOLERANCE)
     }
 
     /** The spring is at the cart early: a chip that faded with its way was gone before the count. */
@@ -127,6 +129,38 @@ class PickerSelectionFlightTest {
         // A lift the map can never give back is worse than a flight nobody saw.
         assertEquals(SeatLayerPickerCartLanding.Released, scope.state.presentation.cartLanding)
     }
+
+    /** The landing goes on while the total swells, and the swell plays to its end. */
+    @Test
+    fun theTotalSwellsOnceTheTicketHasLanded() {
+        val scope = flightScope()
+        var token by mutableStateOf("1 ticket")
+        var swell = 0f
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            CompositionLocalProvider(LocalSeatLayerPickerScope provides scope) {
+                swell = pickerLandingSwell(token)
+            }
+        }
+        scope.controller.setCartLanding(SeatLayerPickerCartLanding.Flying)
+        composeRule.runOnUiThread { token = "2 tickets" }
+        val inTheAir = pumpSwell(SeatLayerMotionTokens.BUMP) { swell }
+        assertEquals(0f, inTheAir.max(), TOLERANCE)
+
+        scope.controller.setCartLanding(SeatLayerPickerCartLanding.Landed)
+        val landed = pumpSwell(SeatLayerMotionTokens.BUMP / 2) { swell }
+        scope.controller.setCartLanding(SeatLayerPickerCartLanding.Released)
+        val released = pumpSwell(SeatLayerMotionTokens.BUMP) { swell }
+        assertTrue("$landed $released", (landed + released).max() > 0.8f)
+        assertEquals(0f, released.last(), TOLERANCE)
+    }
+
+    private fun pumpSwell(millis: Int, read: () -> Float): List<Float> =
+        List((millis / FRAME).toInt() + 2) {
+            composeRule.mainClock.advanceTimeBy(FRAME)
+            composeRule.waitForIdle()
+            read()
+        }
 
     @Test
     fun theChipTravelsBetweenTheTwoMeasuredAnchors() {

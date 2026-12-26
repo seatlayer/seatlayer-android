@@ -155,13 +155,12 @@ internal fun seatLayerFlightScale(raw: Float): Float = if (raw < FLY_RISE) {
     1f - 0.45f * ((raw - FLY_RISE) / (1f - FLY_RISE))
 }
 
-internal fun seatLayerFlightOpacity(raw: Float): Float = (
-    if (raw < FLY_RISE) {
-        raw / FLY_RISE
-    } else {
-        1f - 0.85f * ((raw - FLY_RISE) / (1f - FLY_RISE))
-    }
-    ).coerceIn(0f, 1f)
+/** Nothing at the end: the count has the ticket then, and the tray acknowledges it. */
+internal fun seatLayerFlightOpacity(raw: Float): Float = when {
+    raw < FLY_RISE -> raw.coerceAtLeast(0f) / FLY_RISE
+    raw < 1f -> 1f - 0.85f * ((raw - FLY_RISE) / (1f - FLY_RISE))
+    else -> 0f
+}
 
 /** How far along its way the chip is: past the cart once, and back. */
 internal fun seatLayerFlightWay(raw: Float): Float = FLIGHT_SPRING.transform(raw)

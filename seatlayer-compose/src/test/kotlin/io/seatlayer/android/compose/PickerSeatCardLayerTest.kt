@@ -117,6 +117,20 @@ public class PickerSeatCardLayerTest {
         assertTrue(sent.none { it.first == "picker.frameSeat" })
     }
 
+    /** One press goes back to the venue, and the card stays with its seat. */
+    @Test
+    public fun theWayBackToTheVenueLeavesTheCardUp() {
+        open(inScene = true, lookingFrom = "d3")
+
+        composeRule.onNodeWithContentDescription(strings.backToVenue).performClick()
+        composeRule.waitForIdle()
+
+        val asked = sent.last { it.first == "picker.setBuyerView" }.second as JsonObject
+        assertEquals(JsonPrimitive(true), asked["resetView"])
+        assertTrue(sent.none { it.first == "picker.deselectObjects" })
+        composeRule.onNodeWithText(strings.addSeat).assertIsDisplayed()
+    }
+
     @Test
     public fun theCrossGivesTheSeatBack() {
         val scope = open()
