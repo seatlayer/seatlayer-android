@@ -8,14 +8,19 @@ package io.seatlayer.android.compose
  * The cards of the cart: the seats of one row together, where the first of them
  * stood, and every other ticket on its own.
  *
- * The seats of a row stand in the order of their numbers.
+ * The seats of a row stand in the order of their numbers. Those that are [held]
+ * by the host and those that are not stand on two cards.
  */
-internal fun <T> pickerCartCards(tickets: List<T>, words: (T) -> PickerCartWords): List<List<T>> {
-    val rows = mutableMapOf<Pair<String, String>, MutableList<T>>()
+internal fun <T> pickerCartCards(
+    tickets: List<T>,
+    held: (T) -> Boolean = { false },
+    words: (T) -> PickerCartWords,
+): List<List<T>> {
+    val rows = mutableMapOf<Triple<String, String, Boolean>, MutableList<T>>()
     val cards = mutableListOf<MutableList<T>>()
     tickets.forEach { ticket ->
         val said = words(ticket)
-        val key = said.row?.let { said.name to it.text }
+        val key = said.row?.let { Triple(said.name, it.text, held(ticket)) }
         val row = key?.let(rows::get)
         if (row != null) {
             row += ticket

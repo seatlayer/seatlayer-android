@@ -460,6 +460,7 @@ private fun decodePickerCartLine(value: JsonElement): SeatLayerPickerCartLine? {
         seatNumber = root.string("seatNumber"),
         suiteId = root.string("suiteId")?.takeIf(String::isNotEmpty) ?: suite?.id,
         suite = suite,
+        held = root.boolean("held"),
     )
 }
 

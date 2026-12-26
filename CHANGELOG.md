@@ -22,6 +22,10 @@
   listed one under the other. A ticket alone in its row is one line instead of two. The
   line under the total names the section and a shared row once as well: "215 · Row 28 ·
   5, 6, 10".
+- **A ticket added after the seats were held looks like one.** Its outline is dashed, and
+  the button says "Secure 2 more & checkout". Where your app has the hold, only the seats
+  on it have the lock, and the new ones can be swiped out of the cart again. It needs a
+  map page that names `cart-line-held-v1`. In your own cart: `held` on a cart line.
 - **New tickets land in the cart one after the other,** as in the other SDKs. They were
   there at once.
 

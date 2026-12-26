@@ -87,7 +87,7 @@ public fun SeatLayerPickerCartList(
     val turns = arrivals.of(tickets.map(PickerCartTicket::identity))
     // A place that has closed is one the page says nothing about.
     var closings by remember { mutableIntStateOf(0) }
-    val cards = key(closings) { places.of(pickerCartCards(tickets, PickerCartTicket::words), still) }
+    val cards = key(closings) { places.of(pickerCartCards(tickets, PickerCartTicket::held, PickerCartTicket::words), still) }
     // The first card that stays has no gap over it, also while the one that
     // stood over it goes.
     val top = cards.indexOfFirst { !it.isGone }
@@ -252,6 +252,7 @@ private fun PickerCartTicketCard(
         }
         PickerCartCardBox(
             held = ticket.held,
+            dashed = ticket.unheld,
             modifier = Modifier
                 .offset { IntOffset(-slide.roundToInt(), 0) }
                 .heightIn(
@@ -285,22 +286,29 @@ private fun PickerCartTicketCard(
  * The box of a cart card.
  *
  * A held card is inventory the server has already set aside. A wash of the
- * accent and a warmer border say so without spending a column on a word.
+ * accent and a warmer border say so without spending a column on a word. A
+ * [dashed] one is a ticket that nobody keeps for the buyer yet.
  */
 @Composable
 internal fun PickerCartCardBox(
     held: Boolean,
     modifier: Modifier = Modifier,
+    dashed: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val theme = LocalSeatLayerPickerScope.current.theme
     fun washed(ground: Color, share: Float) = if (held) lerp(ground, theme.accent, share) else ground
+    val dashes = if (dashed) {
+        Modifier.pickerDashedOutline(theme.mutedText, SeatLayerSizeTokens.CART_CARD_RADIUS.dp)
+    } else {
+        Modifier
+    }
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(dashes),
         shape = RoundedCornerShape(SeatLayerSizeTokens.CART_CARD_RADIUS.dp),
         color = washed(theme.surface, CartCardLiterals.HELD_WASH),
         contentColor = theme.text,
-        border = BorderStroke(1.dp, washed(theme.divider, CartCardLiterals.HELD_BORDER)),
+        border = BorderStroke(1.dp, washed(theme.divider, CartCardLiterals.HELD_BORDER)).takeUnless { dashed },
     ) {
         Column(verticalArrangement = Arrangement.Center) { content() }
     }

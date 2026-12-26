@@ -27,8 +27,13 @@ internal class PickerCartTicket(
     val priced: Boolean,
     val offer: SeatLayerPriceOffer?,
     val color: Color?,
-    /** Whether the server has set the ticket aside already. */
+    /** Whether the ticket is on a hold that has been handed to the host. */
     val held: Boolean,
+    /**
+     * Whether the picker keeps other tickets of the cart and not this one: the
+     * buyer chose it after the hold. It has a dashed outline.
+     */
+    val unheld: Boolean,
     /** What the organizer said about the seat. */
     val notes: List<SeatLayerPickerSeatNote>,
     /** The whole ticket as one sentence. */
@@ -79,6 +84,7 @@ internal fun SeatLayerPickerScope.cartTicket(
     // What the organizer said about one seat of a suite is not about the suite.
     val notes = seat?.takeIf { suite == null }?.cartNotes(strings).orEmpty()
     val removable = !options.readOnly
+    val ofTheHost = snapshot?.hold?.owner == "host"
     fun press(action: suspend () -> Unit): () -> Unit = {
         coroutineScope.launch { performAction(action) }
     }
@@ -89,7 +95,10 @@ internal fun SeatLayerPickerScope.cartTicket(
         priced = line.total > 0 && amount.isNotEmpty(),
         offer = offer,
         color = parseColor(category?.color.orEmpty()),
-        held = snapshot?.hold?.owner == "host",
+        held = ofTheHost && line.held != false,
+        // With a hold of the host's the lock says which tickets are on it, and
+        // the others need no mark.
+        unheld = !ofTheHost && line.held == false,
         notes = notes,
         spoken = pickerCartSpokenLabel(
             words = words,
@@ -106,8 +115,10 @@ internal fun SeatLayerPickerScope.cartTicket(
         },
         removing = removing,
         // A host-owned hold is not the picker's to change — unless the host has
-        // said the checkout came back, which is what excuses the whole gate.
-        swipes = removable && state.presentation.canMutateCart(snapshot) && !removing,
+        // said the checkout came back, which is what excuses the whole gate. A
+        // ticket that is not on it is the buyer's own.
+        swipes = removable && !removing &&
+            (state.presentation.canMutateCart(snapshot) || ofTheHost && line.held == false),
         remove = {
             if (!removing) coroutineScope.launch { removeFromCart(line, seat) }
         },

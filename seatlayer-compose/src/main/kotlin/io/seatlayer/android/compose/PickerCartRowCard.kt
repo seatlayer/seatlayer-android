@@ -215,7 +215,13 @@ private fun PickerCartSeatChip(ticket: PickerCartTicket) {
                 .matchParentSize()
                 .padding(top = OVERHANG, end = OVERHANG, bottom = OVERHANG)
                 .background(theme.surface, CircleShape)
-                .border(1.dp, theme.divider, CircleShape),
+                .then(
+                    if (ticket.unheld) {
+                        Modifier.pickerDashedOutline(theme.mutedText, SeatLayerSizeTokens.CART_CHIP_HEIGHT.dp / 2)
+                    } else {
+                        Modifier.border(1.dp, theme.divider, CircleShape)
+                    },
+                ),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -260,10 +266,12 @@ private fun PickerCartSeatRow(ticket: PickerCartTicket) {
             .pickerShowsOnMap(ticket)
             .semantics(mergeDescendants = true) { contentDescription = ticket.spoken },
     ) {
-        HorizontalDivider(
-            modifier = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp),
-            color = theme.divider,
-        )
+        val hairline = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp)
+        if (ticket.unheld) {
+            PickerDashedLine(theme.mutedText, hairline)
+        } else {
+            HorizontalDivider(modifier = hairline, color = theme.divider)
+        }
         Row {
             Row(
                 Modifier
