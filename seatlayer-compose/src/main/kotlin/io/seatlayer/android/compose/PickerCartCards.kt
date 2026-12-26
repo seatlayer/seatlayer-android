@@ -21,30 +21,42 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCartLine
-import io.seatlayer.android.SeatLayerPickerProjections
 import io.seatlayer.android.SeatLayerPickerSeatNote
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -68,26 +80,44 @@ public fun SeatLayerPickerCartList(
     val coroutineScope = rememberCoroutineScope()
     val confirmed = scope.state.presentation.confirmedCart(scope.state.snapshot)
     if (confirmed.items.isEmpty()) return
-    val tickets = pickerSuitesAsOne(confirmed.items).mapIndexed { index, line ->
-        // Keyed per TICKET, never on the runtime's `lineKey`: that key is
-        // row-scoped, so both seats of row 102-A arrive under one `row_…`
-        // string and a list keyed on it draws line 0 twice — the buyer's
-        // second seat simply is not on the screen.
-        val key = line.suiteId ?: SeatLayerPickerProjections.cartLineKey(line, index)
-        key to scope.cartTicket(line, coroutineScope)
-    }
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CART_CARD_GAP.dp),
-    ) {
-        pickerCartCards(tickets) { it.second.words }.forEach { card ->
-            val (seat, ticket) = card.first()
+    val tickets = pickerSuitesAsOne(confirmed.items).map { scope.cartTicket(it, coroutineScope) }
+    val still = pickerReducedMotion()
+    val places = remember { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
+    // A place that has closed is one the page says nothing about.
+    var closings by remember { mutableIntStateOf(0) }
+    val cards = key(closings) { places.of(pickerCartCards(tickets, PickerCartTicket::words), still) }
+    // The first card that stays has no gap over it, also while the one that
+    // stood over it goes.
+    val top = cards.indexOfFirst { !it.isGone }
+    val gap = SeatLayerSizeTokens.CART_CARD_GAP.dp
+    Column(modifier.fillMaxWidth()) {
+        cards.forEachIndexed { index, card ->
             // A row keeps its card whichever of its seats comes and goes.
-            key(ticket.words.row?.let { listOf(ticket.words.name, it.text) } ?: seat) {
-                if (card.size == 1) {
-                    PickerCartTicketCard(ticket)
-                } else {
-                    PickerCartRowCard(card)
+            key(card.key) {
+                PickerCartPlace(
+                    gone = card.isGone,
+                    onClosed = {
+                        places.closed(card.key)
+                        closings += 1
+                    },
+                    still = still,
+                ) {
+                    val over = if (index > top) gap else 0.dp
+                    val under = if (index < top) gap else 0.dp
+                    Box(Modifier.padding(top = over, bottom = under)) {
+                        if (card.tickets.size == 1) {
+                            PickerCartTicketCard(card.tickets.single(), leaving = card.isGone)
+                        } else {
+                            PickerCartRowCard(
+                                card = card,
+                                still = still,
+                                onClosed = { seat ->
+                                    places.closed(card.key, seat)
+                                    closings += 1
+                                },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -113,9 +143,21 @@ public fun SeatLayerCartCard(
     )
 }
 
-/** The card of [ticket], which a swipe removes too. */
+/** How a finger let go of a card it swiped away: how far out, and how fast. */
+private class PickerCartThrow(val from: Float, val velocity: Float)
+
+/**
+ * The card of [ticket], which a swipe removes too.
+ *
+ * A card swiped away stays out of sight until its ticket has gone, and comes
+ * back when the ticket stays in the cart. [leaving] is a ticket that has gone.
+ */
 @Composable
-private fun PickerCartTicketCard(ticket: PickerCartTicket, modifier: Modifier = Modifier) {
+private fun PickerCartTicketCard(
+    ticket: PickerCartTicket,
+    modifier: Modifier = Modifier,
+    leaving: Boolean = false,
+) {
     val scope = LocalSeatLayerPickerScope.current
     val theme = scope.theme
     val reducedMotion = pickerReducedMotion()
@@ -123,10 +165,65 @@ private fun PickerCartTicketCard(ticket: PickerCartTicket, modifier: Modifier = 
     // measured width and moved by the finger, both of which arrive in pixels.
     var slide by remember(ticket.identity) { mutableFloatStateOf(0f) }
     var width by remember(ticket.identity) { mutableFloatStateOf(0f) }
+    // Set from the release that asks for the ticket until the card is back.
+    var thrown by remember(ticket.identity) { mutableStateOf<PickerCartThrow?>(null) }
+    // The card leaves the way the line is read back: to the left, or to the right
+    // where one reads from there.
+    val toward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else -1f
     val swipeState = rememberDraggableState { delta ->
-        slide = pickerRubberBand(slide - delta, 0f, width)
+        slide = pickerRubberBand(slide + delta * toward, 0f, width)
     }
-    Box(modifier = modifier.fillMaxWidth()) {
+    val asked by rememberUpdatedState(ticket.removing || leaving)
+    LaunchedEffect(thrown) {
+        val out = thrown ?: return@LaunchedEffect
+        val leaves = launch {
+            animate(slide, width, out.velocity, pickerSheetSettleSpec(reducedMotion)) { value, _ -> slide = value }
+        }
+        // The page is asked in the frame after the release.
+        withFrameNanos {}
+        do {
+            withFrameNanos {}
+            snapshotFlow { asked }.first { !it }
+            withFrameNanos {}
+        } while (asked)
+        leaves.cancelAndJoin()
+        animate(slide, 0f, animationSpec = pickerSheetSettleSpec(reducedMotion)) { value, _ -> slide = value }
+        thrown = null
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            // The card and the red under it fade out while the card leaves.
+            .pickerFadesOut { thrown?.let { ((slide - it.from) / (width - it.from)).coerceIn(0f, 1f) } ?: 0f }
+            // The place stands still while the card moves, so the way of the
+            // finger is measured on the place.
+            .then(
+                if (ticket.swipes) {
+                    Modifier.draggable(
+                        state = swipeState,
+                        orientation = Orientation.Horizontal,
+                        onDragStopped = { velocity ->
+                            if (pickerSwipeCommits(slide, width, velocity * toward)) {
+                                ticket.remove()
+                                if (reducedMotion) {
+                                    slide = 0f
+                                } else {
+                                    thrown = PickerCartThrow(slide.coerceAtMost(width - 1f), velocity * toward)
+                                }
+                            } else {
+                                animate(
+                                    initialValue = slide,
+                                    targetValue = 0f,
+                                    animationSpec = pickerSheetSettleSpec(reducedMotion),
+                                ) { value, _ -> slide = value }
+                            }
+                        },
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
         if (slide > 0f) {
             // The one place in the picker that is never the accent.
             Box(
@@ -137,7 +234,7 @@ private fun PickerCartTicketCard(ticket: PickerCartTicket, modifier: Modifier = 
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 SeatLayerPickerIcon(
-                    glyph = SeatLayerPickerGlyph.Close,
+                    glyph = SeatLayerPickerGlyph.Bin,
                     color = Color.White,
                     modifier = Modifier
                         .padding(end = CartCardLiterals.SWIPE_GLYPH_INSET.dp)
@@ -155,33 +252,8 @@ private fun PickerCartTicketCard(ticket: PickerCartTicket, modifier: Modifier = 
                         SeatLayerTypeTokens.SCALE_CLAMP_SHEET,
                     ),
                 )
-                .alpha(if (ticket.removing) SeatLayerOpacityTokens.REMOVING else 1f)
+                .alpha(if (ticket.removing && thrown == null) SeatLayerOpacityTokens.REMOVING else 1f)
                 .onSizeChanged { width = it.width.toFloat() }
-                .then(
-                    if (ticket.swipes) {
-                        Modifier.draggable(
-                            state = swipeState,
-                            orientation = Orientation.Horizontal,
-                            onDragStopped = { velocity ->
-                                if (pickerSwipeCommits(slide, width, -velocity)) {
-                                    animate(slide, width) { value, _ -> slide = value }
-                                    // Out first, and then faded in its place
-                                    // until the page has answered.
-                                    slide = 0f
-                                    ticket.remove()
-                                } else {
-                                    animate(
-                                        initialValue = slide,
-                                        targetValue = 0f,
-                                        animationSpec = pickerSheetSettleSpec(reducedMotion),
-                                    ) { value, _ -> slide = value }
-                                }
-                            },
-                        )
-                    } else {
-                        Modifier
-                    },
-                )
                 .pickerShowsOnMap(ticket)
                 .semantics(mergeDescendants = true) { contentDescription = ticket.spoken },
         ) {
@@ -272,6 +344,19 @@ internal fun PickerCardNotes(
             )
         }
     }
+}
+
+/**
+ * Fades everything it holds as one picture, by [gone] from 0 to 1. A layer would
+ * cut off the part of the card that is already outside its place.
+ */
+private fun Modifier.pickerFadesOut(gone: () -> Float): Modifier = drawWithContent {
+    val faded = gone()
+    if (faded <= 0f) return@drawWithContent drawContent()
+    val canvas = drawContext.canvas
+    canvas.saveLayer(Rect(-size.width, 0f, 2 * size.width, size.height), Paint().apply { alpha = 1f - faded })
+    drawContent()
+    canvas.restore()
 }
 
 /** A swipe commits past a share of the card's width, or on a throw. */

@@ -28,9 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
-/** A ticket under the key the list draws it with. */
-private typealias KeyedTicket = Pair<String, PickerCartTicket>
-
 /**
  * The seats of one row on one card.
  *
@@ -44,14 +41,28 @@ private typealias KeyedTicket = Pair<String, PickerCartTicket>
  * The heading says the section and the row once, and each seat is its number
  * with a × of its own. Where a seat has more to say, a note or a view to open,
  * the row lists its seats one under the other instead, each with its price.
+ *
+ * A seat that has gone leaves its place, which says by [onClosed] when it has
+ * closed. The heading counts without it from the first moment.
  */
 @Composable
-internal fun PickerCartRowCard(seats: List<Pair<String, PickerCartTicket>>) {
-    val tickets = seats.map { it.second }
+internal fun PickerCartRowCard(
+    card: PickerCartPlaceCard<PickerCartTicket>,
+    still: Boolean,
+    onClosed: (PickerCartTicket) -> Unit,
+) {
+    val seats = card.tickets
+    val hasGone = { ticket: PickerCartTicket -> !card.isGone && ticket.identity in card.gone }
+    val tickets = seats.filterNot(hasGone)
     val first = tickets.first()
-    val count = LocalSeatLayerPickerScope.current.strings.seatsFree(seats.size)
+    val count = LocalSeatLayerPickerScope.current.strings.seatsFree(tickets.size)
     val listed = tickets.any { it.notes.isNotEmpty() || it.openView != null }
-    val sets = if (listed) emptyList() else pickerCartSets(seats)
+    val sets = if (listed) emptyList() else pickerCartSets(seats).filterNot { it.all(hasGone) }
+    val placed: @Composable (PickerCartTicket, Boolean, @Composable () -> Unit) -> Unit = { ticket, across, drawn ->
+        key(ticket.identity) {
+            PickerCartPlace(hasGone(ticket), { onClosed(ticket) }, still, across = across, content = drawn)
+        }
+    }
     // "4 × €80" beside the row has counted its seats already.
     val counted = sets.size == 1 && first.amount.isNotEmpty()
     val row = listOfNotNull(first.words.row)
@@ -78,11 +89,11 @@ internal fun PickerCartRowCard(seats: List<Pair<String, PickerCartTicket>>) {
             }
             Spacer(Modifier.height(SeatLayerSizeTokens.CART_ROW_GAP.dp))
             if (listed) {
-                seats.forEach { (seat, ticket) -> key(seat) { PickerCartSeatRow(ticket) } }
+                seats.forEach { ticket -> placed(ticket, false) { PickerCartSeatRow(ticket) } }
             } else {
                 sets.forEach { set ->
-                    PickerCartEnded(price = set.map { it.second }.takeIf { sets.size > 1 }) {
-                        PickerCartChips(set)
+                    PickerCartEnded(price = set.filterNot(hasGone).takeIf { sets.size > 1 }) {
+                        PickerCartChips(set) { ticket -> placed(ticket, true) { PickerCartSeatChip(ticket) } }
                     }
                 }
                 // The row of targets is taller than the chips by the overhang on
@@ -98,8 +109,8 @@ internal fun PickerCartRowCard(seats: List<Pair<String, PickerCartTicket>>) {
  * The seats that cost the same, together: one price, one ticket type and one
  * offer, in the order their first seats stand in the row.
  */
-private fun pickerCartSets(seats: List<KeyedTicket>): List<List<KeyedTicket>> =
-    seats.groupBy { (_, ticket) -> Triple(ticket.amount, ticket.words.type, ticket.offer?.name) }
+private fun pickerCartSets(seats: List<PickerCartTicket>): List<List<PickerCartTicket>> =
+    seats.groupBy { ticket -> Triple(ticket.amount, ticket.words.type, ticket.offer?.name) }
         .values
         .toList()
 
@@ -171,11 +182,11 @@ private fun PickerCartEnded(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PickerCartChips(seats: List<KeyedTicket>) {
+private fun PickerCartChips(seats: List<PickerCartTicket>, chip: @Composable (PickerCartTicket) -> Unit) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CART_CHIP_GAP.dp - OVERHANG),
     ) {
-        seats.forEach { (seat, ticket) -> key(seat) { PickerCartSeatChip(ticket) } }
+        seats.forEach { chip(it) }
     }
 }
 

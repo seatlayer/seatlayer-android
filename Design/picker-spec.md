@@ -2415,10 +2415,27 @@ scale-up, staggered across a set that lands together. A card whose removal has
 been asked for fades to `opacity.removing` in the same frame as the press and
 its × goes inert, against a decision that has already been taken; the mark is
 dropped by the snapshot that no longer carries the line, or restored if the
-mutation fails. A swipe on a card settles from the finger, committing past
+mutation fails.
+
+**A ticket that has gone leaves its place behind, and the place closes** over
+`motion.duration.sheet` on `motion.curve.easeEnter`: its height goes to nothing,
+with the gap beside it, while the card fades, and the cards under it move up. A
+seat of a row does the same, a chip in its width and a line in its height, and
+the heading counts without it from the first frame. A row of two that becomes the
+card of one ticket changes its height in the same time, and so does a card that
+gets one line of chips more or less. What is closing is not there to press or to
+read out, and a ticket that is back before the end opens its place again. The
+last ticket leaves with the list. With less movement asked for there is no place
+to close.
+
+A swipe on a card settles from the finger, committing past
 `motion.physics.swipeCommitFraction` of its width or above
 `motion.physics.swipeFlingVelocity`; the red plate under it is clipped to the
-card's own corner.
+card's own corner. The ticket is asked for with the release. The card goes on
+out at the finger's speed and fades on the way as one picture with the red under
+it, which at `opacity.removing` would show through the card. It stays out until
+its ticket has gone and its place closes, and it comes back the same way when
+the ticket stays in the cart.
 
 **Haptics.** `haptics.ticketRemoved`.
 

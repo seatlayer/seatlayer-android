@@ -646,10 +646,12 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
   there is no shorten-by-fact ladder (a known gap, spec §4.9).
 - **States** a card the buyer has asked to remove is drawn at
   `opacity.removing` with its × inert and its swipe disabled, from the press
-  until the snapshot that drops it (or the failure that puts it back). Any cell
-  whose words change between snapshots cross-fades over
-  `motion.duration.crossfade`; the rest of the card does not move. See
-  `picker-spec.md` §3.13.
+  until the snapshot that drops it (or the failure that puts it back). A card
+  swiped away stays out of sight for as long. Then its place closes over
+  `motion.duration.sheet`, and so does the place of one seat of a row: a chip in
+  its width, a line in its height (§3.10.2). Any cell whose words change between
+  snapshots cross-fades over `motion.duration.crossfade`; the rest of the card
+  does not move. See `picker-spec.md` §3.13.
 - **Commands** `picker.removeCartLine { label }`, sent silently — no toast and
   no undo, because the card leaving and the total moving are the whole answer.
   It carries its own busy action (`removingCartLine`) because it is the one
