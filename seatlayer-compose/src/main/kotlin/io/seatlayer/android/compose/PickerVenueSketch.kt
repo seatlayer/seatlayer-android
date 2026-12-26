@@ -52,20 +52,19 @@ internal data class PickerVenueInsets(
 
 /**
  * What covers the phone's map as soon as it is there: the column in its
- * [corner], and the Map/3D control at the top with its own line and the gap
- * [CompactChrome] keeps under it. The viewport insets say the same once the map
- * is there.
+ * [corner], and the Map/3D control at the top. The viewport insets say the same
+ * once the map is there.
  */
 internal fun pickerVenueInsets(
     options: SeatLayerPickerOptions,
     corner: SeatLayerPickerMapCorner?,
 ): PickerVenueInsets {
-    val line = SeatLayerSizeTokens.MAP_ANCHOR_INSET + SeatLayerSizeTokens.MAP_CONTROL_SIZE
+    val control = SeatLayerSizeTokens.MAP_ANCHOR_INSET + SeatLayerSizeTokens.MAP_CONTROL_SIZE
     return PickerVenueInsets(
         flat = corner?.let { SeatLayerPickerViewportInsets(corner = it) },
         with3D = if (options.enable3D && options.chrome.showViewModeControl) {
             SeatLayerPickerViewportInsets(
-                top = (line + SeatLayerSizeTokens.MAP_ANCHOR_GAP).toDouble(),
+                top = control.toDouble(),
                 corner = corner,
             )
         } else {

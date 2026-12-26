@@ -71,7 +71,7 @@ public class PickerVenueSketchTest {
             SeatLayerVenueSketch(
                 ground = "#e9edf4",
                 ink = "#172033",
-                insets3D = SeatLayerPickerViewportInsets(top = 64.0, corner = corner),
+                insets3D = SeatLayerPickerViewportInsets(top = 52.0, corner = corner),
                 insets = SeatLayerPickerViewportInsets(corner = corner),
             ),
             asked(),
@@ -108,7 +108,7 @@ public class PickerVenueSketchTest {
             SeatLayerVenueSketch(
                 ground = "#e9edf4",
                 ink = "#172033",
-                insets3D = SeatLayerPickerViewportInsets(top = 64.0),
+                insets3D = SeatLayerPickerViewportInsets(top = 52.0),
             ),
             asked(builders = SeatLayerPickerBuilders(mapControls = { _, _ -> })),
         )

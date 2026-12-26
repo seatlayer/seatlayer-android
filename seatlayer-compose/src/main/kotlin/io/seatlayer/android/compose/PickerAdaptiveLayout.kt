@@ -126,7 +126,7 @@ internal fun BoxScope.CompactChrome(
                 if (!backOnTop) {
                     PickerMapChromeRegion(
                         modifier = Modifier
-                            .align(Alignment.TopStart)
+                            .align(Alignment.CenterStart)
                             .padding(
                                 start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
                                 top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
