@@ -4,6 +4,8 @@
 
 **Fixed**
 
+- **Back closes the picker of a small hall.** Where all seats show with the whole hall on
+  the screen, Android's Back button did nothing at all.
 - **A phone held sideways keeps the phone's layout.** It got the side panel of a
   tablet, for which it is not tall enough, and the seat card covered the seat it
   asked about. `SeatLayerPickerOptions(layout = SeatLayerPickerLayoutMode.Wide)`

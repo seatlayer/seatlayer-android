@@ -138,6 +138,16 @@ class SeatLayerPickerPresentationTest {
             SeatLayerPickerBackStep.Section,
             SeatLayerPickerPresentationState().nextBackStep(navigableSeats),
         )
+        for ((atFit, step) in listOf(
+            true to SeatLayerPickerBackStep.Close,
+            false to SeatLayerPickerBackStep.Section,
+        )) {
+            val smallHall = snapshot(
+                map = """{"rung":"seats","canZoomOut":true,"atVenueFit":$atFit}""",
+                catalog = """{"categories":[{"key":"live","available":1,"notForSale":false}]}""",
+            )
+            assertEquals(step, SeatLayerPickerPresentationState().nextBackStep(smallHall))
+        }
         assertEquals(
             SeatLayerPickerBackStep.Close,
             SeatLayerPickerPresentationState().nextBackStep(snapshot()),

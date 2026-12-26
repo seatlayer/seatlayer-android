@@ -196,7 +196,9 @@ public data class SeatLayerPickerPresentationState(
                 (
                     snapshot.map.focusedSectionId != null ||
                         snapshot.map.focusedSection != null ||
-                        snapshot.hasNavigableVenueEvidence()
+                        // A small hall shows its seats with all of it on the screen: there
+                        // the camera has no step left, whatever canZoomOut says.
+                        (snapshot.map.atVenueFit != true && snapshot.hasNavigableVenueEvidence())
                     ) ->
                 SeatLayerPickerBackStep.Section
             else -> SeatLayerPickerBackStep.Close
