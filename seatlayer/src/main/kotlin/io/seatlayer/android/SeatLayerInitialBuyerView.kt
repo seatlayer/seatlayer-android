@@ -16,4 +16,10 @@ public enum class SeatLayerInitialBuyerView(internal val raw: String) {
      * map stays.
      */
     Venue3D("venue3d"),
+
+    /**
+     * The list of sections, rows and seats. A page that does not name
+     * `first-view-list-v1` opens on the map.
+     */
+    List("list"),
 }

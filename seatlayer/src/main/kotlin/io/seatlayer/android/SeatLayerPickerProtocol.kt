@@ -87,7 +87,12 @@ internal data class SeatLayerPickerBridgeProfile(
             pricing?.toBridge()?.let { mergedConfig["pricing"] = it }
         }
         if (askForSuites) mergedConfig["askForSuites"] = JsonPrimitive(true)
-        venueSketch?.let { mergedConfig["venueSketch"] = it.toBridge() }
+        // An older page refuses to start in the list. One that does has no use for the
+        // venue's shape before it.
+        val inList = mergedConfig["initialBuyerView"] == JsonPrimitive("list")
+        val opensInList = inList && bundle?.supportsCapability("first-view-list-v1") == true
+        if (inList && !opensInList) mergedConfig["initialBuyerView"] = JsonPrimitive("map")
+        venueSketch?.takeUnless { opensInList }?.let { mergedConfig["venueSketch"] = it.toBridge() }
         val chrome = (fields["chrome"] as? JsonObject).orEmpty().toMutableMap().apply {
             put("owner", JsonPrimitive("native"))
             put("seatTooltip", JsonPrimitive(false))
