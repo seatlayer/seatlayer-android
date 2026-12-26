@@ -1,0 +1,184 @@
+package io.seatlayer.android.compose
+
+import androidx.compose.ui.graphics.Color
+import io.seatlayer.android.SeatLayerPickerCartLine
+import io.seatlayer.android.SeatLayerPickerHapticCue
+import io.seatlayer.android.SeatLayerPickerProjections
+import io.seatlayer.android.SeatLayerPickerRemovalPhase
+import io.seatlayer.android.SeatLayerPickerSeatNote
+import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.SeatLayerPickerTicketIdentity
+import io.seatlayer.android.SeatLayerPriceOffer
+import io.seatlayer.android.priceOfferOf
+import io.seatlayer.android.seatsSoldWith
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * One ticket of the cart: what it says, what it costs and what the buyer can do
+ * with it, on a card of its own and on the card of its row.
+ */
+internal class PickerCartTicket(
+    /** The ticket itself, whatever line it arrives on. */
+    val identity: SeatLayerPickerTicketIdentity,
+    val words: PickerCartWords,
+    val amount: String,
+    /** Whether [amount] is a price to count: "4 × €80", and never "4 × Free". */
+    val priced: Boolean,
+    val offer: SeatLayerPriceOffer?,
+    val color: Color?,
+    /** Whether the server has set the ticket aside already. */
+    val held: Boolean,
+    /** What the organizer said about the seat. */
+    val notes: List<SeatLayerPickerSeatNote>,
+    /** The whole ticket as one sentence. */
+    val spoken: String,
+    /** What the × is called, or null where the buyer cannot remove anything. */
+    val removeLabel: String?,
+    /** Whether the buyer has asked for it to go and the page has not answered yet. */
+    val removing: Boolean,
+    /** Whether a swipe removes it. */
+    val swipes: Boolean,
+    val remove: () -> Unit,
+    /** Opens the view from the seat, where it has one. */
+    val openView: (() -> Unit)?,
+    /** Takes the map to the seat, where the map has it. */
+    val showOnMap: (() -> Unit)?,
+)
+
+/** The ticket of [line], resolved from the line and the seat behind it. */
+@Suppress("LongMethod", "CyclomaticComplexMethod")
+internal fun SeatLayerPickerScope.cartTicket(
+    line: SeatLayerPickerCartLine,
+    coroutineScope: CoroutineScope,
+): PickerCartTicket {
+    val snapshot = state.snapshot
+    val seat = pickerSeatBehind(line, snapshot?.selection.orEmpty())
+    val category = snapshot?.categories?.firstOrNull { it.key == line.categoryKey }
+    val suite = pickerSuiteBehind(line, snapshot)
+    val words = pickerCartWords(line, seat, snapshot, strings)
+    // A line of a suite carries a part of the price, so until the page has said
+    // the whole of it the card says none.
+    val amount = when {
+        suite == null -> pickerMoney(line.total, line.currency)
+        suite.told == null -> ""
+        else -> pickerMoney(suite.told.price, suite.told.currency)
+    }
+    // A whole suite has a price of its own, which no category's offer sets.
+    val offer = snapshot?.priceOfferOf(line.categoryKey, line.tierId).takeIf { suite == null }
+    val undo = state.presentation.removalUndo
+    // Seats that are sold only together leave together.
+    val soldWith = seat?.resale?.seatIds.orEmpty()
+    val removing = undo != null &&
+        (
+            SeatLayerPickerProjections.sameTicket(undo.line, line) ||
+                suite != null && undo.line.suiteId == suite.id ||
+                undo.line.seatId in soldWith
+            ) &&
+        undo.phase == SeatLayerPickerRemovalPhase.AwaitingRemove
+    // What the organizer said about one seat of a suite is not about the suite.
+    val notes = seat?.takeIf { suite == null }?.cartNotes(strings).orEmpty()
+    val removable = !options.readOnly
+    fun press(action: suspend () -> Unit): () -> Unit = {
+        coroutineScope.launch { performAction(action) }
+    }
+    return PickerCartTicket(
+        identity = SeatLayerPickerProjections.ticketIdentity(line),
+        words = words,
+        amount = amount,
+        priced = line.total > 0 && amount.isNotEmpty(),
+        offer = offer,
+        color = parseColor(category?.color.orEmpty()),
+        held = snapshot?.hold?.owner == "host",
+        notes = notes,
+        spoken = pickerCartSpokenLabel(
+            words = words,
+            categoryLabel = category?.label.takeIf { suite == null },
+            amount = amount,
+            notes = notes,
+            strings = strings,
+            offer = offer?.name,
+        ),
+        removeLabel = when {
+            !removable -> null
+            soldWith.size > 1 -> strings.removeSeats(soldWith.size)
+            else -> pickerCartRemoveLabel(line, suite, words, strings)
+        },
+        removing = removing,
+        // A host-owned hold is not the picker's to change — unless the host has
+        // said the checkout came back, which is what excuses the whole gate.
+        swipes = removable && state.presentation.canMutateCart(snapshot) && !removing,
+        remove = {
+            if (!removing) coroutineScope.launch { removeFromCart(line, seat) }
+        },
+        openView = seat?.id?.takeIf { suite == null && canOpenSeatView(seat) }?.let { seatId ->
+            press { controller.openSeatView(seatId) }
+        },
+        // The map pans the seat into the middle of the band the chrome leaves,
+        // and the sheet stays where the buyer put it: checking one seat after
+        // another should not cost four taps.
+        showOnMap = seat?.id?.let { seatId ->
+            press {
+                controller.frameSeat(
+                    seatId = seatId,
+                    fraction = SEATLAYER_SHEET_RESTORE_FRACTION,
+                )
+            }
+        },
+    )
+}
+
+private suspend fun SeatLayerPickerScope.removeFromCart(
+    line: SeatLayerPickerCartLine,
+    seat: SeatLayerPickerSelectedSeat?,
+) {
+    controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
+    val leaving = seat?.let { state.snapshot?.seatsSoldWith(it) }.orEmpty()
+    val removed = performAnswered { controller.removeWithUndo(line) }
+    // The host is told which seat left, and only where the runtime named one: a
+    // line with no seat behind it — a best-available result, a resumed hold —
+    // has no seat to hand over.
+    if (removed) leaving.forEach(callbacks.onSeatRemoved)
+}
+
+/**
+ * What the × is called: the words for removing, and what it removes. Named down
+ * to the seat, because three buttons in one section that all read "Remove seat"
+ * are three identical buttons.
+ */
+private fun pickerCartRemoveLabel(
+    line: SeatLayerPickerCartLine,
+    suite: PickerSuiteFace?,
+    words: PickerCartWords,
+    strings: SeatLayerPickerStrings,
+): String = if (suite != null) {
+    "${suite.told?.removeText ?: strings.removeSeat} ${words.name}"
+} else {
+    listOfNotNull(
+        strings.removeSeat,
+        words.name,
+        words.seatNumber
+            ?: (line.seatNumber ?: line.displayLabel ?: line.label).takeIf { it != words.name },
+    ).joinToString(separator = " ")
+}
+
+/** The eye's three gates: the host allows it, the runtime offers it, the seat has one. */
+internal fun SeatLayerPickerScope.canOpenSeatView(seat: SeatLayerPickerSelectedSeat?): Boolean =
+    seat?.seatViewThumbnail != null &&
+        options.enableSeatView &&
+        controller.supportsSeatView &&
+        controller.supportsSeatViewThumbnail
+
+/**
+ * The seat a cart line is about.
+ *
+ * Best-available results and resumed holds are in no renderer selection, so a
+ * line legitimately finds nothing and the card simply offers less.
+ */
+internal fun pickerSeatBehind(
+    line: SeatLayerPickerCartLine,
+    selection: List<SeatLayerPickerSelectedSeat>,
+): SeatLayerPickerSelectedSeat? = selection.firstOrNull { it.id == line.seatId }
+    ?: selection.firstOrNull { it.label == line.label }
+    ?: selection.firstOrNull { it.objectId == line.objectId }
+    ?: selection.firstOrNull { it.id == line.objectId }

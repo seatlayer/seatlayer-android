@@ -58,25 +58,60 @@ internal fun pickerCartSummary(): PickerCartSummary {
     return PickerCartSummary(
         count = counted ?: scope.strings.ticketCount(count),
         total = total,
-        seats = pickerCartSeatLine(confirmed.items, snapshot),
+        seats = pickerCartSeatLine(confirmed.items, snapshot, scope.strings),
         wraps = counted != null,
     )
 }
 
 /**
- * Every confirmed line's own label, said the way a buyer reads a seat, and a
- * whole suite's name once for all of its seats.
+ * The seats under the count, as the hosted map writes them: the section once
+ * when every ticket shares it, then each seat as row-seat ("Dress Circle · C-6,
+ * D-7"). Seats that share their row too say it once as well ("Dress Circle ·
+ * Row C · 6, 7").
+ *
+ * A table booked as one, a booth or a standing area is its own name, and the
+ * same place stands once. So does a suite, which is never written as its seats.
  */
 internal fun pickerCartSeatLine(
     items: List<SeatLayerPickerCartLine>,
-    snapshot: SeatLayerPickerSnapshot? = null,
-): String? = pickerSuitesAsOne(items)
-    .map { line ->
-        pickerSuiteBehind(line, snapshot)?.name
-            ?: (line.displayLabel ?: line.label).replace("-", " · ")
+    snapshot: SeatLayerPickerSnapshot?,
+    strings: SeatLayerPickerStrings,
+): String? {
+    val lines = pickerSuitesAsOne(items)
+    val hasSuite = lines.any { pickerSuiteBehind(it, snapshot) != null }
+    val shared = lines.map { it.sectionLabel.orEmpty().trim() }.distinct()
+        .singleOrNull()
+        ?.takeIf { !hasSuite }
+    val rows = lines.map { line ->
+        pickerRowLabel(line.rowLabel, line.sectionLabel, pickerSectionCode(snapshot, line.sectionLabel))
     }
-    .takeIf(List<String>::isNotEmpty)
-    ?.joinToString(separator = ",  ")
+    val numbers = lines.map { it.seatNumber.orEmpty().trim() }
+    if (shared != null && lines.size > 1 && rows.first().isNotEmpty() &&
+        rows.distinct().size == 1 && numbers.all(String::isNotEmpty)
+    ) {
+        val seat = pickerSeatBehind(lines.first(), snapshot?.selection.orEmpty())
+        val word = seat?.let { seatLayerRowWord(it, strings) } ?: strings.rowWord
+        return listOf(
+            shared,
+            PickerCartFact(word, rows.first()).text,
+            numbers.sortedWith(::pickerCompareSeats).joinToString(", "),
+        ).filter(String::isNotEmpty).joinToString(PICKER_FACT_SEPARATOR)
+    }
+    val places = lines.mapIndexed { index, line ->
+        val suite = pickerSuiteBehind(line, snapshot)
+        if (suite != null) return@mapIndexed suite.name
+        val place = listOf(rows[index], numbers[index]).filter(String::isNotEmpty).joinToString("-")
+            .ifEmpty { line.displayLabel?.trim().orEmpty() }
+            .ifEmpty { line.label.trim() }
+        listOf(line.sectionLabel.orEmpty().trim().takeIf { shared == null }.orEmpty(), place)
+            .filter(String::isNotEmpty)
+            .joinToString(" ")
+    }.filter(String::isNotEmpty).distinct()
+    if (places.isEmpty()) return null
+    return listOf(shared.orEmpty(), places.joinToString(", "))
+        .filter(String::isNotEmpty)
+        .joinToString(PICKER_FACT_SEPARATOR)
+}
 
 /**
  * The count and the total swelling once, when the ticket lands.

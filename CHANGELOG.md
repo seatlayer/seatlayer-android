@@ -14,6 +14,17 @@
 - **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
   with a map page that names `first-view-list-v1`. An older page opens on the map.
 
+**Improved**
+
+- **The cart takes much less room.** The seats of one row share a card: "215 · Row 28"
+  and "4 × €80" once, and each seat as its number with a × of its own. Seats with
+  different prices stand beside theirs, and seats with a note or a view to open are
+  listed one under the other. A ticket alone in its row is one line instead of two. The
+  line under the total names the section and a shared row once as well: "215 · Row 28 ·
+  5, 6, 10".
+- **New tickets land in the cart one after the other,** as in the other SDKs. They were
+  there at once.
+
 **Fixed**
 
 - **A map page that Android ended is loaded again.** Android ends the process that draws
@@ -26,6 +37,11 @@
   or dark side it had, also after "Try again".
 - **Coming back to the app reports no error for such a page.** `onError` got a "SeatLayer
   picker is not ready" while the map was loading again.
+- **A ticket that leaves the cart closes its place.** The cards under it jumped up. A
+  swiped card goes on out, and comes back if its ticket stays. A red bar stood in its
+  place until the page had removed the ticket, and for good where it could not.
+- **A ticket can be swiped away in a right-to-left language.** The card went against the
+  finger, so it never left the cart.
 - **Back closes the picker of a small hall.** Where all seats show with the whole hall on
   the screen, Android's Back button did nothing at all.
 - **A phone held sideways keeps the phone's layout.** It got the side panel of a

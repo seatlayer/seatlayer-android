@@ -90,7 +90,7 @@ public class PickerCartRulesTest {
     }
 
     @Test
-    public fun theOpenCartStopsInsideTheFourthCard() {
+    public fun theOpenCartStopsInsideTheFifthCard() {
         val sixCards = 6 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
             5 * SeatLayerSizeTokens.CART_CARD_GAP
         val detents = pickerSheetDetents(
@@ -102,12 +102,12 @@ public class PickerCartRulesTest {
         )
         val tray = SeatLayerSizeTokens.CART_TRAY_PAD_TOP + CartSheetLiterals.LIST_PAD_BOTTOM
         assertEquals(CartSheetLiterals.LIST_MAX_HEIGHT, detents.content, 0.001f)
-        val threeCards = 3 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
-            2 * SeatLayerSizeTokens.CART_CARD_GAP
-        assertTrue("three cards fit under the cap", detents.content > threeCards + tray)
+        val fourCards = 4 * SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT +
+            3 * SeatLayerSizeTokens.CART_CARD_GAP
+        assertTrue("four cards fit under the cap", detents.content > fourCards + tray)
         assertTrue(
-            "the fourth does not",
-            detents.content < threeCards + tray + SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT,
+            "the fifth does not",
+            detents.content < fourCards + tray + SeatLayerSizeTokens.CART_CARD_MIN_HEIGHT,
         )
     }
 
@@ -177,16 +177,44 @@ public class PickerCartRulesTest {
     }
 
     @Test
-    public fun theCollapsedSeatLineNamesEverySeat() {
-        val line = pickerCartSeatLine(
-            listOf(cartLine("204-Q-7"), cartLine("204-U-13")),
+    public fun theClosedCartSaysTheSectionOnce() {
+        val line = seatLine(
+            evidenceTicketLine("C-6", "Circle", "C", "6"),
+            evidenceTicketLine("D-7", "Circle", "D", "7"),
         )
-        assertEquals("204 · Q · 7,  204 · U · 13", line)
-        assertNull(pickerCartSeatLine(emptyList()))
+        assertEquals("Circle · C-6, D-7", line)
+        assertNull(seatLine())
     }
 
     @Test
-    public fun twoSeatsOfOneRowAreTwoCards_notOneDrawnTwice() {
+    public fun theClosedCartSaysTheRowOnceWhereAllOfThemShareIt() {
+        val line = seatLine(
+            evidenceTicketLine("C-10", "Circle", "C", "10"),
+            evidenceTicketLine("C-6", "Circle", "C", "6"),
+        )
+        assertEquals("Circle · Row C · 6, 10", line)
+    }
+
+    @Test
+    public fun theClosedCartNamesTheSectionOfEachSeatOfSeveral() {
+        val line = seatLine(
+            evidenceTicketLine("A-1", "Stalls", "A", "1"),
+            evidenceTicketLine("B-2", "Circle", "B", "2"),
+        )
+        assertEquals("Stalls A-1, Circle B-2", line)
+    }
+
+    @Test
+    public fun aPlaceWithoutRowAndSeatIsItsOwnNameOnce() {
+        val floor = evidenceTicketLine("ga-floor", "", "", "")
+            .copy(displayLabel = "Standing floor", seatNumber = null)
+
+        assertEquals("Standing floor", seatLine(floor, floor.copy(lineKey = "child")))
+        assertEquals("Section 102 · 204-Q-7", seatLine(cartLine("204-Q-7")))
+    }
+
+    @Test
+    public fun twoSeatsOfOneRowAreTwoTickets_notOneDrawnTwice() {
         // The runtime's own key is ROW-scoped: both seats arrive under it.
         val first = cartLine("102-A-1", row = "102-A", seat = "1")
             .copy(lineKey = "row_102-A", seatId = "seat-1")
@@ -276,6 +304,9 @@ public class PickerCartRulesTest {
         assertEquals("Entrance", seatLayerSeatNoteTitle("entrance", strings))
         assertEquals("Corner booth · 2 open sides", seatLayerSeatNoteTitle("boothType.corner", strings))
     }
+
+    private fun seatLine(vararg lines: SeatLayerPickerCartLine): String? =
+        pickerCartSeatLine(lines.toList(), snapshot = null, strings = SeatLayerPickerStrings())
 
     private fun cartLine(
         label: String,

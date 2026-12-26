@@ -2311,38 +2311,40 @@ seat (§3.10.2) leaves the sheet where the buyer put it.
 **Name** `SeatLayerCartList` / `SeatLayerCartCard` ·
 **file** `lib/src/picker/picker_cart_list.dart`
 
-ONE CARD PER TICKET, AND THE SAME CARD ON EVERY WIDTH: the phone draws the same
-card design as desktop. The phone used to draw a second
-cart — a bordered plate of `44` pt hairline-divided lines, with consecutive
-seats folded into runs behind a `+N more`. It saved real pixels and it cost the
-sheet its coherence: a bordered list on its own surface between a band of
-chrome and a shadowed foot reads as three blocks stacked in a panel rather than
-as one panel. **The run model, the fold and the `+N more` are gone**; the open
-sheet caps the list and scrolls instead.
+THE SEATS OF ONE ROW SHARE A CARD, a place alone in its row has one of its own,
+and both are the same cards on every width. The section and the row are said
+once, so four seats beside each other take the room that one of them took
+before, and the open sheet shows a whole cart more often than it scrolls. It
+caps the list and scrolls past that.
 
-Each card is at least `size.cartCardMinHeight` (58) on `color.*.surface`, with
-a hairline border, corner `size.cartCardRadius` (12) and padding
-`size.cartCardPadX` (12) by `size.cartCardPadY` (8). Cards are separated by
-`size.cartCardGap` (6). TWO LINES, the same two for a seat, a table, a suite
-and a standing area:
+Every card stands on `color.*.surface` with a hairline border and the corner
+`size.cartCardRadius` (12). Cards are separated by `size.cartCardGap` (6). All
+the words are one size on lines of `size.cartLineHeight` (20): a place and a
+value at `type.cartValue` (14 / w700) in `color.*.text`, the words before a
+value at `type.cartText` (14 / w500) in `color.*.mutedText`, an amount at
+`type.cartAmount` (14 / w700) in `color.*.text`, tabular. ` · ` stands between
+two facts.
 
-- **Line 1**: a 9 pt category dot with a hairline of the ink at 22 per cent, so
-  a pale category on the panel's own surface is still a disc you can find,
-  `size.cartCardMarkGap` (8), then the **name** at `type.cartCardName`
-  (15 / w700) in `color.*.text`: the section, or the ticket type where the
-  chart has no sections. The name has the line to itself and wraps; it is never
-  cut. The dot stands on its first line.
-- **Line 2**, `size.cartCardLineGap` (2) under it and in line with the name:
-  the **facts**, then the amount and the actions at the end. A fact is its word
-  at `type.cartCardPosition` (13 / w500) in `color.*.mutedText` and its value at
-  `type.cartCardValue` (13 / w700) in `color.*.text`, and ` · ` stands between
-  two: `Row D · Seat 6`. Tabular figures, `size.cartFactLineHeight` (18). Facts
-  that do not fit wrap between two facts, so a seat's number is never cut, and
-  the amount and the actions stay on the last line.
+**One ticket.** `SeatLayerCartCard`: a line of words in the padding
+`size.cartCardPadX` (12) by `size.cartCardPadY` (8), at least
+`size.cartCardMinHeight` (46) high.
 
-| The line is | Line 1 | The facts |
+- A 9 pt category dot with a hairline of the ink at 22 per cent, so a pale
+  category on the panel's own surface is still a disc you can find, and
+  `size.cartCardMarkGap` (8).
+- The **name** and then the **facts**, as one run of text:
+  `Stalls B · Row C · Seat 9`. The name is the section, or the ticket type where
+  the chart has no sections. A text that does not fit wraps between two facts,
+  and nothing is cut. The dot stands on its first line.
+- The amount, the **eye** and the **×** at the end, in the middle of the card's
+  height. The amount is never cut. The actions are `size.cartActionIconSize`
+  (18) glyphs in `color.*.mutedText` inside TIGHT `size.minimumHitTarget`
+  boxes. The eye is drawn only where the host allows it, the runtime advertises
+  `seatView`, and the seat carries an authored photograph.
+
+| The line is | The name | The facts |
 | --- | --- | --- |
-| a seat | its section | `Row D`, `Seat 6` |
+| a seat alone in its row | its section | `Row D`, `Seat 6` |
 | a table booked as one | `Table T2` | `Guests 4`, the guests on the line |
 | a whole suite (§3.13.17) | its name | `guestsText`, `kindText`, and `placeText` on a line of its own |
 | a standing area | the area's name | the number of tickets |
@@ -2351,18 +2353,34 @@ A ticket type the buyer had a choice of ends the facts (`Row D · Seat 6 ·
 Child`). The category's own name is not drawn: its colour leads the card. It is
 read out before the name, unless it is the name.
 
-- The amount at `type.cartCardAmount` (15 / w800) in `color.*.text`, tabular,
-  which never truncates.
-- The **eye**, then the **×**, drawn as `size.cartActionIconSize` (18) glyphs in
-  `color.*.mutedText` inside TIGHT `size.minimumHitTarget` boxes. The boxes
-  stand over the lines, in the card's bottom corner, with the glyph on the
-  middle of the last line: a touch target is taller than a line, and in the line
-  it would set the card's height. The eye is drawn only where the host allows
-  it, the runtime advertises `seatView`, and the seat carries an authored
-  photograph.
+**The seats of one row.** `PickerCartRowCard`: two or more numbered seats with
+the same section and the same row, or at the same table. The card stands where
+the first of them was chosen, and its seats stand in the order of their numbers
+(6 before 10), in the padding `size.cartCardPadX` (12) by `size.cartRowPadY`
+(10).
 
-**A press on the card's own face — not on the × and not on the eye — takes the
-buyer to the seat.** It sends `picker.frameSeat { seatId, fraction: 0.5 }`, so
+- **The heading**: the section and the row, all of it in `color.*.text`:
+  `215 · Row 28`. When all of the seats cost the same, their price ends the line:
+  `4 × €80`. Otherwise the heading counts them, `215 · Row 28 · 6 seats`, and
+  each price stands beside its own seats.
+- **The seats**, `size.cartRowGap` (6) under it: chips of `size.cartChipHeight`
+  (36), at least `size.cartChipMinWidth` (78) wide and `size.cartChipGap` (6)
+  apart, with a hairline border and round ends. A chip has the category's dot,
+  the number and a × of `size.cartChipIconSize` (16). The × is a whole
+  `size.minimumHitTarget` box that reaches 4 pt past the chip on every side, and
+  the number's half is nearly as wide, so that a press meant for the number does
+  not land on the ×.
+- **A price** has the ticket type before it where the buyer had one to choose
+  (`Adult · 2 × €480`) and the offer's mark behind it. One longer than half of
+  the line stands under what it is about, at the end of a line of its own, and is
+  never cut.
+- **Seats with more to say.** Where one of the row's seats has a note or an eye,
+  the row lists them one under the other instead, each a line of
+  `size.minimumHitTarget` under a hairline: the dot, `Seat 3`, its amount and its
+  actions, and its notes under the number.
+
+**A press on a card's own face or on a seat of a row — not on the × and not on
+the eye — takes the buyer to the seat.** It sends `picker.frameSeat { seatId, fraction: 0.5 }`, so
 the map pans the seat to the middle of the band the chrome leaves. **The sheet
 stays where the buyer put it**: the phone map sits above the sheet in the same
 column, so the seat lands in the room the open sheet leaves it, and a buyer can
@@ -2370,7 +2388,7 @@ check one seat after another without reopening the cart each time. A card
 whose line carries no selected seat is not pressable.
 
 **Notes.** What the organizer said about the seat, said ONCE and in WORDS, on
-the card, under a hairline of the divider at 72 per cent inside it, with
+the card of one ticket, under a hairline of the divider at 72 per cent inside it, with
 `size.cartNotePadTop` above and below the rule and `size.cartNoteGap` between
 lines. The rows are exactly the rows of §3.8.9 — `seatLayerCartNoteLines` maps
 `seatLayerSeatNotesFor` one to one — so the order is fixed: accommodations,
@@ -2397,10 +2415,27 @@ scale-up, staggered across a set that lands together. A card whose removal has
 been asked for fades to `opacity.removing` in the same frame as the press and
 its × goes inert, against a decision that has already been taken; the mark is
 dropped by the snapshot that no longer carries the line, or restored if the
-mutation fails. A swipe on a card settles from the finger, committing past
+mutation fails.
+
+**A ticket that has gone leaves its place behind, and the place closes** over
+`motion.duration.sheet` on `motion.curve.easeEnter`: its height goes to nothing,
+with the gap beside it, while the card fades, and the cards under it move up. A
+seat of a row does the same, a chip in its width and a line in its height, and
+the heading counts without it from the first frame. A row of two that becomes the
+card of one ticket changes its height in the same time, and so does a card that
+gets one line of chips more or less. What is closing is not there to press or to
+read out, and a ticket that is back before the end opens its place again. The
+last ticket leaves with the list. With less movement asked for there is no place
+to close.
+
+A swipe on a card settles from the finger, committing past
 `motion.physics.swipeCommitFraction` of its width or above
 `motion.physics.swipeFlingVelocity`; the red plate under it is clipped to the
-card's own corner.
+card's own corner. The ticket is asked for with the release. The card goes on
+out at the finger's speed and fades on the way as one picture with the red under
+it, which at `opacity.removing` would show through the card. It stays out until
+its ticket has gone and its place closes, and it comes back the same way when
+the ticket stays in the cart.
 
 **Haptics.** `haptics.ticketRemoved`.
 
