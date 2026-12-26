@@ -203,18 +203,18 @@ private fun PickerFlowingColumn(taken: Dp, gap: Dp, content: @Composable () -> U
         val columns = pickerDiscColumns(discs.map { it.height }, room, space)
         val of = discs.indices.groupBy { columns[it] }.toSortedMap().values
         val widths = of.map { column -> column.maxOf { discs[it].width } }
-        val height = of.maxOfOrNull { column ->
+        val heights = of.map { column ->
             column.sumOf { discs[it].height } + space * (column.size - 1)
-        } ?: 0
+        }
+        val height = heights.maxOrNull() ?: 0
         val width = widths.sum() + space * maxOf(0, widths.size - 1)
         layout(width, height) {
             var end = width
             of.forEachIndexed { index, column ->
-                var foot = height
-                column.asReversed().forEach {
-                    foot -= discs[it].height
-                    discs[it].placeRelative(end - discs[it].width, foot)
-                    foot -= space
+                var top = height - heights[index]
+                column.forEach {
+                    discs[it].placeRelative(end - discs[it].width, top)
+                    top += discs[it].height + space
                 }
                 end -= widths[index] + space
             }
