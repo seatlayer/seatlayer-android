@@ -107,7 +107,7 @@ internal fun PickerLevelSelector(modifier: Modifier = Modifier) {
     val places = map.scenePlaces
     if (places != null) {
         pickerSceneChoice(places)?.let { PickerSceneSelector(it, map.floorLabelStyle, modifier) }
-    } else if (map.floors.pickerAuthoredFloors().size >= 2) {
+    } else if (map.levelsToChoose.size >= 2) {
         PickerMapLevelSelector(map, modifier)
     }
 }
@@ -513,7 +513,7 @@ internal fun pickerLevelButtonFoot(
             chrome = chrome,
             ownStrip = ownStrip,
             phone = phone,
-        ) && map.floors.pickerAuthoredFloors().size >= 2
+        ) && map.levelsToChoose.size >= 2
     }
     if (!wanted) return null
     val disc = SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp

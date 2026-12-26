@@ -110,7 +110,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         stateHolder.layoutAsksForSuites = options.suiteRequestsFor(readyMadeLayout = true)
     }
     var topChromePixels by remember { mutableIntStateOf(0) }
-    var rightChromePixels by remember { mutableIntStateOf(0) }
     var bottomChromePixels by remember { mutableIntStateOf(0) }
     var corner by remember { mutableStateOf<SeatLayerPickerMapCorner?>(null) }
     var lastInsets by remember(controller) {
@@ -162,7 +161,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
 
     LaunchedEffect(
         topChromePixels,
-        rightChromePixels,
         bottomChromePixels,
         corner,
         density,
@@ -180,7 +178,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         withFrameNanos { }
         val next = SeatLayerPickerViewportInsets(
             top = topChromePixels / density.toDouble(),
-            right = rightChromePixels / density.toDouble(),
             bottom = bottomChromePixels / density.toDouble(),
             corner = corner,
         )
@@ -279,7 +276,10 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             ) {
                                 movableMap(Modifier.fillMaxSize(), null)
                             }
-                            WideMapChrome(builders)
+                            WideMapChrome(builders) { top, foot ->
+                                topChromePixels = top
+                                bottomChromePixels = foot
+                            }
                         }
                         PickerMapOverlays(builders, wide = true, sceneFoot = sceneFoot)
                         // Outside the band above, which is inert while the card asks.
@@ -415,15 +415,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
         }
 
         SideEffect { corner = columnCorner }
-        LaunchedEffect(wide) {
-            if (wide) {
-                topChromePixels = 0
-                rightChromePixels = 0
-                bottomChromePixels = 0
-            } else {
-                rightChromePixels = 0
-            }
-        }
 
     }
     }

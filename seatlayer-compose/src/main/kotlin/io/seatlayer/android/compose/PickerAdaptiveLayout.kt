@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -41,6 +44,7 @@ internal fun BoxScope.CompactChrome(
     val panorama = scope.state.seatView != null
     val venue3D = snapshot?.map?.isVenue3D == true
     val regularMap = !panorama && !venue3D
+    val isList = snapshot?.map?.isList == true
     // The 3D view names its places: the map's own buttons stand over it.
     val inScene = !panorama && snapshot?.map?.scenePlaces != null
     // The dock bar is off unless a host asks for it: the section it names is
@@ -67,16 +71,24 @@ internal fun BoxScope.CompactChrome(
     // The way back to the venue, on the phone only where an app asks for it.
     val backOnTop = chrome.overviewControlFor(phone = true) &&
         snapshot?.map?.focusedSection != null
-    val switchUp = scope.options.enable3D && chrome.showViewModeControl
+    val switchUp = chrome.showViewModeControl && (scope.options.enable3D || scope.hasViews)
     val stripUp = pickerFloorStripWanted(chrome, builders, phone = true) &&
-        snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
+        snapshot?.map.levelsToChoose.size > 1
+    // A phone held sideways has a wide and low map: what stands at its top stands in the
+    // corners, beside the venue. Only the strip of levels goes across, and the list, which
+    // has the whole width, starts under them.
+    val inCorners = low && !stripUp && !isList
+    // What stands there keeps its size from the map to the list, and so is not measured anew.
+    LaunchedEffect(inCorners) {
+        if (regularMap) onTopMeasured(if (inCorners) 0 else topLine.below)
+    }
     val density = LocalDensity.current
     val edge = with(density) { SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp.roundToPx() }
     // What a piece [width] wide takes of the line, with the map's margin beside it.
     fun taken(width: Int): Int = if (width > 0) width + edge else 0
     // The column of discs stays under what stands on its side of the map's top.
     val ceiling = max(
-        if (switchUp && snapshot?.capabilities?.contains("venue3d") == true) {
+        if (switchUp && scope.hasViews) {
             PICKER_UNDER_VIEW_MODE
         } else {
             0.dp
@@ -116,10 +128,7 @@ internal fun BoxScope.CompactChrome(
                 .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
                 .onGloballyPositioned {
                     topLine.below = it.size.height
-                    // A phone held sideways has a wide and low map: what stands at
-                    // its top stands in the corners, beside the venue. Only the
-                    // strip of levels goes across.
-                    onTopMeasured(if (low && !stripUp) 0 else it.size.height)
+                    onTopMeasured(if (inCorners) 0 else it.size.height)
                 },
             horizontalAlignment = Alignment.End,
         ) {
@@ -130,6 +139,7 @@ internal fun BoxScope.CompactChrome(
                     PickerMapChromeRegion(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
+                            .pickerClearOfSwitch(topLine)
                             .padding(
                                 start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
                                 top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
@@ -369,6 +379,7 @@ internal fun pickerFloorStripWanted(
 @Composable
 internal fun BoxScope.WideMapChrome(
     builders: SeatLayerPickerBuilders,
+    onListInsets: (top: Int, foot: Int) -> Unit = { _, _ -> },
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val panorama = scope.state.seatView != null
@@ -376,10 +387,17 @@ internal fun BoxScope.WideMapChrome(
     val regularMap = !panorama && !venue3D
     // The 3D view names its places: the map's own buttons stand over it.
     val inScene = !panorama && scope.state.snapshot?.map?.scenePlaces != null
+    val topLine = remember { PickerMapTopLine() }
+    var railHeight by remember { mutableIntStateOf(0) }
+    PickerWideListInsets(
+        isList = regularMap && scope.state.snapshot?.map?.isList == true,
+        top = topLine.below,
+        foot = railHeight,
+        onMeasured = onListInsets,
+    )
     if (!regularMap && !inScene) return
 
     if (regularMap) {
-        val topLine = remember { PickerMapTopLine() }
         Box(
             Modifier.align(Alignment.TopStart).onSizeChanged {
                 topLine.start = it.width
@@ -413,6 +431,7 @@ internal fun BoxScope.WideMapChrome(
                 PickerRailControls(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
+                        .onSizeChanged { railHeight = it.height }
                         .padding(
                             end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
                             bottom = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,

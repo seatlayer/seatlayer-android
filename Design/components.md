@@ -29,7 +29,7 @@ the best-seats selects and stepper.
 - the hold countdown pill and the sales-closed pill in the header, and the
   header's close ring
 - the price-legend chips, including `All prices`
-- the Map | 3D segmented control, track and segments
+- the Map | 3D | List segmented control, track and segments
 - the test-mode chip
 - the floor rail's track and its floor chips
 - the dock's `‹ ›` steps and its `‹ Venue` way out
@@ -316,6 +316,8 @@ substitutes an emoji or a platform icon. An unknown key draws nothing.
 - **Disabled** discs **dim in place** rather than appearing and disappearing
   under the thumb: the whole disc is drawn at `opacity.mapControlDisabled` and
   the shadow is dropped.
+- **Over the list of seats** (`map.isList`) there is no camera: `+`, `−` and the
+  whole-venue disc are away on both widths, and the ♿ control stays.
 - **While a seat card is up on the phone** the whole column fades to opacity 0
   over `motion.duration.crossfade` and goes inert. It fades rather than
   unmounting, so nothing else on the map moves.
@@ -328,8 +330,8 @@ substitutes an emoji or a platform icon. An unknown key draws nothing.
   disc, its stepper and the Map/3D track included.
 - **Wide column**, top to bottom: the way back to the venue
   (`SeatLayerPickerOverviewButton`, only while a section is framed, so it
-  joins the top and moves nothing below it), the Map | 3D control, the 3D
-  Rotate / Move pair while the scene is up under `'classic'` gestures, the ♿ control, `+`, `−`. The
+  joins the top and moves nothing below it), the Map | 3D control, the Map /
+  List button where the page names `seat-list-v1`, the 3D Rotate / Move pair while the scene is up under `'classic'` gestures, the ♿ control, `+`, `−`. The
   standalone colourblind toggle (`SeatLayerPickerColorblindButton`) is off by
   default on both widths — the palette is a switch in the display options —
   and a host's `showColorblindControl: true` puts it last.

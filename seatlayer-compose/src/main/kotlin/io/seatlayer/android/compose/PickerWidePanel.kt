@@ -144,7 +144,7 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
     // button, or what the app draws for it. The panel has them only where that
     // column is not drawn, or is the app's own.
     val onMap = chrome.showMapControls && builders[SeatLayerPickerPart.MapControls] == null
-    if (flatMap && scope.options.enable3D && chrome.showViewModeControl && !onMap) {
+    if (flatMap && chrome.showViewModeControl && !onMap && (scope.options.enable3D || scope.hasViews)) {
         SeatLayerPickerViewModeControl(
             Modifier.align(Alignment.CenterHorizontally).padding(10.dp),
         )
@@ -167,7 +167,7 @@ private fun ColumnScope.PickerPanelChoices(builders: SeatLayerPickerBuilders) {
         ) { PickerPriceList() }
     }
     if (!inScene && pickerFloorStripWanted(chrome, builders, phone = false) &&
-        snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
+        snapshot?.map.levelsToChoose.size > 1
     ) {
         SeatLayerPickerPart(
             SeatLayerPickerPart.FloorStrip,

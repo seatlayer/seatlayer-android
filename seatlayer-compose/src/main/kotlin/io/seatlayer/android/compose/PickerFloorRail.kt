@@ -53,7 +53,7 @@ public fun SeatLayerFloorStrip(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map ?: return
-    val floors = map.floors.pickerAuthoredFloors()
+    val floors = map.levelsToChoose
     // One floor is not a choice, and neither is none.
     if (floors.size < 2) return
     val coroutineScope = rememberCoroutineScope()

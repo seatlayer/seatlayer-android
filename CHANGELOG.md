@@ -2,8 +2,20 @@
 
 ## Unreleased
 
+**Added**
+
+- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control
+  has a third part, List: the sections, the rows of the one that is open, and a button for
+  every free seat. It is for a buyer who knows the row already, and for one who gets on
+  better with a list than with a map. The seat card, the filters and the cart are the ones
+  of the map, TalkBack goes into the list, and Back goes from the rows to the sections and
+  on to the map. In your own layout: `setBuyerView("list")`, `supportsSeatList` and
+  `snapshot.map.isList`.
+
 **Fixed**
 
+- **Back closes the picker of a small hall.** Where all seats show with the whole hall on
+  the screen, Android's Back button did nothing at all.
 - **A phone held sideways keeps the phone's layout.** It got the side panel of a
   tablet, for which it is not tall enough, and the seat card covered the seat it
   asked about. `SeatLayerPickerOptions(layout = SeatLayerPickerLayoutMode.Wide)`
@@ -11,8 +23,8 @@
 - **Held sideways the seat stays in view over its card.** On a low map the map did not
   move at all. The venue has the whole height there, beside the buttons in the corners,
   which go on in a second column where one does not fit under Map / 3D.
-- **The test badge shares the map's top line with Map / 3D** on a phone. It took a line
-  of its own.
+- **The test badge shares the map's top line with Map / 3D** on a phone, where both fit.
+  It took a line of its own.
 - **A message on a phone's map stands over the level button.** It covered the
   button's words.
 - **In 3D the pressed seat stays in view over its card,** with a map page that names

@@ -190,13 +190,18 @@ public data class SeatLayerPickerPresentationState(
             suiteRequest != null -> SeatLayerPickerBackStep.SuiteRequest
             snapshot?.map?.buyerView == "venue3d" -> SeatLayerPickerBackStep.Venue3D
             candidateSeat != null -> SeatLayerPickerBackStep.Confirmation
+            // On a phone the list opens a section by itself: from its rows to the sections.
+            snapshot?.map?.isList == true && snapshot.map.listSectionId != null ->
+                SeatLayerPickerBackStep.Section
             snapshot?.map?.buyerView != null && snapshot.map.buyerView != "map" ->
                 SeatLayerPickerBackStep.Venue
             snapshot?.map?.canZoomOut == true &&
                 (
                     snapshot.map.focusedSectionId != null ||
                         snapshot.map.focusedSection != null ||
-                        snapshot.hasNavigableVenueEvidence()
+                        // A small hall shows its seats with all of it on the screen: there
+                        // the camera has no step left, whatever canZoomOut says.
+                        (snapshot.map.atVenueFit != true && snapshot.hasNavigableVenueEvidence())
                     ) ->
                 SeatLayerPickerBackStep.Section
             else -> SeatLayerPickerBackStep.Close
