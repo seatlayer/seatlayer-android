@@ -74,6 +74,25 @@ class PickerBesideSeatTest {
         assertNull(room(Offset(400f, 700f)))
     }
 
+    @Test
+    fun theCardOfATableLeavesItsChairsFree() {
+        val table = IntSize(214, 214)
+        val at = Offset(300f, 300f)
+        fun place(card: IntSize, table: IntSize) = pickerBesideSeat(card, MAP, at, GAP, EDGE, table)
+
+        assertEquals("over it", 300 - 107 - EDGE, place(CARD, table).y + CARD.height)
+        val tall = IntSize(330, 420)
+        assertEquals("at its side", 300 + 107 + EDGE, place(tall, table).x)
+        assertEquals(
+            "with the whole height of the map",
+            MAP.height - EDGE * 2,
+            pickerRoomBesideSeat(at, MAP, GAP, EDGE, LEAST, table, width = 330),
+        )
+        val all = IntSize(780, 580)
+        assertEquals("a table that fills the map", pickerBesideSeat(CARD, MAP, at, GAP, EDGE), place(CARD, all))
+        assertEquals(LEAST, pickerRoomBesideSeat(Offset(300f, 312f), MAP, GAP, EDGE, LEAST, all, width = 330))
+    }
+
     private fun room(seat: Offset?) = pickerRoomBesideSeat(seat, MAP, GAP, EDGE, LEAST)
 
     @Test

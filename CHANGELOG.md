@@ -55,6 +55,10 @@
   opens the card again, with "Keep 4 guests", "Change to 5 guests" and "Remove table". A
   second press on the table does the same. In a cart of your own, `changesGuests` of
   `SeatLayerPickerCartList` puts "Change" there where `SeatLayerConfirmCard` stands too.
+- **The map goes with the card of a table,** with a map page that names `table-card-v1`. As
+  many chairs are marked as guests come, a table at the edge of the screen comes into sight
+  as a whole, and on a wide screen the card leaves its chairs free. For a card of your own:
+  `setSelectionFocus(table.id, count = guests)`, and `screenSize` of the table.
 - **`SeatLayerConfirmCard` asks about a table of any size.** A layout of your own needs no
   `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table
   to it. The ready-made picker uses the prompt where you replace the seat card, switch it

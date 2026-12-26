@@ -16,8 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerPrompt
@@ -171,8 +174,11 @@ private fun CardBesideSeat(card: PickerCardStand<PickerSeatAsk>, content: @Compo
     val placed by remember(seat, focusPoint) {
         derivedStateOf { seatLayerSpotlightCentre(seat, 0f, focusPoint.value) != null }
     }
+    // A second press names the table without its size: the snapshot still knows that.
+    val drawn = scope.state.snapshot?.selection?.firstOrNull { it.id == seat.id } ?: seat
     PickerBesideSeat(
         seat = { seatLayerSpotlightCentre(seat, 0f, focusPoint.value) },
+        table = drawn.screenSize?.let { DpSize(it.width.dp, it.height.dp) },
         modifier = if (placed) Modifier else Modifier.background(scope.confirmScrim()),
     ) {
         PickerMapChromeRegion(Modifier.pickerCardRises(card)) { content() }
@@ -184,22 +190,26 @@ private fun CardBesideSeat(card: PickerCardStand<PickerSeatAsk>, content: @Compo
  * stands on every camera frame.
  *
  * With "Seats together" on the card the page is asked for one seat, and answers how many
- * there can be. A focus is cleared only where this card has set it.
+ * there can be. For a table it is told how many guests come, and marks as many chairs. A
+ * focus is cleared only where this card has set it.
  */
 @Composable
 internal fun PickerSeatFocus(ask: PickerSeatAsk?) {
     val scope = LocalSeatLayerPickerScope.current
     val together = scope.options.seatCard.showSeatsTogether && ask?.removing == false
     var named by remember(scope.stateHolder) { mutableStateOf(false) }
+    val guests by rememberUpdatedState(ask?.party(scope.state.snapshot)?.guests)
     LaunchedEffect(ask?.question, scope.stateHolder) {
         val seat = ask?.seat
         if (seat != null) {
             named = true
-            runCatching {
-                if (together) {
-                    scope.controller.setSelectionFocus(seat.id, count = 1)
-                } else {
-                    scope.controller.setSelectionFocus(seat.id)
+            snapshotFlow { guests ?: 1.takeIf { together } }.collect { count ->
+                runCatching {
+                    if (count != null) {
+                        scope.controller.setSelectionFocus(seat.id, count)
+                    } else {
+                        scope.controller.setSelectionFocus(seat.id)
+                    }
                 }
             }
         } else if (named) {

@@ -71,6 +71,16 @@ class SeatLayerPickerSnapshotFieldsTest {
     }
 
     @Test
+    fun theSizeOfATableArrivesWholeOrNotAtAll() {
+        fun size(value: String) = seat("""{"id":"t","label":"T1","screenSize":$value}""").screenSize
+
+        assertEquals(SeatLayerPickerScreenSize(214.5, 200.0), size("""{"w":214.5,"h":200}"""))
+        assertNull(seat("""{"id":"a","label":"A-1"}""").screenSize)
+        assertNull(size("""{"w":1}"""))
+        assertNull(size("""{"w":0,"h":200}"""))
+    }
+
+    @Test
     fun screenPointArrivesWholeOrNotAtAll() {
         val seat = seat("""{"id":"a","label":"A-1","screenPoint":{"x":120.5,"y":88.0}}""")
         assertEquals(SeatLayerPickerScreenPoint(120.5, 88.0), seat.screenPoint)

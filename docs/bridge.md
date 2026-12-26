@@ -120,6 +120,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `seat-still-3d-v1` | the view from a seat as a picture, for its card in 3D: `picker.seatStill` |
 | `seat-still-map-v1` | the same picture on the map, where `snapshot.features.seatStillOnMap` is true |
 | `seats-together-v1` | the free seats beside the pressed one: `count` in `picker.setSelectionFocus`, and `snapshot.selection.together` |
+| `table-card-v1` | the map behind the card of a table: its guests as `count` in `picker.setSelectionFocus`, all of it in sight with `picker.frameSeat`, and `snapshot.selection[].screenSize` |
 | `cart-lines-remove-v1` | several lines taken off the cart at once: `labels` in `picker.removeCartLine` |
 
 **Present-only reads.** Three capabilities gate no command at all. They say only
@@ -184,6 +185,11 @@ beside it and names them in `selection.together` of the next snapshot:
 can be. The seat card sends `count: 1` when it opens and the new number at each press.
 `{ seatId: null }` ends the question: seats that were added stay, and when the
 pressed seat is given back, the page gives back the others with it.
+
+For a table that is sold to a party, the `count` is its guests, and a page with
+`table-card-v1` marks as many of its chairs. The number the table is sold for changes with
+`picker.setTableQuantity` only. `screenSize: { w, h }` of a selected table is what it takes of
+the map round its `screenPoint`, its chairs included.
 
 A seat that its holder sells on has `resale: { seatIds }` in the snapshot's
 selection: the seats that go together, itself among them. One id is a seat that is sold
