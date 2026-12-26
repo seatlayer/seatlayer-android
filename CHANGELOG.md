@@ -17,7 +17,8 @@
   button's words.
 - **In 3D the pressed seat stays in view over its card,** with a map page that names
   `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card
-  of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`.
+  of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`. It is so again
+  when the buyer comes back from the view of a seat.
 - **A lost connection and a test event are told in 3D too.** Both stood over the flat
   map only.
 - **The ticket stays readable until it lands in the cart.** It faded on its way, and the

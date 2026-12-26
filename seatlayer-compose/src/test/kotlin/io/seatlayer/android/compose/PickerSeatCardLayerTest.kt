@@ -111,6 +111,13 @@ public class PickerSeatCardLayerTest {
     }
 
     @Test
+    public fun theSceneIsNotToldOfTheCardWhileTheBuyerLooksFromASeat() {
+        open(inScene = true, lookingFrom = "d3")
+
+        assertTrue(sent.none { it.first == "picker.frameSeat" })
+    }
+
+    @Test
     public fun theCrossGivesTheSeatBack() {
         val scope = open()
 
@@ -312,6 +319,7 @@ public class PickerSeatCardLayerTest {
         intent: SeatLayerPickerCardIntent = SeatLayerPickerCardIntent.Add,
         still: Boolean = true,
         inScene: Boolean = false,
+        lookingFrom: String? = null,
         builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
     ): SeatLayerPickerScope {
         val scope = evidenceCardScope(
@@ -325,7 +333,10 @@ public class PickerSeatCardLayerTest {
                 null
             },
             snapshotEdit = {
-                it.copy(cartLines = listOf(evidenceTicketLine("F-1", "Stalls", "F", "1")))
+                it.copy(
+                    cartLines = listOf(evidenceTicketLine("F-1", "Stalls", "F", "1")),
+                    map = it.map.copy(view3DTargetSeatId = lookingFrom),
+                )
             },
         )
         if (seat == null) scope.ask(null)
