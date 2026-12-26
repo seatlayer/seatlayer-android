@@ -44,7 +44,7 @@ internal suspend fun SeatLayerPickerController.performSetBuyerView(
 ): SeatLayerPickerSnapshot? {
     requireNonEmptyValue(view, "view")
     flyToSeatId?.let { requireNonEmptyValue(it, "flyToSeatId") }
-    if (!supportsVenue3D) return snapshot
+    if (!canShow(view)) return snapshot
     return mutation(
         "picker.setBuyerView",
         jsonObject(

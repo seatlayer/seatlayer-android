@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
-// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
-// components.md       SHA-256: 3abdd9b41fe4a77ac9158ff371572349ebce4de910133c7b69c527d975c3a37e
-// picker-spec.md      SHA-256: 0d8b9fabdfc32a141a7f79abb4d076176992d9e84ce7468e5bcef457832b2dbe
+// tokens.json         SHA-256: 0b9934f0f5e56cea453e00bea068fb6451239f8e74dd2f26c0f3459347b594ad
+// locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
+// components.md       SHA-256: 4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09
+// picker-spec.md      SHA-256: 5fde7c9c0cd0058ce5b11764af4accb76eae6a9f4b2364195ee7d2c0fd5778e9
 
 package io.seatlayer.android.compose
 
@@ -66,6 +66,7 @@ internal object SeatLayerStringTokens {
     internal const val ANY_TICKET_TYPE: String = "Any ticket type"
     internal const val ANY_VENUE_ZONE: String = "Any venue zone"
     internal const val AREAS: String = "Zones"
+    internal const val BACK: String = "Back"
     internal const val BACK_ONLINE: String = "Back online"
     internal const val BACK_TO_MAP: String = "Back to map"
     internal const val BACK_TO_SEAT_MAP: String = "Back to seat map"
@@ -77,6 +78,7 @@ internal object SeatLayerStringTokens {
     internal const val BOOTH_TYPE_PENINSULA: String = "Peninsula booth · 3 open sides"
     internal const val CANCEL: String = "Cancel"
     internal const val CHECK_CONNECTION: String = "Check your connection and try again."
+    internal const val CHOOSE_FROM_LIST: String = "Choose seats from a list"
     internal const val CHOOSE_GUESTS_COPY: String = "Choose how many guests will sit together. This table is held exclusively for your party."
     internal const val CHOOSE_MIN_MAX_GUESTS: String = "Choose between {min} and {max} guests."
     internal const val CHOOSE_MORE: String = "Choose {count} more"
@@ -158,6 +160,7 @@ internal object SeatLayerStringTokens {
     internal const val LIST_LAST: String = "{first}, and {second}"
     internal const val LIST_MIDDLE: String = "{first}, {second}"
     internal const val LIST_PAIR: String = "{first} and {second}"
+    internal const val LIST_VIEW: String = "List"
     internal const val LOADING: String = "Loading seat map…"
     internal const val LOADING_TAKING_LONGER: String = "The seat map is taking longer to load. Please wait…"
     internal const val LOOK_AROUND: String = "Look around"

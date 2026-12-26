@@ -226,11 +226,17 @@ internal class SeatLayerPickerPresentationCoordinator(
             } else {
                 cancelPending()
             }
-            SeatLayerPickerBackStep.Section -> runAction { controller.zoomOut() }
+            SeatLayerPickerBackStep.Section -> runAction {
+                if (controller.snapshot?.map?.isList == true) {
+                    controller.overview()
+                } else {
+                    controller.zoomOut()
+                }
+            }
             SeatLayerPickerBackStep.Venue -> runAction {
                 if (
                     controller.snapshot?.map?.buyerView != "map" &&
-                    controller.supportsVenue3D
+                    controller.canShow("map")
                 ) {
                     controller.setBuyerView("map")
                 } else {

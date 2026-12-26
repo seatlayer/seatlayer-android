@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
-// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
-// components.md       SHA-256: 3abdd9b41fe4a77ac9158ff371572349ebce4de910133c7b69c527d975c3a37e
-// picker-spec.md      SHA-256: 0d8b9fabdfc32a141a7f79abb4d076176992d9e84ce7468e5bcef457832b2dbe
+// tokens.json         SHA-256: 0b9934f0f5e56cea453e00bea068fb6451239f8e74dd2f26c0f3459347b594ad
+// locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
+// components.md       SHA-256: 4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09
+// picker-spec.md      SHA-256: 5fde7c9c0cd0058ce5b11764af4accb76eae6a9f4b2364195ee7d2c0fd5778e9
 
 package io.seatlayer.android.compose
 
@@ -272,12 +272,14 @@ public data class SeatLayerPickerStrings(
     public val addSeatsOne: String get() = more.addSeatsOne
     public val addSeatsOther: String get() = more.addSeatsOther
     public val aisleSeat: String get() = more.aisleSeat
+    public val back: String get() = more.back
     public val backOnline: String get() = more.backOnline
     public val backToSeatMap: String get() = more.backToSeatMap
     public val boothTypeCorner: String get() = more.boothTypeCorner
     public val boothTypeInline: String get() = more.boothTypeInline
     public val boothTypeIsland: String get() = more.boothTypeIsland
     public val boothTypePeninsula: String get() = more.boothTypePeninsula
+    public val chooseFromList: String get() = more.chooseFromList
     public val couldNotReachCheckout: String get() = more.couldNotReachCheckout
     public val dismissError: String get() = more.dismissError
     public val entrance: String get() = more.entrance
@@ -289,6 +291,7 @@ public data class SeatLayerPickerStrings(
     public val listLast: String get() = more.listLast
     public val listMiddle: String get() = more.listMiddle
     public val listPair: String get() = more.listPair
+    public val listView: String get() = more.listView
     public val loadingTakingLonger: String get() = more.loadingTakingLonger
     public val lookAround: String get() = more.lookAround
     public val moreSeats: String get() = more.moreSeats

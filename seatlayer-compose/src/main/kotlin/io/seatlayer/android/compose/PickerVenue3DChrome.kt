@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayer3DTouchNavigation
 import io.seatlayer.android.SeatLayerPickerImmersive
 import io.seatlayer.android.SeatLayerPickerVenue3DAction
+import io.seatlayer.android.supportsSeatList
 import kotlinx.coroutines.launch
 
 /**
@@ -91,7 +92,14 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
                     .pickerSceneWayBack(),
             ) {
                 SeatLayerPickerTypeClamp(SeatLayerTypeTokens.SCALE_CLAMP_RAIL) {
-                    PickerImmersiveBackPill {
+                    PickerImmersiveBackPill(
+                        // A look from a seat of the list goes back to the list.
+                        label = if (map.view3DReturnsTo == null) {
+                            scope.strings.backToVenue
+                        } else {
+                            scope.strings.back
+                        },
+                    ) {
                         scope.controller.venue3D(SeatLayerPickerVenue3DAction.Back)
                     }
                 }
@@ -196,6 +204,7 @@ public fun SeatLayerVenue3D(modifier: Modifier, showSceneControls: Boolean) {
 /** The way out of a seat: top-left, on the control glass, at the pill height. */
 @Composable
 private fun PickerImmersiveBackPill(
+    label: String,
     modifier: Modifier = Modifier,
     action: suspend () -> Unit,
 ) {
@@ -208,7 +217,7 @@ private fun PickerImmersiveBackPill(
             .height(SeatLayerSizeTokens.IMMERSIVE_BACK_PILL_HEIGHT.dp)
             .semantics {
                 role = Role.Button
-                contentDescription = scope.strings.backToVenue
+                contentDescription = label
             },
         color = glass.ground,
         contentColor = glass.ink,
@@ -230,7 +239,7 @@ private fun PickerImmersiveBackPill(
             )
             Spacer(Modifier.width(BACK_PILL_GAP.dp))
             Text(
-                scope.strings.backToVenue,
+                label,
                 color = glass.ink,
                 fontSize = SeatLayerSizeTokens.IMMERSIVE_BACK_FONT_SIZE.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -242,18 +251,21 @@ private fun PickerImmersiveBackPill(
 
 private const val BACK_PILL_GAP: Float = 6f
 
-/** Labelled Seat map / 3D segmented control. */
+/** Map, 3D and List as one segmented control: 3D where the venue has it, List where the page does. */
 @Composable
 public fun SeatLayerPickerViewModeControl(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    if (!scope.controller.supportsVenue3D || !scope.options.enable3D) return
-    val snapshot = scope.state.snapshot
-    if (snapshot?.capabilities?.contains("venue3d") != true) return
-    val is3D = snapshot.map.isVenue3D
+    val map = scope.state.snapshot?.map ?: return
+    val has3D = scope.offersVenue3D
+    val hasList = scope.controller.supportsSeatList
+    if (!has3D && !hasList) return
     val coroutineScope = rememberCoroutineScope()
+    fun show(view: String) {
+        coroutineScope.launch { scope.performAction { scope.controller.setBuyerView(view) } }
+    }
     Box(
         modifier = modifier.then(
             if (compact) Modifier.height(SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp) else Modifier,
@@ -262,15 +274,23 @@ public fun SeatLayerPickerViewModeControl(
     ) {
         PickerMapPlateSurface {
             PickerSegments {
-                ViewSegment(scope.strings.mapView, selected = !is3D, compact = compact) {
-                    coroutineScope.launch {
-                        scope.performAction { scope.controller.setBuyerView("map") }
+                ViewSegment(
+                    scope.strings.mapView,
+                    selected = !map.isVenue3D && !map.isList,
+                    compact = compact,
+                ) { show("map") }
+                if (has3D) {
+                    ViewSegment(scope.strings.venue3D, selected = map.isVenue3D, compact = compact) {
+                        show("venue3d")
                     }
                 }
-                ViewSegment(scope.strings.venue3D, selected = is3D, compact = compact) {
-                    coroutineScope.launch {
-                        scope.performAction { scope.controller.setBuyerView("venue3d") }
-                    }
+                if (hasList) {
+                    ViewSegment(
+                        scope.strings.listView,
+                        selected = map.isList,
+                        compact = compact,
+                        spoken = scope.strings.chooseFromList,
+                    ) { show("list") }
                 }
             }
         }
@@ -341,6 +361,8 @@ private fun ViewSegment(
     selected: Boolean,
     compact: Boolean = false,
     ink: Color = LocalSeatLayerPickerScope.current.theme.mutedText,
+    /** What a screen reader says instead of [label]. */
+    spoken: String? = null,
     onClick: () -> Unit,
 ) {
     val scope = LocalSeatLayerPickerScope.current
@@ -358,6 +380,7 @@ private fun ViewSegment(
             .semantics {
                 role = Role.Tab
                 this.selected = selected
+                if (spoken != null) contentDescription = spoken
             },
         shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = if (selected) scope.theme.accent else Color.Transparent,

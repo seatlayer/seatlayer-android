@@ -80,11 +80,14 @@ public object SeatLayerPickerImmersive {
     ): SeatLayerPickerVenue3DActionPlan? {
         if (snapshot?.map?.buyerView != "venue3d") return null
         val neighbours = neighbours(snapshot)
+        val returnsTo = snapshot.map.view3DReturnsTo
         return when (action) {
-            SeatLayerPickerVenue3DAction.Back -> if (hasFocusedView(snapshot)) {
-                SeatLayerPickerVenue3DActionPlan(view = "venue3d", resetView = true)
-            } else {
-                SeatLayerPickerVenue3DActionPlan(view = "map")
+            SeatLayerPickerVenue3DAction.Back -> when {
+                // A look from a seat of the list goes back to its place there.
+                returnsTo != null -> SeatLayerPickerVenue3DActionPlan(view = returnsTo)
+                hasFocusedView(snapshot) ->
+                    SeatLayerPickerVenue3DActionPlan(view = "venue3d", resetView = true)
+                else -> SeatLayerPickerVenue3DActionPlan(view = "map")
             }
             SeatLayerPickerVenue3DAction.Map ->
                 SeatLayerPickerVenue3DActionPlan(view = "map")

@@ -510,6 +510,8 @@ private fun decodePickerMap(value: JsonElement?): SeatLayerPickerMapState {
         reportsView3DPosition = reportsView3DPosition,
         connection = SeatLayerConnectionState.of(root?.string("connection")),
         view3DPlaces = decodePickerVenuePlaces(root?.get("view3dPlaces")),
+        listSectionId = root?.string("listSectionId"),
+        view3DReturnsTo = root?.string("view3dReturnsTo"),
     )
 }
 

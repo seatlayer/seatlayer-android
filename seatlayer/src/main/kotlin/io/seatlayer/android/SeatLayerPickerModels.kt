@@ -461,8 +461,21 @@ public data class SeatLayerPickerMapState(
      * page without `venue-3d-places-v1`.
      */
     val view3DPlaces: SeatLayerPickerVenuePlaces? = null,
+    /**
+     * The section whose rows are open, while the list of seats is up in two steps. Null
+     * on the list of sections, and where both stand side by side.
+     */
+    val listSectionId: String? = null,
+    /**
+     * Where the way back from 3D leads, when it is not the map: `"list"` after a look
+     * from a seat of the list.
+     */
+    val view3DReturnsTo: String? = null,
 ) {
     public val isVenue3D: Boolean get() = buyerView == "venue3d"
+
+    /** Whether the seats are up as a list, over the map. */
+    public val isList: Boolean get() = buyerView == SEAT_LIST_VIEW
     public val showsAllFloors: Boolean get() = floorMode == SEATLAYER_ALL_FLOORS
 }
 

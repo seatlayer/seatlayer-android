@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 621017a1e14b1e8189de60c9d7190b36b97723f5d57298c5c703ba21a3708f99
-// locale_strings.json SHA-256: 3ccfb595ba12b67befb01bac38379f42155f6358472559bf33134c20c18ce243
-// components.md       SHA-256: 3abdd9b41fe4a77ac9158ff371572349ebce4de910133c7b69c527d975c3a37e
-// picker-spec.md      SHA-256: 0d8b9fabdfc32a141a7f79abb4d076176992d9e84ce7468e5bcef457832b2dbe
+// tokens.json         SHA-256: 0b9934f0f5e56cea453e00bea068fb6451239f8e74dd2f26c0f3459347b594ad
+// locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
+// components.md       SHA-256: 4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09
+// picker-spec.md      SHA-256: 5fde7c9c0cd0058ce5b11764af4accb76eae6a9f4b2364195ee7d2c0fd5778e9
 
 package io.seatlayer.android.compose
 
@@ -30,12 +30,14 @@ public data class SeatLayerPickerMoreStrings(
     val addSeatsOne: String = SeatLayerStringTokens.ADD_SEATS_ONE,
     val addSeatsOther: String = SeatLayerStringTokens.ADD_SEATS_OTHER,
     val aisleSeat: String = SeatLayerStringTokens.AISLE_SEAT,
+    val back: String = SeatLayerStringTokens.BACK,
     val backOnline: String = SeatLayerStringTokens.BACK_ONLINE,
     val backToSeatMap: String = SeatLayerStringTokens.BACK_TO_SEAT_MAP,
     val boothTypeCorner: String = SeatLayerStringTokens.BOOTH_TYPE_CORNER,
     val boothTypeInline: String = SeatLayerStringTokens.BOOTH_TYPE_INLINE,
     val boothTypeIsland: String = SeatLayerStringTokens.BOOTH_TYPE_ISLAND,
     val boothTypePeninsula: String = SeatLayerStringTokens.BOOTH_TYPE_PENINSULA,
+    val chooseFromList: String = SeatLayerStringTokens.CHOOSE_FROM_LIST,
     val couldNotReachCheckout: String = SeatLayerStringTokens.COULD_NOT_REACH_CHECKOUT,
     val dismissError: String = SeatLayerStringTokens.DISMISS_ERROR,
     val entrance: String = SeatLayerStringTokens.ENTRANCE,
@@ -47,6 +49,7 @@ public data class SeatLayerPickerMoreStrings(
     val listLast: String = SeatLayerStringTokens.LIST_LAST,
     val listMiddle: String = SeatLayerStringTokens.LIST_MIDDLE,
     val listPair: String = SeatLayerStringTokens.LIST_PAIR,
+    val listView: String = SeatLayerStringTokens.LIST_VIEW,
     val loadingTakingLonger: String = SeatLayerStringTokens.LOADING_TAKING_LONGER,
     val lookAround: String = SeatLayerStringTokens.LOOK_AROUND,
     val moreSeats: String = SeatLayerStringTokens.MORE_SEATS,

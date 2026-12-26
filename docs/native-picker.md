@@ -773,13 +773,25 @@ contract does not.
   unavailable state. Closing restores the same target rather than changing the
   selection or 3D seat.
 - Hardware/predictive Back walks prompt → expanded cart → panorama → a suite sold
-  on request → 3D → seat confirmation → focused section → host close. `picker.closeSeatView` is sent
+  on request → 3D → seat confirmation → list of seats → focused section → host close. `picker.closeSeatView` is sent
   only when advertised. A runtime that does not advertise it keeps its own
   panorama close affordance authoritative, and native Back is not claimed for
   that path.
 - Ordinary 2D controls stand down during immersive scenes while cart/Continue
   remains reachable when the buyer has held inventory. With `venue-3d-places-v1`
   they stay over the 3D view until a seat is the target.
+
+### Choosing from a list
+
+- `seat-list-v1` gates the list: `controller.supportsSeatList`. `setBuyerView("list")`
+  shows it over the map, `setBuyerView("map")` takes it down, and an older page is not
+  asked for it. `SeatLayerPickerViewModeControl` has a part for it.
+- `snapshot.map.isList` is true while it is up. Put away what belongs to the map alone,
+  the zoom buttons and the levels. Your seat card, filters and cart work as over the map.
+- On a phone the list opens one section at a time. `snapshot.map.listSectionId` is the
+  open one, and `overview()` goes back to the sections. `back()` walks both steps.
+- A look in 3D from a seat of the list has `snapshot.map.view3DReturnsTo == "list"`, and
+  `venue3D(SeatLayerPickerVenue3DAction.Back)` goes back there.
 
 ### Levels and zones in 3D
 

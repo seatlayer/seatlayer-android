@@ -31,11 +31,16 @@ internal class PickerMapReader {
 /** The ready-made picker's, so that what stands around the map can follow it. */
 internal val LocalPickerMapReader = compositionLocalOf<PickerMapReader?> { null }
 
-/** Whether a screen reader goes into the map now: 3D and the view from a seat have no places in them. */
+/**
+ * Whether a screen reader goes into the map now. The list of seats has buttons without
+ * being told of one; 3D and the view from a seat have no places in them.
+ */
 @Composable
 internal fun pickerMapReadable(reader: PickerMapReader?): Boolean {
     val state = LocalSeatLayerPickerScope.current.state
-    return reader?.told == true && state.seatView == null && state.snapshot?.map?.isVenue3D != true
+    val map = state.snapshot?.map
+    return (reader?.told == true || map?.isList == true) && state.seatView == null &&
+        map?.isVenue3D != true
 }
 
 /** Tells the page about the screen reader: when the page is ready, and when the reader goes on or off. */

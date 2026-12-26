@@ -101,12 +101,11 @@ internal fun PickerCornerControls(
     val onMap = snapshot?.map?.isVenue3D != true
     val columnShown = onMap ||
         (scope.state.seatView == null && snapshot?.map?.scenePlaces != null)
-    val has3D = includeViewModeControl &&
-        chrome.showViewModeControl &&
-        scope.options.enable3D &&
-        snapshot?.capabilities?.contains("venue3d") == true
+    // Over the list of seats there is no camera, and only the other discs stay.
+    val zooms = snapshot?.map?.isList != true
+    val hasViews = includeViewModeControl && chrome.showViewModeControl && scope.hasViews
     Box(Modifier.fillMaxSize()) {
-        if (has3D) {
+        if (hasViews) {
             PickerMapAnchorRegion(PickerMapAnchor.TopEnd, inset = edgeInset) {
                 SeatLayerPickerViewModeControl(compact = true)
             }
@@ -132,7 +131,7 @@ internal fun PickerCornerControls(
                 bottomInset = bottomInset,
             ) {
                 PickerFlowingColumn(
-                    taken = max(ceiling, if (has3D) PICKER_UNDER_VIEW_MODE else 0.dp) - edgeInset,
+                    taken = max(ceiling, if (hasViews) PICKER_UNDER_VIEW_MODE else 0.dp) - edgeInset,
                     gap = SeatLayerSizeTokens.ZOOM_COLUMN_GAP.dp,
                 ) {
                     // THE ♿ DISC HEADS THE COLUMN. The stepper that walks the
@@ -159,10 +158,10 @@ internal fun PickerCornerControls(
                     // fades among the seats or at the zoom ceiling and keeps its
                     // place: the column is anchored at its foot, so a disc that
                     // left would move the ♿ disc under a reaching thumb.
-                    if (chrome.zoomControlsFor(phone = true)) {
+                    if (zooms && chrome.zoomControlsFor(phone = true)) {
                         SeatLayerPickerZoomInButton()
                     }
-                    if (chrome.zoomToFitControlFor(phone = true)) {
+                    if (zooms && chrome.zoomToFitControlFor(phone = true)) {
                         SeatLayerPickerShowWholeVenueButton()
                     }
                 }
@@ -267,11 +266,7 @@ internal fun PickerRailControls(
         } else if (chrome.overviewControlFor(phone = false) && map?.focusedSection != null) {
             SeatLayerPickerOverviewButton()
         }
-        if (
-            chrome.showViewModeControl &&
-            scope.options.enable3D &&
-            snapshot?.capabilities?.contains("venue3d") == true
-        ) {
+        if (chrome.showViewModeControl && scope.hasViews) {
             SeatLayerPickerViewModeControl(compact = true)
         }
         if (dragModes && map?.isVenue3D == true) {
@@ -287,7 +282,7 @@ internal fun PickerRailControls(
                 SeatLayerPickerAccessibilityFilters(compact = true)
             }
         }
-        if (chrome.zoomControlsFor(phone = false)) {
+        if (map?.isList != true && chrome.zoomControlsFor(phone = false)) {
             SeatLayerPickerZoomInButton()
             SeatLayerPickerZoomOutButton()
         }

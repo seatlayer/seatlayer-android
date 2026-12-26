@@ -563,15 +563,16 @@ worse than no figure.
 **Command.** `picker.setCategoryFilter { keys, focus }` — the first press
 filters and drills in, the second clears.
 
-### 3.3 Map | 3D control
+### 3.3 Map | 3D | List control
 
 **Name** `SeatLayerPickerViewModeControl` · **file**
 `lib/src/picker/picker_map_controls.dart`
 
-Built only where the event offers 3D **and** the device can render it.
+3D is there where the event offers it **and** the device can render it, List
+where the page names `seat-list-v1`. With neither there is no control.
 
 **Anatomy.** A segmented track at `radius.pill` on the plate of the map's
-buttons (§3.5), height `size.viewModeControlHeight`, holding two
+buttons (§3.5), height `size.viewModeControlHeight`, holding two or three
 segments of `size.viewModeButtonMinWidth` × `size.viewModeButtonHeight` at
 `size.viewModeLabelFontSize`, letter-spaced, in `color.*.mutedText`. The
 segments sit on a 3 pt bed **inside** the track's own line — the hairline is
@@ -580,17 +581,29 @@ takes the accent ground and `color.*.onAccent`.
 
 On a phone it lives in the map's **top-right** corner, on the line below the
 price rail — the rail owns the band, the control owns the corner. On wide it
-joins the corner-control stack.
+joins the corner-control stack as two discs: Map / 3D
+(`SeatLayerPickerViewModeButton`) and Map / List (`SeatLayerPickerListButton`).
 
-**Copy.** Left `strings.mapView` (accessible name `strings.flat2dMap`); right
-`strings.venue3D` (accessible name `strings.interactive3dVenueView`). The group
-is named `strings.venueView`.
+**Copy.** First `strings.mapView` (accessible name `strings.flat2dMap`), then
+`strings.venue3D` (accessible name `strings.interactive3dVenueView`), last
+`strings.listView` (accessible name `strings.chooseFromList`). The group is
+named `strings.venueView`.
 
 **Behaviour.** Prefetch the 3D bundle once on first hover, focus or press-down,
 so the switch is instant. Report the control's band as a viewport inset.
 
-**Snapshot.** `map.isVenue3D`, `capabilities` (`venue3d`, plus the runtime's
-`venue-3d-v1`). **Command** `picker.setBuyerView`.
+**The list.** The page draws it over the map: the sections, the rows of the one
+that is open, and a button for every free seat in them. A press on one is a tap
+on the map, so the seat card and the cart are the ones of the map. Over it the
+zoom discs, the whole-venue disc, the way back to the venue, the floor strip and
+the level button are away; the accessibility disc stays, as its filters count
+for the list too. On wide the column's own width is reported as an inset, so no
+seat is under a disc. Back goes from the rows (`map.listSectionId`) to the
+sections, then to the map. 3D opened from a seat of the list has
+`map.view3DReturnsTo`: the back pill says `strings.back` and leads to the list.
+
+**Snapshot.** `map.isVenue3D`, `map.isList`, `capabilities` (`venue3d`, plus the
+runtime's `venue-3d-v1` and `seat-list-v1`). **Command** `picker.setBuyerView`.
 
 ### 3.4 Test chip
 
