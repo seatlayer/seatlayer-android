@@ -39,6 +39,11 @@
 - **New tickets land in the cart one after the other,** as in the other SDKs. They were
   there at once.
 
+**Improved**
+
+- **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the
+  event while it loads, not after it.
+
 **Fixed**
 
 - **A map page that Android ended is loaded again.** Android ends the process that draws
