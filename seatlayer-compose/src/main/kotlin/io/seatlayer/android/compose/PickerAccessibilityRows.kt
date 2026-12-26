@@ -93,9 +93,6 @@ private const val NOTE_COLUMN: Float = 36f
 /** How far a row that cannot be had steps back. */
 private const val DISABLED_ROW_OPACITY: Float = 0.58f
 
-/** The hairline that closes a row, over the theme's own divider. */
-private const val HAIRLINE_OPACITY: Float = 0.35f
-
 /** The quiet ground under a pressable count. */
 private const val COUNT_CHIP_OPACITY: Float = 0.06f
 
@@ -202,7 +199,7 @@ internal fun PickerAccessRow(
                 Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(scope.theme.divider.copy(alpha = HAIRLINE_OPACITY)),
+                    .background(scope.theme.divider),
             )
         }
         // The sentence opens UNDER the row it explains, so the line stays a

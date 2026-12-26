@@ -27,6 +27,16 @@ internal data class SeatLayerIdentityCell(
 private const val EMPTY_CELL = "—"
 
 /**
+ * How many guests [seat] is paid for: a table booked as one has its price for
+ * each of them, and everything else is one ticket.
+ */
+internal fun seatLayerGuestsOf(seat: SeatLayerPickerSelectedSeat): Int {
+    val mode = seat.bookingMode?.trim().orEmpty()
+    if (seat.objectType != "table" || mode.isEmpty()) return 1
+    return (seat.quantity ?: (if (mode == "variable") seat.minOccupancy else seat.capacity) ?: 1).coerceAtLeast(1)
+}
+
+/**
  * The cells a table booked as one (`objectType` table with a `bookingMode`)
  * names itself with after the section: its party size and its name, "Guests 4"
  * and "Table T2", or null for anything else. A party table gives its range

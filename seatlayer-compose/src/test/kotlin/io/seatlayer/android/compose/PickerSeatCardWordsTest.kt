@@ -129,6 +129,15 @@ class PickerSeatCardWordsTest {
     }
 
     @Test
+    fun aTableSoldWholeIsPaidForEachGuest() {
+        assertEquals(6, seatLayerGuestsOf(table().copy(capacity = 6, quantity = 6)))
+        assertEquals(4, seatLayerGuestsOf(table().copy(quantity = null)))
+        assertEquals(2, seatLayerGuestsOf(table().copy(bookingMode = "variable", minOccupancy = 2, quantity = null)))
+        // A chair at a table that is sold by the seat is one ticket.
+        assertEquals(1, seatLayerGuestsOf(table().copy(bookingMode = null, quantity = 6)))
+    }
+
+    @Test
     fun aTableNamesItselfFromItsRowThenItsDisplayLabel() {
         val unnamed = table().copy(rowLabel = "  ", label = "table-t2")
 
