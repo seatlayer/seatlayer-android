@@ -84,13 +84,12 @@ internal fun pickerCardScale(card: Dp, height: Dp, bottomInset: Dp, rest: Dp): F
  * What a card whose top edge is at [cardTop] covers of a map [mapHeight] tall, from
  * the map's foot, with some daylight above it.
  *
- * 0 for a card that covers none of the map, and for one that leaves nothing of it:
- * there is no place then to bring the seat to.
+ * 0 for a card that covers none of the map, and for one that reaches the chrome at the
+ * map's top ([topInset]): there is no place then to bring the seat to.
  */
 internal fun pickerCardBand(cardTop: Dp, mapHeight: Dp, topInset: Dp): Dp {
-    if (cardTop >= mapHeight) return 0.dp
-    val band = mapHeight - cardTop + SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp
-    return if (band >= mapHeight - topInset) 0.dp else band
+    if (cardTop >= mapHeight || cardTop <= topInset) return 0.dp
+    return mapHeight - cardTop + SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp
 }
 
 /**
@@ -101,6 +100,9 @@ internal fun pickerCardBand(cardTop: Dp, mapHeight: Dp, topInset: Dp): Dp {
  * band reported as an inset would have it frame the whole section again and change
  * the zoom, and the buyer did not ask for another zoom by pressing a seat. So the
  * card is folded into the fraction.
+ *
+ * Where less than the daylight is left between the chrome and the card, as on a phone
+ * held sideways, the seat goes as high as the page can bring it.
  */
 internal fun pickerCardLiftFraction(
     mapHeight: Dp,
@@ -110,6 +112,7 @@ internal fun pickerCardLiftFraction(
 ): Double? {
     val framed = mapHeight - topInset - bottomInset
     val clear = mapHeight - topInset - band
-    if (band <= 0.dp || framed <= 0.dp || clear <= 0.dp) return null
+    if (band <= 0.dp || framed <= 0.dp) return null
+    if (clear <= -SeatLayerSizeTokens.CONFIRM_CARD_SEAT_GAP.dp) return null
     return (SEATLAYER_SHEET_LIFT_FRACTION * (clear / framed)).coerceIn(0.0, 1.0)
 }

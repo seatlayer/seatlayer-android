@@ -263,10 +263,13 @@ internal fun PickerConnectionStatusOnMap(
         val placeable = measurable?.measure(
             if (beside) Constraints(maxWidth = room) else Constraints(across, across),
         )
+        // On the middle of the line, which the Map/3D control gives its height.
+        val control = if (line.end > 0) SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp.roundToPx() else 0
+        val down = maxOf(0, control - (placeable?.height ?: 0)) / 2
         layout(constraints.maxWidth, constraints.maxHeight) {
             placeable?.placeRelative(
                 x = if (beside) start else inset,
-                y = if (beside) inset else maxOf(line.below + gap, inset),
+                y = if (beside) inset + down else maxOf(line.below + gap, inset),
             )
         }
     }
