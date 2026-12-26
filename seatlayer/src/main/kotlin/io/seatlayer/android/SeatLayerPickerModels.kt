@@ -140,6 +140,12 @@ public data class SeatLayerPickerScreenPoint(
     val y: Double,
 )
 
+/** How wide and high something is on screen right now, in map-view pixels. */
+public data class SeatLayerPickerScreenSize(
+    val width: Double,
+    val height: Double,
+)
+
 /** A photograph of the view from a seat. Only a real photograph is offered. */
 public data class SeatLayerPickerSeatViewThumbnail(
     val reference: String,
@@ -214,6 +220,11 @@ public data class SeatLayerPickerSelectedSeat(
     val entrance: String? = null,
     /** Set on a seat that its holder sells on, with the seats that go with it. */
     val resale: SeatLayerPickerSeatResale? = null,
+    /**
+     * What a table that is sold as one takes of the screen round [screenPoint], its chairs
+     * included. Null for a seat, and with a page that does not name `table-card-v1`.
+     */
+    val screenSize: SeatLayerPickerScreenSize? = null,
 ) {
     public val buyerFacingLabel: String get() = displayLabel ?: label
     public val isVariableTable: Boolean

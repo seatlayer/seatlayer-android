@@ -150,7 +150,15 @@ private fun decodePickerSelectedSeat(value: JsonElement): SeatLayerPickerSelecte
         boothType = root.string("boothType")?.takeIf(String::isNotEmpty),
         entrance = root.string("entrance")?.trim()?.takeIf(String::isNotEmpty),
         resale = decodeSeatResale(root["resale"]),
+        screenSize = decodePickerScreenSize(root["screenSize"]),
     )
+}
+
+private fun decodePickerScreenSize(value: JsonElement?): SeatLayerPickerScreenSize? {
+    val root = value as? JsonObject ?: return null
+    val width = finitePickerDouble(root["w"])?.takeIf { it > 0 } ?: return null
+    val height = finitePickerDouble(root["h"])?.takeIf { it > 0 } ?: return null
+    return SeatLayerPickerScreenSize(width, height)
 }
 
 private fun decodePickerScreenPoint(value: JsonElement?): SeatLayerPickerScreenPoint? {

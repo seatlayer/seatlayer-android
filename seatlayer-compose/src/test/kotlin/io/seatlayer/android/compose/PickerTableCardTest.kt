@@ -186,6 +186,21 @@ public class PickerTableCardTest {
     }
 
     @Test
+    public fun theMapMarksAsManyChairsAsGuestsCome() {
+        val page = open(TablePage(capabilities = listOf("seats-together-v1", "table-card-v1")))
+        more()
+        more()
+        button("Fewer guests").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(2, 3, 4, 3).map { """{"seatId":"t6","count":$it}""" }, page.told(FOCUS))
+
+        press("Add table for 3")
+        composeRule.seatCardIsGone()
+        assertEquals("""{"seatId":null}""", page.told(FOCUS).last())
+    }
+
+    @Test
     public fun theSameNumberIsNotSentAgain() {
         val page = open(TablePage(evidencePartyTable(guests = 3), inCart = true))
         more()
@@ -477,6 +492,7 @@ public class PickerTableCardTest {
 
     private companion object {
         const val SET = "picker.setTableQuantity"
+        const val FOCUS = "picker.setSelectionFocus"
         const val CHANGE = "Change: Table V6, 4 guests"
     }
 }

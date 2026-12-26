@@ -603,12 +603,16 @@ public final class io.seatlayer.android.compose.PickerAttributionKt {
     descriptor: (Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.PickerBesideSeatKt {
-  public static final long pickerBesideSeat--NWSz60(long, long, androidx.compose.ui.geometry.Offset, int, int);
-    descriptor: (JJLandroidx/compose/ui/geometry/Offset;II)J
-  public static final java.lang.Integer pickerRoomBesideSeat-GLfGUSs(androidx.compose.ui.geometry.Offset, long, int, int, int);
-    descriptor: (Landroidx/compose/ui/geometry/Offset;JIII)Ljava/lang/Integer;
-  public static final void PickerBesideSeat(kotlin.jvm.functions.Function0<androidx.compose.ui.geometry.Offset>, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
-    descriptor: (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+  public static final long pickerBesideSeat-tpBbjl0(long, long, androidx.compose.ui.geometry.Offset, int, int, androidx.compose.ui.unit.IntSize);
+    descriptor: (JJLandroidx/compose/ui/geometry/Offset;IILandroidx/compose/ui/unit/IntSize;)J
+  public static long pickerBesideSeat-tpBbjl0$default(long, long, androidx.compose.ui.geometry.Offset, int, int, androidx.compose.ui.unit.IntSize, int, java.lang.Object);
+    descriptor: (JJLandroidx/compose/ui/geometry/Offset;IILandroidx/compose/ui/unit/IntSize;ILjava/lang/Object;)J
+  public static final java.lang.Integer pickerRoomBesideSeat-iIGRLm4(androidx.compose.ui.geometry.Offset, long, int, int, int, androidx.compose.ui.unit.IntSize, int);
+    descriptor: (Landroidx/compose/ui/geometry/Offset;JIIILandroidx/compose/ui/unit/IntSize;I)Ljava/lang/Integer;
+  public static java.lang.Integer pickerRoomBesideSeat-iIGRLm4$default(androidx.compose.ui.geometry.Offset, long, int, int, int, androidx.compose.ui.unit.IntSize, int, int, java.lang.Object);
+    descriptor: (Landroidx/compose/ui/geometry/Offset;JIIILandroidx/compose/ui/unit/IntSize;IILjava/lang/Object;)Ljava/lang/Integer;
+  public static final void PickerBesideSeat-t9772iQ(kotlin.jvm.functions.Function0<androidx.compose.ui.geometry.Offset>, androidx.compose.ui.Modifier, androidx.compose.ui.unit.DpSize, kotlin.jvm.functions.Function2<? super androidx.compose.runtime.Composer, ? super java.lang.Integer, kotlin.Unit>, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/unit/DpSize;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.PickerBestSeatsKt {
   public static final void SeatLayerBestSeatsForm(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
