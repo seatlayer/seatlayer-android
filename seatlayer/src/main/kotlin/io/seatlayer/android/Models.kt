@@ -172,11 +172,6 @@ public data class GeneralAdmissionArea(
     val price: Double?,
     val currency: String?,
     val tiers: List<CategoryTier>,
-    /** What the buyer reads: the area's own name and kind, where the organizer gave them. */
-    val displayLabel: String? = null,
-    val displayType: String? = null,
-    /** The way in to the area ("Door 4"), or to its section. */
-    val entrance: String? = null,
 )
 
 public data class FloorInfo(
@@ -342,9 +337,6 @@ internal fun decodeGeneralAdmissionArea(value: JsonElement?): GeneralAdmissionAr
         price = root.double("price"),
         currency = root.string("currency"),
         tiers = root.array("tiers").orEmpty().mapNotNull(::decodeTier),
-        displayLabel = root.words("displayLabel"),
-        displayType = root.words("displayType"),
-        entrance = root.words("entrance"),
     )
 }
 
