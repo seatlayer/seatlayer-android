@@ -853,6 +853,10 @@ public final class io.seatlayer.android.PickerControllerCameraKt {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static final java.lang.Object performFrameSeat(io.seatlayer.android.SeatLayerPickerController, java.lang.String, java.lang.Double, boolean, io.seatlayer.android.SeatLayerPickerSeatGestures, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSeatFrame>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Ljava/lang/Double;ZLio/seatlayer/android/SeatLayerPickerSeatGestures;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public static final boolean getSupportsSeatOverCard3D(io.seatlayer.android.SeatLayerPickerController);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;)Z
+  public static final java.lang.Object seatOverCard3D(io.seatlayer.android.SeatLayerPickerController, java.lang.String, double, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 public final class io.seatlayer.android.PickerControllerFailuresKt {
   public static final void requireNonEmptyValue(java.lang.String, java.lang.String);

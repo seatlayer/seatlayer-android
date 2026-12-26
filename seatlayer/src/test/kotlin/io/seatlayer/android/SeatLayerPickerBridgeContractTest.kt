@@ -96,6 +96,21 @@ class SeatLayerPickerBridgeContractTest {
     }
 
     @Test
+    fun theSceneHearsWhatACardCoversOnlyWhereItCanAnswer() = runTest {
+        val without = fixture(commands = setOf("picker.frameSeat"))
+        without.controller.seatOverCard3D("seat-1", 370.0)
+        assertEquals(emptyList<String>(), without.commands)
+
+        val with = fixture(
+            capabilities = setOf("seat-over-card-3d-v1"),
+            commands = setOf("picker.frameSeat"),
+        ) { _, _ -> json("""{"dy":0,"gestures":0}""") }
+        with.controller.seatOverCard3D("seat-1", 370.0)
+        assertEquals(listOf("picker.frameSeat"), with.commands)
+        assertEquals(json("""{"seatId":"seat-1","covered":370.0}"""), with.payloads.single())
+    }
+
+    @Test
     fun blockedRegionsReplaceTheWholeListAndNullClearsIt() = runTest {
         val fixture = fixture(commands = setOf("picker.setBlockedRegions"))
 

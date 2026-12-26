@@ -172,3 +172,30 @@ internal suspend fun SeatLayerPickerController.performFrameSeat(
     )
     return decodeSeatLayerPickerSeatFrame(reply)
 }
+
+/** The capability of a page whose 3D view brings a seat out over a card. */
+private const val SEAT_OVER_CARD_3D_CAPABILITY = "seat-over-card-3d-v1"
+
+/** Whether the 3D view brings a seat out over a card; see [seatOverCard3D]. */
+public val SeatLayerPickerController.supportsSeatOverCard3D: Boolean
+    get() = supportsCapabilityAndCommand(SEAT_OVER_CARD_3D_CAPABILITY, "picker.frameSeat")
+
+/**
+ * Tells the 3D view that a card about the seat [seatId] covers its lowest [covered] dp.
+ *
+ * For a card of your own. A seat the buyer pressed there comes out over the card, and
+ * a seat in sight stays where it is. Call it once the card has its height, and again
+ * when the height changes: the view goes to a seat once for its press. Nothing happens
+ * without [supportsSeatOverCard3D].
+ */
+public suspend fun SeatLayerPickerController.seatOverCard3D(seatId: String, covered: Double) {
+    requireNonEmptyValue(seatId, "seatId")
+    if (!covered.isFinite() || covered < 0.0) {
+        throw badPickerPayload("covered must be a height of zero or more")
+    }
+    if (!supportsSeatOverCard3D) return
+    command(
+        "picker.frameSeat",
+        jsonObject("seatId" to JsonPrimitive(seatId), "covered" to JsonPrimitive(covered)),
+    )
+}
