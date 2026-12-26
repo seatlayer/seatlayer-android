@@ -233,13 +233,14 @@ internal class PickerMapTopLine {
 /**
  * The status on the map's top line: as wide as its words, between what stands at
  * the line's two ends. Where the words do not fit there on one line each, it goes
- * under the line and takes the map's whole width.
+ * under the line, no higher than [under], and takes the map's whole width.
  */
 @Composable
 internal fun PickerConnectionStatusOnMap(
     line: PickerMapTopLine,
     modifier: Modifier = Modifier,
     startTaken: Boolean = false,
+    under: androidx.compose.ui.unit.Dp = 0.dp,
     maxWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified,
 ) {
     Layout(
@@ -269,7 +270,11 @@ internal fun PickerConnectionStatusOnMap(
         layout(constraints.maxWidth, constraints.maxHeight) {
             placeable?.placeRelative(
                 x = if (beside) start else inset,
-                y = if (beside) inset + down else maxOf(line.below + gap, inset),
+                y = if (beside) {
+                    inset + down
+                } else {
+                    maxOf(maxOf(line.below, under.roundToPx()) + gap, inset)
+                },
             )
         }
     }

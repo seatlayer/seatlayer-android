@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.seatlayer.android.EventMode
 import io.seatlayer.android.SeatLayerConnectionShown
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerThemeMode
@@ -95,6 +97,36 @@ public class PickerConnectionStatusTest {
     }
 
     @Test
+    public fun inThe3DVenueItGoesUnderTheWayBackFromASeat() {
+        val scope = show(SeatLayerConnectionShown.Offline, PickerEvidenceScenario.Venue3D)
+        val back = composeRule.onNodeWithText(strings.backToVenue, useUnmergedTree = true)
+        val under = offline()
+        assertTrue("$under", under.top >= back.getUnclippedBoundsInRoot().bottom)
+
+        // Over the whole venue nothing stands at the start of the line.
+        scope.changeEvidence { state ->
+            state.copy(snapshot = state.snapshot?.let { it.copy(map = it.map.copy(view3DTargetSeatId = null)) })
+        }
+        composeRule.waitForIdle()
+        assertTrue("${offline()} $under", offline().top < under.top)
+    }
+
+    @Test
+    public fun aTestEventIsNamedInThe3DVenueToo() {
+        val scope = show(SeatLayerConnectionShown.None, PickerEvidenceScenario.Venue3D)
+        composeRule.onNodeWithText(strings.testMode).assertDoesNotExist()
+
+        scope.changeEvidence { state ->
+            state.copy(snapshot = state.snapshot?.let { it.copy(event = it.event.copy(mode = EventMode.Test)) })
+        }
+        composeRule.onNodeWithText(strings.testMode).assertExists()
+    }
+
+    private fun offline() = composeRule
+        .onNode(hasContentDescription(strings.offline, substring = true), useUnmergedTree = true)
+        .getUnclippedBoundsInRoot()
+
+    @Test
     public fun aPageThatNothingAnsweredOpensAgainByItselfAndOnAPress() {
         var retries = 0
         val tries = PickerOfflineTries { composeRule.mainClock.currentTime }
@@ -161,10 +193,11 @@ public class PickerConnectionStatusTest {
         shown: SeatLayerConnectionShown,
         scenario: PickerEvidenceScenario = PickerEvidenceScenario.Overview,
         fontScale: Float = 1f,
-    ) {
+    ): SeatLayerPickerScope {
         val scope = scope(scenario)
         scope.stateHolder.showConnection(shown)
         composeRule.showWholePicker(scope, scenario, fontScale)
+        return scope
     }
 
     private fun status(words: String) =

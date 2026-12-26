@@ -1225,8 +1225,8 @@ public final class io.seatlayer.android.compose.PickerConnectionStatusKt {
     descriptor: F
   public static final void SeatLayerPickerConnectionStatus(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-  public static final void PickerConnectionStatusOnMap--jt2gSs(io.seatlayer.android.compose.PickerMapTopLine, androidx.compose.ui.Modifier, boolean, float, androidx.compose.runtime.Composer, int, int);
-    descriptor: (Lio/seatlayer/android/compose/PickerMapTopLine;Landroidx/compose/ui/Modifier;ZFLandroidx/compose/runtime/Composer;II)V
+  public static final void PickerConnectionStatusOnMap-6PoWaU8(io.seatlayer.android.compose.PickerMapTopLine, androidx.compose.ui.Modifier, boolean, float, float, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Lio/seatlayer/android/compose/PickerMapTopLine;Landroidx/compose/ui/Modifier;ZFFLandroidx/compose/runtime/Composer;II)V
   public static final long pickerConnectionSignColor(io.seatlayer.android.SeatLayerConnectionShown, io.seatlayer.android.compose.SeatLayerPickerTheme);
     descriptor: (Lio/seatlayer/android/SeatLayerConnectionShown;Lio/seatlayer/android/compose/SeatLayerPickerTheme;)J
   public static final void PickerConnectionSign-sW7UJKQ(io.seatlayer.android.SeatLayerConnectionShown, long, androidx.compose.ui.Modifier, boolean, androidx.compose.runtime.Composer, int, int);
@@ -1943,6 +1943,10 @@ public final class io.seatlayer.android.compose.PickerSceneFootKt {
     descriptor: (FFZ)F
   public static final void WideCards(io.seatlayer.android.compose.SeatLayerPickerBuilders, io.seatlayer.android.compose.PickerMapStage, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerBuilders;Lio/seatlayer/android/compose/PickerMapStage;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+public final class io.seatlayer.android.compose.PickerSceneTruthsKt {
+  public static final void PickerSceneTruths(androidx.compose.foundation.layout.BoxScope, io.seatlayer.android.compose.PickerMapTopLine, boolean, androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/foundation/layout/BoxScope;Lio/seatlayer/android/compose/PickerMapTopLine;ZLandroidx/compose/runtime/Composer;I)V
 }
 public final class io.seatlayer.android.compose.PickerSeatAnswerKt {
   public static final io.seatlayer.android.compose.PickerSeatAnswers rememberPickerSeatAnswers(androidx.compose.runtime.Composer, int);

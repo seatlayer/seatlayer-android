@@ -511,6 +511,8 @@ internal fun BoxScope.PickerMapOverlays(
     val sceneColumn = !panorama && scope.options.chrome.showMapControls &&
         scope.state.snapshot?.map?.scenePlaces != null
     val switchInColumn = sceneColumn && wide && builders[SeatLayerPickerPart.MapControls] == null
+    val sceneLine = remember { PickerMapTopLine() }
+    val sceneEdge = with(LocalDensity.current) { SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp.roundToPx() }
     // The overlays are grouped by the rung they are READ at, in the order they
     // are PAINTED. A stack's paint order is not a reading order, and a group
     // with some ordered members falls back to geometry for the rest — so every
@@ -539,9 +541,13 @@ internal fun BoxScope.PickerMapOverlays(
             PickerMapChromeRegion(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp),
+                    .padding(SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp)
+                    .onSizeChanged { sceneLine.end = it.width + sceneEdge },
             ) { SeatLayerPickerViewModeControl(compact = true) }
+        } else {
+            sceneLine.end = 0
         }
+        if (venue3D && !panorama) PickerSceneTruths(sceneLine, wide)
         CompositionLocalProvider(LocalPickerSceneFoot provides sceneFoot) {
             SeatLayerPickerPart(
                 SeatLayerPickerPart.Venue3D,
