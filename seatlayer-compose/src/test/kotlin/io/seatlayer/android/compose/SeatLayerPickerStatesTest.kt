@@ -92,6 +92,19 @@ public class SeatLayerPickerStatesTest {
     }
 
     @Test
+    public fun closedSalesAreNotSoldOutAndCoverNothing() {
+        val gone = listOf(fixtureCategory(available = 0))
+        var covered: Boolean? = null
+        show(pickerAccessScope(categories = gone, salesClosed = true)) {
+            SeatLayerPickerSoldOutOverlay()
+            covered = pickerDecisionSurfaceUp()
+        }
+
+        composeRule.onAllNodesWithText("Sold out").assertCountEquals(0)
+        assertEquals("a screen reader still finds the map", false, covered)
+    }
+
+    @Test
     public fun theSalesClosedStatementIsDrawnOnlyWhenSalesAreClosed() {
         show(pickerAccessScope(salesClosed = true)) { SeatLayerPickerSalesClosedStatement() }
         composeRule.onNodeWithText("Sales are closed").assertExists()

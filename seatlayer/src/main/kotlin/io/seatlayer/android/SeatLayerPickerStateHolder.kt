@@ -48,6 +48,8 @@ public class SeatLayerPickerStateHolder(
         extraBufferCapacity = 8,
     )
     private val mutableSelectionLimits = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+    private val mutableRefusedPresses =
+        MutableSharedFlow<SeatLayerPickerRefusedPress>(extraBufferCapacity = 1)
     private val mutableVenueShown = MutableStateFlow(false)
     private var presentationSessionId: String? = null
 
@@ -154,6 +156,15 @@ public class SeatLayerPickerStateHolder(
     public val selectionLimits: SharedFlow<Int> = mutableSelectionLimits.asSharedFlow()
 
     /**
+     * Presses on places that cannot be bought now, each with the reason.
+     *
+     * Nothing follows them: no card, and nothing in the cart. The ready-made picker
+     * says each in a toast; in a layout of your own, say it yourself.
+     */
+    public val refusedPresses: SharedFlow<SeatLayerPickerRefusedPress> =
+        mutableRefusedPresses.asSharedFlow()
+
+    /**
      * The runtime's own expiry signal, once per expiry.
      *
      * A snapshot only shows a hold going inactive, which is also what a buyer
@@ -246,17 +257,18 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptSnapshot(reported: SeatLayerPickerSnapshot): Boolean =
         synchronized(lock) {
             if (reported.event.key != configuration.event) return@synchronized false
-            val candidate = reported.spokenWith(controller::supportsCapability)
             val currentState = mutableState.value
             val current = currentState.snapshot
+            if (
+                current != null &&
+                (reported.sessionId != current.sessionId ||
+                    reported.revision <= current.revision)
+            ) return@synchronized false
+            val candidate = controller.pressesGivenBack
+                .takeOut(currentState, reported.spokenWith(controller::supportsCapability))
             val asked = currentState.presentation.suiteRequest
             val presentation = currentState.presentation
                 .makingRoomFor(current?.selection.orEmpty(), candidate.selection)
-            if (
-                current != null &&
-                (candidate.sessionId != current.sessionId ||
-                    candidate.revision <= current.revision)
-            ) return@synchronized false
 
             write(
                 currentState,
@@ -287,6 +299,7 @@ public class SeatLayerPickerStateHolder(
         val root = value as? kotlinx.serialization.json.JsonObject
         val seat = decodeSeatLayerPickerRetappedSeat(root?.get("seat") ?: value) ?: return
         if (!seat.mayBeAskedAbout(state.value.snapshot?.hold?.active == true)) return
+        if (controller.pressesGivenBack.again(seat)) return
         updateWithoutSuite { presentation ->
             if (presentation.candidateSeat != null || presentation.pendingTable != null) presentation
             else presentation.copy(
@@ -361,7 +374,15 @@ public class SeatLayerPickerStateHolder(
 
     /** A `selection.limit` from the page; one without a number says nothing. */
     internal fun acceptSelectionLimit(value: JsonElement?) {
-        decodeSelectionLimit(value)?.let(mutableSelectionLimits::tryEmit)
+        decodeSelectionLimit(value)?.let(::reachLimit)
+    }
+
+    internal fun reachLimit(limit: Int) {
+        mutableSelectionLimits.tryEmit(limit)
+    }
+
+    internal fun refuse(press: SeatLayerPickerRefusedPress) {
+        mutableRefusedPresses.tryEmit(press)
     }
 
     /** An expiry the buyer was told about; a hold that just leaves is a sale. */
@@ -387,13 +408,7 @@ public class SeatLayerPickerStateHolder(
             (value as? kotlinx.serialization.json.JsonObject)?.get("area") ?: value,
         )?.let { state.value.snapshot?.now(it) ?: it } ?: return
         if (state.value.isReady) {
-            val snapshot = state.value.snapshot
-            if (snapshot != null && snapshot.amountsOf(area) == null) {
-                // Nothing of it can be asked for. Where that is the order's own limit,
-                // it is said as for a seat.
-                if (snapshot.limitClosesArea(area)) mutableSelectionLimits.tryEmit(snapshot.maxSelection)
-                return
-            }
+            if (refusesArea(area)) return
             updateWithoutSuite { presentation ->
                 if (presentation.activePrompt != null) presentation
                 else presentation.copy(

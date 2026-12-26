@@ -69,11 +69,19 @@ public fun seatLayerPickerIsSoldOut(state: SeatLayerPickerState): Boolean {
     return seated.all { it.available <= 0 }
 }
 
+/** The same, unless sales are closed: that is said in its own words, and the map stays in sight. */
+@Composable
+internal fun pickerSaysSoldOut(): Boolean {
+    val state = LocalSeatLayerPickerScope.current.state
+    val closed = state.snapshot?.event?.salesClosed == true && !pickerLineSpeaks()
+    return !closed && seatLayerPickerIsSoldOut(state)
+}
+
 /** Nothing seated is left. Informational — the picker offers no waitlist. */
 @Composable
 public fun SeatLayerPickerSoldOutOverlay(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    if (!scope.state.isReady || !seatLayerPickerIsSoldOut(scope.state)) return
+    if (!scope.state.isReady || !pickerSaysSoldOut()) return
     val snapshot = scope.state.snapshot
     val eyebrow = (
         snapshot?.branding?.brandName

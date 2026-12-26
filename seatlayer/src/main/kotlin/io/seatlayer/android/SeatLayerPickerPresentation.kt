@@ -325,7 +325,7 @@ public object SeatLayerPickerProjections {
         return SeatLayerPickerConfirmedCartProjection(kept, totals(kept, suites))
     }
 
-    private fun isTicketOf(
+    internal fun isTicketOf(
         line: SeatLayerPickerCartLine,
         seat: SeatLayerPickerSelectedSeat,
     ): Boolean {

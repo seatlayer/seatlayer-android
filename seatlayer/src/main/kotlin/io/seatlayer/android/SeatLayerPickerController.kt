@@ -37,6 +37,7 @@ public class SeatLayerPickerController internal constructor(
     private val availabilityFlight = SeatLayerSharedFlight<SeatLayerPickerLifecycleResult?>()
     private val lineFlight = SeatLayerJoinLineFlight(this)
     internal val suiteAsking = SeatLayerSuiteAsking(this)
+    internal val pressesGivenBack = SeatLayerPressesGivenBack(this)
 
     public val snapshot: SeatLayerPickerSnapshot?
         get() = stateHolder.state.value.snapshot
@@ -701,6 +702,7 @@ public class SeatLayerPickerController internal constructor(
         presentationCoordinator.reset()
         lineFlight.reset()
         suiteAsking.reset()
+        pressesGivenBack.reset()
         availabilityFlight.cancel()
         disconnect()
     }

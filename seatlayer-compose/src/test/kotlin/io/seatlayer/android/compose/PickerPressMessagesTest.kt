@@ -16,7 +16,9 @@ import io.seatlayer.android.BridgeErrorDetails
 import io.seatlayer.android.SeatLayerException
 import io.seatlayer.android.SeatLayerPickerActionFailure
 import io.seatlayer.android.SeatLayerPickerPresentationState
+import io.seatlayer.android.SeatLayerPickerRefusedPress
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -113,6 +115,33 @@ public class PickerPressMessagesTest {
         composeRule.mainClock.advanceTimeBy(SLOW_PRESS_AFTER_MILLIS)
         composeRule.waitForIdle()
         composeRule.onAllNodesWithText(strings.takingLonger).assertCountEquals(0)
+    }
+
+    @Test
+    public fun aPressThatIsNotTakenSaysWhy() {
+        val scope = scope(null, null)
+        show(scope, PickerPresses())
+
+        scope.refuses(SeatLayerPickerRefusedPress.SalesClosed)
+        composeRule.onNodeWithText(strings.salesClosedToast).assertExists()
+
+        scope.refuses(SeatLayerPickerRefusedPress.SoldOut)
+        composeRule.onNodeWithText(strings.soldOutTitle).assertExists()
+
+        // A reason of a later version has no words here, and leaves what stands.
+        scope.refuses(SeatLayerPickerRefusedPress("moved"))
+        composeRule.onNodeWithText(strings.soldOutTitle).assertExists()
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun SeatLayerPickerScope.refuses(press: SeatLayerPickerRefusedPress) {
+        val field = stateHolder.javaClass.getDeclaredField("mutableRefusedPresses")
+        field.isAccessible = true
+        composeRule.runOnIdle {
+            (field.get(stateHolder) as MutableSharedFlow<SeatLayerPickerRefusedPress>).tryEmit(press)
+        }
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.waitForIdle()
     }
 
     private fun timeout() = SeatLayerException.Timeout(CHECKOUT, 45_000)

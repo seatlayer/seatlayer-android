@@ -64,8 +64,8 @@
   to it. The ready-made picker uses the prompt where you replace the seat card, switch it
   or `confirmSelection` off, or give a `tablePrompt`. For a card of your own,
   `snapshot.amountsOf(table)` gives the fewest and the most guests a buyer can ask for.
-- **A press on a standing area with nothing left to choose asks nothing.** Where only the
-  limit of the order is in the way, a short message says it. For a card of your own,
+- **A press on a standing area with nothing left to choose asks nothing.** A short message
+  says why: it is sold out, or the order is full. For a card of your own,
   `snapshot.amountsOf(area)` gives the least and the most a buyer can ask for, and an area
   has its `displayLabel`, `displayType`, `entrance`, `bookingMode`, `minOccupancy`,
   `maxOccupancy`, `wheelchairPlaces` and `wheelchairAvailable`.
@@ -92,6 +92,8 @@
 - **An event whose sales are closed is not called sold out.** "Sold out" stood over the
   whole map. The map stays in sight, and the header and the cart say that sales are
   closed. Seats that are held already can still be paid for.
+- **A press while sales are closed chooses nothing,** and a short message says why. In a
+  layout of your own, `stateHolder.refusedPresses` reports it.
 - **A ticket that leaves the cart closes its place.** The cards under it jumped up. A
   swiped card goes on out, and comes back if its ticket stays. A red bar stood in its
   place until the page had removed the ticket, and for good where it could not.

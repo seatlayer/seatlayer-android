@@ -579,7 +579,9 @@ contract does not.
   leaves the card up with the reason, and `setGeneralAdmissionQuantity` throws it.
 - `snapshot.amountsOf(area)` is what a buyer can ask for there now: `least`, `most` and
   how many are `available`. Null is nothing, and then no prompt comes up. Where only the
-  order's limit is in the way, `stateHolder.selectionLimits` reports it.
+  order's limit is in the way, `stateHolder.selectionLimits` reports it, and
+  `stateHolder.refusedPresses` reports an area that is sold out. An area adds nothing to a
+  hold your app owns: a press there is refused like any other change of that hold.
 - A table that is sold as one (`bookingMode` `whole` or `variable`) has the seat card.
   One for a party of any size it has room for asks for the guests on it. Nothing is sent
   while the buyer counts: the answer calls `setTableQuantity`, which checks the number
@@ -624,6 +626,11 @@ contract does not.
   command, the quantity and the ticket the buyer had asked for.
 - A tap past the ticket limit selects nothing and says the limit in a toast.
   `stateHolder.selectionLimits` reports it to a layout of your own.
+- While sales are closed, a press on a seat, a table or a standing area opens no card and
+  puts nothing in the cart. The seat goes back to the page, and a toast says that sales are
+  closed. `stateHolder.refusedPresses` reports it to a layout of your own, with
+  `SeatLayerPickerRefusedPress.SalesClosed`. Tickets the buyer has already stay in the
+  cart, can be removed there, and can be paid for where they are held.
 
 ### When the connection goes
 

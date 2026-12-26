@@ -28,7 +28,7 @@ class SeatLayerPickerSuiteRequestTest {
         behavior: SeatLayerPickerBehavior = SeatLayerPickerBehavior(suiteRequests = true),
         layoutAsksForSuites: Boolean = false,
         answer: String = """{"sent":true}""",
-    ) = RecordedPage(setOf(capability), behavior, layoutAsksForSuites) { command, _ ->
+    ) = RecordedPage(setOf(capability, WAITING_LINE_CAPABILITY), behavior, layoutAsksForSuites) { command, _ ->
         when (command) {
             REQUEST_SUITE_COMMAND -> RecordedPage.Answer.Res(json(answer))
             else -> RecordedPage.Answer.Res()
