@@ -53,18 +53,19 @@ internal data class PickerVenueInsets(
 /**
  * What covers the phone's map as soon as it is there: the column in its
  * [corner], and the Map/3D control at the top. The viewport insets say the same
- * once the map is there.
+ * once the map is there. On a [low] map that control is beside the venue.
  */
 internal fun pickerVenueInsets(
     options: SeatLayerPickerOptions,
     corner: SeatLayerPickerMapCorner?,
+    low: Boolean = false,
 ): PickerVenueInsets {
     val control = SeatLayerSizeTokens.MAP_ANCHOR_INSET + SeatLayerSizeTokens.MAP_CONTROL_SIZE
     return PickerVenueInsets(
         flat = corner?.let { SeatLayerPickerViewportInsets(corner = it) },
         with3D = if (options.enable3D && options.chrome.showViewModeControl) {
             SeatLayerPickerViewportInsets(
-                top = control.toDouble(),
+                top = if (low) 0.0 else control.toDouble(),
                 corner = corner,
             )
         } else {

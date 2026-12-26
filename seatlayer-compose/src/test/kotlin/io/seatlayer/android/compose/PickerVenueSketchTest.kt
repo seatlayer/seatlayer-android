@@ -95,6 +95,13 @@ public class PickerVenueSketchTest {
     }
 
     @Test
+    public fun aPhoneHeldSidewaysKeepsNoBandForItsCorners() {
+        val asked = requireNotNull(pickerVenueInsets(SeatLayerPickerOptions(), null, low = true).with3D)
+
+        assertEquals(0.0, asked.top, 0.0)
+    }
+
+    @Test
     public fun aPhoneWithoutThatControlKeepsNoBand() {
         val chrome = SeatLayerPickerChromeOptions(showViewModeControl = false)
 

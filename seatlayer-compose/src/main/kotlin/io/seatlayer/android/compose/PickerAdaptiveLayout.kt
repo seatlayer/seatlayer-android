@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun BoxScope.CompactChrome(
     builders: SeatLayerPickerBuilders,
+    low: Boolean,
     bottomPadding: Dp,
     onTopMeasured: (Int) -> Unit,
     onBottomMeasured: (Int) -> Unit,
@@ -116,7 +117,10 @@ internal fun BoxScope.CompactChrome(
                 .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
                 .onGloballyPositioned {
                     topLine.below = it.size.height
-                    onTopMeasured(it.size.height)
+                    // A phone held sideways has a wide and low map: what stands at
+                    // its top stands in the corners, beside the venue. Only the
+                    // strip of levels goes across.
+                    onTopMeasured(if (low && !stripUp) 0 else it.size.height)
                 },
             horizontalAlignment = Alignment.End,
         ) {

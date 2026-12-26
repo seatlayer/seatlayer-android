@@ -229,6 +229,8 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
             breakpoint = styles.wideBreakpoint.value,
             shortestSide = LocalConfiguration.current.smallestScreenWidthDp,
         )
+        // A phone held sideways.
+        val low = !wide && maxWidth > maxHeight
         // An app's own controls stand where the app puts them.
         val columnCorner = if (wide || builders[SeatLayerPickerPart.MapControls] != null) {
             null
@@ -360,11 +362,12 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             ) {
                                 movableMap(
                                     Modifier.fillMaxSize(),
-                                    pickerVenueInsets(options, columnCorner),
+                                    pickerVenueInsets(options, columnCorner, low),
                                 )
                             }
                             CompactChrome(
                                 builders = builders,
+                                low = low,
                                 bottomPadding = bottomInset,
                                 onTopMeasured = { topChromePixels = it },
                                 onBottomMeasured = { bottomChromePixels = it },
