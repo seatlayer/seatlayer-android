@@ -15,12 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -71,6 +73,8 @@ internal fun PickerTotalLine(modifier: Modifier = Modifier, names: Boolean = tru
     val swell = pickerLandingSwell(summary.count + summary.total)
     val ink = lerp(scope.theme.text, scope.theme.accent, swell)
     val scale = 1f + CartSheetLiterals.SWELL_SCALE * swell
+    // Each of the two grows away from its own end of the line.
+    val start = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else 0f
 
     Column(
         modifier = modifier
@@ -93,7 +97,7 @@ internal fun PickerTotalLine(modifier: Modifier = Modifier, names: Boolean = tru
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
-                        transformOrigin = TransformOrigin(0f, 0.5f)
+                        transformOrigin = TransformOrigin(start, 0.5f)
                     },
                 color = ink,
                 fontSize = SeatLayerTypeTokens.FOOT_TOTAL_LABEL_SIZE.sp,
@@ -107,7 +111,7 @@ internal fun PickerTotalLine(modifier: Modifier = Modifier, names: Boolean = tru
                     modifier = Modifier.graphicsLayer {
                         scaleX = scale
                         scaleY = scale
-                        transformOrigin = TransformOrigin(1f, 0.5f)
+                        transformOrigin = TransformOrigin(1f - start, 0.5f)
                     },
                     color = ink,
                     fontSize = SeatLayerTypeTokens.FOOT_TOTAL_AMOUNT_SIZE.sp,
