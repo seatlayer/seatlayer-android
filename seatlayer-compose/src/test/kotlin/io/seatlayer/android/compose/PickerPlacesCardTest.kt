@@ -112,6 +112,17 @@ public class PickerPlacesCardTest {
     }
 
     @Test
+    public fun theLimitItNamesIsThatOfTheOrderAndNotWhatIsLeftOfIt() {
+        open(LAWN) {
+            it.copy(ticketCount = 8, cartLines = listOf(evidenceTicketLine("A-12", "A", "A", "12").copy(quantity = 8)))
+        }
+        more()
+
+        shows("2", "You can select up to 10 tickets for this order.")
+        button("More tickets").assertIsNotEnabled()
+    }
+
+    @Test
     public fun itKeepsItsNumbersWhileTheHoldTakesTheLastPlaces() {
         val waits = CompletableDeferred<JsonElement?>()
         val scope = open(LAWN.copy(available = 2))
