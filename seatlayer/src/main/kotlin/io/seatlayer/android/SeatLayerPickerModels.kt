@@ -273,6 +273,14 @@ public data class SeatLayerPickerCartLine(
     val suiteId: String? = null,
     /** The same suite with its name; on every seat of a suite in a handoff. */
     val suite: SeatLayerPickerSeatSuite? = null,
+    /**
+     * While a hold runs, whether this line is on it. A seat the buyer chose
+     * since is not, and nobody keeps it for them until the next hold.
+     *
+     * Null without a hold, and with a map page that does not name
+     * `cart-line-held-v1`: every line counts as held there.
+     */
+    val held: Boolean? = null,
 ) {
     public val total: Double get() = unitPrice * quantity
 }

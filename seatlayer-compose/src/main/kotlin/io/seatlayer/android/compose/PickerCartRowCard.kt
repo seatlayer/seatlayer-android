@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun PickerCartRowCard(
     card: PickerCartPlaceCard<PickerCartTicket>,
+    /** The turns of the seats that have just come, by [PickerCartTicket.identity]. */
+    turns: Map<Any, Int>,
     still: Boolean,
     onClosed: (PickerCartTicket) -> Unit,
 ) {
@@ -60,7 +62,9 @@ internal fun PickerCartRowCard(
     val sets = if (listed) emptyList() else pickerCartSets(seats).filterNot { it.all(hasGone) }
     val placed: @Composable (PickerCartTicket, Boolean, @Composable () -> Unit) -> Unit = { ticket, across, drawn ->
         key(ticket.identity) {
-            PickerCartPlace(hasGone(ticket), { onClosed(ticket) }, still, across = across, content = drawn)
+            PickerCartPlace(hasGone(ticket), { onClosed(ticket) }, still, across = across) {
+                Box(pickerCartArrival(turns[ticket.identity], still)) { drawn() }
+            }
         }
     }
     // "4 × €80" beside the row has counted its seats already.
@@ -211,7 +215,13 @@ private fun PickerCartSeatChip(ticket: PickerCartTicket) {
                 .matchParentSize()
                 .padding(top = OVERHANG, end = OVERHANG, bottom = OVERHANG)
                 .background(theme.surface, CircleShape)
-                .border(1.dp, theme.divider, CircleShape),
+                .then(
+                    if (ticket.unheld) {
+                        Modifier.pickerDashedOutline(theme.mutedText, SeatLayerSizeTokens.CART_CHIP_HEIGHT.dp / 2)
+                    } else {
+                        Modifier.border(1.dp, theme.divider, CircleShape)
+                    },
+                ),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -256,10 +266,12 @@ private fun PickerCartSeatRow(ticket: PickerCartTicket) {
             .pickerShowsOnMap(ticket)
             .semantics(mergeDescendants = true) { contentDescription = ticket.spoken },
     ) {
-        HorizontalDivider(
-            modifier = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp),
-            color = theme.divider,
-        )
+        val hairline = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp)
+        if (ticket.unheld) {
+            PickerDashedLine(theme.mutedText, hairline)
+        } else {
+            HorizontalDivider(modifier = hairline, color = theme.divider)
+        }
         Row {
             Row(
                 Modifier

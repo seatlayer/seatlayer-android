@@ -232,6 +232,49 @@ public class PickerCartPlacesTest {
         assertTrue(one("A 1").getUnclippedBoundsInRoot().left > home.left + 200.dp)
     }
 
+    @Test
+    public fun newTicketsLandOneAfterTheOther() {
+        // A ticket grows from the side one reads from, so read from the right its
+        // left edge says how far it is.
+        show("A 1", direction = LayoutDirection.Rtl)
+        change { seats = listOf("A 1", "B 1", "C 1") }
+
+        val film = List(FRAMES) {
+            seats.map(::left).also {
+                composeRule.mainClock.advanceTimeByFrame()
+                composeRule.waitForIdle()
+            }
+        }
+        val gone = film.map { edges -> edges.zip(film.last()) { edge, end -> edge - end } }
+        val (stood, second, third) = seats.indices.map { seat -> gone.map { it[seat] } }
+
+        assertTrue("$stood", stood.all { it == 0f })
+        assertTrue("$second", second.first() > 1f)
+        assertTrue("$second then $third", second.zip(third).any { (one, other) -> other > one + 1f })
+        assertTrue("$second then $third", second.zip(third).none { (one, other) -> other < one - ROUNDING })
+    }
+
+    @Test
+    public fun theSeatLeftOfARowOfTwoHasNotJustCome() {
+        show("A 1", "A 2", direction = LayoutDirection.Rtl)
+
+        change { seats = listOf("A 1") }
+
+        val first = left("A 1")
+        settle()
+        assertEquals(left("A 1"), first, 0f)
+    }
+
+    @Test
+    public fun eachTicketHasItsTurnUntilTheCartChanges() {
+        val arrivals = PickerCartArrivals()
+
+        assertEquals(mapOf<Any, Int>("a" to 0, "b" to 1), arrivals.of(listOf("a", "b")))
+        assertEquals(mapOf<Any, Int>("a" to 0, "b" to 1), arrivals.of(listOf("a", "b")))
+        assertEquals(mapOf<Any, Int>("c" to 0), arrivals.of(listOf("a", "c", "b")))
+        assertEquals(emptyMap<Any, Int>(), arrivals.of(listOf("a", "b")))
+    }
+
     private fun show(vararg shown: String, direction: LayoutDirection = LayoutDirection.Ltr) {
         seats = shown.toList()
         composeRule.setContent {
@@ -319,6 +362,8 @@ public class PickerCartPlacesTest {
     private fun text(words: String) = composeRule.onAllNodesWithText(words, useUnmergedTree = true)
 
     private fun seat(number: String): DpRect = text(number)[0].getUnclippedBoundsInRoot()
+
+    private fun left(seat: String): Float = one(seat).getUnclippedBoundsInRoot().left.value
 
     private fun height(): Float = composeRule.onNodeWithTag(UNDER).getUnclippedBoundsInRoot().top.value
 

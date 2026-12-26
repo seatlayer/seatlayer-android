@@ -32,6 +32,12 @@
 - **`SeatLayerPickerPrewarmer.prewarm(context, configuration)` prepares the picker of one
   event.** The page is kept for the next picker, and with a page that names
   `page-prepare-v1` the event's map is there already. `cancelPrewarm()` lets it go.
+- **A ticket added after the seats were held looks like one.** Its outline is dashed, and
+  the button says "Secure 2 more & checkout". Where your app has the hold, only the seats
+  on it have the lock, and the new ones can be swiped out of the cart again. It needs a
+  map page that names `cart-line-held-v1`. In your own cart: `held` on a cart line.
+- **New tickets land in the cart one after the other,** as in the other SDKs. They were
+  there at once.
 
 **Fixed**
 

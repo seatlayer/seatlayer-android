@@ -242,8 +242,11 @@ internal fun rememberCheckoutCtaState(
         busy = busy,
         selectionValidity = snapshot?.selectionValidity,
         ticketCount = confirmed.totals.quantity,
-        // The bridge does not distinguish held lines from freshly picked ones.
-        pendingCount = 0,
+        pendingCount = if (snapshot?.hold?.active == true) {
+            confirmed.items.filter { it.held == false }.sumOf { it.quantity.coerceAtLeast(1) }
+        } else {
+            0
+        },
         holdActive = snapshot?.hold?.active == true,
         canOfferFind = canOfferFind,
     ).let { if (label == scope.strings.holdAndCheckout) it else it.copy(label = label) }

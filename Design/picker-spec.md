@@ -2410,6 +2410,20 @@ a lock is not a colour. A held card is never swipeable; its × stays, because
 hiding it left a buyer back from checkout with a washed card and no way to
 change anything, and the runtime's refusal is drawn as a state with a way out.
 
+**A seat chosen after the hold.** The buyer who takes the best seats, which the
+picker holds, and then taps one more has a cart that is kept in part.
+`cart.items[].held` (`cart-line-held-v1`) says which lines are on the hold. While
+the picker owns it, a line with `held: false` is dashed: its chip or its own card
+has a dashed outline in `color.*.mutedText` instead of the hairline, and in a row
+that lists its seats the hairline over it is dashed. Dashes of 3 stand in gaps of
+2, a whole number of them round the outline where the platform leaves that to the
+port. The button counts them (§3.10.3,
+`strings.secureMoreAndCheckout`), and the next hold makes them solid. While the
+host owns the hold the lock says which seats are on it and nothing is dashed: a
+line with `held: false` is an ordinary card, on a card of its own beside the held
+seats of its row, and can be swiped. A runtime that leaves `held` out holds every
+line.
+
 **Motion.** A card arrives on `motion.duration.enter` with a small rise and
 scale-up, staggered across a set that lands together. A card whose removal has
 been asked for fades to `opacity.removing` in the same frame as the press and
@@ -2486,7 +2500,8 @@ line (§3.13.15) → its words, before anything below. Otherwise:
    on it saying no. Gated exactly as the tray's own card is —
    best-available enabled, not read-only, no existing hold — because a door
    into an empty room is worse than none.
-8. a hold exists and more are pending → `strings.secureMoreAndCheckout`
+8. a hold exists and tickets were chosen since → `strings.secureMoreAndCheckout`
+   with how many (the sum of `quantity` over the lines with `held: false`)
 9. a hold exists, nothing pending → `strings.continueToCheckout`
 10. tickets, no hold → `strings.holdAndCheckout`
 11. nothing picked, and no finder to offer → disabled, `strings.selectSeats`
@@ -3673,10 +3688,6 @@ not fake them, and do not design around their absence as if it were permanent.
   price. Natively this needs a per-category previous price, which the snapshot
   does not carry. (The sold-out half is built: `free`, under
   `category-availability-v1`, separates *zero* from *not reported*; §3.2.)
-- **Held versus pending counts for `Secure more`.** `strings.secureMoreAndCheckout`
-  needs how many of the buyer's tickets are already held and how many are still
-  pending. Until the split is reported the label falls back to
-  `strings.continueToCheckout`.
 - **The camera's fit pose, `map.atVenueFit`.** The two back-out discs
   (§3.5) dim from it, and the SDK reads it from the snapshot's `map` object as
   an optional boolean. A runtime that does not report it leaves the field
@@ -3883,6 +3894,7 @@ from the wrong one.
 | `table-quantity-v1` | the table guest-count prompt |
 | `hold-ownership-v1`, `hold-selection-v1` | who owns a hold, and holding a named selection |
 | `checkout-handoff-v1`, `checkout-handoff-reject-v1` | the hold crossing to the host, and giving it back |
+| `cart-line-held-v1` | `cart.items[].held`: while a hold runs, whether the line is on it. A line that is not can be removed and changed, also where the host owns the hold (§3.10.2) |
 | `cart-line-remove-v1` | removing a cart line the selection cannot name |
 | `host-pricing-v1` | the host's own category and tier prices (`pricing.categories`) and, from runtime 1.0.0, single-seat and table prices by label (`pricing.objects`: a number, or `{ tiers }`) on the rail, the seat card, the cart and the handoff, sent in `init.config.pricing` and changed live with `picker.setPricing`; a category the host leaves out keeps the chart's price, a seat listed in `objects` wins over its category, and an older runtime keeps the chart's prices for all |
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
