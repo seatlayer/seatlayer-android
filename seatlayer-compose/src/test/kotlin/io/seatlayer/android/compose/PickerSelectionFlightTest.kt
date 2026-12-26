@@ -46,6 +46,18 @@ class PickerSelectionFlightTest {
         assertTrue(seatLayerFlightOpacity(1f) < 0.2f)
     }
 
+    /** The spring is at the cart early: a chip that faded with its way was gone before the count. */
+    @Test
+    fun theChipIsStillReadableWhenItReachesTheCart() {
+        // Its way is done after a good third of its time.
+        assertTrue(seatLayerFlightWay(0.4f) >= 1f)
+        assertTrue(seatLayerFlightOpacity(0.4f) > 0.75f)
+        assertTrue(seatLayerFlightScale(0.4f) > 0.85f)
+        // It goes past the cart and comes back to it.
+        assertTrue(seatLayerFlightWay(0.6f) > 1.05f)
+        assertEquals(1f, seatLayerFlightWay(1f), TOLERANCE)
+    }
+
     @Test
     fun theLandingIsTheChipsToReportAndTheSwellWaitsForIt() {
         val scope = flightScope()
