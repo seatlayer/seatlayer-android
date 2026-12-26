@@ -8,6 +8,11 @@
   tablet, for which it is not tall enough, and the seat card covered the seat it
   asked about. `SeatLayerPickerOptions(layout = SeatLayerPickerLayoutMode.Wide)`
   still asks for the panel.
+- **Held sideways the seat stays in view over its card.** On a low map the map did not
+  move at all. The buttons at the map's end go on in a second column where one does not
+  fit under Map / 3D.
+- **The test badge shares the map's top line with Map / 3D** on a phone. It took a line
+  of its own.
 - **A message on a phone's map stands over the level button.** It covered the
   button's words.
 - **No wheelchair on the map of a venue without accessible seats.** The button

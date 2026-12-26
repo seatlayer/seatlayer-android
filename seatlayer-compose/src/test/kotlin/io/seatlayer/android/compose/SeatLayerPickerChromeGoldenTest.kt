@@ -14,6 +14,7 @@ import io.seatlayer.android.SeatLayerPickerThemeMode
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 /**
@@ -37,6 +38,17 @@ public class SeatLayerPickerChromeGoldenTest {
     @Test
     public fun overviewDark() {
         capture(PickerEvidenceScenario.Overview, SeatLayerPickerThemeMode.Dark, "overview-dark")
+    }
+
+    @Test
+    public fun overviewHeldSideways() {
+        // Too short for one column of discs under the Map/3D control.
+        RuntimeEnvironment.setQualifiers("+w740dp-h360dp-land")
+        capture(
+            PickerEvidenceScenario.Overview,
+            SeatLayerPickerThemeMode.Light,
+            "overview-sideways-light",
+        )
     }
 
     @Test
