@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
+
+**The map: 1.7.16 to 1.7.18**
 
 **Added**
 
@@ -13,9 +15,18 @@
   `snapshot.map.isList`.
 - **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
   with a map page that names `first-view-list-v1`. An older page opens on the map.
+- **3D opens at once from the map.** The venue is drawn behind the map while the buyer
+  looks at it, and again when they come back to the app.
+- **A Season or a run opens with the seat card of any event:** the view from the seat, the
+  price for the dates chosen, the ticket types and seats together. The dates open in the
+  card, and a press on one leaves it out.
+- **A very large hall opens sooner in a Season or a run.**
 
 **Fixed**
 
+- **The card of a table that is sold whole says what all of its guests cost.** It gave
+  the price of one guest, and the cart then the whole amount. The price of one stands
+  under it.
 - **A map page that Android ended is loaded again.** Android ends the process that draws
   the map when it needs the memory. The picker then showed its error view, and "Try
   again" crashed the app. Now the map loads by itself, when the buyer can see it, and
@@ -53,6 +64,14 @@
   its edge and did the same as "Back to venue", so it is drawn over the whole venue only.
 - **No wheelchair on the map of a venue without accessible seats.** The button
   opens only how the map is drawn there, and has two sliders for a mark now.
+- **A picker that opens in 3D shows no flat map first.** The venue is built beside the map,
+  and its picture stays until 3D stands.
+- **A Season lists only the ticket types it sells.** The others stood there without a use.
+- **A hold whose answer never came is asked for again,** and the buyer keeps the seats they
+  had when other seats are taken instead.
+- **A curved block carries its name in its middle.**
+- **The thin lines over a ticket's notes and between the filters are as light as every
+  other line.** They were drawn almost black.
 
 ## 0.8.0
 

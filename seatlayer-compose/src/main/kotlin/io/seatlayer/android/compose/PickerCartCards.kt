@@ -368,7 +368,7 @@ private fun PickerCardNotes(
     ) {
         HorizontalDivider(
             modifier = Modifier.padding(bottom = SeatLayerSizeTokens.CART_NOTE_PAD_TOP.dp),
-            color = theme.divider.copy(alpha = CartCardLiterals.NOTE_HAIRLINE),
+            color = theme.divider,
         )
         notes.forEach { note ->
             val title = seatLayerSeatNoteTitle(note.labelKey, scope.strings)
@@ -416,7 +416,6 @@ internal object CartCardLiterals {
     const val LOCK_DISC_WASH = 0.18f
     const val LOCK_GLYPH_SIZE = 10f
     const val HELD_WASH = 0.07f
-    const val NOTE_HAIRLINE = 0.6f
     const val HELD_BORDER = 0.45f
     const val SWIPE_GLYPH_SIZE = 16f
     const val SWIPE_GLYPH_INSET = 14f

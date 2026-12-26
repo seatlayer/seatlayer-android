@@ -143,7 +143,10 @@ internal fun SeatLayerPickerScope.pickerSeatCardPrice(
         val told = suite.told ?: return null
         return PickerSeatCardPrice(pickerMoney(told.price, told.currency))
     }
-    val prices = seats.map { seat -> seat.tiers.firstOrNull { it.id == tierId }?.price ?: seat.price }
+    // A table that is sold whole costs its price for each guest, as in the cart.
+    val prices = seats.flatMap { seat ->
+        List(seatLayerGuestsOf(seat)) { seat.tiers.firstOrNull { it.id == tierId }?.price ?: seat.price }
+    }
     val pressed = seats.first()
     val currency = pressed.tiers.firstOrNull { it.id == tierId }?.currency ?: pressed.currency
     val same = prices.size > 1 && prices.distinct().size == 1

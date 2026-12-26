@@ -77,8 +77,6 @@ public final class io.seatlayer.android.compose.CartCardLiterals {
     descriptor: F
   public static final float HELD_WASH = 0.07f;
     descriptor: F
-  public static final float NOTE_HAIRLINE = 0.6f;
-    descriptor: F
   public static final float HELD_BORDER = 0.45f;
     descriptor: F
   public static final float SWIPE_GLYPH_SIZE = 16.0f;
@@ -1199,6 +1197,8 @@ public final class io.seatlayer.android.compose.PickerConfirmCardKt {
     descriptor: (Lio/seatlayer/android/compose/PickerSeatAsk;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;ZLandroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.PickerConfirmCardPartsKt {
+  public static final int seatLayerGuestsOf(io.seatlayer.android.SeatLayerPickerSelectedSeat);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;)I
   public static final java.util.List<io.seatlayer.android.compose.SeatLayerIdentityCell> seatLayerTableIdentityCells(io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.compose.SeatLayerPickerStrings, boolean);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Lio/seatlayer/android/compose/SeatLayerPickerStrings;Z)Ljava/util/List;
   public static java.util.List seatLayerTableIdentityCells$default(io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.compose.SeatLayerPickerStrings, boolean, int, java.lang.Object);
@@ -2933,7 +2933,7 @@ public final class io.seatlayer.android.compose.SeatLayerDesignSource {
     descriptor: Ljava/lang/String;
   public static final java.lang.String COMPONENTS_SHA256 = "4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "5fde7c9c0cd0058ce5b11764af4accb76eae6a9f4b2364195ee7d2c0fd5778e9";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "ba7bb8ef9f2031254dabe22f38e256800e5c7e00f81d49a801a43e5f4c6b8dae";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
