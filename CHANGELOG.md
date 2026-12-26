@@ -29,6 +29,9 @@
   listed one under the other. A ticket alone in its row is one line instead of two. The
   line under the total names the section and a shared row once as well: "215 · Row 28 ·
   5, 6, 10".
+- **`SeatLayerPickerPrewarmer.prewarm(context, configuration)` prepares the picker of one
+  event.** The page is kept for the next picker, and with a page that names
+  `page-prepare-v1` the event's map is there already. `cancelPrewarm()` lets it go.
 
 **Fixed**
 

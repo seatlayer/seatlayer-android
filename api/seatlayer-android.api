@@ -67,6 +67,8 @@ public final class io.seatlayer.android.BridgeClient {
     descriptor: (Lio/seatlayer/android/BridgeClient;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
   public final void sendInit(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)V
+  public final void sendPrepare(kotlinx.serialization.json.JsonElement);
+    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void ingest(io.seatlayer.android.Envelope);
     descriptor: (Lio/seatlayer/android/Envelope;)V
   public final void close();
@@ -2164,6 +2166,10 @@ public final class io.seatlayer.android.SeatLayerJoinLineFlight {
   public final void reset();
     descriptor: ()V
 }
+public final class io.seatlayer.android.SeatLayerPagePrepareKt {
+  public static final kotlinx.serialization.json.JsonObject pagePreparePayload(io.seatlayer.android.SeatLayerConfiguration);
+    descriptor: (Lio/seatlayer/android/SeatLayerConfiguration;)Lkotlinx/serialization/json/JsonObject;
+}
 final class io.seatlayer.android.SeatLayerPageRecovery$Companion {
   public io.seatlayer.android.SeatLayerPageRecovery$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
     descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -4229,6 +4235,12 @@ public final class io.seatlayer.android.SeatLayerPickerPrewarmer {
     descriptor: Lio/seatlayer/android/SeatLayerPickerPrewarmer;
   public final java.lang.Object prewarm(android.content.Context, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerPrewarmResult>);
     descriptor: (Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final java.lang.Object prewarm(android.content.Context, io.seatlayer.android.SeatLayerConfiguration, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerPrewarmResult>);
+    descriptor: (Landroid/content/Context;Lio/seatlayer/android/SeatLayerConfiguration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final void cancelPrewarm();
+    descriptor: ()V
+  public final io.seatlayer.android.SeatLayerPreparedPage takePage$seatlayer();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPreparedPage;
   public final java.lang.Object awaitPendingStartup$seatlayer(kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -5818,6 +5830,48 @@ public final class io.seatlayer.android.SeatLayerPickerZone {
   public boolean equals(java.lang.Object);
     descriptor: (Ljava/lang/Object;)Z
 }
+public final class io.seatlayer.android.SeatLayerPreparedPage {
+  public io.seatlayer.android.SeatLayerPreparedPage(android.content.Context, kotlinx.serialization.json.JsonObject);
+    descriptor: (Landroid/content/Context;Lkotlinx/serialization/json/JsonObject;)V
+  public final io.seatlayer.android.SeatLayerRendererHost getHost();
+    descriptor: ()Lio/seatlayer/android/SeatLayerRendererHost;
+  public final boolean getCanAnswer();
+    descriptor: ()Z
+  public final void load();
+    descriptor: ()V
+  public final void name(kotlinx.serialization.json.JsonObject);
+    descriptor: (Lkotlinx/serialization/json/JsonObject;)V
+  public final java.lang.Object awaitGreeting(kotlin.coroutines.Continuation<? super java.lang.Boolean>);
+    descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final void moveInto(android.view.ViewGroup, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>, kotlin.jvm.functions.Function2<? super java.lang.String, ? super java.lang.Throwable, kotlin.Unit>, kotlin.jvm.functions.Function0<kotlin.Unit>);
+    descriptor: (Landroid/view/ViewGroup;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;)V
+  public final void destroy();
+    descriptor: ()V
+}
+public final class io.seatlayer.android.SeatLayerPreparedPageKt {
+}
+final class io.seatlayer.android.SeatLayerPreparedPageTalk$Companion {
+  public io.seatlayer.android.SeatLayerPreparedPageTalk$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+public final class io.seatlayer.android.SeatLayerPreparedPageTalk {
+  public static final long ANSWER_WINDOW_MILLIS = 6000l;
+    descriptor: J
+  public static final int MESSAGES = 32;
+    descriptor: I
+  public io.seatlayer.android.SeatLayerPreparedPageTalk(kotlinx.serialization.json.JsonObject);
+    descriptor: (Lkotlinx/serialization/json/JsonObject;)V
+  public final boolean getGreeted();
+    descriptor: ()Z
+  public final io.seatlayer.android.Envelope hear(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lio/seatlayer/android/Envelope;
+  public final io.seatlayer.android.Envelope name(kotlinx.serialization.json.JsonObject);
+    descriptor: (Lkotlinx/serialization/json/JsonObject;)Lio/seatlayer/android/Envelope;
+  public final boolean canAnswer(long);
+    descriptor: (J)Z
+  public final java.util.List<java.lang.String> said();
+    descriptor: ()Ljava/util/List;
+}
 public final class io.seatlayer.android.SeatLayerPriceOffer {
   public io.seatlayer.android.SeatLayerPriceOffer(java.lang.String, boolean, java.lang.Double);
     descriptor: (Ljava/lang/String;ZLjava/lang/Double;)V
@@ -5865,6 +5919,8 @@ public final class io.seatlayer.android.SeatLayerRendererHost implements io.seat
     descriptor: ()Z
   public final boolean isSupported();
     descriptor: ()Z
+  public final void moveInto(android.view.ViewGroup);
+    descriptor: (Landroid/view/ViewGroup;)V
   public final void load();
     descriptor: ()V
   public void send(io.seatlayer.android.Envelope);

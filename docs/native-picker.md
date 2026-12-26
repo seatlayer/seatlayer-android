@@ -959,10 +959,15 @@ lifecycleScope.launch {
 
 `rendererPageLoaded` is `true` when the pinned credential-free mobile document
 finishes warming and `false` when that optional page step times out or fails
-after the engine starts. `pickerSessionCreated` is always `false`. The
-prewarmer receives no event identity, credentials, or hold; stores only
+after the engine starts. `pickerSessionCreated` is always `false`. This call
+receives no event identity, credentials, or hold; stores only
 application context; and destroys its temporary hardened WebView immediately
-after the attempt. Concurrent calls share the process startup. Cancelling a
+after the attempt.
+
+`prewarm(applicationContext, configuration)` also keeps the page, for the next
+`SeatLayerPickerMapView` that loads, and asks for the event's map in advance where
+the event has a public key and the page names `page-prepare-v1`. The page is let go
+after five minutes, when Android asks for memory, or with `cancelPrewarm()`. Concurrent calls share the process startup. Cancelling a
 caller stops its wait, not the platform startup already in flight.
 
 The raw and picker map Views are created lazily during `load` and wait for an

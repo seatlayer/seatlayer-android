@@ -70,6 +70,17 @@ internal class BridgeClient(
         channel.send(Envelope(kind = "init", type = "init", payload = payload))
     }
 
+    /**
+     * Name the event to ask for while the page is still loading. It has no
+     * answer: whatever can't be prepared, the page asks for after `init`.
+     */
+    fun sendPrepare(payload: JsonElement) {
+        synchronized(lock) {
+            if (closed) return
+        }
+        channel.send(Envelope(kind = "cmd", type = "page.prepare", payload = payload))
+    }
+
     fun ingest(envelope: Envelope) {
         synchronized(lock) {
             if (closed) return
