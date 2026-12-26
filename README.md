@@ -14,6 +14,8 @@ The ready-made picker and public components use Jetpack Compose, with View/XML
 interop for existing Android screens. SeatLayer is seating chart and
 reserved-seat ticketing software built for venues up to stadium scale.
 
+![The seat map picker of the Android SDK: a seat's card with its ticket types and the view from it, a look around in 3D from the seat, both seats in the cart, and the 3D venue](https://raw.githubusercontent.com/seatlayer/seatlayer-android/main/docs/media/picker-flow.gif)
+
 ## What SeatLayer is
 
 SeatLayer is reserved-seat ticketing and seating software: organizers sell with hosted checkout,
