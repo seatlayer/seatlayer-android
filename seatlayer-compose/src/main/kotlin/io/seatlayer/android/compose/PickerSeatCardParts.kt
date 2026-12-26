@@ -49,13 +49,16 @@ internal val PICKER_PICTURE_PLATE: Color =
 /** What stands on [PICKER_PICTURE_PLATE]. */
 internal val PICKER_PLATE_INK: Color = Color.White
 
-/** The way to look at the seat before answering. A null [onClick] is a busy picker. */
+/**
+ * The quiet button beside a card's own: the way to look at the seat before answering, or
+ * a second answer. A null [onClick] is a busy picker.
+ */
 internal data class PickerCardLook(
-    val glyph: SeatLayerPickerGlyph,
     val label: String,
-    /** What a screen reader hears, where that is more than [label]. */
-    val spoken: String,
     val onClick: (() -> Unit)?,
+    val glyph: SeatLayerPickerGlyph? = null,
+    /** What a screen reader hears, where that is more than [label]. */
+    val spoken: String = label,
 )
 
 /** How a button on a card writes its words. */
@@ -154,12 +157,14 @@ internal fun PickerCardLookButton(
         contentAlignment = Alignment.Center,
     ) {
         Row(Modifier.clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
-            SeatLayerPickerIcon(
-                look.glyph,
-                ink,
-                Modifier.size(SeatLayerSizeTokens.CONFIRM_LOOK_ICON_SIZE.dp),
-            )
-            Spacer(Modifier.width(SeatLayerSizeTokens.CONFIRM_LOOK_GAP.dp))
+            if (look.glyph != null) {
+                SeatLayerPickerIcon(
+                    look.glyph,
+                    ink,
+                    Modifier.size(SeatLayerSizeTokens.CONFIRM_LOOK_ICON_SIZE.dp),
+                )
+                Spacer(Modifier.width(SeatLayerSizeTokens.CONFIRM_LOOK_GAP.dp))
+            }
             SeatLayerPickerText(
                 look.label,
                 color = ink,
@@ -177,8 +182,12 @@ internal fun PickerCardLookButton(
 }
 
 /** What [PickerCardLookButton] adds to its words, beside the card's answer. */
-internal const val PICKER_LOOK_CHROME: Float = 2 * SeatLayerSizeTokens.CONFIRM_BODY_PAD_X +
-    SeatLayerSizeTokens.CONFIRM_LOOK_ICON_SIZE + SeatLayerSizeTokens.CONFIRM_LOOK_GAP
+internal val PickerCardLook.chrome: Float
+    get() = 2 * SeatLayerSizeTokens.CONFIRM_BODY_PAD_X + if (glyph == null) {
+        0f
+    } else {
+        SeatLayerSizeTokens.CONFIRM_LOOK_ICON_SIZE + SeatLayerSizeTokens.CONFIRM_LOOK_GAP
+    }
 
 /** The app's own button corner, or [own] where the app set none. */
 internal fun SeatLayerPickerStyles.radiusOr(own: Dp): Dp =

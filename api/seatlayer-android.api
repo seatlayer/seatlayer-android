@@ -825,6 +825,8 @@ final class io.seatlayer.android.PendingCommand {
 public final class io.seatlayer.android.PickerAmountsKt {
   public static final io.seatlayer.android.SeatLayerPickerAmounts amountsOf(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;)Lio/seatlayer/android/SeatLayerPickerAmounts;
+  public static final io.seatlayer.android.SeatLayerPickerAmounts amountsOf(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerPickerSelectedSeat);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerPickerSelectedSeat;)Lio/seatlayer/android/SeatLayerPickerAmounts;
   public static final boolean limitClosesArea(io.seatlayer.android.SeatLayerPickerSnapshot, io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSnapshot;Lio/seatlayer/android/SeatLayerPickerGeneralAdmissionArea;)Z
   public static final int getTicketsOfLimit(io.seatlayer.android.SeatLayerPickerSnapshot);
@@ -940,6 +942,8 @@ public final class io.seatlayer.android.PickerControllerPresentationKt {
   public static final java.lang.Object performOpenSeatCard(io.seatlayer.android.SeatLayerPickerController, io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.SeatLayerPickerCardIntent, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Lio/seatlayer/android/SeatLayerPickerCardIntent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static final java.lang.Object performCloseSeatCard(io.seatlayer.android.SeatLayerPickerController, kotlin.coroutines.Continuation<? super kotlin.Unit>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public static final java.lang.Object performDismissSeatRemoval(io.seatlayer.android.SeatLayerPickerController, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static final java.lang.Object performLiftSeat(io.seatlayer.android.SeatLayerPickerController, java.lang.String, java.lang.Double, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSeatLift>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

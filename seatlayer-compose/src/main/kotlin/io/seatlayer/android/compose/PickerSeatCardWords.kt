@@ -48,16 +48,13 @@ internal fun pickerSeatCardNames(
     // A ticket in the cart has its type already, where there was one to choose.
     val bought = seat.tiers.takeIf { inCart && it.size > 1 }
         ?.firstOrNull { it.id == seat.tierId }?.name
-    val table = seatLayerTableIdentityCells(seat, strings, inCart)
-        ?: return PickerSeatCardNames(
-            place = pickerFacts(section, named, bought),
-            title = pickerSeatTitle(seats, snapshot, strings),
-        )
-    val party = table.dropLast(1).filterNot(SeatLayerIdentityCell::isEmpty)
-        .map(SeatLayerIdentityCell::words)
     return PickerSeatCardNames(
-        place = pickerFacts(section, named, bought, *party.toTypedArray()),
-        title = table.last().words(),
+        place = pickerFacts(section, named, bought),
+        title = if (seat.isTableSoldAsOne) {
+            pickerTableName(seat, strings)
+        } else {
+            pickerSeatTitle(seats, snapshot, strings)
+        },
     )
 }
 
@@ -132,12 +129,14 @@ internal data class PickerSeatCardPrice(val whole: String, val each: String? = n
 
 /**
  * What [seats] cost in the ticket type [tierId], or null where the page has not
- * said it. A [suite] has one price, which no one seat of it knows.
+ * said it. A [suite] has one price, which no one seat of it knows, and a table has its
+ * price for each of the [guests] the buyer has asked for.
  */
 internal fun SeatLayerPickerScope.pickerSeatCardPrice(
     seats: List<SeatLayerPickerSelectedSeat>,
     tierId: String?,
     suite: PickerSuiteFace?,
+    guests: Int? = null,
 ): PickerSeatCardPrice? {
     if (suite != null) {
         val told = suite.told ?: return null
@@ -145,7 +144,7 @@ internal fun SeatLayerPickerScope.pickerSeatCardPrice(
     }
     // A table that is sold whole costs its price for each guest, as in the cart.
     val prices = seats.flatMap { seat ->
-        List(seatLayerGuestsOf(seat)) { seat.tiers.firstOrNull { it.id == tierId }?.price ?: seat.price }
+        List(guests ?: seatLayerGuestsOf(seat)) { seat.tiers.firstOrNull { it.id == tierId }?.price ?: seat.price }
     }
     val pressed = seats.first()
     val currency = pressed.tiers.firstOrNull { it.id == tierId }?.currency ?: pressed.currency

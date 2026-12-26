@@ -83,9 +83,8 @@ public class SeatLayerPickerVisualEvidenceTest {
             PickerEvidenceScenario.Table,
             themeMode = SeatLayerPickerThemeMode.Dark,
         )
-        composeRule.onNodeWithText("Terrace table 7").assertIsDisplayed()
-        composeRule.onNodeWithText("Choose the number of guests for this table")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("2 to 8 at this table").assertIsDisplayed()
+        composeRule.onNodeWithText("Add table for 4").assertIsDisplayed()
     }
 
     @Test

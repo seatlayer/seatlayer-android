@@ -1,12 +1,14 @@
 package io.seatlayer.android.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,15 +24,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.max
 
 /*
  * What a ticket has on a card of its own and on the card of its row: the line of
@@ -41,34 +47,101 @@ import androidx.compose.ui.unit.sp
  * The line of a ticket on a card of its own.
  *
  * The price and the actions stand in the middle of the card's height, however
- * many lines the words take.
+ * many lines the words take. "Change" follows the words.
  */
 @Composable
 internal fun PickerCartCardLine(ticket: PickerCartTicket) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier
-                .weight(1f)
-                .padding(
+        PickerCartWordsAndChange(
+            modifier = Modifier.weight(1f),
+            indent = SeatLayerSizeTokens.CART_CARD_PAD_X.dp + pickerCardMarkSize(ticket.held) +
+                SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp - CHANGE_PAD,
+            change = { PickerCartChange(ticket) },
+        ) {
+            Row(
+                Modifier.padding(
                     start = SeatLayerSizeTokens.CART_CARD_PAD_X.dp,
                     top = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
                     bottom = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
                 ),
-        ) {
-            PickerCartFirstLine { PickerCardMark(ticket.held, ticket.color) }
-            Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
-            Column {
-                PickerCartText(
-                    name = ticket.words.name,
-                    facts = ticket.words.facts,
-                    offer = ticket.offer,
-                )
-                ticket.words.place?.let { PickerCartText(facts = listOf(PickerCartFact(it))) }
+            ) {
+                PickerCartFirstLine { PickerCardMark(ticket.held, ticket.color) }
+                Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
+                Column {
+                    PickerCartText(
+                        name = ticket.words.name,
+                        facts = ticket.words.facts,
+                        offer = ticket.offer,
+                    )
+                    ticket.words.place?.let { PickerCartText(facts = listOf(PickerCartFact(it))) }
+                }
             }
         }
         Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
         PickerCartAmount(ticket.amount)
         PickerCartActions(ticket)
+    }
+}
+
+/**
+ * [words], and [change] behind them. Where that would break a word, or the words over
+ * more than one line more, it stands under them, [indent] from the start.
+ */
+@Composable
+private fun PickerCartWordsAndChange(
+    modifier: Modifier,
+    indent: Dp,
+    change: @Composable () -> Unit,
+    words: @Composable () -> Unit,
+) {
+    val lineHeight = pickerCartLineExtent()
+    Layout(contents = listOf(words, change), modifier = modifier) { (said, buttons), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val line = said.first()
+        val button = buttons.firstOrNull()?.measure(loose)
+        val beside = max(0, constraints.maxWidth - (button?.width ?: 0))
+        val most = line.minIntrinsicHeight(constraints.maxWidth) + lineHeight.roundToPx()
+        val fits = button == null || line.minIntrinsicWidth(Constraints.Infinity) <= beside &&
+            line.minIntrinsicHeight(beside) <= most
+        val text = line.measure(if (fits) loose.copy(maxWidth = beside) else loose)
+        val under = button?.height.takeUnless { fits } ?: 0
+        val height = max(text.height + under, button?.height ?: 0)
+        layout(constraints.maxWidth, height) {
+            text.placeRelative(0, (height - under - text.height) / 2)
+            button?.placeRelative(
+                x = if (fits) text.width else indent.roundToPx(),
+                y = if (fits) (height - button.height) / 2 else text.height,
+            )
+        }
+    }
+}
+
+/** "Change", behind the guests of a table: a small outlined button in a whole target. */
+@Composable
+private fun PickerCartChange(ticket: PickerCartTicket) {
+    val change = ticket.change ?: return
+    val scope = LocalSeatLayerPickerScope.current
+    val label = ticket.changeLabel(scope.strings)
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(ACTION_RADIUS))
+            .clickable(enabled = !ticket.removing, role = Role.Button, onClick = change)
+            .semantics { contentDescription = label }
+            .heightIn(min = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
+            .padding(horizontal = CHANGE_PAD),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = scope.strings.changeWord,
+            modifier = Modifier
+                .clearAndSetSemantics { }
+                .border(1.dp, scope.theme.divider, RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+            color = scope.theme.text,
+            maxLines = 1,
+            softWrap = false,
+            style = pickerCartLineStyle(size = SeatLayerTypeTokens.CART_TEXT_SIZE - 1, weight = 600),
+        )
     }
 }
 
@@ -236,3 +309,6 @@ private fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
 }
 
 private val ACTION_RADIUS = 8.dp
+
+/** The room beside "Change", which takes a press as well. */
+private val CHANGE_PAD = 7.dp

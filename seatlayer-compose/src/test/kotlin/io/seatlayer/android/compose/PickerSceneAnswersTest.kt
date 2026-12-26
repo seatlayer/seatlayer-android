@@ -100,9 +100,9 @@ public class PickerSceneAnswersTest {
     }
 
     @Test
-    public fun theTablePromptOpensInTheSceneOfTheWideLayout() {
+    public fun theCardOfATableOpensInTheSceneOfTheWideLayout() {
         wide()
-        prompt(PickerEvidenceScenario.Table, strings.chooseTableGuests)
+        prompt(PickerEvidenceScenario.Table, strings.atThisTable(2, 8))
     }
 
     private fun prompt(asked: PickerEvidenceScenario, words: String) {

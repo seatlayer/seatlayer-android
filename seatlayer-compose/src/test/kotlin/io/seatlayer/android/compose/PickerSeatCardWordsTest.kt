@@ -95,37 +95,20 @@ class PickerSeatCardWordsTest {
         assertEquals("Corner stand", names(booth.copy(displayLabel = "Corner stand")).title)
     }
 
+    /** Who comes is asked, or said, on a line of its own. */
     @Test
-    fun aWholeTableNamesItsGuestsAndItsName() {
-        assertEquals("Gallery · Standard · Guests 4", names(table(section = "Gallery")).place)
+    fun aTableSoldAsOneNamesItsPlaceAndNotItsGuests() {
+        assertEquals("Gallery · Standard", names(table(section = "Gallery")).place)
         assertEquals("Table T2", names(table(section = "Gallery")).title)
-        assertEquals("Standard · Guests 4", names(table()).place)
-        // A table with no capacity still says which table it is.
-        assertEquals("Standard", names(table().copy(capacity = null)).place)
-        assertEquals("Table T2", names(table().copy(capacity = null)).title)
+        val party = table().copy(bookingMode = "variable", quantity = 3, minOccupancy = 2, maxOccupancy = 6)
+        assertEquals(PickerSeatCardNames("Standard", "Table T2"), names(party))
+        assertEquals(PickerSeatCardNames("Standard", "Table T2"), names(party, inCart = true))
     }
 
     @Test
-    fun aPartyTableGivesItsRangeUntilItIsInTheCart() {
-        val party = table().copy(
-            bookingMode = "variable",
-            quantity = 2,
-            capacity = 6,
-            minOccupancy = 2,
-            maxOccupancy = 6,
-        )
-        fun guests(table: SeatLayerPickerSelectedSeat, inCart: Boolean = false) =
-            names(table, category = null, inCart = inCart).place
-
-        assertEquals("Guests 2\u20136", guests(party))
-        assertEquals("Guests 2", guests(party, inCart = true))
-        assertEquals("Guests 3", guests(party.copy(quantity = 3), inCart = true))
-        // A count outside the table's own range is not a party it can carry.
-        assertEquals("Guests 2\u20136", guests(party.copy(quantity = 9), inCart = true))
-        assertEquals(
-            "Guests 4",
-            guests(party.copy(minOccupancy = 4, maxOccupancy = 4, quantity = null)),
-        )
+    fun aTableWhoseNameHasTheWordAlreadyIsNotCalledTableTwice() {
+        assertEquals("Table 9", names(table().copy(rowLabel = "Table 9")).title)
+        assertEquals("Table Tablet", names(table().copy(rowLabel = "Tablet")).title)
     }
 
     @Test

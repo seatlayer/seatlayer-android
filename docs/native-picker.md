@@ -338,7 +338,7 @@ layouts unless the last column says otherwise:
 | `SeatConfirmation` | `seatConfirmation` | `SeatLayerPickerSeatConfirmation`, tier selector and tier choices | **Wide layout only**, on the map |
 | `ConfirmCard` | `confirmCard` | `SeatLayerConfirmCard` | **Phone only**, on the map |
 | `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` | Both, where the card of a seat stands |
-| `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` | Both, in a window over the picker |
+| `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` | Both, where the card of a seat stands. The ready-made seat card asks for the guests of a table itself; this is for a card of your own |
 | `CartList` | `cartList` | `SeatLayerPickerCartList` | Phone: in the open cart sheet. Wide: in the side panel |
 | `CartSheet` | `cartSheet` | `SeatLayerPickerCartSheet` | **Phone only**: the whole cart |
 | `Venue3D` | `venue3D` | `SeatLayerVenue3D` | Over the 3D venue |
@@ -580,8 +580,18 @@ contract does not.
 - `snapshot.amountsOf(area)` is what a buyer can ask for there now: `least`, `most` and
   how many are `available`. Null is nothing, and then no prompt comes up. Where only the
   order's limit is in the way, `stateHolder.selectionLimits` reports it.
-- Variable tables use capacity plus min/max occupancy. The prompt prevents an
-  out-of-bounds quantity before the controller validates it again.
+- A table that is sold as one (`bookingMode` `whole` or `variable`) has the seat card.
+  One for a party of any size it has room for asks for the guests on it. Nothing is sent
+  while the buyer counts: the answer calls `setTableQuantity`, which checks the number
+  again, and then adds the table. A refused one leaves the card up with the reason.
+- "Change" on the table's line in the cart, or a second press on the table, opens the
+  card again with the guests it has. `SeatLayerPickerCartList(changesGuests = true)` shows
+  "Change" in a layout of your own that has `SeatLayerConfirmCard`.
+- `SeatLayerPickerTablePrompt` asks the same without the view. The ready-made picker uses
+  it where the seat card is your own or switched off, and where `confirmSelection` is off.
+  While it is up, `SeatLayerConfirmCard` leaves the table to it.
+- `snapshot.amountsOf(table)` is what a buyer can ask for at a table for a party: `least`
+  and `most`, with the order's limit counted in. Null is a table that asks for no number.
 - Selection validity, maximum selection, in-flight mutations, read-only mode,
   and host-owned holds all participate in enabled/disabled state.
 
@@ -720,7 +730,8 @@ contract does not.
 - A press on a free seat opens one card: the view from the seat, where it is with its
   category, its number and price, its notes, its ticket types, "Seats together" and
   the answer. A part with nothing to say is not there. A press on a seat in the cart
-  opens the same card with "Remove seat".
+  opens the same card with "Remove seat". A table that is sold as one asks for its
+  guests there, and keeps, changes or removes them once it is in the cart.
 - On a phone it stands on the foot of the screen, over the cart, and the map brings
   the seat into the part that stays clear. In the wide layout it stands beside its
   seat. Its cross, a press beside it, a push down and Back all close it without an
@@ -799,7 +810,9 @@ contract does not.
   unavailable state. Closing restores the same target rather than changing the
   selection or 3D seat.
 - Hardware/predictive Back walks prompt → expanded cart → panorama → a suite sold
-  on request → 3D → seat confirmation → list of seats → focused section → host close. `picker.closeSeatView` is sent
+  on request → 3D → seat confirmation → list of seats → focused section → host close. A card
+  about a ticket of the cart closes before the open sheet under it, and the view from a
+  table before the card that asks for its guests. `picker.closeSeatView` is sent
   only when advertised. A runtime that does not advertise it keeps its own
   panorama close affordance authoritative, and native Back is not claimed for
   that path.

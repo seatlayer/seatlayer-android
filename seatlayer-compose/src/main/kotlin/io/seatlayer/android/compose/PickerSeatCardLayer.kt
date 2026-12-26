@@ -44,7 +44,7 @@ internal fun PickerSeatCardLayer(
     if (!scope.options.chrome.showConfirmCard) return
     val suiteAsked = scope.suiteOnCard != null
     val presentation = scope.state.presentation
-    val candidate = presentation.candidateSeat
+    val candidate = scope.seatOnCard(scope.options.seatCardAsksForGuests(builders))
         // One card at a time: the newest press is the one that is asked about.
         .takeIf { !suiteAsked && presentation.activePrompt !is SeatLayerPickerPrompt.GeneralAdmission }
     val answers = rememberPickerSeatAnswers()
@@ -69,6 +69,7 @@ internal fun PickerSeatCardLayer(
                     ask = card.ask,
                     onAnswer = { answers.give(scope, card.ask, flight) },
                     onClose = close,
+                    onRemove = { answers.remove(scope, card.ask) },
                     style = scope.styles[part],
                     wide = place.beside,
                 )

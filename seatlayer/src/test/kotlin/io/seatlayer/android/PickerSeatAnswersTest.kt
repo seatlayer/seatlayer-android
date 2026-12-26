@@ -104,6 +104,65 @@ class PickerSeatAnswersTest {
     }
 
     @Test
+    fun aTableIsInNoCartUntilItsGuestsAreCounted() = runTest {
+        val commands = mutableListOf<String>()
+        val holder = holder(events = setOf("seat.retap"), onCommand = commands::add)
+        holder.acceptSnapshot(json(withTable(revision = 2)))
+
+        val asked = holder.state.value
+        assertEquals("V6", asked.presentation.pendingTable?.label)
+        assertNull(asked.presentation.candidateSeat)
+        assertEquals(emptyList<String>(), asked.presentation.confirmedCart(asked.snapshot).items.map { it.label })
+        // One question at a time.
+        holder.acceptSeatRetap(json("""{"seat":{"id":"seat-1","label":"A-1"}}"""))
+        assertNull(holder.state.value.presentation.candidateSeat)
+
+        holder.controller.confirmPendingTable()
+
+        val taken = holder.state.value
+        assertNull(taken.presentation.pendingTable)
+        assertEquals(listOf("V6"), taken.presentation.confirmedCart(taken.snapshot).items.map { it.label })
+        assertEquals(emptyList<String>(), commands)
+    }
+
+    @Test
+    fun backLeavesTheCardOfATableInTheCartBeforeTheSheetUnderIt() = runTest {
+        val holder = holder()
+        holder.acceptSnapshot(json(withTable(revision = 2)))
+        holder.controller.confirmPendingTable()
+        holder.setCartSheetExpanded(true)
+        val table = requireNotNull(holder.state.value.snapshot).selection.single()
+        holder.controller.openSeatCard(table, SeatLayerPickerCardIntent.Remove)
+
+        assertEquals(SeatLayerPickerBackStep.Confirmation, holder.controller.back())
+        assertEquals("V6", holder.state.value.snapshot?.selection?.single()?.label)
+        assertEquals(SeatLayerPickerBackStep.Cart, holder.controller.back())
+    }
+
+    @Test
+    fun aCardAboutATicketOfTheCartGivesWayToWhatStillWaits() = runTest {
+        val holder = holder()
+        holder.acceptSnapshot(json(snapshot(revision = 2, seats = """{"id":"seat-1","label":"A-1"}""")))
+        val bought = requireNotNull(holder.state.value.presentation.candidateSeat)
+        holder.controller.confirmPending()
+        holder.acceptSnapshot(
+            json(
+                snapshot(
+                    revision = 3,
+                    seats = """{"id":"seat-1","label":"A-1"},{"id":"seat-2","label":"A-2"}""",
+                ),
+            ),
+        )
+        holder.controller.openSeatCard(bought, SeatLayerPickerCardIntent.Remove)
+        assertEquals("A-1", holder.state.value.presentation.seatAwaitingRemoval?.label)
+
+        holder.controller.dismissSeatRemoval()
+
+        assertNull(holder.state.value.presentation.seatAwaitingRemoval)
+        assertEquals("A-2", holder.state.value.presentation.candidateSeat?.label)
+    }
+
+    @Test
     fun theStatusFieldArrivesWholeOrNotAtAll() {
         val decoded = decodeSeatLayerPickerSnapshot(
             json(
@@ -159,6 +218,15 @@ class PickerSeatAnswersTest {
             """{"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"$sessionId",
                 "revision":$revision,"event":{"key":"ev"},"hold":{"active":$hold},
                 "selection":{"seats":[$seats]}}"""
+
+        /** A table for two to six guests that is selected, with its line in the cart. */
+        fun withTable(revision: Int): String =
+            """{"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"s","revision":$revision,
+                "event":{"key":"ev"},"hold":{"active":false},
+                "selection":{"seats":[{"id":"t6","label":"V6","objectType":"table",
+                "bookingMode":"variable","minOccupancy":2,"maxOccupancy":6}]},
+                "cart":{"currency":"EUR","quantity":2,"items":[{"label":"V6",
+                "objectType":"table","unitPrice":50,"currency":"EUR","quantity":2}]}}"""
 
         fun json(raw: String): JsonElement = bridgeJson.parseToJsonElement(raw)
     }

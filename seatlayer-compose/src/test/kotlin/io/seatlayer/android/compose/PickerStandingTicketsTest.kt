@@ -76,9 +76,9 @@ public class PickerStandingTicketsTest {
     public fun theCartHasOneLineForEachKindWithItsNumber() {
         show(place(1), place(2), place(3).copy(tierId = "child", unitPrice = 18.0), place(4))
 
-        text("Lawn\u00a0· 3 tickets\u00a0· Adult").assertCountEquals(1)
+        text("Lawn\u00a0· 3\u00a0tickets\u00a0· Adult").assertCountEquals(1)
         text("USD 75.00").assertCountEquals(1)
-        text("Lawn\u00a0· 1 ticket\u00a0· Child").assertCountEquals(1)
+        text("Lawn\u00a0· 1\u00a0ticket\u00a0· Child").assertCountEquals(1)
         composeRule.onAllNodesWithContentDescription("Remove 3 tickets Lawn").assertCountEquals(1)
         composeRule.onAllNodesWithContentDescription("Remove 1 ticket Lawn").assertCountEquals(1)
     }

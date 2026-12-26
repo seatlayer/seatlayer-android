@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -151,6 +152,25 @@ class SeatLayerPickerSuitesTest {
             page.presentation.confirmedCart(page.controller.snapshot).totals.total,
             0.0,
         )
+    }
+
+    @Test
+    fun theCountWordsWaitForTheGuestsOfATable() {
+        val page = RecordedPage().ready(empty)
+        page.snapshot(selected)
+        page.controller.confirmPending()
+        val table = json("""{"id":"t6","label":"V6","objectType":"table","bookingMode":"variable","maxOccupancy":6}""")
+        val counted = JsonObject(
+            selected.getValue("cart").jsonObject + ("countText" to JsonPrimitive("1 suite · 8 guests, 1 ticket")),
+        )
+        page.snapshot(selected.revised(21, "selection" to added(selected, "selection", "seats", table), "cart" to counted))
+
+        assertEquals("V6", page.presentation.pendingTable?.label)
+        assertEquals("1 suite · 8 guests", page.presentation.cartCountText)
+
+        page.controller.confirmPendingTable()
+
+        assertEquals("1 suite · 8 guests, 1 ticket", page.presentation.cartCountText)
     }
 
     @Test

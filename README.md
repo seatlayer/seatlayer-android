@@ -731,7 +731,7 @@ part.
 | `SeatConfirmation` | `SeatLayerPickerSeatConfirmation`, `SeatLayerPickerTierSelector`, and `SeatLayerPickerTierChoices` |
 | `ConfirmCard` | `SeatLayerConfirmCard` |
 | `GeneralAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` |
-| `TablePrompt` | `SeatLayerPickerTablePrompt` |
+| `TablePrompt` | `SeatLayerPickerTablePrompt`: how many guests at a table. The ready-made seat card asks it itself; this is for a card of your own |
 | `CartList` | `SeatLayerPickerCartList` |
 | `CartSheet` | `SeatLayerPickerCartSheet` |
 | `Venue3D` | `SeatLayerVenue3D` |

@@ -288,7 +288,7 @@ public class SeatLayerPickerStateHolder(
         val seat = decodeSeatLayerPickerRetappedSeat(root?.get("seat") ?: value) ?: return
         if (!seat.mayBeAskedAbout(state.value.snapshot?.hold?.active == true)) return
         updateWithoutSuite { presentation ->
-            if (presentation.candidateSeat != null) presentation
+            if (presentation.candidateSeat != null || presentation.pendingTable != null) presentation
             else presentation.copy(
                 candidateSeat = seat,
                 cardIntent = SeatLayerPickerCardIntent.Remove,
@@ -714,7 +714,7 @@ public class SeatLayerPickerStateHolder(
             } else {
                 !behavior.panelInitiallyCollapsed
             },
-            cartCountText = if (unanswered != null && removalCandidate == null) {
+            cartCountText = if (pendingTable != null || unanswered != null && removalCandidate == null) {
                 current.cartCountText.takeIf { sameSession }
             } else {
                 snapshot.cartCountText
@@ -740,10 +740,9 @@ public class SeatLayerPickerStateHolder(
      * [SeatLayerPickerFocusPoints.present].
      */
     private fun write(before: SeatLayerPickerState, after: SeatLayerPickerState) {
-        val seatId = after.presentation.candidateSeat?.id
-        if (seatId != null && seatId != before.presentation.candidateSeat?.id) {
-            focusPoints.present(seatId)
-        }
+        fun raised(asked: SeatLayerPickerPresentationState.() -> SeatLayerPickerSelectedSeat?): String? =
+            after.presentation.asked()?.id.takeIf { it != before.presentation.asked()?.id }
+        (raised { candidateSeat } ?: raised { pendingTable })?.let(focusPoints::present)
         mutableState.value = after
     }
 }

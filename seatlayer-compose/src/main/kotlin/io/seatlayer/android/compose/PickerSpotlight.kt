@@ -73,6 +73,7 @@ internal fun SeatLayerSpotlightGlass(
             seatLayerSpotlightReach(
                 pressed = asked.firstOrNull { it.id == seat.id }?.screenPoint,
                 asked = asked.map { it.screenPoint },
+                table = seat.isTableSoldAsOne,
             ),
         )
     }
@@ -137,13 +138,16 @@ internal data class PickerSpotlightReach(
  *
  * Its middle is that of the box around them, and it reaches the farthest of them. A seat
  * without a point is left out; without the pressed seat's there is nothing to measure
- * from, and the light stays that of one seat.
+ * from, and the light stays that of one seat. A [table] that is sold as one stands round
+ * its point, with its chairs.
  */
 internal fun seatLayerSpotlightReach(
     pressed: SeatLayerPickerScreenPoint?,
     asked: List<SeatLayerPickerScreenPoint?>,
+    table: Boolean = false,
 ): PickerSpotlightReach {
     if (pressed == null) return PickerSpotlightReach(Offset.Zero, 0f)
+    if (table) return PickerSpotlightReach(Offset.Zero, SeatLayerSizeTokens.CONFIRM_TABLE_LIGHT)
     val points = asked.filterNotNull() + pressed
     val middleX = (points.minOf { it.x } + points.maxOf { it.x }) / 2
     val middleY = (points.minOf { it.y } + points.maxOf { it.y }) / 2

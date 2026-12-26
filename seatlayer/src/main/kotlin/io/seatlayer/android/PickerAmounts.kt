@@ -5,7 +5,7 @@ package io.seatlayer.android
  * other number with no hold and no reason.
  */
 
-/** The numbers a buyer can choose from, for one standing area. */
+/** The numbers a buyer can choose from, for one standing area or one table. */
 public data class SeatLayerPickerAmounts(
     val least: Int,
     val most: Int,
@@ -47,6 +47,29 @@ private fun SeatLayerPickerSnapshot.amountsOf(
     }
     val most = minOf(places, room)
     return SeatLayerPickerAmounts(least, most, open).takeIf { least >= 1 && most >= least }
+}
+
+/**
+ * How many guests can come to [table] now, or null for a place whose guests are not the
+ * buyer's to say: any seat, and a table that is sold with all its chairs.
+ *
+ * It is any number the table takes, as far as the order has room beside its other
+ * tickets. The guests the cart has the table for already make room for themselves.
+ * [SeatLayerPickerAmounts.available] is how many sit at it.
+ */
+public fun SeatLayerPickerSnapshot.amountsOf(
+    table: SeatLayerPickerSelectedSeat,
+): SeatLayerPickerAmounts? {
+    if (!table.isVariableTable) return null
+    val least = table.minOccupancy?.takeIf { it > 0 } ?: 1
+    val chairs = (table.maxOccupancy ?: table.capacity ?: least).coerceAtLeast(least)
+    val own = cartLines.firstOrNull { it.label == table.label }?.quantity ?: 0
+    val others = (ticketsOfLimit - own).coerceAtLeast(0)
+    return SeatLayerPickerAmounts(
+        least = least,
+        most = minOf(chairs, maxSelection - others).coerceAtLeast(least),
+        available = chairs,
+    )
 }
 
 /** Whether [area] has tickets to give and only the order has no room for them. */

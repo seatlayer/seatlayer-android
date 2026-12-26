@@ -61,6 +61,7 @@ internal fun WholePicker(
             LocalDensity provides Density(density, fontScale),
             LocalLayoutDirection provides direction,
             LocalSeatLayerPickerScope provides shown,
+            LocalPickerTablePrompts provides remember { PickerTablePrompts() },
             LocalSeatLayerPickerClock provides { SEATLAYER_EVIDENCE_NOW_MILLIS.toLong() },
             LocalSeatLayerPickerCapture provides still,
         ) {

@@ -5,6 +5,8 @@ import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSeatNoteTone
+import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.seatNotes
 
 /*
  * What the card says that asks how many: its names, what it costs, the row that
@@ -68,6 +70,38 @@ internal fun SeatLayerPickerScope.areaWords(
             party -> pickerFacts(strings.bookWord, total)
             total == null -> strings.addTickets
             else -> strings.addTicketsFor(quantity, total)
+        },
+    )
+}
+
+/** The card about [table], for the guests of [party], in the words of the seat card. */
+internal fun SeatLayerPickerScope.tableWords(
+    table: SeatLayerPickerSelectedSeat,
+    party: PickerTableParty,
+    tier: SeatLayerPickerCategoryTier?,
+): PickerPlacesWords {
+    val shows = options.seatCard
+    val snapshot = state.snapshot
+    val category = snapshot?.categories?.firstOrNull { it.key == table.categoryKey }
+    return PickerPlacesWords(
+        names = pickerSeatCardNames(
+            seats = listOf(table),
+            snapshot = snapshot,
+            strings = strings,
+            category = category?.label.takeIf { shows.showCategory },
+        ),
+        price = if (shows.showPrice) {
+            pickerSeatCardPrice(listOf(table), tier?.id, suite = null, guests = party.guests)
+        } else {
+            null
+        },
+        priceQuiet = false,
+        notes = table.seatNotes().filter { shows.showEntrance || it.key != ENTRANCE_NOTE },
+        count = guestsRow(party),
+        answer = if (party.had == null) {
+            pickerTableAnswer(party, removing = false, strings)
+        } else {
+            party.keepOrChange(strings)
         },
     )
 }

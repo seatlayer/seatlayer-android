@@ -114,6 +114,7 @@ private fun PickerPanelParts(builders: SeatLayerPickerBuilders) {
                                 top = SeatLayerSizeTokens.CART_CARD_GAP.dp,
                                 bottom = SeatLayerSizeTokens.WIDE_PANEL_GAP.dp,
                             ),
+                            changesGuests = scope.options.seatCardIsReadyMade(builders),
                         )
                     }
                 }

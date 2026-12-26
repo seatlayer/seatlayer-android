@@ -188,11 +188,9 @@ internal fun pickerDecisionSurfaceUp(): Boolean {
     val panorama = state.seatView != null
     val immersive = panorama || state.snapshot?.map?.isVenue3D == true
     val cardUp = scope.cardOverMap && !panorama
-    val promptUp = presentation.activePrompt != null
     val bookedUp = options.showBookedOverlay && presentation.bookedHandoff != null
     val soldOut = state.isReady && !immersive && seatLayerPickerIsSoldOut(state)
     return cardUp ||
-        promptUp ||
         presentation.cartExpanded ||
         bookedUp ||
         soldOut ||

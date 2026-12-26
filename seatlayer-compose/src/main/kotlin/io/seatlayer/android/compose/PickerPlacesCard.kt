@@ -13,8 +13,8 @@ import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.priceOfferOf
 
 /*
- * The card that asks how many: tickets of a standing area. It is the seat card with
- * another question on it.
+ * The card that asks how many: tickets of a standing area, or guests at a table. It is
+ * the seat card with another question on it.
  */
 
 /** What the card offers a choice of. */
@@ -31,8 +31,8 @@ internal class PickerPlacesChoice(
 /**
  * Says [words], and lets the buyer change what is in [choice].
  *
- * [onAnswer] and [onClose] are the card's two answers. [wide] is the card in the middle
- * of a wide map.
+ * [onAnswer] and [onClose] are the card's two answers, and [other] is one more beside the
+ * first. [wide] is the card in the middle of a wide map.
  */
 @Composable
 internal fun PickerPlacesCard(
@@ -44,6 +44,7 @@ internal fun PickerPlacesCard(
     onAnswer: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    other: PickerCardLook? = null,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val shows = scope.options.seatCard
@@ -85,6 +86,7 @@ internal fun PickerPlacesCard(
                 parts = pickerPlacesParts(words, choice, question),
                 answer = { PickerSeatCardPrimary(label = words.answer, onClick = onAnswer) },
                 labels = listOf(words.answer),
+                other = other,
             ),
             ground = style.containerColor ?: scope.theme.surface,
             onClose = leave,
@@ -129,16 +131,17 @@ private fun pickerPlacesParts(
                     .takeIf { !busy },
             )
         }
-        question.refused?.let { add { PickerRefusedLine(it) } }
+        // Over the map the picker's small message tells a press that met no refusal.
+        val aside = LocalPickerPromptPlace.current != null
+        question.refusal.told?.takeUnless { aside && pickerToldBesideTheButton(it.error) }
+            ?.let { add { PickerRefusedLine(it) } }
     }
 }
 
 /** Why the answer was refused, right above the button that gave it. */
 @Composable
-private fun PickerRefusedLine(refused: PickerRefusedAnswer) {
+internal fun PickerRefusedLine(refused: PickerRefusedAnswer) {
     val scope = LocalSeatLayerPickerScope.current
-    // Over the map the picker's small message tells a press that met no refusal.
-    if (LocalPickerPromptPlace.current != null && pickerToldBesideTheButton(refused.error)) return
     val words = pickerErrorWords(
         refused.error,
         scope.strings,

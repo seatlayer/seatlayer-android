@@ -59,7 +59,19 @@ class PickerCartFactsTest {
         val words = words(line, seat().copy(objectType = "table", bookingMode = "whole", tiers = emptyList()))
 
         assertEquals("Table 7", words.name)
-        assertEquals(listOf("Guests 4"), words.facts.map(PickerCartFact::text))
+        assertEquals(listOf("4 guests"), words.facts.map(PickerCartFact::text))
+    }
+
+    @Test
+    fun aTableWhoseNameHasTheWordAlreadyIsNotCalledTableTwice() {
+        fun name(row: String) = words(
+            evidenceTicketLine("table-7", "Terrace", row, "").copy(objectType = "table", seatNumber = null),
+            seat().copy(objectType = "table", bookingMode = "variable", rowLabel = row, tiers = emptyList()),
+        ).name
+
+        assertEquals("Table 7", name("Table 7"))
+        assertEquals("table 7", name("table 7"))
+        assertEquals("Table Tablet", name("Tablet"))
     }
 
     @Test

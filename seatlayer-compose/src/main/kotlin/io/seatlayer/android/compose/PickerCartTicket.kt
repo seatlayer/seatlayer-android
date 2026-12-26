@@ -1,6 +1,7 @@
 package io.seatlayer.android.compose
 
 import androidx.compose.ui.graphics.Color
+import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCartLine
 import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerProjections
@@ -50,13 +51,21 @@ internal class PickerCartTicket(
     val openView: (() -> Unit)?,
     /** Takes the map to the seat, where the map has it. */
     val showOnMap: (() -> Unit)?,
-)
+    /** Raises the card that changes how many come to the table, where another number could. */
+    val change: (() -> Unit)? = null,
+) {
+    /** What a screen reader calls that: which table it is about. */
+    fun changeLabel(strings: SeatLayerPickerStrings): String =
+        "${strings.changeWord}: " +
+            (listOf(words.name) + words.facts.map(PickerCartFact::text)).joinToString(", ")
+}
 
 /** The ticket of [line], resolved from the line and the seat behind it. */
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 internal fun SeatLayerPickerScope.cartTicket(
     line: SeatLayerPickerCartLine,
     coroutineScope: CoroutineScope,
+    changesGuests: Boolean = false,
 ): PickerCartTicket {
     val snapshot = state.snapshot
     val seat = pickerSeatBehind(line, snapshot?.selection.orEmpty())
@@ -89,6 +98,11 @@ internal fun SeatLayerPickerScope.cartTicket(
     val notes = seat?.takeIf { suite == null }?.cartNotes(strings).orEmpty()
     val removable = !options.readOnly
     val ofTheHost = snapshot?.hold?.owner == "host"
+    // A host-owned hold is not the picker's to change — unless the host has said the
+    // checkout came back, which is what excuses the whole gate. A ticket that is not on
+    // it is the buyer's own.
+    val changeable = removable &&
+        (state.presentation.canMutateCart(snapshot) || ofTheHost && line.held == false)
     fun press(action: suspend () -> Unit): () -> Unit = {
         coroutineScope.launch { performAction(action) }
     }
@@ -120,11 +134,7 @@ internal fun SeatLayerPickerScope.cartTicket(
             else -> pickerCartRemoveLabel(line, suite, words, strings)
         },
         removing = removing,
-        // A host-owned hold is not the picker's to change — unless the host has
-        // said the checkout came back, which is what excuses the whole gate. A
-        // ticket that is not on it is the buyer's own.
-        swipes = removable && !removing &&
-            (state.presentation.canMutateCart(snapshot) || ofTheHost && line.held == false),
+        swipes = changeable && !removing,
         remove = {
             if (!removing) {
                 coroutineScope.launch {
@@ -146,6 +156,10 @@ internal fun SeatLayerPickerScope.cartTicket(
                 )
             }
         },
+        change = seat?.takeIf { changesGuests && changeable && snapshot?.partyMayChange(it) == true }
+            ?.let { table ->
+                press { controller.openSeatCard(table, SeatLayerPickerCardIntent.Remove) }
+            },
     )
 }
 

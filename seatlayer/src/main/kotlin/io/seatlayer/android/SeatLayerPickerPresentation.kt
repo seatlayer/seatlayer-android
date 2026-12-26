@@ -71,6 +71,11 @@ public data class SeatLayerPickerPresentationState(
      * in no ticket count and in no total until the card is answered.
      */
     val candidateSeat: SeatLayerPickerSelectedSeat? = null,
+    /**
+     * The table that waits for the number of its guests, with [activePrompt] about it.
+     *
+     * Like [candidateSeat] it is in no cart line and no total until that is answered.
+     */
     val pendingTable: SeatLayerPickerSelectedSeat? = null,
     val activePrompt: SeatLayerPickerPrompt? = null,
     val actionInFlight: Boolean = false,
@@ -136,7 +141,7 @@ public data class SeatLayerPickerPresentationState(
             suites = snapshot?.suites.orEmpty(),
             together = pending?.let { seat ->
                 snapshot?.seatsTogetherWith(seat.id).orEmpty() + snapshot?.seatsSoldWith(seat).orEmpty()
-            }.orEmpty(),
+            }.orEmpty() + listOfNotNull(pendingTable),
         )
     }
 
@@ -184,7 +189,12 @@ public data class SeatLayerPickerPresentationState(
         seatView: SeatLayerSeatView? = null,
     ): SeatLayerPickerBackStep =
         when {
+            // The view from a table is opened on the card that asks about it, and closes first.
+            activePrompt is SeatLayerPickerPrompt.Table && seatView != null -> SeatLayerPickerBackStep.Panorama
             activePrompt != null -> SeatLayerPickerBackStep.Prompt
+            // A card about a ticket of the cart stands over the open sheet.
+            cartExpanded && seatAwaitingRemoval != null ->
+                if (seatView != null) SeatLayerPickerBackStep.Panorama else SeatLayerPickerBackStep.Confirmation
             cartExpanded -> SeatLayerPickerBackStep.Cart
             seatView != null -> SeatLayerPickerBackStep.Panorama
             suiteRequest != null -> SeatLayerPickerBackStep.SuiteRequest

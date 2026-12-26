@@ -581,10 +581,7 @@ public class SeatLayerPickerController internal constructor(
         get() = presentation.seatAwaitingRemoval
 
     /** Closes a Remove card without touching the seat. */
-    public suspend fun dismissSeatRemoval() {
-        if (presentation.cardIntent != SeatLayerPickerCardIntent.Remove) return
-        performCloseSeatCard()
-    }
+    public suspend fun dismissSeatRemoval(): Unit = performDismissSeatRemoval()
 
     /** Lifts the map so a seat clears the card standing over it. */
     public suspend fun liftSeat(

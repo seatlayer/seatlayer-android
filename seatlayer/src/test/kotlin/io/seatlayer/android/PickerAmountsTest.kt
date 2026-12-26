@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** How many places of a standing area one answer can ask for, and what a press on it asks. */
+/** How many places of a standing area or a table one answer can ask for, and what a press on it asks. */
 class PickerAmountsTest {
     @Test
     fun anAreaSaysItsOwnNameItsKindAndItsWayIn() {
@@ -69,6 +69,25 @@ class PickerAmountsTest {
     }
 
     @Test
+    fun aTableTakesItsGuestsAsFarAsTheOrderHasRoom() {
+        fun guests(inCart: Int, more: String = """"minOccupancy":2,"maxOccupancy":6""", own: Int = 0) =
+            snapshot(""""available":1""", inCart).let { page ->
+                val lines = if (own > 0) page.cartLines + line("V6").copy(quantity = own) else page.cartLines
+                page.copy(cartLines = lines, ticketCount = inCart + own).amountsOf(table(more))
+            }
+
+        assertEquals(SeatLayerPickerAmounts(2, 6, 6), guests(inCart = 0))
+        // Ten to the order: seven are in the cart, and three can come.
+        assertEquals(SeatLayerPickerAmounts(2, 3, 6), guests(inCart = 7))
+        // The guests it is in the cart for make room for themselves.
+        assertEquals(SeatLayerPickerAmounts(2, 5, 6), guests(inCart = 5, own = 4))
+        // What it takes at least is asked for also where the order is full: the page says why not.
+        assertEquals(SeatLayerPickerAmounts(2, 2, 6), guests(inCart = 10))
+        assertEquals(SeatLayerPickerAmounts(1, 8, 8), guests(inCart = 0, more = """"capacity":8"""))
+        assertNull(guests(inCart = 0, more = """"capacity":8,"bookingMode":"whole""""))
+    }
+
+    @Test
     fun aPressAsksAboutTheAreaAsThePageLastCountedIt() {
         val page = RecordedPage().ready(document(1, """"available":12,"displayLabel":"Lawn""""))
 
@@ -116,6 +135,14 @@ class PickerAmountsTest {
 
     private fun amounts(area: String, inCart: Int = 0, filter: String? = null): SeatLayerPickerAmounts? =
         snapshot(area, inCart, filter).let { it.amountsOf(it.generalAdmissionAreas.single()) }
+
+    private fun table(more: String): SeatLayerPickerSelectedSeat {
+        val mode = if ("bookingMode" in more) "" else """"bookingMode":"variable","""
+        val seat = """{"id":"t6","label":"V6","objectType":"table",$mode$more}"""
+        val page = """{"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"s","revision":1,
+            "event":{"key":"ev_demo"},"selection":{"seats":[$seat]}}"""
+        return requireNotNull(decodeSeatLayerPickerSnapshot(json(page))).selection.single()
+    }
 
     private fun snapshot(area: String, inCart: Int = 0, filter: String? = null) =
         requireNotNull(decodeSeatLayerPickerSnapshot(document(1, area, inCart, filter)))

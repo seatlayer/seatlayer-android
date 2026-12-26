@@ -39,7 +39,8 @@ internal class PickerSeatFlight(val start: (seats: List<SeatLayerPickerSelectedS
 internal fun rememberPickerSeatAnswers(): PickerSeatAnswers {
     val coroutineScope = rememberCoroutineScope()
     val holder = LocalSeatLayerPickerScope.current.stateHolder
-    return remember(coroutineScope, holder) { PickerSeatAnswers(coroutineScope) }
+    val presses = LocalPickerPresses.current
+    return remember(coroutineScope, holder, presses) { PickerSeatAnswers(coroutineScope, presses) }
 }
 
 /**
@@ -49,7 +50,10 @@ internal fun rememberPickerSeatAnswers(): PickerSeatAnswers {
  * host still hears what became of the seat.
  */
 @Stable
-internal class PickerSeatAnswers(private val coroutineScope: CoroutineScope) {
+internal class PickerSeatAnswers(
+    private val coroutineScope: CoroutineScope,
+    private val presses: PickerPresses? = null,
+) {
     /** Counts the cards that were closed: the same seat pressed again is a new question. */
     var closed: Int by mutableIntStateOf(0)
         private set
@@ -64,14 +68,32 @@ internal class PickerSeatAnswers(private val coroutineScope: CoroutineScope) {
      *
      * [flight] is null where no chip travels to the cart: the card then leaves at once.
      */
-    fun give(scope: SeatLayerPickerScope, ask: PickerSeatAsk, flight: PickerSeatFlight? = null) {
+    fun give(scope: SeatLayerPickerScope, ask: PickerSeatAsk, flight: PickerSeatFlight? = null) =
+        send(scope, ask) {
+            // The newest number, which may not be on the button yet.
+            val party = ask.party(scope.stateHolder.state.value.snapshot)
+            ask.question.guests = party?.guests
+            when {
+                !ask.removing -> scope.add(ask, flight)
+                party?.chooses == true -> presses.waitingFor { scope.change(ask, party) }
+                else -> scope.remove(ask)
+            }
+        }
+
+    /** Takes the table of [ask] out of the cart, where its own button changes the guests. */
+    fun remove(scope: SeatLayerPickerScope, ask: PickerSeatAsk) = send(scope, ask) { scope.remove(ask) }
+
+    private fun send(
+        scope: SeatLayerPickerScope,
+        ask: PickerSeatAsk,
+        answer: suspend () -> Unit,
+    ) {
         if (ask.question.answering || taken != null) return
         ask.question.answering = true
+        ask.question.refusal.forget(scope)
         coroutineScope.launch {
             try {
-                withContext(NonCancellable) {
-                    if (ask.removing) scope.remove(ask.seat) else scope.add(ask, flight)
-                }
+                withContext(NonCancellable) { answer() }
             } finally {
                 ask.question.answering = false
             }
@@ -86,7 +108,8 @@ internal class PickerSeatAnswers(private val coroutineScope: CoroutineScope) {
         if (flight != null) taken = ask.copy(answered = true)
         var flown = false
         try {
-            val seats = take(ask) ?: return
+            val table = ask.seat.isVariableTable && ask.seat.suite == null
+            val seats = (if (table) takeTable(ask) else take(ask)) ?: return
             seats.forEach(callbacks.onSeatSelected)
             if (flight == null) return
             delay(SeatLayerMotionTokens.PRESS_SWEEP.toLong())
@@ -100,13 +123,21 @@ internal class PickerSeatAnswers(private val coroutineScope: CoroutineScope) {
         }
     }
 
+    /** Takes the table of [ask] for its guests. The card stays where the page refuses. */
+    private suspend fun SeatLayerPickerScope.takeTable(ask: PickerSeatAsk): List<SeatLayerPickerSelectedSeat>? {
+        var seats: List<SeatLayerPickerSelectedSeat>? = null
+        presses.waitingFor { seats = seatTheGuests(ask) }
+        return seats
+    }
+
     /** Leaves the card of [ask] without an answer, and says whether it is left. */
     suspend fun close(scope: SeatLayerPickerScope, ask: PickerSeatAsk): Boolean {
         if (ask.question.answering || taken != null) return false
         ask.question.answering = true
+        ask.question.refusal.forget(scope)
         return coroutineScope.async {
             try {
-                withContext(NonCancellable) { scope.leave(ask.removing) }.also { if (it) closed += 1 }
+                withContext(NonCancellable) { scope.leave(ask) }.also { if (it) closed += 1 }
             } finally {
                 ask.question.answering = false
             }
@@ -134,20 +165,70 @@ private suspend fun SeatLayerPickerScope.take(ask: PickerSeatAsk): List<SeatLaye
         .map { if (it.suite == null) it.soldAs(tierId) else it }
 }
 
-private suspend fun SeatLayerPickerScope.remove(seat: SeatLayerPickerSelectedSeat) {
+/**
+ * Puts the table of [ask] in the cart for the guests on the card, and says how the page
+ * has it then. Null where it is not: the card stays, and says why.
+ */
+private suspend fun SeatLayerPickerScope.seatTheGuests(ask: PickerSeatAsk): List<SeatLayerPickerSelectedSeat>? {
+    fun asked() = stateHolder.state.value.presentation
+    val table = listOfNotNull(asked().pendingTable, asked().candidateSeat)
+        .firstOrNull { it.id == ask.seat.id } ?: return null
+    val guests = ask.question.guests ?: return null
+    val tierId = ask.question.tierId?.takeIf { id -> table.tiers.any { it.id == id } }
+        ?: table.pickerTierId()
+    val seated = performActionResult {
+        if (tierId != null && tierId != table.tierId) controller.setSeatTier(table.id, tierId)
+        controller.setTableQuantity(table.label, guests, options.holdTtlMillis)
+    }
+    if (!seated) {
+        ask.question.refusal.note(this)
+        return null
+    }
+    if (asked().pendingTable?.id == table.id) controller.confirmPendingTable() else controller.confirmPending()
+    val now = stateHolder.state.value.snapshot?.selection?.firstOrNull { it.id == table.id }
+    return listOf((now ?: table.copy(quantity = guests)).soldAs(tierId))
+}
+
+/** Tells the page how many come to a table of the cart now, and leaves the card. */
+private suspend fun SeatLayerPickerScope.change(ask: PickerSeatAsk, party: PickerTableParty) {
+    controller.emitHaptic(SeatLayerPickerHapticCue.SeatConfirmed)
+    if (party.guests != party.had) {
+        ask.question.had = party.had
+        val changed = performActionResult {
+            controller.setTableQuantity(ask.seat.label, party.guests, options.holdTtlMillis)
+        }
+        if (!changed) {
+            ask.question.had = null
+            ask.question.refusal.note(this)
+            return
+        }
+    }
+    controller.dismissSeatRemoval()
+}
+
+private suspend fun SeatLayerPickerScope.remove(ask: PickerSeatAsk) {
+    val seat = ask.seat
     controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
     val leaving = stateHolder.state.value.snapshot?.seatsSoldWith(seat) ?: listOf(seat)
-    if (!performActionResult { controller.removeObject(seat.label) }) return
+    if (!performActionResult { controller.removeObject(seat.label) }) {
+        if (seat.isTableSoldAsOne) ask.question.refusal.note(this)
+        return
+    }
     leaving.forEach(callbacks.onSeatRemoved)
     controller.dismissSeatRemoval()
 }
 
-/** One that was pressed goes back; one that is in the cart ([removing]) stays there. */
-private suspend fun SeatLayerPickerScope.leave(removing: Boolean): Boolean {
+/** One that was pressed goes back; one that is in the cart stays there. */
+private suspend fun SeatLayerPickerScope.leave(ask: PickerSeatAsk): Boolean {
     controller.emitHaptic(SeatLayerPickerHapticCue.CardCancelled)
-    if (!removing) return performAnswered { controller.cancelPending() }
-    controller.dismissSeatRemoval()
-    return true
+    if (ask.removing) {
+        controller.dismissSeatRemoval()
+        return true
+    }
+    val table = stateHolder.state.value.presentation.pendingTable?.id == ask.seat.id
+    return performAnswered {
+        if (table) controller.cancelPendingTable() else controller.cancelPending()
+    }
 }
 
 /** The ticket type this seat is sold in before the buyer has chosen one. */

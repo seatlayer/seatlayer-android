@@ -29,6 +29,20 @@
   party asks for its guests. `SeatLayerPickerGeneralAdmissionPrompt` is that card in a
   layout of your own too, and an answer the server refuses now leaves it up and says why.
   A `generalAdmissionPrompt` of your own has the room of the seat card, over the cart.
+- **A table that is sold as one has the whole seat card,** with the view from it.
+  "Guests" asks how many come, "2 to 6 at this table", the price is the one of them all,
+  and the button says "Add table for 4". A table sold whole says that nobody else sits
+  there. At the limit of the order the card says why the count stops, and an answer the
+  server refuses leaves it up with the reason.
+- **The guests of a table can be changed in the cart.** "Table V6 · 4 guests · Change"
+  opens the card again, with "Keep 4 guests", "Change to 5 guests" and "Remove table". A
+  second press on the table does the same. In a cart of your own, `changesGuests` of
+  `SeatLayerPickerCartList` puts "Change" there where `SeatLayerConfirmCard` stands too.
+- **`SeatLayerConfirmCard` asks about a table of any size.** A layout of your own needs no
+  `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table
+  to it. The ready-made picker uses the prompt where you replace the seat card, switch it
+  or `confirmSelection` off, or give a `tablePrompt`. For a card of your own,
+  `snapshot.amountsOf(table)` gives the fewest and the most guests a buyer can ask for.
 - **A press on a standing area with nothing left to choose asks nothing.** Where only the
   limit of the order is in the way, a short message says it. For a card of your own,
   `snapshot.amountsOf(area)` gives the least and the most a buyer can ask for, and an area

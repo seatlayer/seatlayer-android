@@ -22,6 +22,30 @@ internal class PickerRefusedAnswer(
     val failure: SeatLayerPickerActionFailure?,
 )
 
+/** Why the last answer of a card was refused, until the buyer changes something. */
+@Stable
+internal class PickerAnswerRefusal {
+    var told: PickerRefusedAnswer? by mutableStateOf(null)
+        private set
+
+    /** Keeps what the picker's state says about the answer that has just been refused. */
+    fun note(scope: SeatLayerPickerScope) {
+        val presentation = scope.stateHolder.state.value.presentation
+        told = presentation.lastActionError?.let {
+            PickerRefusedAnswer(it, presentation.lastActionFailure)
+        }
+    }
+
+    /** What the card has said is not said again in the cart. */
+    fun forget(scope: SeatLayerPickerScope) {
+        val refused = told ?: return
+        told = null
+        if (scope.stateHolder.state.value.presentation.lastActionError === refused.error) {
+            scope.controller.dismissError()
+        }
+    }
+}
+
 /**
  * One question of the card that asks how many, and what the buyer has set on it so far.
  *
@@ -39,9 +63,7 @@ internal class PickerPlacesQuestion(private val coroutineScope: CoroutineScope) 
     var answering: Boolean by mutableStateOf(false)
         private set
 
-    /** Why the last answer was refused, until the buyer changes something. */
-    var refused: PickerRefusedAnswer? by mutableStateOf(null)
-        private set
+    val refusal: PickerAnswerRefusal = PickerAnswerRefusal()
 
     /** The number the card shows: the buyer's own, as far as the page still offers it. */
     fun count(amounts: SeatLayerPickerAmounts, first: Int = amounts.least): Int =
@@ -56,14 +78,14 @@ internal class PickerPlacesQuestion(private val coroutineScope: CoroutineScope) 
     ) {
         if (answering) return
         asked = (count(amounts, first) + by).coerceIn(amounts.least, amounts.most)
-        forgetRefusal(scope)
+        refusal.forget(scope)
     }
 
     /** The number stays when the ticket type changes. */
     fun choose(scope: SeatLayerPickerScope, tierId: String) {
         if (answering) return
         this.tierId = tierId
-        forgetRefusal(scope)
+        refusal.forget(scope)
     }
 
     /**
@@ -77,16 +99,21 @@ internal class PickerPlacesQuestion(private val coroutineScope: CoroutineScope) 
         send: suspend () -> Unit,
     ) {
         if (answering) return
-        answering = true
-        forgetRefusal(scope)
+        refusal.forget(scope)
         scope.controller.emitHaptic(cue)
+        start {
+            presses.waitingFor {
+                if (!scope.performActionResult(send)) refusal.note(scope)
+            }
+        }
+    }
+
+    /** Runs [send], and takes no other answer until it is over. */
+    fun start(send: suspend () -> Unit) {
+        answering = true
         coroutineScope.launch {
             try {
-                withContext(NonCancellable) {
-                    presses.waitingFor {
-                        if (!scope.performActionResult(send)) refused = scope.lastRefusal()
-                    }
-                }
+                withContext(NonCancellable) { send() }
             } finally {
                 answering = false
             }
@@ -96,25 +123,9 @@ internal class PickerPlacesQuestion(private val coroutineScope: CoroutineScope) 
     /** Leaves the card without an answer, and says whether it is left. */
     fun leave(scope: SeatLayerPickerScope): Boolean {
         if (answering) return false
-        forgetRefusal(scope)
+        refusal.forget(scope)
         scope.controller.emitHaptic(SeatLayerPickerHapticCue.CardCancelled)
         return true
-    }
-
-    /** What the card has said is not said again in the cart. */
-    private fun forgetRefusal(scope: SeatLayerPickerScope) {
-        val told = refused ?: return
-        refused = null
-        if (scope.stateHolder.state.value.presentation.lastActionError === told.error) {
-            scope.controller.dismissError()
-        }
-    }
-}
-
-private fun SeatLayerPickerScope.lastRefusal(): PickerRefusedAnswer? {
-    val presentation = stateHolder.state.value.presentation
-    return presentation.lastActionError?.let {
-        PickerRefusedAnswer(it, presentation.lastActionFailure)
     }
 }
 

@@ -75,6 +75,11 @@ public fun SeatLayerPickerCartList(
     modifier: Modifier = Modifier,
     /** Retained for source compatibility: there is one design of the cards. */
     @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
+    /**
+     * Puts "Change" on a table that a party of another size could have. It raises
+     * [SeatLayerConfirmCard] about that table, so it is for a layout that has the card.
+     */
+    changesGuests: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     // The list's own, because a card is gone before the page has answered.
@@ -82,7 +87,7 @@ public fun SeatLayerPickerCartList(
     val confirmed = scope.state.presentation.confirmedCart(scope.state.snapshot)
     if (confirmed.items.isEmpty()) return
     val tickets = pickerStandingAsOne(pickerSuitesAsOne(confirmed.items))
-        .map { scope.cartTicket(it, coroutineScope) }
+        .map { scope.cartTicket(it, coroutineScope, changesGuests) }
     val still = pickerReducedMotion()
     val places = remember { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
     val arrivals = remember { PickerCartArrivals() }

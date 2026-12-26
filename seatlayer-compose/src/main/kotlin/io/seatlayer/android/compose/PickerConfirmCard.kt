@@ -20,6 +20,11 @@ import kotlinx.coroutines.withContext
  * and what it costs, what is worth knowing about it, and the answer. It draws
  * `SeatLayerPickerPresentation.candidateSeat`, and nothing without one.
  *
+ * It also asks how many come to a table that is sold as one
+ * (`SeatLayerPickerPresentation.pendingTable`), as long as there is no
+ * [SeatLayerPickerTablePrompt] in the layout to ask it. For such a table in the cart it
+ * changes that number.
+ *
  * The same card asks the opposite question about a seat that is in the cart already
  * ([SeatLayerPickerCardIntent.Remove]), raised by a second press on it. Closing it then
  * keeps the seat.
@@ -63,7 +68,8 @@ public fun SeatLayerPickerSeatConfirmation(
 private fun CandidateSeatCard(modifier: Modifier, style: SeatLayerPickerPartStyle?, wide: Boolean) {
     val scope = LocalSeatLayerPickerScope.current
     val answers = rememberPickerSeatAnswers()
-    val ask = rememberPickerSeatAsk(scope.state.presentation.candidateSeat, answers)
+    val seat = scope.seatOnCard(asksForGuests = LocalPickerTablePrompts.current?.any != true)
+    val ask = rememberPickerSeatAsk(seat, answers)
     // The view from the seat answers what the card asks, and the card is back after it.
     if (ask == null || scope.state.seatView != null) return
     // Another question is another card, from its first line.
@@ -72,6 +78,7 @@ private fun CandidateSeatCard(modifier: Modifier, style: SeatLayerPickerPartStyl
             ask = ask,
             onAnswer = { answers.give(scope, ask) },
             onClose = { answers.close(scope, ask) },
+            onRemove = { answers.remove(scope, ask) },
             modifier = modifier,
             style = style,
             wide = wide,
@@ -85,17 +92,25 @@ internal fun rememberPickerSeatAsk(
     seat: SeatLayerPickerSelectedSeat?,
     answers: PickerSeatAnswers,
 ): PickerSeatAsk? {
-    val intent = LocalSeatLayerPickerScope.current.state.presentation.cardIntent
+    // A table that waits for its guests is no ticket of the cart.
+    val presentation = LocalSeatLayerPickerScope.current.state.presentation
+    val intent = presentation.cardIntent.takeIf { seat == presentation.candidateSeat }
+        ?: SeatLayerPickerCardIntent.Add
     val question = rememberPickerSeatQuestion(seat, intent, answers.closed)
     return seat?.let { PickerSeatAsk(it, intent, question) }
 }
 
-/** The card that asks [ask]. [wide] is that of the wide layout, which stands beside its seat. */
+/**
+ * The card that asks [ask]. [wide] is that of the wide layout, which stands beside its seat.
+ *
+ * [onRemove] takes a table out of the cart, where [onAnswer] changes how many come to it.
+ */
 @Composable
 internal fun PickerSeatCard(
     ask: PickerSeatAsk,
     onAnswer: () -> Unit,
     onClose: suspend () -> Boolean,
+    onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
     wide: Boolean = false,
@@ -120,17 +135,27 @@ internal fun PickerSeatCard(
         suite = suite,
         inCart = ask.removing,
     )
-    val price = if (shows.showPrice) scope.pickerSeatCardPrice(seats, tierId, suite) else null
+    val party = ask.party(snapshot)
+    val price = if (shows.showPrice) {
+        scope.pickerSeatCardPrice(seats, tierId, suite, party?.guests)
+    } else {
+        null
+    }
     // Not while the picker is about to do what this very card has asked for.
     val busy = scope.state.presentation.actionInFlight && !question.answering && !answered
     val label = when {
         ask.removing && seats.size > 1 -> strings.removeSeats(seats.size)
+        seats.size == 1 && suite == null && seat.isTableSoldAsOne ->
+            pickerTableAnswer(party, ask.removing, strings)
         ask.removing -> suite?.told?.removeText ?: strings.removeSeat
         suite != null -> suite.told?.addText ?: strings.select
         seats.size > 1 -> strings.addSeats(seats.size)
         seat.objectType == "seat" || seat.objectType == null -> strings.addSeat
         else -> strings.select
     }
+    // The guests of a table in the cart can change. Its own button does that then, and
+    // the one beside it takes the table out.
+    val changes = ask.removing && party?.chooses == true
     val look = pickerSeatLook(seat, question, busy, wide)
     val sight = pickerSeatSight(seat, question, look, busy)
     PickerCardShell(
@@ -158,16 +183,20 @@ internal fun PickerSeatCard(
                         besideClose = besideClose,
                     )
                 },
-                parts = pickerSeatCardParts(ask, seats.size, suite, tierId, busy || answered),
+                parts = pickerSeatCardParts(ask, seats, suite, tierId, busy || answered),
                 answer = {
                     PickerSeatCardPrimary(
                         label = if (answered) strings.added else label,
                         onClick = onAnswer,
                         answered = answered,
-                        quiet = ask.removing,
+                        quiet = ask.removing && !changes,
                     )
                 },
-                labels = listOf(label),
+                other = PickerCardLook(
+                    label = strings.removeTable,
+                    onClick = onRemove.takeUnless { busy },
+                ).takeIf { changes },
+                labels = if (changes) party.keepAndChange(strings) else listOf(label),
                 receipt = strings.added.takeIf { !ask.removing },
                 look = look,
                 view = sight?.let { { on -> PickerSeatCardView(it, question, on) } },
@@ -188,7 +217,7 @@ internal fun PickerSeatCard(
 @Composable
 private fun pickerSeatCardParts(
     ask: PickerSeatAsk,
-    seatCount: Int,
+    seats: List<SeatLayerPickerSelectedSeat>,
     suite: PickerSuiteFace?,
     tierId: String?,
     idle: Boolean,
@@ -202,7 +231,7 @@ private fun pickerSeatCardParts(
         if (suite != null) {
             if (suite.notes.isNotEmpty()) add { SeatLayerSuiteNotes(suite.notes) }
         } else {
-            val notes = listOfNotNull(seat.resaleNote(seatCount, scope.strings)) +
+            val notes = listOfNotNull(seat.resaleNote(seats.size, scope.strings)) +
                 seat.seatNotes().filter { shows.showEntrance || it.key != ENTRANCE_NOTE }
             if (notes.isNotEmpty()) add { SeatLayerSeatNotes(notes) }
             // One ticket type alone is no choice: only what it asks of the buyer is said. A
@@ -241,6 +270,19 @@ private fun pickerSeatCardParts(
         }
         val own = shows.ownWords(seat, intent)
         if (own.isNotEmpty()) add { PickerQuietBox(title = own.first(), detail = own.getOrNull(1)) }
+        if (suite == null && seat.isTableSoldAsOne) {
+            val party = ask.party(snapshot)
+            add {
+                PickerTableGuests(
+                    party = party,
+                    guests = party?.guests ?: seatLayerGuestsOf(seat),
+                    onStep = { step: Int -> scope.stepGuests(ask, step) }
+                        .takeIf { !idle && !question.answering },
+                )
+            }
+            question.refusal.told?.takeUnless { pickerToldBesideTheButton(it.error) }
+                ?.let { add { PickerRefusedLine(it) } }
+        }
         val together = snapshot?.together?.takeIf {
             !ask.removing && shows.showSeatsTogether && it.seatId == seat.id && it.most > 1 &&
                 !it.whole
@@ -248,7 +290,7 @@ private fun pickerSeatCardParts(
         if (together != null) {
             add {
                 PickerSeatsTogetherRow(
-                    count = question.askedSeats ?: seatCount,
+                    count = question.askedSeats ?: seats.size,
                     most = together.most,
                     onStep = { step: Int -> scope.stepSeats(ask, step) }
                         .takeIf { !idle && !question.answering },
@@ -342,4 +384,5 @@ private suspend fun decoded(bytes: ByteArray?) =
 /** Where a drawn view comes from: the page, which has one for each seat. */
 private const val DRAWN = "drawn"
 
-private const val ENTRANCE_NOTE = "place:entrance"
+/** The note about the way in to a seat. */
+internal const val ENTRANCE_NOTE: String = "place:entrance"

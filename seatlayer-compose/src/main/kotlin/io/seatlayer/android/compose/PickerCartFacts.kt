@@ -32,7 +32,12 @@ import io.seatlayer.android.SeatLayerPriceOffer
  * One fact about a ticket: the word that says what it is, and its value. Either
  * may be empty: "2 tickets" is all word, a bare label all value.
  */
-internal data class PickerCartFact(val word: String, val value: String = "") {
+internal data class PickerCartFact(
+    val word: String,
+    val value: String = "",
+    /** Whether a line never breaks inside it, as in "4 guests". */
+    val whole: Boolean = false,
+) {
     /** How the fact is written and read out: "Row D". */
     val text: String
         get() = listOf(word, value).filter(String::isNotEmpty).joinToString(" ")
@@ -80,7 +85,7 @@ internal fun pickerCartWords(
         // A standing area is a place of its own, and the line names it.
         return PickerCartWords(
             name = label,
-            facts = listOfNotNull(PickerCartFact(strings.ticketCount(line.quantity)), type),
+            facts = listOfNotNull(PickerCartFact(strings.ticketCount(line.quantity), whole = true), type),
         )
     }
     // The line's own address first, the seat's second: a ticket the buyer never
@@ -90,11 +95,8 @@ internal fun pickerCartWords(
     if (line.objectType == "table" && !seat?.bookingMode.isNullOrBlank()) {
         val table = rowLabel ?: firstWord(line.displayLabel, seat?.displayLabel) ?: line.label
         return PickerCartWords(
-            name = "${strings.tableWord} $table",
-            facts = listOfNotNull(
-                PickerCartFact(pickerWordInSentence(strings.guestsWord), line.quantity.toString()),
-                type,
-            ),
+            name = pickerTableName(table, strings),
+            facts = listOfNotNull(PickerCartFact(strings.guestCount(line.quantity), whole = true), type),
         )
     }
     val name = section ?: category?.label ?: label
@@ -197,7 +199,7 @@ internal fun pickerCartText(
     facts.forEachIndexed { index, fact ->
         if (index > 0 || name.isNotEmpty()) append("\u00a0· ")
         if (fact.value.isEmpty()) {
-            withStyle(words) { append(fact.word) }
+            withStyle(words) { append(if (fact.whole) fact.word.replace(' ', '\u00a0') else fact.word) }
         } else {
             if (fact.word.isNotEmpty()) {
                 withStyle(words) { append(fact.word.replace(' ', '\u00a0') + "\u00a0") }

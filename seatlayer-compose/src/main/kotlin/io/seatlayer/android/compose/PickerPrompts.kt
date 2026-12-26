@@ -3,50 +3,34 @@ package io.seatlayer.android.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import io.seatlayer.android.SeatLayerPickerAmounts
 import io.seatlayer.android.SeatLayerPickerGeneralAdmissionArea
+import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.amountsOf
 import kotlin.math.ceil
-import kotlinx.coroutines.launch
 
 /**
  * Asks how many tickets of the standing area the buyer has pressed, in the look of the
@@ -105,7 +89,7 @@ private fun PickerAreaCard(ask: PickerAreaAsk, modifier: Modifier, wide: Boolean
                     areaId = area.id,
                     quantity = quantity,
                     tierId = tier?.id,
-                    ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
+                    ttlMillis = scope.options.holdTtlMillis,
                 )
             }
         },
@@ -114,151 +98,93 @@ private fun PickerAreaCard(ask: PickerAreaAsk, modifier: Modifier, wide: Boolean
     )
 }
 
+/**
+ * Asks how many guests come to the table the buyer has pressed, where that is sold as one
+ * to a party of any size it has room for. It has the look and the words of the seat card.
+ *
+ * [SeatLayerConfirmCard] asks that itself, with the view from the table. This is for a
+ * layout with another card for its seats: where it stands, the seat card leaves tables to
+ * it. It draws nothing while no table is asked about, and opens over the whole screen in a
+ * layout of your own.
+ */
 @Composable
 public fun SeatLayerPickerTablePrompt(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    val prompt = scope.state.presentation.activePrompt as?
-        SeatLayerPickerPrompt.Table ?: return
-    val coroutineScope = rememberCoroutineScope()
-    Dialog(
-        onDismissRequest = {
-            coroutineScope.launch {
-                scope.performAnswered { scope.controller.cancelPendingTable() }
+    PickerAsksAboutTables()
+    val table = (scope.state.presentation.activePrompt as? SeatLayerPickerPrompt.Table)?.seat
+    val question = rememberPickerPlacesQuestion(table?.id)
+    val amounts = table?.let { scope.state.snapshot?.amountsOf(it) }
+    val ask = if (table == null || amounts == null) null else PickerTableAsk(table, amounts, question)
+    PickerPromptCard(ask, onAway = { ask?.leave(scope) }) { asked, wide ->
+        PickerTableCard(asked, modifier, wide)
+    }
+}
+
+/** The table the card is about, and how many can come to it. */
+private class PickerTableAsk(
+    val table: SeatLayerPickerSelectedSeat,
+    val amounts: SeatLayerPickerAmounts,
+    override val question: PickerPlacesQuestion,
+) : PickerPlacesAsk {
+    /** A table that was only pressed goes back. */
+    fun leave(scope: SeatLayerPickerScope) {
+        if (question.leave(scope)) giveBack(scope)
+    }
+
+    /** Takes a table off the buyer's hold. */
+    fun remove(scope: SeatLayerPickerScope) {
+        if (question.answering) return
+        scope.controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
+        giveBack(scope)
+    }
+
+    private fun giveBack(scope: SeatLayerPickerScope) =
+        question.start { scope.performAnswered { scope.controller.cancelPendingTable() } }
+}
+
+@Composable
+private fun PickerTableCard(ask: PickerTableAsk, modifier: Modifier, wide: Boolean) {
+    val scope = LocalSeatLayerPickerScope.current
+    val presses = LocalPickerPresses.current
+    val table = ask.table
+    val question = ask.question
+    val tier = listOf(question.tierId, table.tierId)
+        .firstNotNullOfOrNull { id -> table.tiers.firstOrNull { it.id == id } }
+        ?: table.tiers.firstOrNull()
+    val first = table.quantity ?: ask.amounts.least
+    val guests = question.count(ask.amounts, first)
+    val party = PickerTableParty(ask.amounts, guests, had = first.takeIf { table.status == HELD })
+    PickerPlacesCard(
+        words = scope.tableWords(table, party, tier),
+        choice = PickerPlacesChoice(
+            categoryKey = table.categoryKey,
+            currency = table.currency,
+            tiers = table.tiers,
+            tier = tier,
+            amounts = ask.amounts,
+            first = first,
+        ),
+        question = question,
+        part = SeatLayerPickerPart.TablePrompt,
+        wide = wide,
+        onAnswer = {
+            question.answer(scope, presses) {
+                if (tier != null && tier.id != table.tierId) scope.controller.setSeatTier(table.id, tier.id)
+                scope.controller.setTableQuantity(table.label, guests, scope.options.holdTtlMillis)
+                scope.controller.confirmPendingTable()
             }
         },
-    ) {
-        TableDialog(prompt.seat, modifier)
-    }
+        onClose = { ask.leave(scope) },
+        modifier = modifier,
+        other = PickerCardLook(
+            label = scope.strings.removeTable,
+            onClick = { ask.remove(scope) }.takeUnless { question.answering },
+        ).takeIf { party.had != null },
+    )
 }
 
-@Composable
-private fun TableDialog(
-    seat: SeatLayerPickerSelectedSeat,
-    modifier: Modifier,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    val minimum = (seat.minOccupancy ?: 1).coerceAtLeast(1)
-    val maximum = (
-        seat.maxOccupancy ?: seat.capacity ?: scope.state.snapshot?.maxSelection ?: minimum
-    ).coerceAtLeast(minimum)
-    var quantity by remember(seat.id, minimum, maximum) {
-        mutableIntStateOf((seat.quantity ?: minimum).coerceIn(minimum, maximum))
-    }
-    var tier by remember(seat.id) {
-        mutableStateOf(seat.tiers.firstOrNull { it.id == seat.tierId } ?: seat.tiers.firstOrNull())
-    }
-    val coroutineScope = rememberCoroutineScope()
-    val presses = LocalPickerPresses.current
-    PromptSurface(modifier) {
-        Text(
-            seat.buyerFacingLabel,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            scope.strings.chooseTableGuests,
-            color = scope.theme.mutedText,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Spacer(Modifier.height(12.dp))
-        QuantityStepper(
-            value = quantity,
-            minimum = minimum,
-            maximum = maximum,
-            label = scope.strings.numberOfGuests,
-            fewerLabel = scope.strings.fewerGuests,
-            moreLabel = scope.strings.moreGuests,
-            onValue = { quantity = it },
-        )
-        if (seat.tiers.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            TierChoices(
-                tiers = seat.tiers,
-                selectedTierId = tier?.id,
-                currency = seat.currency,
-                enabled = !scope.state.presentation.actionInFlight,
-                onTierSelected = { id -> tier = seat.tiers.firstOrNull { it.id == id } },
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        PromptActions(
-            // A table already in the cart is being changed, not chosen.
-            confirmLabel = if (seat.quantity != null) {
-                scope.strings.updateTable
-            } else {
-                scope.strings.selectTable
-            },
-            onCancel = {
-                coroutineScope.launch {
-                    scope.performAnswered { scope.controller.cancelPendingTable() }
-                }
-            },
-            onConfirm = {
-                coroutineScope.launch {
-                    presses.waitingFor {
-                        scope.performAction {
-                            if (tier?.id != seat.tierId) {
-                                scope.controller.setSeatTier(seat.id, tier?.id)
-                            }
-                            scope.controller.setTableQuantity(
-                                label = seat.label,
-                                quantity = quantity,
-                                ttlMillis = scope.options.holdTtl?.inWholeMilliseconds?.toInt(),
-                            )
-                            scope.controller.confirmPendingTable()
-                        }
-                    }
-                }
-            },
-        )
-    }
-}
-
-@Composable
-private fun PromptSurface(
-    modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val scope = LocalSeatLayerPickerScope.current
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(scope.styles.cardRadius),
-        color = scope.theme.surface,
-        contentColor = scope.theme.text,
-        shadowElevation = 12.dp,
-    ) {
-        Column(Modifier.padding(20.dp), content = content)
-    }
-}
-
-@Composable
-private fun QuantityStepper(
-    value: Int,
-    minimum: Int,
-    maximum: Int,
-    label: String,
-    fewerLabel: String,
-    moreLabel: String,
-    onValue: (Int) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, modifier = Modifier.weight(1f))
-        TextButton(
-            onClick = { onValue((value - 1).coerceAtLeast(minimum)) },
-            enabled = value > minimum,
-            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-        ) { Text("−", Modifier.semantics { contentDescription = fewerLabel }) }
-        Text(value.toString(), modifier = Modifier.padding(horizontal = 10.dp))
-        TextButton(
-            onClick = { onValue((value + 1).coerceAtMost(maximum)) },
-            enabled = value < maximum,
-            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-        ) { Text("+", Modifier.semantics { contentDescription = moreLabel }) }
-    }
-}
+/** The status of a seat that is on a hold. */
+private const val HELD = "held"
 
 /**
  * The way out and the answer of a prompt or a form.

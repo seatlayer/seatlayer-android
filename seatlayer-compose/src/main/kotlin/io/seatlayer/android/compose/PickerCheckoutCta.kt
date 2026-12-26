@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerWaitingLineButton
 import io.seatlayer.android.SelectionValidity
 import kotlinx.coroutines.launch
@@ -237,7 +238,11 @@ internal fun rememberCheckoutCtaState(
         label = scope.strings.holdAndCheckout,
         canCheckout = scope.controller.canCheckout,
         salesClosed = snapshot?.event?.salesClosed == true,
-        promptUnanswered = presentation.activePrompt != null,
+        promptUnanswered = when (presentation.activePrompt) {
+            null -> false
+            is SeatLayerPickerPrompt.GeneralAdmission -> true
+            is SeatLayerPickerPrompt.Table -> LocalPickerTablePrompts.current?.any == true
+        },
         seatCardOpen = scope.cartWaitsForCard(),
         busy = busy,
         selectionValidity = snapshot?.selectionValidity,

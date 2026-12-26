@@ -90,7 +90,12 @@ internal fun momentOf(part: SeatLayerPickerPart, wide: Boolean): PartMoment? {
         SeatLayerPickerPart.GeneralAdmissionPrompt ->
             PartMoment(PickerEvidenceScenario.GeneralAdmission, hasText("Standing floor"))
         SeatLayerPickerPart.TablePrompt ->
-            PartMoment(PickerEvidenceScenario.Table, says("Terrace table 7"))
+            // Elsewhere the seat card asks about a table.
+            PartMoment(
+                scenario = PickerEvidenceScenario.Table,
+                readyMade = says("2 to 8 at this table"),
+                options = SeatLayerPickerOptions(confirmSelection = false),
+            )
         SeatLayerPickerPart.CartList ->
             PartMoment(PickerEvidenceScenario.Cart, says(words.removeSeat), presentation = open)
         SeatLayerPickerPart.CartSheet ->

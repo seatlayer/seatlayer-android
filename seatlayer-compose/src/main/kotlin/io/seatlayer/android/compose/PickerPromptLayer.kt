@@ -37,6 +37,8 @@ internal val LocalPickerPromptPlace = compositionLocalOf<PickerCardPlace?> { nul
 /**
  * The prompts of the ready-made picker, at [place]. One that the app draws itself keeps
  * clear of the system's bar, and the ready-made one reaches over it.
+ *
+ * The one for a table is there where the seat card does not ask for its guests.
  */
 @Composable
 internal fun PickerPromptLayer(place: PickerCardPlace, builders: SeatLayerPickerBuilders) {
@@ -47,6 +49,13 @@ internal fun PickerPromptLayer(place: PickerCardPlace, builders: SeatLayerPicker
                 SeatLayerPickerPart.GeneralAdmissionPrompt,
                 builders[SeatLayerPickerPart.GeneralAdmissionPrompt],
             ) { SeatLayerPickerGeneralAdmissionPrompt() }
+            if (!LocalSeatLayerPickerScope.current.options.seatCardAsksForGuests(builders)) {
+                PickerAsksAboutTables()
+                SeatLayerPickerPart(
+                    SeatLayerPickerPart.TablePrompt,
+                    builders[SeatLayerPickerPart.TablePrompt],
+                ) { SeatLayerPickerTablePrompt() }
+            }
         }
     }
 }
