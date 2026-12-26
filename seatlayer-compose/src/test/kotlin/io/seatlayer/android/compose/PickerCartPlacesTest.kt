@@ -234,34 +234,35 @@ public class PickerCartPlacesTest {
 
     @Test
     public fun newTicketsLandOneAfterTheOther() {
-        show("A 1")
-        val stands = width("A 1")
-
+        // A ticket grows from the side one reads from, so read from the right its
+        // left edge says how far it is.
+        show("A 1", direction = LayoutDirection.Rtl)
         change { seats = listOf("A 1", "B 1", "C 1") }
 
-        assertEquals(stands, width("A 1"), 0f)
-        assertTrue(width("B 1") < stands)
         val film = List(FRAMES) {
-            (width("B 1") to width("C 1")).also {
+            seats.map(::left).also {
                 composeRule.mainClock.advanceTimeByFrame()
                 composeRule.waitForIdle()
             }
         }
-        assertTrue("$film", film.any { (first, second) -> second < first })
-        assertTrue("$film", film.none { (first, second) -> second > first })
-        settle()
-        listOf("A 1", "B 1", "C 1").forEach { assertEquals(it, stands, width(it), ROUNDING) }
+        val gone = film.map { edges -> edges.zip(film.last()) { edge, end -> edge - end } }
+        val (stood, second, third) = seats.indices.map { seat -> gone.map { it[seat] } }
+
+        assertTrue("$stood", stood.all { it == 0f })
+        assertTrue("$second", second.first() > 1f)
+        assertTrue("$second then $third", second.zip(third).any { (one, other) -> other > one + 1f })
+        assertTrue("$second then $third", second.zip(third).none { (one, other) -> other < one - ROUNDING })
     }
 
     @Test
     public fun theSeatLeftOfARowOfTwoHasNotJustCome() {
-        show("A 1", "A 2")
+        show("A 1", "A 2", direction = LayoutDirection.Rtl)
 
         change { seats = listOf("A 1") }
 
-        val first = width("A 1")
+        val first = left("A 1")
         settle()
-        assertEquals(width("A 1"), first, 0f)
+        assertEquals(left("A 1"), first, 0f)
     }
 
     @Test
@@ -362,8 +363,7 @@ public class PickerCartPlacesTest {
 
     private fun seat(number: String): DpRect = text(number)[0].getUnclippedBoundsInRoot()
 
-    private fun width(seat: String): Float =
-        one(seat).getUnclippedBoundsInRoot().let { it.right - it.left }.value
+    private fun left(seat: String): Float = one(seat).getUnclippedBoundsInRoot().left.value
 
     private fun height(): Float = composeRule.onNodeWithTag(UNDER).getUnclippedBoundsInRoot().top.value
 
