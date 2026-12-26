@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
@@ -44,6 +45,9 @@ public class MainActivity : ComponentActivity() {
     private var fullyDrawnReported = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The picker reaches under the status bar. This gives the clock and the icons
+        // there dark ink on a light phone and light ink on a dark one.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val debug = SampleDebugInputs.read(this)
         val configuration = SeatLayerConfiguration(
