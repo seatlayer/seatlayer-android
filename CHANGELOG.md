@@ -14,6 +14,15 @@
 - **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
   with a map page that names `first-view-list-v1`. An older page opens on the map.
 
+**Improved**
+
+- **The cart takes much less room.** The seats of one row share a card: "215 · Row 28"
+  and "4 × €80" once, and each seat as its number with a × of its own. Seats with
+  different prices stand beside theirs, and seats with a note or a view to open are
+  listed one under the other. A ticket alone in its row is one line instead of two. The
+  line under the total names the section and a shared row once as well: "215 · Row 28 ·
+  5, 6, 10".
+
 **Fixed**
 
 - **A map page that Android ended is loaded again.** Android ends the process that draws

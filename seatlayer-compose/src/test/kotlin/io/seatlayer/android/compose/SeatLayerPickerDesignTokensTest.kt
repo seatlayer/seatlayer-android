@@ -86,8 +86,8 @@ class SeatLayerPickerDesignTokensTest {
 
     @Test
     fun typeCarriesSizeWeightAndTheClampsThatKeepLayoutsIntact() {
-        assertEquals(number("type", "cartCardName", "size").toFloat(), SeatLayerTypeTokens.CART_CARD_NAME_SIZE, 0f)
-        assertEquals(number("type", "cartCardName", "weight").toInt(), SeatLayerTypeTokens.CART_CARD_NAME_WEIGHT)
+        assertEquals(number("type", "cartValue", "size").toFloat(), SeatLayerTypeTokens.CART_VALUE_SIZE, 0f)
+        assertEquals(number("type", "cartValue", "weight").toInt(), SeatLayerTypeTokens.CART_VALUE_WEIGHT)
         assertEquals(number("type", "peekSummary", "size").toFloat(), SeatLayerTypeTokens.PEEK_SUMMARY_SIZE, 0f)
         assertEquals(number("type", "scaleClamp", "rail").toFloat(), SeatLayerTypeTokens.SCALE_CLAMP_RAIL, 0f)
         assertEquals(number("type", "scaleClamp", "sheet").toFloat(), SeatLayerTypeTokens.SCALE_CLAMP_SHEET, 0f)
@@ -124,7 +124,7 @@ class SeatLayerPickerDesignTokensTest {
 
     @Test
     fun everyDesignTokenReachedAGeneratedConstant() {
-        assertEquals(249, group("size").size)
+        assertEquals(253, group("size").size)
         assertEquals(299, group("strings").size)
         assertEquals(9, group("opacity").size)
         // Retired with the staged accessibility "Apply" button; a stale copy of

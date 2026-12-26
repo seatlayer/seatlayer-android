@@ -1,24 +1,30 @@
 package io.seatlayer.android.compose
 
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCartLine
 import io.seatlayer.android.SeatLayerPickerSeatNote
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
+import io.seatlayer.android.SeatLayerPriceOffer
 
 /*
- * What a cart card says: the name on its first line, and under it where in that
- * place the ticket is.
+ * What the cart says about a ticket: the place it is in, and where in that place.
  */
 
 /**
@@ -31,11 +37,18 @@ internal data class PickerCartFact(val word: String, val value: String = "") {
         get() = listOf(word, value).filter(String::isNotEmpty).joinToString(" ")
 }
 
-/** The two lines of one cart card, and the third a suite may have. */
+/** What one ticket says: "Stalls B · Row C · Seat 9". */
 internal data class PickerCartWords(
     val name: String,
     val facts: List<PickerCartFact>,
+    /** Where a suite sits, on a line of its own. */
     val place: String? = null,
+    /** The row or the table of a numbered seat, first of its [facts]. Its seats share a card. */
+    val row: PickerCartFact? = null,
+    /** The number of a seat that has a [row]. */
+    val seatNumber: String? = null,
+    /** The ticket type, last of the [facts], where the buyer had one to choose. */
+    val type: String = "",
 )
 
 /**
@@ -85,11 +98,11 @@ internal fun pickerCartWords(
     val category = snapshot?.categories?.firstOrNull { it.key == line.categoryKey }?.label
     val name = section ?: category ?: label
     val row = pickerRowLabel(rowLabel, section, pickerSectionCode(snapshot, section))
+        .takeIf(String::isNotEmpty)
+        ?.let { PickerCartFact(seat?.let { seatLayerRowWord(seat, strings) } ?: strings.rowWord, it) }
     val number = firstWord(line.seatNumber, seat?.seatNumber)
     val place = listOfNotNull(
-        row.takeIf(String::isNotEmpty)?.let {
-            PickerCartFact(seat?.let { seatLayerRowWord(seat, strings) } ?: strings.rowWord, it)
-        },
+        row,
         when {
             number != null -> PickerCartFact(
                 seat?.let { seatLayerPlaceWord(seat, strings) }
@@ -101,7 +114,13 @@ internal fun pickerCartWords(
             else -> null
         },
     )
-    return PickerCartWords(name = name, facts = place + listOfNotNull(type))
+    return PickerCartWords(
+        name = name,
+        facts = place + listOfNotNull(type),
+        row = row.takeIf { number != null },
+        seatNumber = number.takeIf { row != null },
+        type = type?.word.orEmpty(),
+    )
 }
 
 private fun firstWord(vararg words: String?): String? =
@@ -153,56 +172,98 @@ internal fun pickerCartSpokenLabel(
 }.joinToString(separator = ", ")
 
 /**
- * [facts] as one line of words. The words are quiet and the values in the ink. A
- * line too long for its card wraps between two facts and never inside one.
+ * [name] and [facts] as one run of words. The place and the values are in the
+ * ink. A text too long for its card wraps between two facts and never inside one.
  */
-internal fun pickerCartFactsText(
+internal fun pickerCartText(
+    name: String,
     facts: List<PickerCartFact>,
-    value: SpanStyle,
+    ink: SpanStyle,
+    /** Writes the words of the facts in the ink too. */
+    plain: Boolean = false,
+    /** What stands behind the name, or behind the facts where there is none: the mark of an offer. */
+    mark: AnnotatedString.Builder.() -> Unit = {},
 ): AnnotatedString = buildAnnotatedString {
+    val words = if (plain) ink else SpanStyle()
+    if (name.isNotEmpty()) {
+        withStyle(ink) { append(name) }
+        mark()
+    }
     facts.forEachIndexed { index, fact ->
-        if (index > 0) append("\u00a0· ")
+        if (index > 0 || name.isNotEmpty()) append("\u00a0· ")
         if (fact.value.isEmpty()) {
-            append(fact.word)
+            withStyle(words) { append(fact.word) }
         } else {
-            if (fact.word.isNotEmpty()) append(fact.word.replace(' ', '\u00a0') + "\u00a0")
-            withStyle(value) { append(fact.value) }
+            if (fact.word.isNotEmpty()) {
+                withStyle(words) { append(fact.word.replace(' ', '\u00a0') + "\u00a0") }
+            }
+            withStyle(ink) { append(fact.value) }
         }
     }
+    if (name.isEmpty()) mark()
 }
 
-/** The second line of a cart card. */
+/**
+ * A place, and where in it: "Stalls B · Row C · Seat 9". Behind the name stands
+ * the mark of the [offer] that sets the price.
+ */
 @Composable
-internal fun PickerCartFactsLine(facts: List<PickerCartFact>, modifier: Modifier = Modifier) {
-    if (facts.isEmpty()) return
+internal fun PickerCartText(
+    modifier: Modifier = Modifier,
+    name: String = "",
+    facts: List<PickerCartFact> = emptyList(),
+    offer: SeatLayerPriceOffer? = null,
+    /** Whether all of it is in the ink, as the heading of a row's card. */
+    plain: Boolean = false,
+) {
+    if (name.isEmpty() && facts.isEmpty()) return
     val theme = LocalSeatLayerPickerScope.current.theme
+    val offerName = offer?.name
+    val extent = with(LocalDensity.current) { SeatLayerSizeTokens.OFFER_MARK_SIZE.dp.toSp() }
     Text(
-        text = pickerCartFactsText(
-            facts,
-            SpanStyle(
+        text = pickerCartText(
+            name = name,
+            facts = facts,
+            ink = SpanStyle(
                 color = theme.text,
-                fontWeight = FontWeight(SeatLayerTypeTokens.CART_CARD_VALUE_WEIGHT),
+                fontWeight = FontWeight(SeatLayerTypeTokens.CART_VALUE_WEIGHT),
             ),
-        ),
+            plain = plain,
+        ) {
+            if (offerName != null) {
+                append('\u00a0')
+                appendInlineContent(OFFER_MARK, offerName)
+            }
+        },
         modifier = modifier,
         color = theme.mutedText,
         style = pickerCartLineStyle(
-            size = SeatLayerTypeTokens.CART_CARD_POSITION_SIZE,
-            weight = SeatLayerTypeTokens.CART_CARD_POSITION_WEIGHT,
-            line = SeatLayerSizeTokens.CART_FACT_LINE_HEIGHT,
+            size = SeatLayerTypeTokens.CART_TEXT_SIZE,
+            weight = SeatLayerTypeTokens.CART_TEXT_WEIGHT,
         ),
+        inlineContent = if (offerName == null) {
+            emptyMap()
+        } else {
+            mapOf(
+                OFFER_MARK to InlineTextContent(
+                    Placeholder(extent, extent, PlaceholderVerticalAlign.TextCenter),
+                ) { PickerOfferMark(offer.earlyBird, pickerOfferInk(theme)) },
+            )
+        },
     )
 }
 
 /** The type of one line of a cart card. */
 @Composable
-internal fun pickerCartLineStyle(size: Float, weight: Int, line: Float): TextStyle =
+internal fun pickerCartLineStyle(size: Float, weight: Int): TextStyle =
     LocalTextStyle.current.copy(
         fontSize = size.sp,
         fontWeight = FontWeight(weight),
         fontFamily = LocalSeatLayerPickerScope.current.theme.fontFamily,
-        lineHeight = line.sp,
+        lineHeight = SeatLayerSizeTokens.CART_LINE_HEIGHT.sp,
         letterSpacing = 0.sp,
         lineHeightStyle = PICKER_WHOLE_LINES,
         fontFeatureSettings = TABULAR_FIGURES,
     )
+
+private const val OFFER_MARK = "offer"

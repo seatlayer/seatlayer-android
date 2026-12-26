@@ -26,6 +26,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,147 +43,89 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayerPickerCartLine
-import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerProjections
-import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerSeatNote
-import io.seatlayer.android.SeatLayerPickerSelectedSeat
-import io.seatlayer.android.priceOfferOf
-import io.seatlayer.android.seatsSoldWith
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /**
- * One card per ticket, and the same card on every width.
+ * The tickets of the cart: the seats of one row share a card, and every other
+ * ticket has one of its own. The cards are the same on every width.
  *
- * The phone used to draw a second cart — a bordered plate of hairline-divided
- * lines with consecutive seats folded into runs behind a "+N more". It saved
- * pixels and cost the sheet its coherence, and a row a buyer cannot act on
- * directly is not a shorter list. The open sheet caps the list at three cards,
- * and scrolls.
+ * The section and the row are said once, so four seats beside each other take
+ * the room that one of them took before. The open sheet caps the list, and
+ * scrolls.
  *
  * A whole suite is one card however many seats it has, at its own price.
  */
 @Composable
 public fun SeatLayerPickerCartList(
     modifier: Modifier = Modifier,
-    /** Retained for source compatibility: there is one card design. */
+    /** Retained for source compatibility: there is one design of the cards. */
     @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
-    val snapshot = scope.state.snapshot
-    val confirmed = scope.state.presentation.confirmedCart(snapshot)
+    // The list's own, because a card is gone before the page has answered.
+    val coroutineScope = rememberCoroutineScope()
+    val confirmed = scope.state.presentation.confirmedCart(scope.state.snapshot)
     if (confirmed.items.isEmpty()) return
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CART_CARD_GAP.dp),
-    ) {
+    val tickets = pickerSuitesAsOne(confirmed.items).mapIndexed { index, line ->
         // Keyed per TICKET, never on the runtime's `lineKey`: that key is
         // row-scoped, so both seats of row 102-A arrive under one `row_…`
         // string and a list keyed on it draws line 0 twice — the buyer's
         // second seat simply is not on the screen.
-        pickerSuitesAsOne(confirmed.items).forEachIndexed { index, line ->
-            key(line.suiteId ?: SeatLayerPickerProjections.cartLineKey(line, index)) {
-                SeatLayerCartCard(line)
+        val key = line.suiteId ?: SeatLayerPickerProjections.cartLineKey(line, index)
+        key to scope.cartTicket(line, coroutineScope)
+    }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CART_CARD_GAP.dp),
+    ) {
+        pickerCartCards(tickets) { it.second.words }.forEach { card ->
+            val (seat, ticket) = card.first()
+            // A row keeps its card whichever of its seats comes and goes.
+            key(ticket.words.row?.let { listOf(ticket.words.name, it.text) } ?: seat) {
+                if (card.size == 1) {
+                    PickerCartTicketCard(ticket)
+                } else {
+                    PickerCartRowCard(card)
+                }
             }
         }
     }
 }
 
 /**
- * One ticket, resolved from the cart line and the seat behind it.
+ * One ticket on a card of its own: a line of words, its price and its actions.
  *
- * Two lines. The name has the first to itself, so a long one wraps instead of
- * being cut. The second starts under the name and ends in the price and the
- * actions, so the seat's own number is whole too.
- *
- * A [line] of a whole suite draws the suite: its name, its guests, where they
- * sit and its price. Removing it gives back every seat of the suite.
+ * A text too long for the line wraps, and nothing is cut. A [line] of a whole
+ * suite draws the suite: its name, its guests, where they sit and its price.
+ * Removing it gives back every seat of the suite.
  */
 @Composable
-@Suppress("LongMethod", "CyclomaticComplexMethod")
 public fun SeatLayerCartCard(
     line: SeatLayerPickerCartLine,
     modifier: Modifier = Modifier,
 ) {
-    val scope = LocalSeatLayerPickerScope.current
-    val snapshot = scope.state.snapshot
-    val theme = scope.theme
     val coroutineScope = rememberCoroutineScope()
-    val reducedMotion = pickerReducedMotion()
-    val seat = pickerSeatBehind(line, snapshot?.selection.orEmpty())
-    val category = snapshot?.categories?.firstOrNull { it.key == line.categoryKey }
-    val suite = pickerSuiteBehind(line, snapshot)
-    val words = pickerCartWords(line, seat, snapshot, scope.strings)
-    // A line of a suite carries a part of the price, so until the page has said
-    // the whole of it the card says none.
-    val amount = when {
-        suite == null -> scope.pickerMoney(line.total, line.currency)
-        suite.told == null -> ""
-        else -> scope.pickerMoney(suite.told.price, suite.told.currency)
-    }
-    // A whole suite has a price of its own, which no category's offer sets.
-    val offer = snapshot?.priceOfferOf(line.categoryKey, line.tierId).takeIf { suite == null }
-    val held = snapshot?.hold?.owner == "host"
-    val removable = !scope.options.readOnly
-    val undo = scope.state.presentation.removalUndo
-    val identity = SeatLayerPickerProjections.ticketIdentity(line)
-    // Seats that are sold only together leave together.
-    val soldWith = seat?.resale?.seatIds.orEmpty()
-    val removing = undo != null &&
-        (
-            SeatLayerPickerProjections.sameTicket(undo.line, line) ||
-                suite != null && undo.line.suiteId == suite.id ||
-                undo.line.seatId in soldWith
-            ) &&
-        undo.phase == SeatLayerPickerRemovalPhase.AwaitingRemove
-    // What the organizer said about one seat of a suite is not about the suite.
-    val notes = seat?.takeIf { suite == null }?.cartNotes(scope.strings).orEmpty()
-    val ground = if (held) {
-        lerp(theme.surface, theme.accent, CartCardLiterals.HELD_WASH)
-    } else {
-        theme.surface
-    }
-    val border = if (held) {
-        lerp(theme.divider, theme.accent, CartCardLiterals.HELD_BORDER)
-    } else {
-        theme.divider
-    }
-    val spoken = pickerCartSpokenLabel(
-        words = words,
-        categoryLabel = category?.label.takeIf { suite == null },
-        amount = amount,
-        notes = notes,
-        strings = scope.strings,
-        offer = offer?.name,
+    PickerCartTicketCard(
+        ticket = LocalSeatLayerPickerScope.current.cartTicket(line, coroutineScope),
+        modifier = modifier,
     )
+}
 
+/** The card of [ticket], which a swipe removes too. */
+@Composable
+private fun PickerCartTicketCard(ticket: PickerCartTicket, modifier: Modifier = Modifier) {
+    val scope = LocalSeatLayerPickerScope.current
+    val theme = scope.theme
+    val reducedMotion = pickerReducedMotion()
     // Swipe travel is kept in pixels: it is compared against the card's own
     // measured width and moved by the finger, both of which arrive in pixels.
-    var slide by remember(identity) { mutableFloatStateOf(0f) }
-    var width by remember(identity) { mutableFloatStateOf(0f) }
-    // A host-owned hold is not the picker's to change — unless the host has
-    // said the checkout came back, which is what excuses the whole gate.
-    val swipeEnabled = removable &&
-        scope.state.presentation.canMutateCart(snapshot) &&
-        !removing
+    var slide by remember(ticket.identity) { mutableFloatStateOf(0f) }
+    var width by remember(ticket.identity) { mutableFloatStateOf(0f) }
     val swipeState = rememberDraggableState { delta ->
         slide = pickerRubberBand(slide - delta, 0f, width)
     }
-
-    fun remove() {
-        if (removing) return
-        scope.controller.emitHaptic(SeatLayerPickerHapticCue.TicketRemoved)
-        val leaving = seat?.let { snapshot?.seatsSoldWith(it) }.orEmpty()
-        coroutineScope.launch {
-            val removed = scope.performAnswered { scope.controller.removeWithUndo(line) }
-            // The host is told which seat left, and only where the runtime
-            // named one: a line with no seat behind it — a best-available
-            // result, a resumed hold — has no seat to hand over.
-            if (removed) leaving.forEach(scope.callbacks.onSeatRemoved)
-        }
-    }
-
     Box(modifier = modifier.fillMaxWidth()) {
         if (slide > 0f) {
             // The one place in the picker that is never the accent.
@@ -202,9 +145,9 @@ public fun SeatLayerCartCard(
                 )
             }
         }
-        Surface(
+        PickerCartCardBox(
+            held = ticket.held,
             modifier = Modifier
-                .fillMaxWidth()
                 .offset { IntOffset(-slide.roundToInt(), 0) }
                 .heightIn(
                     min = pickerScaledExtent(
@@ -212,18 +155,17 @@ public fun SeatLayerCartCard(
                         SeatLayerTypeTokens.SCALE_CLAMP_SHEET,
                     ),
                 )
-                .alpha(if (removing) SeatLayerOpacityTokens.REMOVING else 1f)
+                .alpha(if (ticket.removing) SeatLayerOpacityTokens.REMOVING else 1f)
                 .onSizeChanged { width = it.width.toFloat() }
                 .then(
-                    if (swipeEnabled) {
+                    if (ticket.swipes) {
                         Modifier.draggable(
                             state = swipeState,
                             orientation = Orientation.Horizontal,
                             onDragStopped = { velocity ->
-                                val commit = pickerSwipeCommits(slide, width, -velocity)
-                                if (commit) {
+                                if (pickerSwipeCommits(slide, width, -velocity)) {
                                     animate(slide, width) { value, _ -> slide = value }
-                                    remove()
+                                    ticket.remove()
                                 } else {
                                     animate(
                                         initialValue = slide,
@@ -237,139 +179,86 @@ public fun SeatLayerCartCard(
                         Modifier
                     },
                 )
-                .then(
-                    if (seat != null) {
-                        Modifier.pointerInput(seat.id) {
-                            detectTapGestures {
-                                // The map pans the seat into the middle of the
-                                // band the chrome leaves, and the sheet stays
-                                // where the buyer put it: checking one seat
-                                // after another should not cost four taps.
-                                coroutineScope.launch {
-                                    scope.performAction {
-                                        scope.controller.frameSeat(
-                                            seatId = seat.id,
-                                            fraction = SEATLAYER_SHEET_RESTORE_FRACTION,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        Modifier
-                    },
-                )
-                .semantics(mergeDescendants = true) { contentDescription = spoken },
-            shape = RoundedCornerShape(SeatLayerSizeTokens.CART_CARD_RADIUS.dp),
-            color = ground,
-            contentColor = theme.text,
-            border = BorderStroke(1.dp, border),
+                .pickerShowsOnMap(ticket)
+                .semantics(mergeDescendants = true) { contentDescription = ticket.spoken },
         ) {
-            val mark = if (held) CartCardLiterals.LOCK_DISC_SIZE else CartCardLiterals.DOT_SIZE
-            Column(verticalArrangement = Arrangement.Center) {
-                PickerCartCardLines(
-                    words = words,
-                    amount = amount,
-                    offer = offer,
-                    mark = {
-                        PickerCardMark(
-                            held = held,
-                            color = parseColor(category?.color.orEmpty()) ?: theme.accent,
-                        )
-                    },
-                    actions = listOfNotNull(
-                        if (suite == null && pickerCanOpenSeatView(seat)) {
-                            PickerCartAction(
-                                glyph = SeatLayerPickerGlyph.Eye,
-                                label = scope.strings.viewFromHere,
-                                enabled = true,
-                            ) {
-                                val seatId = seat?.id ?: return@PickerCartAction
-                                coroutineScope.launch {
-                                    scope.performAction { scope.controller.openSeatView(seatId) }
-                                }
-                            }
-                        } else {
-                            null
-                        },
-                        if (removable) {
-                            PickerCartAction(
-                                glyph = SeatLayerPickerGlyph.Close,
-                                // Named down to the seat: three cards in one section
-                                // all reading "Remove seat" is three identical buttons.
-                                label = if (soldWith.size > 1) {
-                                    scope.strings.removeSeats(soldWith.size)
-                                } else {
-                                    pickerCartRemoveLabel(line, suite, words, scope.strings)
-                                },
-                                enabled = !removing,
-                                onClick = ::remove,
-                            )
-                        } else {
-                            null
-                        },
+            PickerCartCardLine(ticket)
+            if (ticket.notes.isNotEmpty()) {
+                PickerCardNotes(
+                    ticket.notes,
+                    Modifier.padding(
+                        start = SeatLayerSizeTokens.CART_CARD_PAD_X.dp + pickerCardMarkSize(ticket.held) +
+                            SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp,
+                        end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp,
+                        bottom = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
                     ),
                 )
-                if (notes.isNotEmpty()) {
-                    PickerCardNotes(
-                        notes,
-                        Modifier.padding(
-                            start = SeatLayerSizeTokens.CART_CARD_PAD_X.dp + mark.dp +
-                                SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp,
-                            end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp,
-                            bottom = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
-                        ),
-                    )
-                }
             }
         }
     }
 }
 
-/** What the × of a card is called: the words for removing, and what it removes. */
-private fun pickerCartRemoveLabel(
-    line: SeatLayerPickerCartLine,
-    suite: PickerSuiteFace?,
-    words: PickerCartWords,
-    strings: SeatLayerPickerStrings,
-): String = if (suite != null) {
-    "${suite.told?.removeText ?: strings.removeSeat} ${words.name}"
-} else {
-    listOfNotNull(
-        strings.removeSeat,
-        words.name,
-        (line.seatNumber ?: line.displayLabel ?: line.label).takeIf { it != words.name },
-    ).joinToString(separator = " ")
+/**
+ * The box of a cart card.
+ *
+ * A held card is inventory the server has already set aside. A wash of the
+ * accent and a warmer border say so without spending a column on a word.
+ */
+@Composable
+internal fun PickerCartCardBox(
+    held: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val theme = LocalSeatLayerPickerScope.current.theme
+    fun washed(ground: Color, share: Float) = if (held) lerp(ground, theme.accent, share) else ground
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(SeatLayerSizeTokens.CART_CARD_RADIUS.dp),
+        color = washed(theme.surface, CartCardLiterals.HELD_WASH),
+        contentColor = theme.text,
+        border = BorderStroke(1.dp, washed(theme.divider, CartCardLiterals.HELD_BORDER)),
+    ) {
+        Column(verticalArrangement = Arrangement.Center) { content() }
+    }
 }
 
-/** The eye's three gates: the host allows it, the runtime offers it, the seat has one. */
+/** A press on what is drawn of [ticket] takes the map to its seat. */
 @Composable
-internal fun pickerCanOpenSeatView(seat: SeatLayerPickerSelectedSeat?): Boolean {
-    val scope = LocalSeatLayerPickerScope.current
-    return seat?.seatViewThumbnail != null &&
-        scope.options.enableSeatView &&
-        scope.controller.supportsSeatView &&
-        scope.controller.supportsSeatViewThumbnail
+internal fun Modifier.pickerShowsOnMap(ticket: PickerCartTicket): Modifier {
+    val show by rememberUpdatedState(ticket.showOnMap)
+    if (ticket.showOnMap == null) return this
+    return pointerInput(ticket.identity) { detectTapGestures { show?.invoke() } }
 }
 
 /** What the organizer said about the seat, said once and in words. */
 @Composable
-private fun PickerCardNotes(
+internal fun PickerCardNotes(
     notes: List<SeatLayerPickerSeatNote>,
     modifier: Modifier = Modifier,
+    /** Whether a hairline parts them from the line above. */
+    divided: Boolean = true,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val theme = scope.theme
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = SeatLayerSizeTokens.CART_NOTE_PAD_TOP.dp),
+            .padding(
+                top = if (divided) {
+                    SeatLayerSizeTokens.CART_NOTE_PAD_TOP.dp
+                } else {
+                    SeatLayerSizeTokens.CART_NOTE_GAP.dp
+                },
+            ),
         verticalArrangement = Arrangement.spacedBy(SeatLayerSizeTokens.CART_NOTE_GAP.dp),
     ) {
-        HorizontalDivider(
-            modifier = Modifier.padding(bottom = SeatLayerSizeTokens.CART_NOTE_PAD_TOP.dp),
-            color = theme.divider.copy(alpha = CartCardLiterals.NOTE_HAIRLINE),
-        )
+        if (divided) {
+            HorizontalDivider(
+                modifier = Modifier.padding(bottom = SeatLayerSizeTokens.CART_NOTE_PAD_TOP.dp),
+                color = theme.divider.copy(alpha = CartCardLiterals.NOTE_HAIRLINE),
+            )
+        }
         notes.forEach { note ->
             val title = seatLayerSeatNoteTitle(note.labelKey, scope.strings)
             Text(
@@ -388,20 +277,6 @@ internal fun pickerSwipeCommits(slide: Float, width: Float, velocity: Float): Bo
     if (slide >= width * SeatLayerPhysicsTokens.SWIPE_COMMIT_FRACTION) return true
     return velocity >= SeatLayerPhysicsTokens.SWIPE_FLING_VELOCITY && slide > 0f
 }
-
-/**
- * The seat a cart line is about.
- *
- * Best-available results and resumed holds are in no renderer selection, so a
- * line legitimately finds nothing and the card simply offers less.
- */
-internal fun pickerSeatBehind(
-    line: SeatLayerPickerCartLine,
-    selection: List<SeatLayerPickerSelectedSeat>,
-): SeatLayerPickerSelectedSeat? = selection.firstOrNull { it.id == line.seatId }
-    ?: selection.firstOrNull { it.label == line.label }
-    ?: selection.firstOrNull { it.objectId == line.objectId }
-    ?: selection.firstOrNull { it.id == line.objectId }
 
 @Composable
 internal fun PickerDivider() {

@@ -67,7 +67,7 @@ public class PickerSuitesTest {
         val items = listOf(evidenceTicketLine("A-12", "Section 102", "A", "12")) +
             evidenceSuiteLines()
 
-        assertEquals("A · 12,  Suite 4", pickerCartSeatLine(items))
+        assertEquals("Section 102 A-12, Suite 4", pickerCartSeatLine(items, snapshot = null, strings = strings))
     }
 
     @Test

@@ -601,23 +601,22 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
 **Name** `SeatLayerCartList` · **Card** `SeatLayerCartCard`
 
 - **Inputs** `cart.lines[]` joined to `selection[]`.
-- **Anatomy** one card per ticket — the SAME card on every width — separated by
-  `size.cartCardGap` (6). Each is at least `size.cartCardMinHeight` (58) on
-  `color.*.surface`, hairline border, `size.cartCardRadius` (12), padded
-  `size.cartCardPadX` by `size.cartCardPadY`, in two lines. Line 1: a category
-  dot (9 pt, with a hairline so a pale category is still findable) and the
-  place's whole name at 15 / w700, which wraps and is never cut. Line 2 starts
-  under the name: `Row D · Seat 6`, the words at 13 / w500 in
-  `color.*.mutedText` and the values at 13 / w700 in `color.*.text`, then the
-  amount at 15 / w800 and the two actions at the end. A table, a suite and a
-  standing area take the same two lines (§3.10.2). Both actions are
-  `size.cartActionIconSize` glyphs in `color.*.mutedText` inside a TIGHT
-  `size.minimumHitTarget` box that stands in the card's bottom corner, over the
-  lines, so that it does not set the card's height.
+- **Anatomy** the seats of one row share a card and every other ticket has one
+  of its own, the SAME cards on every width, `size.cartCardGap` (6) apart, on
+  `color.*.surface` with a hairline border and `size.cartCardRadius` (12). One
+  ticket is one run of words, `Stalls B · Row C · Seat 9`, after a category dot
+  (9 pt, with a hairline so a pale category is still findable), with the amount
+  and the two actions at the end, and at least `size.cartCardMinHeight` (46)
+  high. A row says `215 · Row 28` and `4 × €80` once, and each of its seats is a
+  chip of `size.cartChipHeight` (36) with its number and a ×; where a seat has a
+  note or an eye the row is a list of lines instead (§3.10.2). All of it is 14 on
+  lines of 20: names, values and amounts w700 in `color.*.text`, words w500 in
+  `color.*.mutedText`. Every action is a glyph in `color.*.mutedText` inside a
+  TIGHT `size.minimumHitTarget` box.
 - **Actions** the eye opens the view from that seat — drawn only where the host
   allows it, the runtime advertises `seatView` and the seat carries an authored
-  photograph — then the ×. Cards may also be **swiped** toward the leading edge
-  to remove.
+  photograph — then the ×. The card of one ticket may also be **swiped** toward
+  the leading edge to remove.
 - **A whole suite** is one card for all of its lines: its name,
   `guestsText · kindText`, then `placeText` on a line of its own, and its price.
   No eye and no notes; one removal gives back the suite. §3.13.17

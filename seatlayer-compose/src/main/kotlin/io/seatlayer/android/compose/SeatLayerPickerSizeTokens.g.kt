@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: 0b9934f0f5e56cea453e00bea068fb6451239f8e74dd2f26c0f3459347b594ad
+// tokens.json         SHA-256: 684b43265b5af81c24c3e0e6c9ab0575d1f5f12d05d5545e821f71ecd73c002b
 // locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
-// components.md       SHA-256: 4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09
-// picker-spec.md      SHA-256: 5fde7c9c0cd0058ce5b11764af4accb76eae6a9f4b2364195ee7d2c0fd5778e9
+// components.md       SHA-256: ff28c6a6fa93b7158d2b84f956ebee6f249efe280790693eaa4f1b9aad58b839
+// picker-spec.md      SHA-256: 3cb68a97d2201912a763b42f5d557aee47c1e115c14144391637a69d17a4600e
 
 package io.seatlayer.android.compose
 
@@ -60,17 +60,21 @@ internal object SeatLayerSizeTokens {
     internal const val CART_BAR_TOTAL_GAP: Float = 7.0f
     internal const val CART_BAR_UNDER_GAP: Float = 8.0f
     internal const val CART_CARD_GAP: Float = 6.0f
-    internal const val CART_CARD_LINE_GAP: Float = 2.0f
     internal const val CART_CARD_MARK_GAP: Float = 8.0f
-    internal const val CART_CARD_MIN_HEIGHT: Float = 58.0f
+    internal const val CART_CARD_MIN_HEIGHT: Float = 46.0f
     internal const val CART_CARD_PAD_X: Float = 12.0f
     internal const val CART_CARD_PAD_Y: Float = 8.0f
     internal const val CART_CARD_RADIUS: Float = 12.0f
-    internal const val CART_FACT_LINE_HEIGHT: Float = 18.0f
-    internal const val CART_NAME_LINE_HEIGHT: Float = 19.0f
+    internal const val CART_CHIP_GAP: Float = 6.0f
+    internal const val CART_CHIP_HEIGHT: Float = 36.0f
+    internal const val CART_CHIP_ICON_SIZE: Float = 16.0f
+    internal const val CART_CHIP_MIN_WIDTH: Float = 78.0f
+    internal const val CART_LINE_HEIGHT: Float = 20.0f
     internal const val CART_NOTE_GAP: Float = 3.0f
     internal const val CART_NOTE_PAD_TOP: Float = 5.0f
     internal const val CART_PEEK_MAX_HEIGHT: Float = 207.0f
+    internal const val CART_ROW_GAP: Float = 6.0f
+    internal const val CART_ROW_PAD_Y: Float = 10.0f
     internal const val CART_TRAY_PAD_BOTTOM: Float = 2.0f
     internal const val CART_TRAY_PAD_TOP: Float = 10.0f
     internal const val CART_TRAY_PAD_X: Float = 14.0f
