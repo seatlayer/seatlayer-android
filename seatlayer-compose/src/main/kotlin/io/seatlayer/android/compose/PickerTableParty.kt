@@ -50,9 +50,13 @@ internal data class PickerTableParty(
     /** How many the cart has the table for. Null while it is not there. */
     val had: Int? = null,
 ) {
-    /** Whether there is more than one number to choose from. */
-    val chooses: Boolean get() = amounts.least < amounts.most
+    /** Whether the buyer says how many come, also where the order has no room for another number. */
+    val chooses: Boolean get() = amounts.takesOtherParties
 }
+
+/** Whether a table takes parties of more than one size, whatever the order has room for. */
+private val SeatLayerPickerAmounts.takesOtherParties: Boolean
+    get() = least < (available ?: most)
 
 /**
  * The guests the card asks for, as [snapshot] has room for them. Null for a seat, and for
@@ -71,7 +75,7 @@ private fun SeatLayerPickerSnapshot.guestsInCart(table: SeatLayerPickerSelectedS
 
 /** Whether a party of another size could have [table], which the cart has already. */
 internal fun SeatLayerPickerSnapshot.partyMayChange(table: SeatLayerPickerSelectedSeat): Boolean =
-    table.suite == null && amountsOf(table)?.let { it.least < (it.available ?: it.most) } == true
+    table.suite == null && amountsOf(table)?.takesOtherParties == true
 
 /** One guest more ([step] 1) or fewer (-1), from the number asked for last. */
 internal fun SeatLayerPickerScope.stepGuests(ask: PickerSeatAsk, step: Int) {
@@ -136,6 +140,7 @@ internal fun PickerTableGuests(party: PickerTableParty?, guests: Int, onStep: ((
         count = party.guests,
         range = party.amounts.least..party.amounts.most,
         onStep = onStep,
+        keys = true,
     )
 }
 

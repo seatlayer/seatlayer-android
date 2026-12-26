@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.SeatLayerPickerSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -95,6 +96,32 @@ public class PickerTableCardTest {
 
         shows("3", "You can select up to 10 tickets for this order.")
         button("More guests").assertIsNotEnabled()
+    }
+
+    @Test
+    public fun withNoRoomInTheOrderItStillSaysHowManyComeAndKeepsThem() {
+        val full: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot = {
+            val others = evidenceTicketLine("A-12", "Section 102", "A", "12").copy(quantity = 8)
+            it.copy(cartLines = it.cartLines + others, ticketCount = it.ticketCount + 8)
+        }
+        val page = open(TablePage(evidencePartyTable(guests = 2), inCart = true, edit = full))
+
+        shows("Guests", "2", "You can select up to 10 tickets for this order.", "Keep 2 guests")
+        composeRule.onAllNodesWithText("The whole table").assertCountEquals(0)
+        listOf("Fewer guests", "More guests").forEach { button(it).assertIsNotEnabled() }
+        button("Remove table").assertExists()
+        press("Keep 2 guests")
+
+        assertEquals(emptyList<String>(), page.told("picker.removeCartLine"))
+        composeRule.seatCardIsGone()
+    }
+
+    @Test
+    public fun aTableAddedToAFullOrderIsAskedAboutInTheSameWay() {
+        open(TablePage(edit = { it.copy(maxSelection = 2) }))
+
+        shows("Guests", "2", "You can select up to 2 tickets for this order.", "Add table for 2")
+        listOf("Fewer guests", "More guests").forEach { button(it).assertIsNotEnabled() }
     }
 
     @Test

@@ -164,6 +164,7 @@ private fun PickerTableCard(ask: PickerTableAsk, modifier: Modifier, wide: Boole
             tier = tier,
             amounts = ask.amounts,
             first = first,
+            keys = party.chooses,
         ),
         question = question,
         part = SeatLayerPickerPart.TablePrompt,
