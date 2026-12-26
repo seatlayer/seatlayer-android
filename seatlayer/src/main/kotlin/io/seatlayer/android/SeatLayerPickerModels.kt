@@ -636,6 +636,15 @@ public data class SeatLayerPickerBehavior(
      * that names `unselectable-unavailable-v1`; an older one does nothing.
      */
     val unselectableAsUnavailable: Boolean = false,
+    /**
+     * From how many seats on a chart opens in 3D whose author left "Opens in" on
+     * Automatic. Standing places are not counted. Null opens such a chart in the
+     * map.
+     *
+     * It decides only while [initialBuyerView] is [SeatLayerInitialBuyerView.Chart].
+     * Needs a page that names `first-view-by-size-v1`; an older one opens the map.
+     */
+    val open3DFromSeats: Int? = null,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

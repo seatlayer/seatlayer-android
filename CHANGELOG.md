@@ -13,6 +13,9 @@
   `snapshot.map.isList`.
 - **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
   with a map page that names `first-view-list-v1`. An older page opens on the map.
+- **`open3DFromSeats = 500` opens a large hall in 3D,** where the chart's author left
+  "Opens in" on Automatic, with a map page that names `first-view-by-size-v1`. A smaller
+  hall opens in the map, as every such chart did.
 - **`leaveSlow3D = true` leaves 3D where the device draws it too slowly,** with a map
   page that names `leave-slow-3d-v1`. A picker that opened in 3D goes back to the map and
   a message says why. A buyer who pressed 3D, or chose a seat in it, stays.

@@ -79,6 +79,15 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitNamesTheSizeAHallOpensIn3DFrom() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["open3DFromSeats"].toString()
+
+        assertEquals("null", sent(SeatLayerPickerBehavior()))
+        assertEquals("500", sent(SeatLayerPickerBehavior(open3DFromSeats = 500)))
+        assertEquals("null", sent(SeatLayerPickerBehavior(enable3D = false, open3DFromSeats = 500)))
+    }
+
+    @Test
     fun pickerInitLeavesSlow3DOnlyWhereTheAppAsksForIt() = runTest {
         fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["leaveSlow3D"].toString()
 
