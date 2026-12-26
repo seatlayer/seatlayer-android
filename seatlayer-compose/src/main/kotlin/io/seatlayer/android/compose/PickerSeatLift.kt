@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.seatlayer.android.seatOverCard3D
 import kotlinx.coroutines.delay
 
 /*
@@ -41,7 +42,8 @@ internal const val SEATLAYER_SHEET_RESTORE_FRACTION: Double = 0.5
  * surface resizes a frame or two after layout), and after every snapshot the
  * runtime publishes, so a glide that lands with the card up is followed. A map the
  * buyer has dragged since stays where they put it. [onMoved] hears each pan, in dp.
- * In the scene ([immersive]) there is no map to pan.
+ * In the scene ([immersive]) there is no map to pan: the view itself hears what the
+ * card covers, and brings the seat out over it.
  */
 @Composable
 internal fun PickerLiftOverCard(
@@ -54,6 +56,13 @@ internal fun PickerLiftOverCard(
     onMoved: (Float) -> Unit = {},
 ) {
     val scope = LocalSeatLayerPickerScope.current
+    LaunchedEffect(seatId, band, mapHeight, immersive) {
+        if (!immersive || band <= 0.dp) return@LaunchedEffect
+        // Both hold still first.
+        delay(SETTLED)
+        // A view that stays where it is takes nothing from the buyer.
+        runCatching { scope.controller.seatOverCard3D(seatId, band.value.toDouble()) }
+    }
     LaunchedEffect(seatId, band, mapHeight, scope.state.snapshot?.revision, immersive) {
         if (immersive) return@LaunchedEffect
         val fraction = pickerCardLiftFraction(mapHeight, topInset, bottomInset, band)
@@ -71,6 +80,7 @@ internal fun PickerLiftOverCard(
     }
 }
 
+private const val SETTLED = 50L
 private const val RE_ASK_EARLY = 350L
 private const val RE_ASK_LATE = 450L
 

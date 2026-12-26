@@ -99,6 +99,18 @@ public class PickerSeatCardLayerTest {
     }
 
     @Test
+    public fun inTheSceneThePageHearsWhatTheCardCovers() {
+        open(inScene = true)
+
+        val framed = sent.filter { it.first == "picker.frameSeat" }.map { it.second as JsonObject }.distinct().single()
+        assertEquals(setOf("seatId", "covered"), framed.keys)
+        assertEquals(JsonPrimitive("d3"), framed["seatId"])
+        val covered = (framed["covered"] as JsonPrimitive).double
+        val card = card()
+        assertTrue("$covered for $card", covered > 0 && covered >= (card.bottom - card.top).value / 2)
+    }
+
+    @Test
     public fun theCrossGivesTheSeatBack() {
         val scope = open()
 
@@ -299,11 +311,14 @@ public class PickerSeatCardLayerTest {
         seat: SeatLayerPickerSelectedSeat? = evidenceRowSeat(),
         intent: SeatLayerPickerCardIntent = SeatLayerPickerCardIntent.Add,
         still: Boolean = true,
+        inScene: Boolean = false,
         builders: SeatLayerPickerBuilders = SeatLayerPickerBuilders(),
     ): SeatLayerPickerScope {
         val scope = evidenceCardScope(
             seat = seat ?: evidenceRowSeat(),
             intent = intent,
+            capabilities = listOf("seat-over-card-3d-v1"),
+            inScene = inScene,
             callbacks = SeatLayerPickerCallbacks(onSeatSelected = told::add),
             answer = { name, payload ->
                 sent += name to payload
@@ -316,7 +331,7 @@ public class PickerSeatCardLayerTest {
         if (seat == null) scope.ask(null)
         composeRule.showWholePicker(
             scope,
-            evidenceCardScenario(inScene = false),
+            evidenceCardScenario(inScene),
             live = true,
             still = still,
             builders = builders,
