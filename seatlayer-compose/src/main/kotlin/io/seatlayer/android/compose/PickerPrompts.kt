@@ -30,6 +30,7 @@ import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.amountsOf
+import io.seatlayer.android.confirmTable
 import kotlin.math.ceil
 
 /**
@@ -45,7 +46,7 @@ public fun SeatLayerPickerGeneralAdmissionPrompt(modifier: Modifier = Modifier) 
     val scope = LocalSeatLayerPickerScope.current
     val area = (scope.state.presentation.activePrompt as? SeatLayerPickerPrompt.GeneralAdmission)?.area
     val question = rememberPickerPlacesQuestion(area?.id)
-    val amounts = area?.let { scope.state.snapshot?.amountsOf(it) }
+    val amounts = area?.let { question.amounts(scope.state.snapshot?.amountsOf(it)) }
     val ask = if (area == null || amounts == null) null else PickerAreaAsk(area, amounts, question)
     PickerPromptCard(ask, onAway = { ask?.leave(scope) }) { asked, wide ->
         PickerAreaCard(asked, modifier, wide)
@@ -169,9 +170,7 @@ private fun PickerTableCard(ask: PickerTableAsk, modifier: Modifier, wide: Boole
         wide = wide,
         onAnswer = {
             question.answer(scope, presses) {
-                if (tier != null && tier.id != table.tierId) scope.controller.setSeatTier(table.id, tier.id)
-                scope.controller.setTableQuantity(table.label, guests, scope.options.holdTtlMillis)
-                scope.controller.confirmPendingTable()
+                scope.controller.confirmTable(table, guests, tier?.id, scope.options.holdTtlMillis)
             }
         },
         onClose = { ask.leave(scope) },

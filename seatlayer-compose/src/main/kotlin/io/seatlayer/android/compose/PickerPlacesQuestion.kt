@@ -65,6 +65,17 @@ internal class PickerPlacesQuestion(private val coroutineScope: CoroutineScope) 
 
     val refusal: PickerAnswerRefusal = PickerAnswerRefusal()
 
+    private var offered: SeatLayerPickerAmounts? = null
+
+    /**
+     * What the card offers: [now], and while an answer is on its way what it was given
+     * to. The hold may have taken the last places by then.
+     */
+    fun amounts(now: SeatLayerPickerAmounts?): SeatLayerPickerAmounts? {
+        if (!answering) offered = now
+        return offered
+    }
+
     /** The number the card shows: the buyer's own, as far as the page still offers it. */
     fun count(amounts: SeatLayerPickerAmounts, first: Int = amounts.least): Int =
         (asked ?: first).coerceIn(amounts.least, amounts.most)

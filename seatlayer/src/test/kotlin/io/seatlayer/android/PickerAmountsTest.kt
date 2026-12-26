@@ -1,6 +1,8 @@
 package io.seatlayer.android
 
 import app.cash.turbine.test
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
@@ -107,6 +109,7 @@ class PickerAmountsTest {
             page.event("ga.click", json("""{"area":{"id":"lawn"}}"""))
             assertEquals(10, awaitItem())
 
+            // Sold out is another reason; see PickerRefusedPressesTest.
             page.snapshot(document(2, """"available":0""", inCart = 10))
             page.event("ga.click", json("""{"area":{"id":"lawn"}}"""))
             expectNoEvents()
@@ -126,6 +129,48 @@ class PickerAmountsTest {
         assertEquals(SeatLayerPickerErrorCodes.HOLD_UNAVAILABLE, error.details.code)
         assertEquals("picker.holdGA", page.presentation.lastActionFailure?.command)
         assertTrue(page.presentation.activePrompt is SeatLayerPickerPrompt.GeneralAdmission)
+    }
+
+    @Test
+    fun theCardOfAnAreaStaysUntilItsOwnAnswerIsThere() = runTest {
+        val page = RecordedPage(answer = { _, _ -> null }).ready(document(1, """"available":2"""))
+        page.event("ga.click", json("""{"area":{"id":"lawn"}}"""))
+
+        val answer = async { runCatching { page.controller.setGeneralAdmissionQuantity("lawn", 2) } }
+        runCurrent()
+        // The hold took the last two places, and the page has not answered yet.
+        page.snapshot(document(2, """"available":0""", inCart = 2))
+        assertEquals("lawn", page.areaAskedAbout?.id)
+        page.controller.back()
+        assertEquals("lawn", page.areaAskedAbout?.id)
+
+        page.answerLast("""{"held":true}""")
+        assertTrue(answer.await().isSuccess)
+        assertNull(page.presentation.activePrompt)
+    }
+
+    @Test
+    fun anAreaThatWasSoldOutUnderTheAnswerIsAskedAboutNoLonger() = runTest {
+        val page = RecordedPage(answer = { _, _ -> null }).ready(document(1, """"available":2"""))
+        page.event("ga.click", json("""{"area":{"id":"lawn"}}"""))
+
+        val answer = async { runCatching { page.controller.setGeneralAdmissionQuantity("lawn", 2) } }
+        runCurrent()
+        page.snapshot(document(2, """"available":0"""))
+        page.answerLast("""{"held":false}""")
+
+        assertTrue(answer.await().isFailure)
+        assertNull(page.presentation.activePrompt)
+    }
+
+    @Test
+    fun anAnswerForOneAreaLeavesTheCardOfAnother() = runTest {
+        val page = RecordedPage().ready(document(1, """"available":2"""))
+        page.event("ga.click", json("""{"area":{"id":"lawn"}}"""))
+
+        page.controller.setGeneralAdmissionQuantity("floor", 1)
+
+        assertEquals("lawn", page.areaAskedAbout?.id)
     }
 
     private val RecordedPage.areaAskedAbout: SeatLayerPickerGeneralAdmissionArea?

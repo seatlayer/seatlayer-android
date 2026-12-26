@@ -627,7 +627,7 @@ public class SeatLayerPickerStateHolder(
         }
     }
 
-    private fun recomputePresentation() {
+    internal fun recomputePresentation() {
         update { current ->
             val snapshot = current.snapshot ?: return@update current
             current.copy(
@@ -685,10 +685,11 @@ public class SeatLayerPickerStateHolder(
         } else {
             null
         }
-        // The area as it is now. One that has nothing left to give is asked about no longer.
+        // The area as it is now. One that has nothing left to give is asked about no longer,
+        // unless it has just been taken by the answer that is on its way.
         val retainedPrompt = (current.activePrompt as? SeatLayerPickerPrompt.GeneralAdmission)
             ?.let { SeatLayerPickerPrompt.GeneralAdmission(snapshot.now(it.area)) }
-            ?.takeIf { snapshot.amountsOf(it.area) != null }
+            ?.takeIf { it.area.id in controller.answersOnTheWay || snapshot.amountsOf(it.area) != null }
         // A page that takes the app's word for a booking says it itself: there a
         // hold that only leaves the map is no sale. On an older page a hold the
         // host took to checkout, gone without an expiry, is taken for one.

@@ -938,7 +938,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Reserved selection | `selectObjects`, `deselectObjects`, `clearSelection`, `setSeatTier`, `setSelectableObjects`, `setMaxSelection` |
 | Categories and access | `selectCategories`, `deselectCategories`, `setCategoryFilter`, `setAccessibilityFilter`, `setLimitedViewHidden`, `setColorblindSafe`, `focusAccessibilityFilter`, `focusNextAccessibleSection` |
 | Venue navigation | `focusSection`, `overview`, `setRung`, `setFloor`, `showAllFloors`, `setViewMode`, `zoomIn`, `zoomOut`, `zoomToFit`, `frameSeat`, `setSelectionFocus`, `forgetSelectionFocus`, `setBlockedRegions` |
-| GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `bestAvailable`, `holdSelection` |
+| GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `confirmTable`, `bestAvailable`, `holdSelection` |
 | Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView`, `seatStill` |
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets`, `setScreenReaderEnabled` |
 | Cart and holds | `removeObject`, `removeCartLines`, `removeWithUndo`, `removeTogether`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |

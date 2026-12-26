@@ -63,7 +63,8 @@
   `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table
   to it. The ready-made picker uses the prompt where you replace the seat card, switch it
   or `confirmSelection` off, or give a `tablePrompt`. For a card of your own,
-  `snapshot.amountsOf(table)` gives the fewest and the most guests a buyer can ask for.
+  `snapshot.amountsOf(table)` gives the fewest and the most guests a buyer can ask for, and
+  `controller.confirmTable(table, guests)` answers.
 - **A press on a standing area with nothing left to choose asks nothing.** A short message
   says why: it is sold out, or the order is full. For a card of your own,
   `snapshot.amountsOf(area)` gives the least and the most a buyer can ask for, and an area

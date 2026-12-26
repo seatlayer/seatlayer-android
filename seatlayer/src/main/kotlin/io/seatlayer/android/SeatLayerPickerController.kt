@@ -38,6 +38,7 @@ public class SeatLayerPickerController internal constructor(
     private val lineFlight = SeatLayerJoinLineFlight(this)
     internal val suiteAsking = SeatLayerSuiteAsking(this)
     internal val pressesGivenBack = SeatLayerPressesGivenBack(this)
+    internal val answersOnTheWay = SeatLayerAnswersOnTheWay()
 
     public val snapshot: SeatLayerPickerSnapshot?
         get() = stateHolder.state.value.snapshot

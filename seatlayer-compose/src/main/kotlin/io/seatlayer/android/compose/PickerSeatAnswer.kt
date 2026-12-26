@@ -12,6 +12,7 @@ import io.seatlayer.android.SeatLayerPickerCardIntent
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.confirmTable
 import io.seatlayer.android.seatsSoldWith
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -170,21 +171,19 @@ private suspend fun SeatLayerPickerScope.take(ask: PickerSeatAsk): List<SeatLaye
  * has it then. Null where it is not: the card stays, and says why.
  */
 private suspend fun SeatLayerPickerScope.seatTheGuests(ask: PickerSeatAsk): List<SeatLayerPickerSelectedSeat>? {
-    fun asked() = stateHolder.state.value.presentation
-    val table = listOfNotNull(asked().pendingTable, asked().candidateSeat)
+    val asked = stateHolder.state.value.presentation
+    val table = listOfNotNull(asked.pendingTable, asked.candidateSeat)
         .firstOrNull { it.id == ask.seat.id } ?: return null
     val guests = ask.question.guests ?: return null
     val tierId = ask.question.tierId?.takeIf { id -> table.tiers.any { it.id == id } }
         ?: table.pickerTierId()
     val seated = performActionResult {
-        if (tierId != null && tierId != table.tierId) controller.setSeatTier(table.id, tierId)
-        controller.setTableQuantity(table.label, guests, options.holdTtlMillis)
+        controller.confirmTable(table, guests, tierId, options.holdTtlMillis)
     }
     if (!seated) {
         ask.question.refusal.note(this)
         return null
     }
-    if (asked().pendingTable?.id == table.id) controller.confirmPendingTable() else controller.confirmPending()
     val now = stateHolder.state.value.snapshot?.selection?.firstOrNull { it.id == table.id }
     return listOf((now ?: table.copy(quantity = guests)).soldAs(tierId))
 }

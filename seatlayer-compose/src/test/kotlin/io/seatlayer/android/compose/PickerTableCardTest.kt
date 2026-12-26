@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCategoryTier
+import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -94,6 +95,36 @@ public class PickerTableCardTest {
 
         shows("3", "You can select up to 10 tickets for this order.")
         button("More guests").assertIsNotEnabled()
+    }
+
+    @Test
+    public fun anotherPressMeanwhileDoesNotTakeTheAnswer() = answersForItsOwnTable(TablePage())
+
+    @Test
+    public fun norDoesItWhereThePromptAsks() =
+        answersForItsOwnTable(TablePage(options = SeatLayerPickerOptions(confirmSelection = false)))
+
+    private fun answersForItsOwnTable(page: TablePage) {
+        val other = evidencePartyTable().copy(id = "t7", label = "V7", objectId = "t7", rowLabel = "V7")
+        page.seats = {
+            page.scope.changeEvidence { state ->
+                val seats = listOf(evidencePartyTable(guests = it), other)
+                val lines = listOf(evidenceTableLine(seats.first()), evidenceTableLine(other).copy(label = "V7"))
+                state.copy(
+                    snapshot = state.snapshot?.copy(selection = seats, cartLines = lines),
+                    presentation = state.presentation.copy(
+                        pendingTable = other,
+                        activePrompt = SeatLayerPickerPrompt.Table(other),
+                    ),
+                )
+            }
+        }
+        open(page)
+        press("Add table for 2")
+
+        val state = page.scope.stateHolder.state.value
+        assertEquals("V7", state.presentation.pendingTable?.label)
+        assertEquals(listOf("V6"), state.presentation.confirmedCart(state.snapshot).items.map { it.label })
     }
 
     @Test

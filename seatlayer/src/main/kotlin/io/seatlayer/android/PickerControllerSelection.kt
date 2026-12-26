@@ -76,14 +76,12 @@ internal suspend fun SeatLayerPickerController.performSetTableQuantity(
     requireNonEmptyValue(label, "label")
     requirePositiveValue(quantity, "quantity")
     ttlMillis?.let { requirePositiveValue(it, "ttlMillis") }
-    return mutation(
-        "picker.setTableQuantity",
-        jsonObject(
-            "label" to JsonPrimitive(label),
-            "quantity" to JsonPrimitive(quantity),
-            "ttlMs" to jsonNumber(ttlMillis),
-        ),
+    val payload = jsonObject(
+        "label" to JsonPrimitive(label),
+        "quantity" to JsonPrimitive(quantity),
+        "ttlMs" to jsonNumber(ttlMillis),
     )
+    return answersOnTheWay.sending(label) { mutation("picker.setTableQuantity", payload) }
 }
 
 internal suspend fun SeatLayerPickerController.performSetSelectableObjects(

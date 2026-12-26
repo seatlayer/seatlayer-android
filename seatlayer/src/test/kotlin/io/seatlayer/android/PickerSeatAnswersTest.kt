@@ -1,5 +1,7 @@
 package io.seatlayer.android
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
@@ -124,6 +126,80 @@ class PickerSeatAnswersTest {
         assertEquals(listOf("V6"), taken.presentation.confirmedCart(taken.snapshot).items.map { it.label })
         assertEquals(emptyList<String>(), commands)
     }
+
+    @Test
+    fun anAnswerIsForTheSeatItWasGivenTo() = runTest {
+        val page = RecordedPage(answer = { _, _ -> null }).ready(twoTypes(1, "A-1"))
+        val answer = async { page.controller.confirmPending("child") }
+        runCurrent()
+        // Another press before the page has set the ticket type.
+        page.snapshot(twoTypes(2, "A-1", "A-2"))
+        page.answerLast("{}")
+
+        assertTrue(answer.await())
+        assertEquals("A-2", page.presentation.candidateSeat?.label)
+        assertEquals(listOf("A-1"), page.cart)
+    }
+
+    @Test
+    fun anAnswerIsForTheTableItWasGivenTo() = runTest {
+        val page = RecordedPage(answer = { _, _ -> null }).ready(tables(1, "V6"))
+        val table = requireNotNull(page.presentation.pendingTable)
+        val answer = async { page.controller.confirmTable(table, guests = 4) }
+        runCurrent()
+        assertEquals(
+            "picker.setTableQuantity" to json("""{"label":"V6","quantity":4}"""),
+            page.commands.single(),
+        )
+        // Back while the answer is on its way does not give the table back.
+        page.controller.back()
+        assertEquals(1, page.commands.size)
+
+        page.snapshot(tables(2, "V6", "V7"))
+        page.answerLast("{}")
+        answer.await()
+
+        assertEquals("V7", page.presentation.pendingTable?.label)
+        assertEquals(listOf("V6"), page.cart)
+    }
+
+    @Test
+    fun aTableThatThePageRefusesIsStillAskedAbout() = runTest {
+        val page = RecordedPage(
+            answer = { _, _ -> RecordedPage.Answer.Err(json("""{"code":"conflict","message":"no"}""")) },
+        ).ready(tables(1, "V6"))
+        val table = requireNotNull(page.presentation.pendingTable)
+
+        assertTrue(runCatching { page.controller.confirmTable(table, guests = 4) }.isFailure)
+
+        assertEquals("V6", page.presentation.pendingTable?.label)
+        page.controller.back()
+        assertEquals("picker.deselectObjects", page.commands.last().first)
+    }
+
+    private val RecordedPage.cart: List<String>
+        get() = presentation.confirmedCart(controller.snapshot).items.map { it.label }
+
+    private fun twoTypes(revision: Int, vararg labels: String) = chosen(
+        revision,
+        labels.map {
+            """{"id":"$it","label":"$it","objectType":"seat","categoryKey":"a","tierId":"adult",
+                "tiers":[{"id":"adult","name":"Adult","price":20},{"id":"child","name":"Child","price":10}]}"""
+        },
+    )
+
+    private fun tables(revision: Int, vararg labels: String) = chosen(
+        revision,
+        labels.map {
+            """{"id":"$it","label":"$it","objectType":"table","bookingMode":"variable",
+                "minOccupancy":2,"maxOccupancy":6}"""
+        },
+    )
+
+    private fun chosen(revision: Int, seats: List<String>): JsonElement = json(
+        """{"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"s","revision":$revision,
+            "event":{"key":"ev_demo"},"selection":{"seats":[${seats.joinToString()}],"maxSelection":10}}""",
+    )
 
     @Test
     fun backLeavesTheCardOfATableInTheCartBeforeTheSheetUnderIt() = runTest {

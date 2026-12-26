@@ -80,7 +80,8 @@ internal class SeatLayerPickerPresentationCoordinator(
             if (selectedTier != null && selectedTier.id != pending.tierId) {
                 controller.setSeatTier(pending.id, selectedTier.id)
             }
-            stateHolder.confirmPendingSeat()
+            // The one that was sent: the buyer may have pressed another seat meanwhile.
+            stateHolder.answer(pending)
             true
         } catch (error: CancellationException) {
             throw error
@@ -210,8 +211,7 @@ internal class SeatLayerPickerPresentationCoordinator(
             SeatLayerPickerBackStep.Prompt -> when (
                 stateHolder.state.value.presentation.activePrompt
             ) {
-                is SeatLayerPickerPrompt.GeneralAdmission ->
-                    stateHolder.dismissGeneralAdmissionCandidate()
+                is SeatLayerPickerPrompt.GeneralAdmission -> leaveArea()
                 is SeatLayerPickerPrompt.Table -> cancelPendingTable()
                 null -> Unit
             }
@@ -268,8 +268,16 @@ internal class SeatLayerPickerPresentationCoordinator(
         }
     }
 
+    /** The card of an area whose answer is on its way stays, and says where that is refused. */
+    private fun leaveArea() {
+        val prompt = stateHolder.state.value.presentation.activePrompt
+        val area = (prompt as? SeatLayerPickerPrompt.GeneralAdmission)?.area ?: return
+        if (area.id !in controller.answersOnTheWay) stateHolder.dismissGeneralAdmissionCandidate()
+    }
+
     private suspend fun cancelPendingSeat(seat: SeatLayerPickerSelectedSeat): Boolean {
         if (stateHolder.state.value.presentation.actionInFlight) return false
+        if (seat.label in controller.answersOnTheWay) return false
         stateHolder.setActionInFlight(true)
         return try {
             controller.deselectObjects(listOf(seat.label))
