@@ -16,6 +16,11 @@
 
 **Fixed**
 
+- **A map page that Android ended is loaded again.** Android ends the process that draws
+  the map when it needs the memory. The picker then showed its error view, and "Try
+  again" crashed the app. Now the map loads by itself, when the buyer can see it, and
+  takes up the hold the buyer had at your checkout. After "Try again" the hold is taken
+  up as well. `SeatLayerView.load` works again after such an end too.
 - **Back closes the picker of a small hall.** Where all seats show with the whole hall on
   the screen, Android's Back button did nothing at all.
 - **A phone held sideways keeps the phone's layout.** It got the side panel of a

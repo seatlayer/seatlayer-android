@@ -93,12 +93,14 @@ internal class SeatLayerPickerSession(
             val activeClient = client ?: return
             stateHolder.connect(BridgePickerCommandTransport(activeClient), bundle)
             activeClient.sendInit(
-                stateHolder.bridgeProfile.initPayload(
-                    configuration = stateHolder.configuration,
-                    bundle = bundle,
-                    pricing = stateHolder.hostPricing,
-                    askForSuites = stateHolder.asksForSuites,
-                    venueSketch = stateHolder.venueSketch,
+                stateHolder.reloadHold.starting(
+                    stateHolder.bridgeProfile.initPayload(
+                        configuration = stateHolder.configuration,
+                        bundle = bundle,
+                        pricing = stateHolder.hostPricing,
+                        askForSuites = stateHolder.asksForSuites,
+                        venueSketch = stateHolder.venueSketch,
+                    ),
                 ),
             )
         } catch (error: SeatLayerException) {
@@ -190,6 +192,7 @@ internal class SeatLayerPickerSession(
         readyTiming = timing
         stateHolder.markReady(info, timing)
         readyDeferred?.complete(info)
+        generationScope.launch { stateHolder.controller.takeUpHold(stateHolder.reloadHold) }
         while (chartLoadsBeforeReady.isNotEmpty()) {
             emitChartLoad(chartLoadsBeforeReady.removeFirst())
         }

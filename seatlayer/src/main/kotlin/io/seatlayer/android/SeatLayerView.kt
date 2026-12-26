@@ -33,7 +33,7 @@ public class SeatLayerView @JvmOverloads constructor(
                 Trace.beginAsyncSection("SeatLayer.Raw.Load", traceCookie)
             }
             try {
-                val renderer = rendererHost ?: SeatLayerRendererHost(
+                val renderer = rendererHost?.takeUnless { it.isDestroyed } ?: SeatLayerRendererHost(
                     context = context,
                     parent = this@SeatLayerView,
                     requireHostedAdapter = false,

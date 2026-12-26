@@ -414,6 +414,19 @@ lifecycleScope.launch {
 }
 ```
 
+### When the system ends the page
+
+Android can end the process that draws the map, mostly to free memory while the app
+is in the background. `SeatLayerPickerMapView` then loads the map again by itself: at
+once when it is on the screen, and otherwise when the buyer comes back. The new page is
+asked for the hold the buyer had, if your app knows it: the one that
+`SeatLayerPickerBehavior.initialHoldId` named, or the one that was handed to your
+checkout. Seats the buyer had only selected are chosen again.
+
+Two pages that end within a minute are replaced. The third ends in the error view with
+its "Try again", which starts the count again. `reloadRequests` hears each of these
+loads too, so an app that answers them as above needs nothing more.
+
 ### Controls outside the catalogue
 
 Standalone public controls outside the builder catalogue include
