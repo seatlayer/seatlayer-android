@@ -82,7 +82,7 @@ public class PickerSuiteRequestTest {
 
     @Test
     public fun aPressWhereAButtonOfTheWideMapStoodIsAPressBesideTheCard() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         val scope = picker(suite = null)
         val button = composeRule.onNodeWithContentDescription(strings.zoomIn)
             .getUnclippedBoundsInRoot()
@@ -193,7 +193,7 @@ public class PickerSuiteRequestTest {
 
     @Test
     public fun theCardStandsAtTheFootOfAWideMapAndTheMapIsMovedClearOfIt() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         val scope = picker()
 
         val card = composeRule.onNode(CARD).getUnclippedBoundsInRoot()

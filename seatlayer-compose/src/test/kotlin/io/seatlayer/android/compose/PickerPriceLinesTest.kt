@@ -262,7 +262,7 @@ public class PickerPriceLinesTest {
         texts("Free").assertCountEquals(2)
     }
 
-    private fun tablet() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+    private fun tablet() = RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
 
     private fun texts(words: String): SemanticsNodeInteractionCollection =
         composeRule.onAllNodesWithText(words, useUnmergedTree = true)

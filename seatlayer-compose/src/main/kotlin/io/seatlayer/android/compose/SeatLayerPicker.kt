@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
@@ -222,11 +223,14 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
             .background(theme.background)
             .pickerFootOf(stage) { pickerSafeDrawing(still) },
     ) {
-        val wide = when (options.layout) {
-            SeatLayerPickerLayoutMode.Compact -> false
-            SeatLayerPickerLayoutMode.Wide -> true
-            SeatLayerPickerLayoutMode.Adaptive -> maxWidth >= styles.wideBreakpoint
-        }
+        val wide = pickerLayoutIsWide(
+            mode = options.layout,
+            width = maxWidth.value,
+            breakpoint = styles.wideBreakpoint.value,
+            shortestSide = LocalConfiguration.current.smallestScreenWidthDp,
+        )
+        // A phone held sideways.
+        val low = !wide && maxWidth > maxHeight
         // An app's own controls stand where the app puts them.
         val columnCorner = if (wide || builders[SeatLayerPickerPart.MapControls] != null) {
             null
@@ -358,11 +362,12 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             ) {
                                 movableMap(
                                     Modifier.fillMaxSize(),
-                                    pickerVenueInsets(options, columnCorner),
+                                    pickerVenueInsets(options, columnCorner, low),
                                 )
                             }
                             CompactChrome(
                                 builders = builders,
+                                low = low,
                                 bottomPadding = bottomInset,
                                 onTopMeasured = { topChromePixels = it },
                                 onBottomMeasured = { bottomChromePixels = it },

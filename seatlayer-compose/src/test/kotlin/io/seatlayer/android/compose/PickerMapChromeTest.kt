@@ -62,6 +62,17 @@ public class PickerMapChromeTest {
     }
 
     @Test
+    public fun aMapTooShortForTheColumnHasASecondOne() {
+        // From the head down: the first column, 0, is filled from its foot.
+        assertEquals(listOf(0, 0, 0), pickerDiscColumns(listOf(40, 40, 40), room = 132, gap = 6))
+        assertEquals(listOf(1, 0, 0), pickerDiscColumns(listOf(40, 40, 40), room = 131, gap = 6))
+        assertEquals(listOf(2, 1, 0), pickerDiscColumns(listOf(40, 40, 40), room = 40, gap = 6))
+        // No room at all still leaves every disc on the map.
+        assertEquals(listOf(1, 0), pickerDiscColumns(listOf(40, 40), room = 0, gap = 6))
+        assertEquals(emptyList<Int>(), pickerDiscColumns(emptyList(), room = 100, gap = 6))
+    }
+
+    @Test
     public fun theCornerCountsTheDiscsThatAreThere() {
         fun corner(chrome: SeatLayerPickerChromeOptions) =
             compactMapCorner(chrome, LayoutDirection.Ltr)

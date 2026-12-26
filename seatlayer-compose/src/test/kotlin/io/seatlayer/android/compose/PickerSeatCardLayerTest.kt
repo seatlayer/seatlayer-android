@@ -331,7 +331,7 @@ public class PickerSeatCardLayerTest {
 
     private val SeatLayerPickerScope.now get() = stateHolder.state.value.presentation
 
-    private fun wide() = RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+    private fun wide() = RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
 
     private fun card(): DpRect = composeRule.seatCard().getUnclippedBoundsInRoot()
 

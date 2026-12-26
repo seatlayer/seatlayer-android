@@ -47,7 +47,7 @@ public class SeatLayerPickerOfferGoldenTest {
     }
 
     private fun wide(themeMode: SeatLayerPickerThemeMode, name: String) {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         capture(
             PickerEvidenceScenario.SectionFocus,
             themeMode,

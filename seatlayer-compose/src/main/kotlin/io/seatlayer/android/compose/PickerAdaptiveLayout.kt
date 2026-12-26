@@ -20,6 +20,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun BoxScope.CompactChrome(
     builders: SeatLayerPickerBuilders,
+    low: Boolean,
     bottomPadding: Dp,
     onTopMeasured: (Int) -> Unit,
     onBottomMeasured: (Int) -> Unit,
@@ -62,6 +64,30 @@ internal fun BoxScope.CompactChrome(
     // surface asking the question.
     val covered = pickerDecisionSurfaceUp()
     val topLine = remember { PickerMapTopLine() }
+    val chrome = scope.options.chrome
+    // The way back to the venue, on the phone only where an app asks for it.
+    val backOnTop = chrome.overviewControlFor(phone = true) &&
+        snapshot?.map?.focusedSection != null
+    val switchUp = scope.options.enable3D && chrome.showViewModeControl
+    val stripUp = pickerFloorStripWanted(chrome, builders, phone = true) &&
+        snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
+    val density = LocalDensity.current
+    val edge = with(density) { SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp.roundToPx() }
+    // What a piece [width] wide takes of the line, with the map's margin beside it.
+    fun taken(width: Int): Int = if (width > 0) width + edge else 0
+    // The column of discs stays under what stands on its side of the map's top.
+    val ceiling = max(
+        if (switchUp && snapshot?.capabilities?.contains("venue3d") == true) {
+            PICKER_UNDER_VIEW_MODE
+        } else {
+            0.dp
+        },
+        if (regularMap && stripUp) {
+            with(density) { topLine.below.toDp() } + SeatLayerSizeTokens.ZOOM_COLUMN_GAP.dp
+        } else {
+            0.dp
+        },
+    )
     Box(
         Modifier
             .matchParentSize()
@@ -91,26 +117,44 @@ internal fun BoxScope.CompactChrome(
                 .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
                 .onGloballyPositioned {
                     topLine.below = it.size.height
-                    onTopMeasured(it.size.height)
+                    // A phone held sideways has a wide and low map: what stands at
+                    // its top stands in the corners, beside the venue. Only the
+                    // strip of levels goes across.
+                    onTopMeasured(if (low && !stripUp) 0 else it.size.height)
                 },
             horizontalAlignment = Alignment.End,
         ) {
-            if (scope.options.enable3D && scope.options.chrome.showViewModeControl) {
-                PickerMapChromeRegion(
-                    modifier = Modifier
-                        .onSizeChanged { topLine.end = it.width }
-                        .padding(
-                            end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                            top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                        ),
-                ) {
-                    SeatLayerPickerViewModeControl(compact = true)
+            // The test chip shares the map's top line with the Map/3D control, and
+            // goes under it where the way back to the venue stands at its start.
+            Box(Modifier.fillMaxWidth()) {
+                if (!backOnTop) {
+                    PickerMapChromeRegion(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(
+                                start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                                top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                            )
+                            .onSizeChanged { topLine.start = taken(it.width) },
+                    ) {
+                        SeatLayerPickerTestModeIndicator(compact = true)
+                    }
+                }
+                if (switchUp) {
+                    PickerMapChromeRegion(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(
+                                end = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                                top = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                            )
+                            .onSizeChanged { topLine.end = taken(it.width) },
+                    ) {
+                        SeatLayerPickerViewModeControl(compact = true)
+                    }
                 }
             }
-            if (
-                pickerFloorStripWanted(scope.options.chrome, builders, phone = true) &&
-                snapshot?.map?.floors.orEmpty().pickerAuthoredFloors().size > 1
-            ) {
+            if (stripUp) {
                 PickerMapChromeRegion(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
@@ -122,15 +166,17 @@ internal fun BoxScope.CompactChrome(
                     ) { SeatLayerFloorStrip(compact = true) }
                 }
             }
-            PickerMapChromeRegion(
-                modifier = Modifier
-                    .align(Alignment.Start)
-                    .padding(
-                        start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
-                        top = SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp,
-                    ),
-            ) {
-                SeatLayerPickerTestModeIndicator(compact = true)
+            if (backOnTop) {
+                PickerMapChromeRegion(
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .padding(
+                            start = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                            top = SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp,
+                        ),
+                ) {
+                    SeatLayerPickerTestModeIndicator(compact = true)
+                }
             }
         }
 
@@ -138,8 +184,7 @@ internal fun BoxScope.CompactChrome(
             PickerConnectionStatusOnMap(
                 line = topLine,
                 // The way back to the venue stands at the start of the line.
-                startTaken = snapshot?.map?.focusedSection != null &&
-                    scope.options.chrome.overviewControlFor(phone = true),
+                startTaken = backOnTop,
             )
         }
 
@@ -162,26 +207,30 @@ internal fun BoxScope.CompactChrome(
                 SeatLayerPickerPart.MapControls,
                 builders[SeatLayerPickerPart.MapControls],
             ) {
-                SeatLayerPickerMapControls(
-                    // It fills the map itself, so that it keeps its places in a
-                    // wrapper of the app's own too.
-                    modifier = Modifier
+                // It fills the map itself, so that it keeps its places in a
+                // wrapper of the app's own too.
+                Box(
+                    Modifier
                         .fillMaxSize()
                         .pickerReadingOrder(SeatLayerPickerReadingOrder.MAP_CHROME)
                         .pickerFadeUnderCard(cardUp),
-                    compact = true,
-                    bottomInset = bottomPadding,
-                    // The turnkey phone layout draws the Map/3D control on the top
-                    // band itself, so the two can never land on top of each other
-                    // whatever the translated labels measure.
-                    includeViewModeControl = false,
-                    accessibilityControl = {
-                        SeatLayerPickerPart(
-                            SeatLayerPickerPart.AccessibilityFilters,
-                            builders[SeatLayerPickerPart.AccessibilityFilters],
-                        ) { SeatLayerPickerAccessibilityFilters(compact = true) }
-                    },
-                )
+                ) {
+                    PickerCornerControls(
+                        edgeInset = SeatLayerSizeTokens.MAP_ANCHOR_INSET.dp,
+                        bottomInset = bottomPadding,
+                        // The turnkey phone layout draws the Map/3D control on the top
+                        // band itself, so the two can never land on top of each other
+                        // whatever the translated labels measure.
+                        includeViewModeControl = false,
+                        accessibilityControl = {
+                            SeatLayerPickerPart(
+                                SeatLayerPickerPart.AccessibilityFilters,
+                                builders[SeatLayerPickerPart.AccessibilityFilters],
+                            ) { SeatLayerPickerAccessibilityFilters(compact = true) }
+                        },
+                        ceiling = ceiling,
+                    )
+                }
             }
         }
 
@@ -564,12 +613,20 @@ internal fun BoxScope.PickerMapNotices(
         val cardUp = !panorama && (
             scope.cardOverMap || (!venue3D && scope.state.presentation.candidateSeat != null)
             )
+        // On a phone a message is as wide as the map, so it stands over the level button.
+        val levels = if (wide || panorama) null else pickerLevelButtonFoot(
+            map = scope.state.snapshot?.map,
+            chrome = scope.options.chrome,
+            ownStrip = builders[SeatLayerPickerPart.FloorStrip] != null,
+            phone = true,
+        )
+        val levelsBand = levels?.let { bottomPadding + it + SeatLayerSizeTokens.LEVEL_BUTTON_HEIGHT.dp } ?: 0.dp
         PickerToastLayer(
             modifier = Modifier.align(Alignment.BottomCenter),
             bottomInset = if (cardUp) {
                 max(bottomPadding, cardBand)
             } else {
-                pickerNoticeInset(bottomPadding, sceneFoot.height, panorama)
+                max(levelsBand, pickerNoticeInset(bottomPadding, sceneFoot.height, panorama))
             },
             lifted = false,
             queue = toasts,

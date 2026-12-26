@@ -38,7 +38,7 @@ public class SeatLayerPickerLineGoldenTest {
 
     @Test
     public fun waitingWide() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         capture(SeatLayerPickerThemeMode.Light, WAITING, "waiting-line-wide")
     }
 

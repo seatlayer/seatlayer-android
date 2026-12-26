@@ -267,7 +267,7 @@ public class PickerSuiteRequestFormTest {
 
     @Test
     public fun theFormStandsInTheMiddleOfATablet() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         open()
 
         val form = composeRule.onNode(hasPane(words.title)).getUnclippedBoundsInRoot()

@@ -73,6 +73,23 @@ class PickerSeatCardPlaceTest {
     }
 
     @Test
+    fun aLowMapBringsTheSeatRightUnderTheChromeAtItsTop() {
+        // A phone held sideways: 195 dp of map, and the card from 72 dp down.
+        fun fraction(topInset: Dp) = pickerCardLiftFraction(
+            195.dp,
+            topInset,
+            0.dp,
+            pickerCardBand(cardTop = 72.dp, mapHeight = 195.dp, topInset = topInset),
+        )
+
+        assertEquals(SEATLAYER_SHEET_LIFT_FRACTION * 60 / 195, fraction(0.dp)!!, 0.0001)
+        assertEquals(SEATLAYER_SHEET_LIFT_FRACTION * 8 / 143, fraction(52.dp)!!, 0.0001)
+        // Less than the daylight is left: as high as the page can bring it.
+        assertEquals(0.0, fraction(64.dp)!!, 0.0)
+        assertNull(fraction(72.dp))
+    }
+
+    @Test
     fun theSeatIsAskedToSitInWhatTheCardLeavesOfTheMap() {
         // The page frames 740 dp of an 800 dp map, and the card leaves 468 of them.
         val fraction = lift(band = 272.dp)

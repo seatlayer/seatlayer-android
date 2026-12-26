@@ -68,8 +68,13 @@ public class SeatLayerPickerSeatCardGoldenTest {
     @Test
     public fun phoneOnItsSide() {
         RuntimeEnvironment.setQualifiers("+w844dp-h390dp-land")
-        // No room for the view here.
-        capture("seat-card-sideways-light", together = listOf(2, 3, 4), picture = false)
+        // No room for the view here. The map has its seat in the strip over the card.
+        capture(
+            "seat-card-sideways-light",
+            seat = evidenceRowSeat().copy(screenPoint = SeatLayerPickerScreenPoint(422.0, 40.0)),
+            together = listOf(2, 3, 4),
+            picture = false,
+        )
     }
 
     @Test
@@ -79,7 +84,7 @@ public class SeatLayerPickerSeatCardGoldenTest {
 
     @Test
     public fun tabletSeatsTogether() {
-        RuntimeEnvironment.setQualifiers("+w1180dp-h820dp-land")
+        RuntimeEnvironment.setQualifiers("+sw820dp-w1180dp-h820dp-land")
         capture(
             "wide-seat-card-together-dark",
             seat = evidenceRowSeat().copy(screenPoint = SeatLayerPickerScreenPoint(400.0, 266.0)),

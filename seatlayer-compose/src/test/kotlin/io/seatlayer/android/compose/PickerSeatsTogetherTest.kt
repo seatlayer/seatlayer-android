@@ -257,7 +257,7 @@ public class PickerSeatsTogetherTest {
 
     @Test
     public fun theWideCardHasTheLineToo() {
-        RuntimeEnvironment.setQualifiers("+w1024dp-h768dp-land")
+        RuntimeEnvironment.setQualifiers("+sw768dp-w1024dp-h768dp-land")
         open()
         press(strings.moreSeats)
 

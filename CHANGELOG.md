@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- **A phone held sideways keeps the phone's layout.** It got the side panel of a
+  tablet, for which it is not tall enough, and the seat card covered the seat it
+  asked about. `SeatLayerPickerOptions(layout = SeatLayerPickerLayoutMode.Wide)`
+  still asks for the panel.
+- **Held sideways the seat stays in view over its card.** On a low map the map did not
+  move at all. The venue has the whole height there, beside the buttons in the corners,
+  which go on in a second column where one does not fit under Map / 3D.
+- **The test badge shares the map's top line with Map / 3D** on a phone. It took a line
+  of its own.
+- **A message on a phone's map stands over the level button.** It covered the
+  button's words.
+
 ## 0.8.0
 
 **The map: 1.7.14 to 1.7.16**

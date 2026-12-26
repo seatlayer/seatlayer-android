@@ -10,8 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import io.seatlayer.android.SeatLayerPickerMapState
 import kotlinx.coroutines.launch
 
@@ -69,15 +72,26 @@ public fun SeatLayerPickerMapControls(
     SeatLayerPickerMapControls(modifier = modifier, compact = false)
 }
 
+/** Where a disc may start under the Map/3D control, from the map's top. */
+internal val PICKER_UNDER_VIEW_MODE: Dp = (
+    SeatLayerSizeTokens.MAP_ANCHOR_INSET +
+        SeatLayerSizeTokens.MAP_CONTROL_SIZE +
+        SeatLayerSizeTokens.ZOOM_COLUMN_GAP
+    ).dp
+
 /**
  * The phone placement: four anchors, and nothing free-floating between them.
+ *
+ * The column of discs ends at [ceiling], from the map's top, where something else
+ * stands over it.
  */
 @Composable
-private fun PickerCornerControls(
+internal fun PickerCornerControls(
     edgeInset: Dp,
     bottomInset: Dp,
     includeViewModeControl: Boolean,
     accessibilityControl: (@Composable () -> Unit)?,
+    ceiling: Dp = 0.dp,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val chrome = scope.options.chrome
@@ -117,11 +131,9 @@ private fun PickerCornerControls(
                 inset = edgeInset,
                 bottomInset = bottomInset,
             ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(
-                        SeatLayerSizeTokens.ZOOM_COLUMN_GAP.dp,
-                    ),
-                    horizontalAlignment = Alignment.End,
+                PickerFlowingColumn(
+                    taken = max(ceiling, if (has3D) PICKER_UNDER_VIEW_MODE else 0.dp) - edgeInset,
+                    gap = SeatLayerSizeTokens.ZOOM_COLUMN_GAP.dp,
                 ) {
                     // THE ♿ DISC HEADS THE COLUMN. The stepper that walks the
                     // sections holding matching spaces rides beside it rather
@@ -168,6 +180,64 @@ private fun PickerCornerControls(
             }
         }
     }
+}
+
+/**
+ * [content] from the foot up, against the end edge.
+ *
+ * One column where it leaves the uppermost [taken] of its room free. On a shorter map,
+ * as on a phone held sideways, the discs that would climb past that go on in a second
+ * column beside the first, at full size and in the same order from the foot.
+ */
+@Composable
+private fun PickerFlowingColumn(taken: Dp, gap: Dp, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val free = Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight)
+        val discs = measurables.map { it.measure(free) }
+        val space = gap.roundToPx()
+        val room = if (constraints.hasBoundedHeight) {
+            constraints.maxHeight - max(taken, 0.dp).roundToPx()
+        } else {
+            Int.MAX_VALUE
+        }
+        val columns = pickerDiscColumns(discs.map { it.height }, room, space)
+        val of = discs.indices.groupBy { columns[it] }.toSortedMap().values
+        val widths = of.map { column -> column.maxOf { discs[it].width } }
+        val heights = of.map { column ->
+            column.sumOf { discs[it].height } + space * (column.size - 1)
+        }
+        val height = heights.maxOrNull() ?: 0
+        val width = widths.sum() + space * maxOf(0, widths.size - 1)
+        layout(width, height) {
+            var end = width
+            of.forEachIndexed { index, column ->
+                var top = height - heights[index]
+                column.forEach {
+                    discs[it].placeRelative(end - discs[it].width, top)
+                    top += discs[it].height + space
+                }
+                end -= widths[index] + space
+            }
+        }
+    }
+}
+
+/**
+ * Which column each disc stands in, 0 at the edge, for their [heights] from the head
+ * down: each is filled from its foot until the next disc does not fit into [room].
+ */
+internal fun pickerDiscColumns(heights: List<Int>, room: Int, gap: Int): List<Int> {
+    var column = 0
+    var filled = 0
+    return heights.asReversed().map { height ->
+        if (filled > 0 && filled + gap + height > room) {
+            column += 1
+            filled = height
+        } else {
+            filled += height + if (filled > 0) gap else 0
+        }
+        column
+    }.asReversed()
 }
 
 /**

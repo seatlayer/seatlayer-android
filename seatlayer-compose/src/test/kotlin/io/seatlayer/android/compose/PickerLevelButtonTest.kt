@@ -126,7 +126,7 @@ public class PickerLevelButtonTest {
 
     @Test
     public fun aTabletKeepsTheStripInItsPanel() {
-        RuntimeEnvironment.setQualifiers("+w1180dp-h820dp-land")
+        RuntimeEnvironment.setQualifiers("+sw820dp-w1180dp-h820dp-land")
         show()
 
         button().assertDoesNotExist()
