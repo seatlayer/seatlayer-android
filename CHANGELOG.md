@@ -21,6 +21,8 @@
   again" crashed the app. Now the map loads by itself, when the buyer can see it, and
   takes up the hold the buyer had at your checkout. After "Try again" the hold is taken
   up as well. `SeatLayerView.load` works again after such an end too.
+- **Coming back to the app reports no error for such a page.** `onError` got a "SeatLayer
+  picker is not ready" while the map was loading again.
 - **Back closes the picker of a small hall.** Where all seats show with the whole hall on
   the screen, Android's Back button did nothing at all.
 - **A phone held sideways keeps the phone's layout.** It got the side panel of a
