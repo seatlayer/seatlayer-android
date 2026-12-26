@@ -162,6 +162,7 @@ internal fun PickerToastLayer(
 
     PickerPageMessages(queue)
     PickerPressMessages(queue)
+    PickerSalesClosedMessages(queue)
 
     val toast = queue.current ?: return
     var rise by remember(queue.generation) { mutableFloatStateOf(if (reducedMotion) 1f else 0f) }

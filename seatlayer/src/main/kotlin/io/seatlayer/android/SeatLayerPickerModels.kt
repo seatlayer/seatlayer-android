@@ -29,12 +29,21 @@ public data class SeatLayerPickerEventDetails(
     val timezone: String?,
     val locale: String?,
     val posterUrl: String?,
+    /** Whether tickets can not be bought online now. */
     val salesClosed: Boolean,
     /**
      * The date and time in the event's own time zone and the picker's language,
      * as the page writes it; null on a page that does not send it.
      */
     val startsAtLabel: String? = null,
+    /**
+     * Why [salesClosed], in the map's own word: `setup` or `testable` before
+     * sales have opened, `paused` or `live` once online sales have closed,
+     * `ended` after the event. Null when the map does not say.
+     */
+    val salesState: String? = null,
+    /** Whether the box office sells on while [salesClosed] is true. */
+    val venueSelling: Boolean = false,
 )
 
 public data class SeatLayerPickerBranding(

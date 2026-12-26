@@ -182,6 +182,8 @@ public data class SeatLayerPickerPresentationState(
         activePrompt == null &&
         candidateSeat == null &&
         confirmedCart(snapshot).items.isNotEmpty() &&
+        // Held seats are paid for after online sales have closed, not after the event.
+        !(snapshot?.event?.salesClosed == true && snapshot.event.salesState == "ended") &&
         snapshot?.selectionValidity?.isValid != false
 
     public fun nextBackStep(

@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- **The picker says why tickets can not be bought.** An event that has not opened yet
+  reads "Sales haven't opened yet", one whose online sales are over "Online sales have
+  closed" with the box office where it sells on, and a past one "This event has ended"
+  with its date. All three read as an event whose sales had closed. It needs a map page
+  that sends `event.salesState`; an older page keeps the words it had. New:
+  `SeatLayerPickerEventDetails.salesState` and `venueSelling`.
+- The card about closed sales shows the event's date, and the venue only where there is
+  no date.
+- A press on a seat of an event with closed sales is answered with the same reason.
+- "Find seats together" is not drawn while sales are closed, and the side panel of a
+  tablet says why tickets can not be bought.
+- Long words about closed sales leave the event's name its half of the header.
+
 ## 0.9.0
 
 **The map: 1.7.16 to 1.7.19**

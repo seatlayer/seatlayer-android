@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 8d667c4379b9ebf917c86bd3219867a317a734929518a48ceebe391bd77099a0
-// locale_strings.json SHA-256: c2c663de794329e0e0e687d8f750fd4c46ff88375359c6358bc00ba71050dca4
+// tokens.json         SHA-256: 75730d246b059e9ecca5554058fa00ce26aeee76db28aed4014c2c650db293ec
+// locale_strings.json SHA-256: 31c034203fcb017ee75a633223dbd4711948bdf310b75f7c530e2cc3780d69c7
 // components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
-// picker-spec.md      SHA-256: 5efca2b543593612e3a1559b9d9f0fac5934ded49ac308a6895ba24523213b60
+// picker-spec.md      SHA-256: 8bb880f26c1745bdb8ac67a7f4f8aafdeb84d2a1d83048ed24cf7a44e3f155f9
 
 package io.seatlayer.android.compose
 
@@ -61,6 +61,7 @@ internal object SeatLayerPickerLocaleDataI {
             "dismissError" to "Đóng thông báo lỗi", "displayOptions" to "Tùy chọn hiển thị",
             "emptyTrayHint" to "Chạm vào một ghế trên sơ đồ, hoặc để chúng tôi chọn ghế tốt nhất còn trống cho bạn.", "emptyWheelchairSpace" to "Chỗ xe lăn trống",
             "entrance" to "Lối vào", "errorMessage" to "Không tải được sơ đồ ghế",
+            "eventEndedTitle" to "Sự kiện này đã kết thúc", "eventEndedToast" to "Sự kiện này đã kết thúc.",
             "eventUnavailable" to "Hiện chưa thể đặt vé tại đây.", "expandCart" to "Mở bảng vé",
             "fewerGuests" to "Bớt khách", "fewerSeats" to "Bớt ghế",
             "fewerTickets" to "Giảm số vé", "findBestSeats.other" to "Tìm {count} ghế tốt nhất",
@@ -114,9 +115,12 @@ internal object SeatLayerPickerLocaleDataI {
             "reselectSeats.other" to "Chọn lại", "restrictedView" to "Tầm nhìn hạn chế",
             "retry" to "Thử lại", "rotateVenue" to "Kéo để xoay địa điểm",
             "rowSeat" to "Hàng {row}, ghế {seat}", "rowSeats" to "Hàng {row}, ghế {seats}",
-            "rowWord" to "Hàng", "salesClosed" to "Đã ngừng bán vé",
+            "rowWord" to "Hàng", "salesCloseHeld.other" to "{count} ghế của bạn vẫn đang được giữ cho bạn. Hãy hoàn tất thanh toán để giữ ghế.",
+            "salesCloseSwitch" to "Vừa đóng bán vé trực tuyến. Sơ đồ ghế giờ chỉ để xem.", "salesCloseTitle" to "Đã đóng bán vé trực tuyến",
+            "salesCloseVenue" to "Bạn vẫn có thể mua vé tại quầy vé của địa điểm.", "salesClosed" to "Đã ngừng bán vé",
             "salesClosedCopy" to "Sự kiện này đã ngừng bán vé.", "salesClosedCta" to "Đã ngừng bán",
             "salesClosedPill" to "Đã ngừng bán vé", "salesClosedToast" to "Sự kiện này đã ngừng bán vé.",
+            "salesNotOpenCopy" to "Vé của sự kiện này chưa được mở bán.", "salesNotOpenPill" to "Chưa mở bán",
             "savedSeatsNotRestored" to "Không khôi phục được các ghế bạn chọn trước đó. Vui lòng chọn lại.", "seatAlone" to "Ghế {seat}",
             "seatCategories" to "Hạng ghế", "seatHeldForRenewal" to "Một trong các ghế này đang được giữ cho người có vé cả mùa vẫn còn có thể gia hạn. Hãy chọn ghế khác.",
             "seatJustTakenByAnother" to "Ghế {label} vừa được người mua khác đặt.", "seatRange" to "{from} đến {to}",
@@ -199,6 +203,7 @@ internal object SeatLayerPickerLocaleDataI {
             "dismissError" to "关闭错误提示", "displayOptions" to "显示选项",
             "emptyTrayHint" to "在座位图上点按座位，或让我们为您挑选最佳可售座位。", "emptyWheelchairSpace" to "空闲的轮椅位",
             "entrance" to "入口", "errorMessage" to "座位图未能加载",
+            "eventEndedTitle" to "本活动已结束", "eventEndedToast" to "本活动已结束。",
             "eventUnavailable" to "目前无法在此预订门票。", "expandCart" to "打开票务面板",
             "fewerGuests" to "减少宾客", "fewerSeats" to "减少座位",
             "fewerTickets" to "减少票数", "findBestSeats.other" to "查找 {count} 个最佳座位",
@@ -252,9 +257,12 @@ internal object SeatLayerPickerLocaleDataI {
             "reselectSeats.other" to "重新选择", "restrictedView" to "视野受限",
             "retry" to "重试", "rotateVenue" to "拖动以旋转场馆",
             "rowSeat" to "{row}排，{seat}号", "rowSeats" to "{row}排，{seats}号",
-            "rowWord" to "排", "salesClosed" to "已停止售票",
+            "rowWord" to "排", "salesCloseHeld.other" to "你的 {count} 个座位仍为你保留。完成付款即可保住座位。",
+            "salesCloseSwitch" to "在线售票刚刚结束。座位图现在仅供查看。", "salesCloseTitle" to "在线售票已结束",
+            "salesCloseVenue" to "你仍可在场馆售票处购票。", "salesClosed" to "已停止售票",
             "salesClosedCopy" to "本场活动的售票已结束。", "salesClosedCta" to "已停止售票",
             "salesClosedPill" to "已停止售票", "salesClosedToast" to "本场活动已停止售票。",
+            "salesNotOpenCopy" to "本场活动的门票尚未开售。", "salesNotOpenPill" to "尚未开始售票",
             "savedSeatsNotRestored" to "无法恢复您之前选择的座位。请重新选择。", "seatAlone" to "{seat}号",
             "seatCategories" to "座位类别", "seatHeldForRenewal" to "其中一个座位为仍可续订的季票持有人保留，请选择其他座位。",
             "seatJustTakenByAnother" to "座位 {label} 刚被另一位买家选走。", "seatRange" to "{from}至{to}",
@@ -337,6 +345,7 @@ internal object SeatLayerPickerLocaleDataI {
             "dismissError" to "關閉錯誤訊息", "displayOptions" to "顯示選項",
             "emptyTrayHint" to "在座位圖上點選座位，或讓我們為您挑選最佳可售座位。", "emptyWheelchairSpace" to "空著的輪椅位",
             "entrance" to "入口", "errorMessage" to "座位圖未能載入",
+            "eventEndedTitle" to "本活動已結束", "eventEndedToast" to "本活動已結束。",
             "eventUnavailable" to "目前無法在此預訂門票。", "expandCart" to "開啟票務面板",
             "fewerGuests" to "減少賓客", "fewerSeats" to "減少座位",
             "fewerTickets" to "減少票數", "findBestSeats.other" to "尋找 {count} 個最佳座位",
@@ -390,9 +399,12 @@ internal object SeatLayerPickerLocaleDataI {
             "reselectSeats.other" to "重新選擇", "restrictedView" to "視野受限",
             "retry" to "重試", "rotateVenue" to "拖曳以旋轉場館",
             "rowSeat" to "{row}排，{seat}號", "rowSeats" to "{row}排，{seats}號",
-            "rowWord" to "排", "salesClosed" to "已停止售票",
+            "rowWord" to "排", "salesCloseHeld.other" to "你的 {count} 個座位仍為你保留。完成付款即可保住座位。",
+            "salesCloseSwitch" to "線上售票剛剛結束。座位圖現在僅供檢視。", "salesCloseTitle" to "線上售票已結束",
+            "salesCloseVenue" to "你仍可在場館售票處購票。", "salesClosed" to "已停止售票",
             "salesClosedCopy" to "本場活動的售票已結束。", "salesClosedCta" to "已停止售票",
             "salesClosedPill" to "已停止售票", "salesClosedToast" to "本場活動已停止售票。",
+            "salesNotOpenCopy" to "本場活動的門票尚未開賣。", "salesNotOpenPill" to "尚未開始售票",
             "savedSeatsNotRestored" to "無法恢復您先前選擇的座位。請重新選擇。", "seatAlone" to "{seat}號",
             "seatCategories" to "座位類別", "seatHeldForRenewal" to "其中一個座位為仍可續購的季票持有人保留，請選擇其他座位。",
             "seatJustTakenByAnother" to "座位 {label} 剛被另一位買家選走。", "seatRange" to "{from}至{to}",

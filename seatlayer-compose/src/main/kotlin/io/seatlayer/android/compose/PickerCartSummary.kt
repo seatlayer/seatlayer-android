@@ -26,9 +26,11 @@ internal data class PickerCartSummary(
     val seats: String?,
     /** Whether [count] is a phrase that may take a second line. */
     val wraps: Boolean,
+    /** The event's date, where the row says that sales are closed. */
+    val date: String? = null,
 ) {
     /** What a screen reader says. */
-    val spoken: String get() = if (total.isEmpty()) count else "$count, $total"
+    val spoken: String get() = listOfNotNull(count, total.ifEmpty { null }, date).joinToString()
 }
 
 /** Reads what the buyer has agreed to; a seat whose card is still asking is left out. */

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -60,7 +62,6 @@ public fun SeatLayerPickerHeader(
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val event = scope.state.snapshot?.event
-    val lineSpeaks = pickerLineSpeaks()
     val brandLabel = scope.state.snapshot?.branding?.brandName?.trim()?.takeIf(String::isNotEmpty)
     val title = if (scope.options.hideEventDetails) {
         brandLabel ?: scope.strings.chooseSeats
@@ -77,8 +78,10 @@ public fun SeatLayerPickerHeader(
         onClose = onClose,
         modifier = modifier,
         // Before a sale opens its page says closed too: the waiting line says when.
-        salesClosedLabel = scope.strings.salesClosedPill.takeIf {
-            event?.salesClosed == true && !lineSpeaks
+        salesClosedLabel = if (pickerSaysSalesClosed()) {
+            pickerSalesClosedWords(scope.state.snapshot, scope.strings).pill
+        } else {
+            null
         },
         style = style ?: scope.styles[SeatLayerPickerPart.Header],
         holdContent = holdContent,
@@ -128,37 +131,41 @@ internal fun PickerHeaderBar(
         contentColor = ink,
         tonalElevation = resolvedStyle.elevation ?: SeatLayerElevationTokens.HEADER.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = SeatLayerSizeTokens.HEADER_HEIGHT.dp)
-                .drawBehind {
-                    drawLine(hairline, Offset(0f, size.height), Offset(size.width, size.height), 1f)
+        BoxWithConstraints {
+            // Long words about closed sales leave the event's name the other half.
+            val half = maxWidth / 2
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = SeatLayerSizeTokens.HEADER_HEIGHT.dp)
+                    .drawBehind {
+                        drawLine(hairline, Offset(0f, size.height), Offset(size.width, size.height), 1f)
+                    }
+                    .padding(
+                        start = resolvedStyle.horizontalPadding
+                            ?: (if (wide) HeaderLiterals.WIDE_PAD_START else HeaderLiterals.PAD_X).dp,
+                        // The close button's target is wider than its ring.
+                        end = resolvedStyle.horizontalPadding
+                            ?: (if (wide) HeaderLiterals.WIDE_PAD_END else HeaderLiterals.PAD_X).dp,
+                        top = resolvedStyle.verticalPadding
+                            ?: (if (wide) HeaderLiterals.WIDE_PAD_Y else HeaderLiterals.PAD_Y).dp,
+                        bottom = resolvedStyle.verticalPadding
+                            ?: (if (wide) HeaderLiterals.WIDE_PAD_Y else HeaderLiterals.PAD_Y).dp,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PickerBrandMark(label = brandLabel ?: title, wide = wide)
+                Spacer(Modifier.width((if (wide) HeaderLiterals.WIDE_MARK_GAP else HeaderLiterals.MARK_GAP).dp))
+                PickerHeaderName(title, details, wide, ink, Modifier.weight(1f))
+                holdContent()
+                if (salesClosedLabel != null) {
+                    Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
+                    PickerSalesClosedPill(salesClosedLabel, Modifier.widthIn(max = half))
                 }
-                .padding(
-                    start = resolvedStyle.horizontalPadding
-                        ?: (if (wide) HeaderLiterals.WIDE_PAD_START else HeaderLiterals.PAD_X).dp,
-                    // The close button's target is wider than its ring.
-                    end = resolvedStyle.horizontalPadding
-                        ?: (if (wide) HeaderLiterals.WIDE_PAD_END else HeaderLiterals.PAD_X).dp,
-                    top = resolvedStyle.verticalPadding
-                        ?: (if (wide) HeaderLiterals.WIDE_PAD_Y else HeaderLiterals.PAD_Y).dp,
-                    bottom = resolvedStyle.verticalPadding
-                        ?: (if (wide) HeaderLiterals.WIDE_PAD_Y else HeaderLiterals.PAD_Y).dp,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PickerBrandMark(label = brandLabel ?: title, wide = wide)
-            Spacer(Modifier.width((if (wide) HeaderLiterals.WIDE_MARK_GAP else HeaderLiterals.MARK_GAP).dp))
-            PickerHeaderName(title, details, wide, ink, Modifier.weight(1f))
-            holdContent()
-            if (salesClosedLabel != null) {
-                Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
-                PickerSalesClosedPill(salesClosedLabel)
-            }
-            if (onClose != null) {
-                Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
-                PickerCloseRing(onClose = onClose, label = closeLabel)
+                if (onClose != null) {
+                    Spacer(Modifier.width(HeaderLiterals.PILL_GAP.dp))
+                    PickerCloseRing(onClose = onClose, label = closeLabel)
+                }
             }
         }
     }
@@ -247,9 +254,10 @@ private fun PickerBrandMark(label: String, wide: Boolean) {
 
 /** Same pill geometry as the clock, deliberately neutral: never the accent. */
 @Composable
-private fun PickerSalesClosedPill(label: String) {
+private fun PickerSalesClosedPill(label: String, modifier: Modifier) {
     val theme = LocalSeatLayerPickerTheme.current
     Surface(
+        modifier = modifier,
         shape = RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp),
         color = theme.text.copy(alpha = HeaderLiterals.CLOSED_PILL_WASH),
         contentColor = theme.text,
@@ -261,11 +269,14 @@ private fun PickerSalesClosedPill(label: String) {
             ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            PickerLockGlyph(theme.text, Modifier.size(HeaderLiterals.CLOSED_PILL_GLYPH.dp))
+            Spacer(Modifier.width(HeaderLiterals.CLOSED_PILL_GAP.dp))
             Text(
                 text = label,
                 fontSize = SeatLayerTypeTokens.PILL_SIZE.sp,
                 fontWeight = FontWeight(SeatLayerTypeTokens.PILL_WEIGHT),
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -330,6 +341,8 @@ private object HeaderLiterals {
     const val PILL_GAP = 6f
     const val NAME_WEIGHT = 700
     const val CLOSED_PILL_WASH = 0.08f
+    const val CLOSED_PILL_GLYPH = 13f
+    const val CLOSED_PILL_GAP = 4f
     const val PILL_PAD_X = 10f
     const val PILL_PAD_Y = 5f
     const val CLOSE_GLYPH_SIZE = 14f

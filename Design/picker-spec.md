@@ -395,8 +395,9 @@ and its dot pulses. Copy `strings.heldFor`. It is never hidden while the hold
 lives: the countdown is said once, here.
 
 **Sales-closed pill.** Same pill geometry, deliberately neutral — the text
-colour on a lightly text-tinted surface, never the accent. Copy
-`strings.salesClosedPill`. A padlock glyph leads it.
+colour on a lightly text-tinted surface, never the accent. Copy by the reason
+(§3.13.4). A padlock glyph leads it. It takes at most half of the header and ends
+in an ellipsis past that: the cart says the same in full.
 
 **States.** compact / wide; with and without a hold; expiring; sales closed;
 event name known from the host before the runtime reports it (the runtime's name
@@ -417,7 +418,8 @@ countdown updates politely, not assertively — it must not interrupt a screen
 reader every second; announce it on the minute and on the expiring transition.
 
 **Snapshot.** `event.name`, `event.venue`, `event.startsAtLabel` (optional
-string; absent until the runtime sends it), `event.salesClosed`, `branding.logoUrl`,
+string; absent until the runtime sends it), `event.salesClosed`, `event.salesState`
+(optional string), `branding.logoUrl`,
 `branding.brandName`, `hold.active`, `hold.expiresAt`, `hold.owner`.
 
 ### 3.2 Price rail, chips and All prices
@@ -2240,8 +2242,8 @@ and at least 44 high.
   than that share of it, and under the words where it is wider.
 - **While a seat card is asking** the circle is not drawn and its place is kept,
   the row is drawn at 58 per cent, and nothing in it can be pressed (§3.8.4).
-- **After the sale has closed**, with no seat held, the words are
-  `strings.salesClosed` and there is no button.
+- **While sales are closed**, with no seat held, the words are the title of the
+  reason (§3.13.4) over the event's date, and there is no button.
 
 **Collapsed height is the height of the foot** and the bottom safe inset. Never
 a fixed peek: a surface clipped to a *different* height than the content it
@@ -2287,7 +2289,8 @@ sheet already shows — which is now zero — so peek stays zero and the detent
 table below is unchanged.
 
 **Snapshot.** `cart.ticketCount`, `cart.cartTotal`, `cart.lines[]`, `hold`,
-`event.currency`, `event.salesClosed`, `capabilities.bestAvailable`.
+`event.currency`, `event.salesClosed`, `event.salesState`, `event.venueSelling`,
+`capabilities.bestAvailable`.
 
 ### 3.10 The open sheet, cart cards and foot
 
@@ -2512,7 +2515,8 @@ not a Material grey: a surface-toned ground, muted ink, an inset hairline.
 Label ladder, in priority order. No seats held and a `line.button` from a waiting
 line (§3.13.15) → its words, before anything below. Otherwise:
 
-1. sales closed → disabled, `strings.salesClosedCta`
+1. sales closed and no seats held, or the event has ended → disabled, the
+   button's words of the reason (§3.13.4)
 2. a general-admission prompt is unanswered → disabled,
    `strings.confirmYourTickets`
 3. a seat card is open → the button **keeps the label the ladder would give it
@@ -2873,13 +2877,32 @@ A polite live region.
 
 Said in five places, each a different job:
 
-- header — `strings.salesClosedPill`, neutral
+- header — the short words below, neutral
 - cart region — the tray statement below, drawn only in the open sheet
-- checkout button — disabled, `strings.salesClosedCta`
-- toast on any attempted action — `strings.salesClosedToast`, warning tone
+- checkout button — disabled, the button's words below
+- toast when the sale closes while the picker is open — the toast below, warning
+  tone
 - **tray statement** (`SeatLayerPickerSalesClosedStatement`) — a card on a
-  neutral text-tinted ground with `strings.salesClosed`,
-  `strings.salesClosedCopy`, and the event's own date line
+  neutral text-tinted ground with the title, the sentence, and the event's own
+  date line
+
+**Why it is closed.** The event says why (`event.salesState`,
+`event.venueSelling`), and all five say the same reason. An event that has not
+opened yet is never said to have ended.
+
+| `salesState` | Title | Sentence | Header | Button | Toast |
+| --- | --- | --- | --- | --- | --- |
+| `setup`, `testable` | `salesNotOpenPill` | `salesNotOpenCopy` | the title | the title | `salesNotOpenCopy` |
+| `paused`, `live` | `salesCloseTitle` | seats held: `salesCloseHeld`; the box office sells on: `salesCloseVenue`; otherwise none | `salesClosedPill` | `salesClosedCta` | `salesCloseSwitch` |
+| `ended` | `eventEndedTitle` | none, the date line says when | the title | `salesClosedCta` | `eventEndedToast` |
+| absent, or a value not known | `salesClosed` | `salesClosedCopy` | `salesClosedPill` | `salesClosedCta` | `salesClosedToast` |
+
+Seats held before online sales closed can still be paid for, so the button stays
+in use for them. After the event has ended it does not.
+
+The best-seats card is not drawn in any layout while sales are closed: it asks for
+seats that can not be had. In the side panel the statement stands over the
+checkout button, and an empty cart has no "Your seats" heading then.
 
 Neutral throughout, never the accent. None of the five is said while a waiting
 line (§3.13.15) has a button or a note: that sale has not opened yet, or runs by

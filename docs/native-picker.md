@@ -680,6 +680,9 @@ contract does not.
 - Before the sale opens, `event.salesClosed` is true. While `button` or `note`
   is there (`line.speaks`), do not say that sales are closed: the buyer can
   already choose.
+- Without a line, `event.salesState` says why `salesClosed` is true: `setup` or
+  `testable` before sales open, `paused` or `live` once online sales have closed
+  (`venueSelling` where the box office sells on), and `ended` after the event.
 - `stateHolder.notices` has the page's short messages with their tone. The
   ready-made picker shows each as a toast, and plays the hold haptic for
   `SeatLayerPickerNoticeTone.Success`.
