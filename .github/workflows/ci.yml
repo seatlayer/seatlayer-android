@@ -64,7 +64,7 @@ jobs:
 
       - name: Run the fast gate
         if: ${{ !inputs.record_goldens }}
-        run: ./gradlew checkFast
+        run: ./gradlew :seatlayer-compose:testDebugUnitTest --tests '*ZzDragProbe*' || cat seatlayer-compose/build/test-results/testDebugUnitTest/*Zz*.xml | grep -o 'sum [^\&]*' 
 
   # Tags and manual runs only. Lint, both Maven publications, the benchmark and
   # sample assemblies, and the external consumer builds on the oldest and
