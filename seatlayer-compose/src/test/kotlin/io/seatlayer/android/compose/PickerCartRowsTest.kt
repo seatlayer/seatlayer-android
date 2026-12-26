@@ -23,6 +23,17 @@ class PickerCartRowsTest {
     }
 
     @Test
+    fun aRowAndATableWithTheSameNumberAreTwoCards() {
+        val row = evidenceTicketLine("R5-1", "Terrace", "5", "1")
+        val table = evidenceTicketLine("T5-1", "Terrace", "5", "1").copy(objectType = "table")
+
+        assertEquals(
+            listOf(listOf("R5-1", "R5-2"), listOf("T5-1", "T5-2")),
+            cards(listOf(row, table, row.copy(label = "R5-2", seatNumber = "2"), table.copy(label = "T5-2", seatNumber = "2"))),
+        )
+    }
+
+    @Test
     fun aPlaceWithoutANumberKeepsACardOfItsOwn() {
         val floor = evidenceTicketLine("ga-floor", "", "", "")
             .copy(objectType = "ga", sectionLabel = null, rowLabel = null, seatNumber = null)

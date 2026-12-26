@@ -55,6 +55,8 @@ public class PickerCartPlacesTest {
     /** The tickets of the cart, each a row and a number: "A 1". */
     private var seats by mutableStateOf(emptyList<String>())
 
+    private var event by mutableStateOf("first")
+
     /** The ticket the page has been asked to remove, until it has answered. */
     private var leaving by mutableStateOf<String?>(null)
 
@@ -158,6 +160,33 @@ public class PickerCartPlacesTest {
         change { seats = emptyList() }
 
         assertEquals(0f, height(), 0f)
+    }
+
+    @Test
+    public fun theCartOfAnotherEventClosesNothingOfTheOneBefore() {
+        show("A 1", "B 1")
+
+        change {
+            event = "another"
+            seats = listOf("C 1")
+        }
+
+        val alone = height()
+        settle()
+        assertEquals(alone, height(), 0f)
+    }
+
+    @Test
+    public fun aRowAndATableWithTheSameNumberCloseApart() {
+        val places = PickerCartPlaces<PickerCartWords>({ it }, { it })
+        val row = PickerCartWords("Terrace", emptyList(), row = PickerCartFact("Row", "5"), seatNumber = "1")
+        val table = row.copy(atTable = true)
+        places.of(listOf(listOf(row), listOf(table)), still = false)
+
+        val left = places.of(listOf(listOf(table)), still = false)
+
+        assertEquals(listOf(true, false), left.map { it.isGone })
+        assertEquals(listOf(row, table), left.map { it.tickets.single() })
     }
 
     @Test
@@ -292,7 +321,12 @@ public class PickerCartPlacesTest {
                     leaving = seats.first()
                 },
                 snapshotEdit = {
-                    it.copy(cartLines = seats.map(::line), ticketCount = seats.size, selection = emptyList())
+                    it.copy(
+                        event = it.event.copy(key = event),
+                        cartLines = seats.map(::line),
+                        ticketCount = seats.size,
+                        selection = emptyList(),
+                    )
                 },
             )
             SeatLayerPickerThemeProvider(

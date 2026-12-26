@@ -90,7 +90,7 @@ internal class PickerCartPlaces<T>(
 
     private fun keyOf(first: T, taken: MutableSet<List<Any>>): List<Any> {
         val said = words(first)
-        val place = said.row?.let { listOf(said.name, it.text) } ?: listOf(identity(first))
+        val place = said.row?.let { listOf(said.name, it.text, said.atTable) } ?: listOf(identity(first))
         return generateSequence(1) { it + 1 }
             .map { again -> if (again == 1) place else place + again }
             .first(taken::add)

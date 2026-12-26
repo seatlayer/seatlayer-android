@@ -16,11 +16,11 @@ internal fun <T> pickerCartCards(
     held: (T) -> Boolean = { false },
     words: (T) -> PickerCartWords,
 ): List<List<T>> {
-    val rows = mutableMapOf<Triple<String, String, Boolean>, MutableList<T>>()
+    val rows = mutableMapOf<List<Any>, MutableList<T>>()
     val cards = mutableListOf<MutableList<T>>()
     tickets.forEach { ticket ->
         val said = words(ticket)
-        val key = said.row?.let { Triple(said.name, it.text, held(ticket)) }
+        val key = said.row?.let { listOf(said.name, it.text, said.atTable, held(ticket)) }
         val row = key?.let(rows::get)
         if (row != null) {
             row += ticket

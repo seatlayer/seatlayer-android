@@ -86,11 +86,13 @@ public fun SeatLayerPickerCartList(
     val coroutineScope = rememberCoroutineScope()
     val confirmed = scope.state.presentation.confirmedCart(scope.state.snapshot)
     if (confirmed.items.isEmpty()) return
+    // Another event has another cart: nothing of this one closes in it.
+    val event = scope.state.snapshot?.event?.key
     val tickets = pickerStandingAsOne(pickerSuitesAsOne(confirmed.items))
         .map { scope.cartTicket(it, coroutineScope, changesGuests) }
     val still = pickerReducedMotion()
-    val places = remember { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
-    val arrivals = remember { PickerCartArrivals() }
+    val places = remember(event) { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
+    val arrivals = remember(event) { PickerCartArrivals() }
     val turns = arrivals.of(tickets.map(PickerCartTicket::identity))
     // A place that has closed is one the page says nothing about.
     var closings by remember { mutableIntStateOf(0) }
