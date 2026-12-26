@@ -43,7 +43,7 @@ public class PickerSceneAnswersTest {
         show(SeatLayerPickerCardIntent.Add)
 
         // The scene's own controls stand where the card does, and take no press.
-        composeRule.onNodeWithText(strings.fitWholeVenue, useUnmergedTree = true)
+        composeRule.onNodeWithContentDescription(strings.nextSeat, useUnmergedTree = true)
             .assertDoesNotExist()
         press(strings.addSeat)
 
@@ -124,7 +124,7 @@ public class PickerSceneAnswersTest {
         val said = say(scope)
 
         val controls = composeRule
-            .onNodeWithContentDescription(strings.fitWholeVenue, useUnmergedTree = true)
+            .onNodeWithContentDescription(strings.nextSeat, useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
         assertTrue("${said.bottom} over ${controls.top}", said.bottom <= controls.top)
     }
