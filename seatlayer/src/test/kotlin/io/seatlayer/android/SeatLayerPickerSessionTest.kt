@@ -79,6 +79,23 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitLeavesSlow3DOnlyWhereTheAppAsksForIt() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["leaveSlow3D"].toString()
+
+        assertEquals("false", sent(SeatLayerPickerBehavior()))
+        assertEquals("true", sent(SeatLayerPickerBehavior(leaveSlow3D = true)))
+        assertEquals("false", sent(SeatLayerPickerBehavior(enable3D = false, leaveSlow3D = true)))
+    }
+
+    @Test
+    fun pickerInitShowsTheSeatsLeftOutAsUnavailableOnlyWhereTheAppAsksForIt() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["unselectableAsUnavailable"].toString()
+
+        assertEquals("false", sent(SeatLayerPickerBehavior()))
+        assertEquals("true", sent(SeatLayerPickerBehavior(unselectableAsUnavailable = true)))
+    }
+
+    @Test
     fun pickerInitSaysWhatThePickerOpensOn() = runTest {
         fun sent(view: SeatLayerInitialBuyerView) =
             initConfig(SeatLayerPickerBehavior(initialBuyerView = view)).string("initialBuyerView")
