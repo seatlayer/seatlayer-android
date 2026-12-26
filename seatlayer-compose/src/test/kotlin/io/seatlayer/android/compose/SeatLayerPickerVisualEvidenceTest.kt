@@ -117,7 +117,7 @@ public class SeatLayerPickerVisualEvidenceTest {
         )
         composeRule.onNodeWithContentDescription("Previous seat").assertIsDisplayed()
         composeRule.onNodeWithText("Open venue 360°").assertIsDisplayed()
-        composeRule.onNodeWithText("Show whole venue").assertIsDisplayed()
+        composeRule.onNodeWithText("Show whole venue").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Back to venue").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Next seat").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Recentre on the stage").assertIsDisplayed()

@@ -25,6 +25,8 @@
   The ticket faded on its way, and the total in the cart never grew.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays.
   The first press closed the card and gave the seat back.
+- **The row of buttons in the view from a seat fits a phone.** "Show whole venue" ran off
+  its edge and did the same as "Back to venue", so it is drawn over the whole venue only.
 - **No wheelchair on the map of a venue without accessible seats.** The button
   opens only how the map is drawn there, and has two sliders for a mark now.
 
