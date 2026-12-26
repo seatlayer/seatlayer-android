@@ -592,6 +592,11 @@ contract does not.
 - `SeatLayerPickerTablePrompt` asks the same without the view. The ready-made picker uses
   it where the seat card is your own or switched off, and where `confirmSelection` is off.
   While it is up, `SeatLayerConfirmCard` leaves the table to it.
+- A dialog of your own can ask instead, for the table in `presentation.pendingTable`. Give
+  `SeatLayerConfirmCard(asksForGuests = false)`, so that the card does not ask as well, and
+  answer with `controller.confirmTable(table, guests)`. It sets the guests and puts that
+  table in the cart, whatever the buyer has pressed since. `SeatLayerPickerSeatConfirmation`
+  takes the same parameter.
 - `snapshot.amountsOf(table)` is what a buyer can ask for at a table for a party: `least`
   and `most`, with the order's limit counted in. Null is a table that asks for no number.
 - Selection validity, maximum selection, in-flight mutations, read-only mode,

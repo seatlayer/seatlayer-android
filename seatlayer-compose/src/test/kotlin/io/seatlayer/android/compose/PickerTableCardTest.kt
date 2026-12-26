@@ -469,6 +469,16 @@ public class PickerTableCardTest {
     }
 
     @Test
+    public fun itLeavesTheTableToADialogOfTheAppsOwn() {
+        composeRule.showSeatCard(TablePage().scope) {
+            SeatLayerConfirmCard(asksForGuests = false)
+            SeatLayerPickerSeatConfirmation(asksForGuests = false)
+        }
+
+        composeRule.seatCardIsGone()
+    }
+
+    @Test
     public fun besideAPromptTheCardLeavesTheTableToIt() {
         val page = TablePage()
         composeRule.showSeatCard(page.scope) {

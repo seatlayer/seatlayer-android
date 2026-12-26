@@ -62,7 +62,8 @@
 - **`SeatLayerConfirmCard` asks about a table of any size.** A layout of your own needs no
   `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table
   to it. The ready-made picker uses the prompt where you replace the seat card, switch it
-  or `confirmSelection` off, or give a `tablePrompt`. For a card of your own,
+  or `confirmSelection` off, or give a `tablePrompt`. A layout that asks in a dialog of its
+  own gives the card `asksForGuests = false`. For a card of your own,
   `snapshot.amountsOf(table)` gives the fewest and the most guests a buyer can ask for, and
   `controller.confirmTable(table, guests)` answers.
 - **A press on a standing area with nothing left to choose asks nothing.** A short message
