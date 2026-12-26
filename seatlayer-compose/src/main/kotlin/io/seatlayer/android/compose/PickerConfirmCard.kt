@@ -38,37 +38,49 @@ import kotlinx.coroutines.withContext
  * `controller.setSelectionFocus(seat.id, count = 1)`. [SeatLayerPickerOptions.seatCard]
  * says what the card shows.
  *
- * [compact] is retained for source compatibility; nothing reads it.
+ * [compact] is retained for source compatibility; nothing reads it. Give [asksForGuests]
+ * as false where a dialog of your own asks how many come to a table.
  */
 @Composable
 public fun SeatLayerConfirmCard(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
     @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
+    asksForGuests: Boolean = true,
 ) {
-    CandidateSeatCard(modifier, style, wide = false)
+    CandidateSeatCard(modifier, style, wide = false, asksForGuests)
 }
 
-/** The same card as the wide layout draws it, to stand beside its seat. */
+/**
+ * The same card as the wide layout draws it, to stand beside its seat. [asksForGuests] is
+ * that of [SeatLayerConfirmCard].
+ */
 @Composable
 public fun SeatLayerPickerSeatConfirmation(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
+    asksForGuests: Boolean = true,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     CandidateSeatCard(
         modifier = modifier,
         style = style ?: scope.styles[SeatLayerPickerPart.SeatConfirmation],
         wide = true,
+        asksForGuests = asksForGuests,
     )
 }
 
 /** The card in a layout that has none of the ready-made picker's around it. */
 @Composable
-private fun CandidateSeatCard(modifier: Modifier, style: SeatLayerPickerPartStyle?, wide: Boolean) {
+private fun CandidateSeatCard(
+    modifier: Modifier,
+    style: SeatLayerPickerPartStyle?,
+    wide: Boolean,
+    asksForGuests: Boolean,
+) {
     val scope = LocalSeatLayerPickerScope.current
     val answers = rememberPickerSeatAnswers()
-    val seat = scope.seatOnCard(asksForGuests = LocalPickerTablePrompts.current?.any != true)
+    val seat = scope.seatOnCard(asksForGuests && LocalPickerTablePrompts.current?.any != true)
     val ask = rememberPickerSeatAsk(seat, answers)
     // The view from the seat answers what the card asks, and the card is back after it.
     if (ask == null || scope.state.seatView != null) return

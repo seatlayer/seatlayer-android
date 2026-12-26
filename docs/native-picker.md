@@ -579,7 +579,9 @@ contract does not.
   leaves the card up with the reason, and `setGeneralAdmissionQuantity` throws it.
 - `snapshot.amountsOf(area)` is what a buyer can ask for there now: `least`, `most` and
   how many are `available`. Null is nothing, and then no prompt comes up. Where only the
-  order's limit is in the way, `stateHolder.selectionLimits` reports it.
+  order's limit is in the way, `stateHolder.selectionLimits` reports it, and
+  `stateHolder.refusedPresses` reports an area that is sold out. An area adds nothing to a
+  hold your app owns: a press there is refused like any other change of that hold.
 - A table that is sold as one (`bookingMode` `whole` or `variable`) has the seat card.
   One for a party of any size it has room for asks for the guests on it. Nothing is sent
   while the buyer counts: the answer calls `setTableQuantity`, which checks the number
@@ -590,6 +592,11 @@ contract does not.
 - `SeatLayerPickerTablePrompt` asks the same without the view. The ready-made picker uses
   it where the seat card is your own or switched off, and where `confirmSelection` is off.
   While it is up, `SeatLayerConfirmCard` leaves the table to it.
+- A dialog of your own can ask instead, for the table in `presentation.pendingTable`. Give
+  `SeatLayerConfirmCard(asksForGuests = false)`, so that the card does not ask as well, and
+  answer with `controller.confirmTable(table, guests)`. It sets the guests and puts that
+  table in the cart, whatever the buyer has pressed since. `SeatLayerPickerSeatConfirmation`
+  takes the same parameter.
 - `snapshot.amountsOf(table)` is what a buyer can ask for at a table for a party: `least`
   and `most`, with the order's limit counted in. Null is a table that asks for no number.
 - Selection validity, maximum selection, in-flight mutations, read-only mode,
@@ -624,6 +631,11 @@ contract does not.
   command, the quantity and the ticket the buyer had asked for.
 - A tap past the ticket limit selects nothing and says the limit in a toast.
   `stateHolder.selectionLimits` reports it to a layout of your own.
+- While sales are closed, a press on a seat, a table or a standing area opens no card and
+  puts nothing in the cart. The seat goes back to the page, and a toast says that sales are
+  closed. `stateHolder.refusedPresses` reports it to a layout of your own, with
+  `SeatLayerPickerRefusedPress.SalesClosed`. Tickets the buyer has already stay in the
+  cart, can be removed there, and can be paid for where they are held.
 
 ### When the connection goes
 
@@ -934,7 +946,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Reserved selection | `selectObjects`, `deselectObjects`, `clearSelection`, `setSeatTier`, `setSelectableObjects`, `setMaxSelection` |
 | Categories and access | `selectCategories`, `deselectCategories`, `setCategoryFilter`, `setAccessibilityFilter`, `setLimitedViewHidden`, `setColorblindSafe`, `focusAccessibilityFilter`, `focusNextAccessibleSection` |
 | Venue navigation | `focusSection`, `overview`, `setRung`, `setFloor`, `showAllFloors`, `setViewMode`, `zoomIn`, `zoomOut`, `zoomToFit`, `frameSeat`, `setSelectionFocus`, `forgetSelectionFocus`, `setBlockedRegions` |
-| GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `bestAvailable`, `holdSelection` |
+| GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `confirmTable`, `bestAvailable`, `holdSelection` |
 | Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView`, `seatStill` |
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets`, `setScreenReaderEnabled` |
 | Cart and holds | `removeObject`, `removeCartLines`, `removeWithUndo`, `removeTogether`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |

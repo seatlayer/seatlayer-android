@@ -25,7 +25,7 @@ internal suspend fun SeatLayerPickerController.performSetGeneralAdmissionQuantit
         "tierId" to jsonString(tierId),
         "ttlMs" to jsonNumber(ttlMillis),
     )
-    answering("picker.holdGA", payload) {
+    val send = suspend {
         val answer = answeredMutation("picker.holdGA", payload) as? JsonObject
         // The page's refusal: it took no places, and gives no error.
         if (answer?.boolean("held") == false) {
@@ -40,7 +40,14 @@ internal suspend fun SeatLayerPickerController.performSetGeneralAdmissionQuantit
             )
         }
     }
-    dismissGeneralAdmissionCandidate()
+    try {
+        answersOnTheWay.sending(areaId) { answering("picker.holdGA", payload, send) }
+    } finally {
+        // Where nothing is left there by now, there is nothing to ask about either.
+        stateHolder.recomputePresentation()
+    }
+    val asked = presentation.activePrompt as? SeatLayerPickerPrompt.GeneralAdmission
+    if (asked?.area?.id == areaId) dismissGeneralAdmissionCandidate()
     return snapshot
 }
 

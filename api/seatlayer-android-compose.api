@@ -1287,10 +1287,10 @@ public final class io.seatlayer.android.compose.PickerCartTicket {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerTicketIdentity;Lio/seatlayer/android/compose/PickerCartWords;Ljava/lang/String;ZLio/seatlayer/android/SeatLayerPriceOffer;Landroidx/compose/ui/graphics/Color;ZZLjava/util/List;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 public final class io.seatlayer.android.compose.PickerCartTicketKt {
-  public static final io.seatlayer.android.compose.PickerCartTicket cartTicket(io.seatlayer.android.compose.SeatLayerPickerScope, io.seatlayer.android.SeatLayerPickerCartLine, kotlinx.coroutines.CoroutineScope, boolean);
-    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lio/seatlayer/android/SeatLayerPickerCartLine;Lkotlinx/coroutines/CoroutineScope;Z)Lio/seatlayer/android/compose/PickerCartTicket;
-  public static io.seatlayer.android.compose.PickerCartTicket cartTicket$default(io.seatlayer.android.compose.SeatLayerPickerScope, io.seatlayer.android.SeatLayerPickerCartLine, kotlinx.coroutines.CoroutineScope, boolean, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lio/seatlayer/android/SeatLayerPickerCartLine;Lkotlinx/coroutines/CoroutineScope;ZILjava/lang/Object;)Lio/seatlayer/android/compose/PickerCartTicket;
+  public static final io.seatlayer.android.compose.PickerCartTicket cartTicket(io.seatlayer.android.compose.SeatLayerPickerScope, io.seatlayer.android.SeatLayerPickerCartLine, kotlinx.coroutines.CoroutineScope, boolean, java.util.List<io.seatlayer.android.SeatLayerPickerTicketIdentity>);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lio/seatlayer/android/SeatLayerPickerCartLine;Lkotlinx/coroutines/CoroutineScope;ZLjava/util/List;)Lio/seatlayer/android/compose/PickerCartTicket;
+  public static io.seatlayer.android.compose.PickerCartTicket cartTicket$default(io.seatlayer.android.compose.SeatLayerPickerScope, io.seatlayer.android.SeatLayerPickerCartLine, kotlinx.coroutines.CoroutineScope, boolean, java.util.List, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lio/seatlayer/android/SeatLayerPickerCartLine;Lkotlinx/coroutines/CoroutineScope;ZLjava/util/List;ILjava/lang/Object;)Lio/seatlayer/android/compose/PickerCartTicket;
   public static final boolean canOpenSeatView(io.seatlayer.android.compose.SeatLayerPickerScope, io.seatlayer.android.SeatLayerPickerSelectedSeat);
     descriptor: (Lio/seatlayer/android/compose/SeatLayerPickerScope;Lio/seatlayer/android/SeatLayerPickerSelectedSeat;)Z
   public static final io.seatlayer.android.SeatLayerPickerSelectedSeat pickerSeatBehind(io.seatlayer.android.SeatLayerPickerCartLine, java.util.List<io.seatlayer.android.SeatLayerPickerSelectedSeat>);
@@ -1299,10 +1299,10 @@ public final class io.seatlayer.android.compose.PickerCartTicketKt {
 public final class io.seatlayer.android.compose.PickerCartWords {
   public static final int $stable;
     descriptor: I
-  public io.seatlayer.android.compose.PickerCartWords(java.lang.String, java.util.List<io.seatlayer.android.compose.PickerCartFact>, java.lang.String, io.seatlayer.android.compose.PickerCartFact, java.lang.String, java.lang.String);
-    descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;Ljava/lang/String;Ljava/lang/String;)V
-  public io.seatlayer.android.compose.PickerCartWords(java.lang.String, java.util.List, java.lang.String, io.seatlayer.android.compose.PickerCartFact, java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
-    descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public io.seatlayer.android.compose.PickerCartWords(java.lang.String, java.util.List<io.seatlayer.android.compose.PickerCartFact>, java.lang.String, io.seatlayer.android.compose.PickerCartFact, boolean, java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;ZLjava/lang/String;Ljava/lang/String;)V
+  public io.seatlayer.android.compose.PickerCartWords(java.lang.String, java.util.List, java.lang.String, io.seatlayer.android.compose.PickerCartFact, boolean, java.lang.String, java.lang.String, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final java.lang.String getName();
     descriptor: ()Ljava/lang/String;
   public final java.util.List<io.seatlayer.android.compose.PickerCartFact> getFacts();
@@ -1311,6 +1311,8 @@ public final class io.seatlayer.android.compose.PickerCartWords {
     descriptor: ()Ljava/lang/String;
   public final io.seatlayer.android.compose.PickerCartFact getRow();
     descriptor: ()Lio/seatlayer/android/compose/PickerCartFact;
+  public final boolean getAtTable();
+    descriptor: ()Z
   public final java.lang.String getSeatNumber();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String getType();
@@ -1323,14 +1325,16 @@ public final class io.seatlayer.android.compose.PickerCartWords {
     descriptor: ()Ljava/lang/String;
   public final io.seatlayer.android.compose.PickerCartFact component4();
     descriptor: ()Lio/seatlayer/android/compose/PickerCartFact;
-  public final java.lang.String component5();
-    descriptor: ()Ljava/lang/String;
+  public final boolean component5();
+    descriptor: ()Z
   public final java.lang.String component6();
     descriptor: ()Ljava/lang/String;
-  public final io.seatlayer.android.compose.PickerCartWords copy(java.lang.String, java.util.List<io.seatlayer.android.compose.PickerCartFact>, java.lang.String, io.seatlayer.android.compose.PickerCartFact, java.lang.String, java.lang.String);
-    descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;Ljava/lang/String;Ljava/lang/String;)Lio/seatlayer/android/compose/PickerCartWords;
-  public static io.seatlayer.android.compose.PickerCartWords copy$default(io.seatlayer.android.compose.PickerCartWords, java.lang.String, java.util.List, java.lang.String, io.seatlayer.android.compose.PickerCartFact, java.lang.String, java.lang.String, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/compose/PickerCartWords;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/compose/PickerCartWords;
+  public final java.lang.String component7();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.compose.PickerCartWords copy(java.lang.String, java.util.List<io.seatlayer.android.compose.PickerCartFact>, java.lang.String, io.seatlayer.android.compose.PickerCartFact, boolean, java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;ZLjava/lang/String;Ljava/lang/String;)Lio/seatlayer/android/compose/PickerCartWords;
+  public static io.seatlayer.android.compose.PickerCartWords copy$default(io.seatlayer.android.compose.PickerCartWords, java.lang.String, java.util.List, java.lang.String, io.seatlayer.android.compose.PickerCartFact, boolean, java.lang.String, java.lang.String, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/compose/PickerCartWords;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lio/seatlayer/android/compose/PickerCartFact;ZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/seatlayer/android/compose/PickerCartWords;
   public java.lang.String toString();
     descriptor: ()Ljava/lang/String;
   public int hashCode();
@@ -1381,10 +1385,10 @@ public final class io.seatlayer.android.compose.PickerColorContrastKt {
 public final class io.seatlayer.android.compose.PickerConfirmCardKt {
   public static final java.lang.String ENTRANCE_NOTE = "place:entrance";
     descriptor: Ljava/lang/String;
-  public static final void SeatLayerConfirmCard(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, boolean, androidx.compose.runtime.Composer, int, int);
+  public static final void SeatLayerConfirmCard(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, boolean, boolean, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;ZZLandroidx/compose/runtime/Composer;II)V
+  public static final void SeatLayerPickerSeatConfirmation(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, boolean, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;ZLandroidx/compose/runtime/Composer;II)V
-  public static final void SeatLayerPickerSeatConfirmation(androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, androidx.compose.runtime.Composer, int, int);
-    descriptor: (Landroidx/compose/ui/Modifier;Lio/seatlayer/android/compose/SeatLayerPickerPartStyle;Landroidx/compose/runtime/Composer;II)V
   public static final io.seatlayer.android.compose.PickerSeatAsk rememberPickerSeatAsk(io.seatlayer.android.SeatLayerPickerSelectedSeat, io.seatlayer.android.compose.PickerSeatAnswers, androidx.compose.runtime.Composer, int);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSelectedSeat;Lio/seatlayer/android/compose/PickerSeatAnswers;Landroidx/compose/runtime/Composer;I)Lio/seatlayer/android/compose/PickerSeatAsk;
   public static final void PickerSeatCard(io.seatlayer.android.compose.PickerSeatAsk, kotlin.jvm.functions.Function0<kotlin.Unit>, kotlin.jvm.functions.Function1<? super kotlin.coroutines.Continuation<? super java.lang.Boolean>, ? extends java.lang.Object>, kotlin.jvm.functions.Function0<kotlin.Unit>, androidx.compose.ui.Modifier, io.seatlayer.android.compose.SeatLayerPickerPartStyle, boolean, androidx.compose.runtime.Composer, int, int);
@@ -2009,10 +2013,10 @@ public final class io.seatlayer.android.compose.PickerPlacesCardKt {
 public final class io.seatlayer.android.compose.PickerPlacesChoice {
   public static final int $stable;
     descriptor: I
-  public io.seatlayer.android.compose.PickerPlacesChoice(java.lang.String, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, io.seatlayer.android.SeatLayerPickerCategoryTier, io.seatlayer.android.SeatLayerPickerAmounts, int);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerCategoryTier;Lio/seatlayer/android/SeatLayerPickerAmounts;I)V
-  public io.seatlayer.android.compose.PickerPlacesChoice(java.lang.String, java.lang.String, java.util.List, io.seatlayer.android.SeatLayerPickerCategoryTier, io.seatlayer.android.SeatLayerPickerAmounts, int, int, kotlin.jvm.internal.DefaultConstructorMarker);
-    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerCategoryTier;Lio/seatlayer/android/SeatLayerPickerAmounts;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public io.seatlayer.android.compose.PickerPlacesChoice(java.lang.String, java.lang.String, java.util.List<io.seatlayer.android.SeatLayerPickerCategoryTier>, io.seatlayer.android.SeatLayerPickerCategoryTier, io.seatlayer.android.SeatLayerPickerAmounts, int, boolean);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerCategoryTier;Lio/seatlayer/android/SeatLayerPickerAmounts;IZ)V
+  public io.seatlayer.android.compose.PickerPlacesChoice(java.lang.String, java.lang.String, java.util.List, io.seatlayer.android.SeatLayerPickerCategoryTier, io.seatlayer.android.SeatLayerPickerAmounts, int, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lio/seatlayer/android/SeatLayerPickerCategoryTier;Lio/seatlayer/android/SeatLayerPickerAmounts;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
   public final java.lang.String getCategoryKey();
     descriptor: ()Ljava/lang/String;
   public final java.lang.String getCurrency();
@@ -2025,6 +2029,8 @@ public final class io.seatlayer.android.compose.PickerPlacesChoice {
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerAmounts;
   public final int getFirst();
     descriptor: ()I
+  public final boolean getKeys();
+    descriptor: ()Z
 }
 public final class io.seatlayer.android.compose.PickerPlacesQuestion {
   public static final int $stable;
@@ -2037,6 +2043,8 @@ public final class io.seatlayer.android.compose.PickerPlacesQuestion {
     descriptor: ()Z
   public final io.seatlayer.android.compose.PickerAnswerRefusal getRefusal();
     descriptor: ()Lio/seatlayer/android/compose/PickerAnswerRefusal;
+  public final io.seatlayer.android.SeatLayerPickerAmounts amounts(io.seatlayer.android.SeatLayerPickerAmounts);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerAmounts;)Lio/seatlayer/android/SeatLayerPickerAmounts;
   public final int count(io.seatlayer.android.SeatLayerPickerAmounts, int);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerAmounts;I)I
   public static int count$default(io.seatlayer.android.compose.PickerPlacesQuestion, io.seatlayer.android.SeatLayerPickerAmounts, int, int, java.lang.Object);
@@ -2711,8 +2719,8 @@ public final class io.seatlayer.android.compose.PickerSeatViewChromeKt {
 public final class io.seatlayer.android.compose.PickerSeatsTogetherRowKt {
   public static final void PickerSeatsTogetherRow(int, int, kotlin.jvm.functions.Function1<? super java.lang.Integer, kotlin.Unit>, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (IILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-  public static final void PickerCountRow(io.seatlayer.android.compose.PickerCountWords, int, kotlin.ranges.IntRange, kotlin.jvm.functions.Function1<? super java.lang.Integer, kotlin.Unit>, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
-    descriptor: (Lio/seatlayer/android/compose/PickerCountWords;ILkotlin/ranges/IntRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+  public static final void PickerCountRow(io.seatlayer.android.compose.PickerCountWords, int, kotlin.ranges.IntRange, kotlin.jvm.functions.Function1<? super java.lang.Integer, kotlin.Unit>, androidx.compose.ui.Modifier, boolean, androidx.compose.runtime.Composer, int, int);
+    descriptor: (Lio/seatlayer/android/compose/PickerCountWords;ILkotlin/ranges/IntRange;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 }
 public final class io.seatlayer.android.compose.PickerSectionNavigatorKt {
   public static final void SeatLayerPickerSectionNavigator(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
@@ -2887,6 +2895,8 @@ public final class io.seatlayer.android.compose.PickerStandingTicketsKt {
 public final class io.seatlayer.android.compose.PickerStatesKt {
   public static final boolean seatLayerPickerIsSoldOut(io.seatlayer.android.SeatLayerPickerState);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerState;)Z
+  public static final boolean pickerSaysSoldOut(androidx.compose.runtime.Composer, int);
+    descriptor: (Landroidx/compose/runtime/Composer;I)Z
   public static final void SeatLayerPickerSoldOutOverlay(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);
     descriptor: (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
   public static final void SeatLayerPickerSalesClosedStatement(androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int);

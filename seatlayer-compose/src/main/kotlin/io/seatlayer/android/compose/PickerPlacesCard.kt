@@ -26,6 +26,8 @@ internal class PickerPlacesChoice(
     val amounts: SeatLayerPickerAmounts,
     /** The number the card opens with. */
     val first: Int = amounts.least,
+    /** Whether the minus and the plus are there. */
+    val keys: Boolean = amounts.least < amounts.most,
 )
 
 /**
@@ -129,6 +131,7 @@ private fun pickerPlacesParts(
                 range = choice.amounts.least..choice.amounts.most,
                 onStep = { step: Int -> question.step(scope, step, choice.amounts, choice.first) }
                     .takeIf { !busy },
+                keys = choice.keys,
             )
         }
         // Over the map the picker's small message tells a press that met no refusal.

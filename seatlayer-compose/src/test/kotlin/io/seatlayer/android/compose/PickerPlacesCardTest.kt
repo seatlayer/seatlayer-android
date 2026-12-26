@@ -112,6 +112,41 @@ public class PickerPlacesCardTest {
     }
 
     @Test
+    public fun theLimitItNamesIsThatOfTheOrderAndNotWhatIsLeftOfIt() {
+        open(LAWN) {
+            it.copy(ticketCount = 8, cartLines = listOf(evidenceTicketLine("A-12", "A", "A", "12").copy(quantity = 8)))
+        }
+        more()
+
+        shows("2", "You can select up to 10 tickets for this order.")
+        button("More tickets").assertIsNotEnabled()
+    }
+
+    @Test
+    public fun itKeepsItsNumbersWhileTheHoldTakesTheLastPlaces() {
+        val waits = CompletableDeferred<JsonElement?>()
+        val scope = open(LAWN.copy(available = 2))
+        answer = { waits.await() }
+        more()
+        press("Add 2 tickets · EUR 50.00")
+
+        scope.changeEvidence { state ->
+            state.copy(snapshot = state.snapshot?.copy(generalAdmissionAreas = listOf(LAWN.copy(available = 0))))
+        }
+        scope.changeEvidence { state ->
+            val sold = LAWN.copy(available = 0)
+            state.copy(
+                presentation = state.presentation.copy(activePrompt = SeatLayerPickerPrompt.GeneralAdmission(sold)),
+            )
+        }
+        composeRule.waitForIdle()
+
+        shows("2", "Add 2 tickets · EUR 50.00")
+        waits.complete(null)
+        composeRule.seatCardIsGone()
+    }
+
+    @Test
     public fun itTakesThePriceOfTheTicketTypeThatIsChosen() {
         open(LAWN.copy(tiers = listOf(tier("adult", "Adult", 25.0), tier("student", "Student", 18.0))))
         more()

@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCategoryTier
+import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.SeatLayerPickerSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -94,6 +96,62 @@ public class PickerTableCardTest {
 
         shows("3", "You can select up to 10 tickets for this order.")
         button("More guests").assertIsNotEnabled()
+    }
+
+    @Test
+    public fun withNoRoomInTheOrderItStillSaysHowManyComeAndKeepsThem() {
+        val full: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot = {
+            val others = evidenceTicketLine("A-12", "Section 102", "A", "12").copy(quantity = 8)
+            it.copy(cartLines = it.cartLines + others, ticketCount = it.ticketCount + 8)
+        }
+        val page = open(TablePage(evidencePartyTable(guests = 2), inCart = true, edit = full))
+
+        shows("Guests", "2", "You can select up to 10 tickets for this order.", "Keep 2 guests")
+        composeRule.onAllNodesWithText("The whole table").assertCountEquals(0)
+        listOf("Fewer guests", "More guests").forEach { button(it).assertIsNotEnabled() }
+        button("Remove table").assertExists()
+        press("Keep 2 guests")
+
+        assertEquals(emptyList<String>(), page.told("picker.removeCartLine"))
+        composeRule.seatCardIsGone()
+    }
+
+    @Test
+    public fun aTableAddedToAFullOrderIsAskedAboutInTheSameWay() {
+        open(TablePage(edit = { it.copy(maxSelection = 2) }))
+
+        shows("Guests", "2", "You can select up to 2 tickets for this order.", "Add table for 2")
+        listOf("Fewer guests", "More guests").forEach { button(it).assertIsNotEnabled() }
+    }
+
+    @Test
+    public fun anotherPressMeanwhileDoesNotTakeTheAnswer() = answersForItsOwnTable(TablePage())
+
+    @Test
+    public fun norDoesItWhereThePromptAsks() =
+        answersForItsOwnTable(TablePage(options = SeatLayerPickerOptions(confirmSelection = false)))
+
+    private fun answersForItsOwnTable(page: TablePage) {
+        val other = evidencePartyTable().copy(id = "t7", label = "V7", objectId = "t7", rowLabel = "V7")
+        page.seats = {
+            page.scope.changeEvidence { state ->
+                val seats = listOf(evidencePartyTable(guests = it), other)
+                val lines = listOf(evidenceTableLine(seats.first()), evidenceTableLine(other).copy(label = "V7"))
+                state.copy(
+                    snapshot = state.snapshot?.copy(selection = seats, cartLines = lines),
+                    presentation = state.presentation.copy(
+                        pendingTable = other,
+                        activePrompt = SeatLayerPickerPrompt.Table(other),
+                    ),
+                )
+            }
+        }
+        open(page)
+        press("Add table for 2")
+
+        val state = page.scope.stateHolder.state.value
+        assertEquals("V7", state.presentation.pendingTable?.label)
+        assertEquals(listOf("V6"), state.presentation.confirmedCart(state.snapshot).items.map { it.label })
     }
 
     @Test
@@ -284,6 +342,24 @@ public class PickerTableCardTest {
     }
 
     @Test
+    public fun withAHoldOfTheAppOnlyATableChosenSinceCanChange() {
+        fun change(held: Boolean) = TablePage(
+            evidencePartyTable(guests = 4),
+            inCart = true,
+            asks = null,
+            edit = {
+                it.copy(
+                    hold = it.hold.copy(owner = "host"),
+                    cartLines = it.cartLines.map { line -> line.copy(held = held) },
+                )
+            },
+        ).ticket(changesGuests = true).let { listOf(it.change != null, it.swipes) }
+
+        assertEquals(listOf(false, false), change(held = true))
+        assertEquals(listOf(true, true), change(held = false))
+    }
+
+    @Test
     public fun aCartListOnItsOwnSaysChangeOnlyWhenItIsTold() {
         val page = TablePage(evidencePartyTable(guests = 4), inCart = true, asks = null)
         composeRule.showSeatCard(page.scope) { SeatLayerPickerCartList() }
@@ -407,6 +483,16 @@ public class PickerTableCardTest {
         press("Add table for 3")
 
         assertEquals(listOf("""{"label":"V6","quantity":3}"""), page.told(SET))
+        composeRule.seatCardIsGone()
+    }
+
+    @Test
+    public fun itLeavesTheTableToADialogOfTheAppsOwn() {
+        composeRule.showSeatCard(TablePage().scope) {
+            SeatLayerConfirmCard(asksForGuests = false)
+            SeatLayerPickerSeatConfirmation(asksForGuests = false)
+        }
+
         composeRule.seatCardIsGone()
     }
 

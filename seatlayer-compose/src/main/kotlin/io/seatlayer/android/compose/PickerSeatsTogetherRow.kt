@@ -78,8 +78,8 @@ internal fun PickerCountRow(
     range: IntRange,
     onStep: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
+    keys: Boolean = range.first < range.last,
 ) {
-    val steps = range.first < range.last
     fun press(step: Int): (() -> Unit)? =
         if (onStep == null || count + step !in range) null else ({ onStep(step) })
     Row(
@@ -114,7 +114,7 @@ internal fun PickerCountRow(
                 )
             }
         }
-        if (steps) Step(SeatLayerPickerGlyph.Minus, words.fewer, press(-1))
+        if (keys) Step(SeatLayerPickerGlyph.Minus, words.fewer, press(-1))
         SeatLayerPickerText(
             count.toString(),
             modifier = Modifier
@@ -125,7 +125,7 @@ internal fun PickerCountRow(
                 FontWeight.W700,
             ).copy(textAlign = TextAlign.Center),
         )
-        if (steps) Step(SeatLayerPickerGlyph.Plus, words.more, press(1))
+        if (keys) Step(SeatLayerPickerGlyph.Plus, words.more, press(1))
     }
 }
 

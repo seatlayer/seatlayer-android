@@ -62,7 +62,7 @@ internal fun SeatLayerPickerScope.areaWords(
                 title = strings.howManyTickets,
                 fewer = strings.fewerTickets,
                 more = strings.moreTickets,
-                detail = amounts.left(quantity, strings),
+                detail = amounts.left(quantity, state.snapshot?.maxSelection, strings),
             )
         },
         answer = when {
@@ -107,11 +107,15 @@ internal fun SeatLayerPickerScope.tableWords(
 }
 
 /** How many tickets are left, until the order's own limit is what stops the buyer. */
-private fun SeatLayerPickerAmounts.left(quantity: Int, strings: SeatLayerPickerStrings): String? {
+private fun SeatLayerPickerAmounts.left(
+    quantity: Int,
+    limit: Int?,
+    strings: SeatLayerPickerStrings,
+): String? {
     val free = available
     return when {
         quantity < most || (free != null && free <= most) -> free?.let(strings::seatsLeft)
-        else -> strings.orderLimit(most)
+        else -> strings.orderLimit(limit ?: most)
     }
 }
 

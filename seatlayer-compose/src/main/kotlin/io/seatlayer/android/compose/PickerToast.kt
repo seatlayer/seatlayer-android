@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import io.seatlayer.android.SeatLayerPickerNotice
 import io.seatlayer.android.SeatLayerPickerNoticeTone
 import io.seatlayer.android.SeatLayerPickerProjections
+import io.seatlayer.android.SeatLayerPickerRefusedPress
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerRemovalUndo
 import kotlinx.coroutines.delay
@@ -212,7 +213,7 @@ private fun pickerRemovedWords(undo: SeatLayerPickerRemovalUndo): String {
     return pickerSuiteBehind(undo.line, scope.state.snapshot)?.name ?: scope.strings.seatRemoved
 }
 
-/** The page's own messages, and a tap past the ticket limit, which selected nothing. */
+/** The page's own messages, and the taps that selected nothing: past the ticket limit, or refused. */
 @Composable
 private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
     val scope = LocalSeatLayerPickerScope.current
@@ -228,6 +229,23 @@ private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
             queue.show(SeatLayerPickerToast(words, SeatLayerPickerToastTone.Warning))
         }
     }
+    LaunchedEffect(scope.stateHolder, queue) {
+        scope.stateHolder.refusedPresses.collect { press ->
+            val words = pickerRefusedPressWords(press, strings) ?: return@collect
+            queue.dismiss()
+            queue.show(SeatLayerPickerToast(words, SeatLayerPickerToastTone.Warning))
+        }
+    }
+}
+
+/** Why a press was not taken, or null for a reason this version does not know. */
+private fun pickerRefusedPressWords(
+    press: SeatLayerPickerRefusedPress,
+    strings: SeatLayerPickerStrings,
+): String? = when (press) {
+    SeatLayerPickerRefusedPress.SalesClosed -> strings.salesClosedToast
+    SeatLayerPickerRefusedPress.SoldOut -> strings.soldOutTitle
+    else -> null
 }
 
 internal fun pickerNoticeToast(notice: SeatLayerPickerNotice): SeatLayerPickerToast =

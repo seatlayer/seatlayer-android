@@ -51,6 +51,8 @@ internal data class PickerCartWords(
     val place: String? = null,
     /** The row or the table of a numbered seat, first of its [facts]. Its seats share a card. */
     val row: PickerCartFact? = null,
+    /** Whether that is a table: one with the number of a row is another place. */
+    val atTable: Boolean = false,
     /** The number of a seat that has a [row]. */
     val seatNumber: String? = null,
     /** The ticket type, last of the [facts], where the buyer had one to choose. */
@@ -121,6 +123,7 @@ internal fun pickerCartWords(
         name = name,
         facts = place + listOfNotNull(type),
         row = row.takeIf { number != null },
+        atTable = line.objectType == "table" || seat?.objectType == "table",
         seatNumber = number.takeIf { row != null },
         type = type?.word.orEmpty(),
     )
