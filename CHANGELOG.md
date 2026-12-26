@@ -17,6 +17,11 @@
   event.** The page is kept for the next picker, and with a page that names
   `page-prepare-v1` the event's map is there already. `cancelPrewarm()` lets it go.
 
+**Improved**
+
+- **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the
+  event while it loads, not after it.
+
 **Fixed**
 
 - **A map page that Android ended is loaded again.** Android ends the process that draws
