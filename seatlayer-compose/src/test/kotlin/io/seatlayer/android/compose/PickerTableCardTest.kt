@@ -342,6 +342,24 @@ public class PickerTableCardTest {
     }
 
     @Test
+    public fun withAHoldOfTheAppOnlyATableChosenSinceCanChange() {
+        fun change(held: Boolean) = TablePage(
+            evidencePartyTable(guests = 4),
+            inCart = true,
+            asks = null,
+            edit = {
+                it.copy(
+                    hold = it.hold.copy(owner = "host"),
+                    cartLines = it.cartLines.map { line -> line.copy(held = held) },
+                )
+            },
+        ).ticket(changesGuests = true).let { listOf(it.change != null, it.swipes) }
+
+        assertEquals(listOf(false, false), change(held = true))
+        assertEquals(listOf(true, true), change(held = false))
+    }
+
+    @Test
     public fun aCartListOnItsOwnSaysChangeOnlyWhenItIsTold() {
         val page = TablePage(evidencePartyTable(guests = 4), inCart = true, asks = null)
         composeRule.showSeatCard(page.scope) { SeatLayerPickerCartList() }
