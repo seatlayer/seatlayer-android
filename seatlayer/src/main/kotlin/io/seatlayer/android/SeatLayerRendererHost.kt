@@ -30,6 +30,9 @@ internal class SeatLayerRendererHost(
     private val onMessage: (String) -> Unit,
     private val onTransportFailure: (message: String, cause: Throwable?) -> Unit,
     private val pageUrl: String = SEATLAYER_MOBILE_PAGE_URL,
+    private val onPageLost: () -> Unit = {
+        onTransportFailure("The Android WebView renderer exited.", null)
+    },
 ) : BridgeChannel {
     init {
         require(isAllowedSeatLayerPage(pageUrl)) { "not a pinned SeatLayer page" }
@@ -115,10 +118,11 @@ internal class SeatLayerRendererHost(
                 view: WebView,
                 detail: RenderProcessGoneDetail,
             ): Boolean {
-                onTransportFailure("The Android WebView renderer exited.", null)
+                val answers = !destroyed
+                destroyed = true
                 parent.removeView(view)
                 view.destroy()
-                destroyed = true
+                if (answers) onPageLost()
                 return true
             }
         }
