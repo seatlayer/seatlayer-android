@@ -13,6 +13,9 @@
   `snapshot.map.isList`.
 - **`initialBuyerView = SeatLayerInitialBuyerView.List` opens the picker in the list,**
   with a map page that names `first-view-list-v1`. An older page opens on the map.
+- **`SeatLayerPickerPrewarmer.prewarm(context, configuration)` prepares the picker of one
+  event.** The page is kept for the next picker, and with a page that names
+  `page-prepare-v1` the event's map is there already. `cancelPrewarm()` lets it go.
 
 **Fixed**
 

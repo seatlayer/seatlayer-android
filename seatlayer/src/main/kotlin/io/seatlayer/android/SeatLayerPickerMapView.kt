@@ -48,14 +48,17 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
                 Trace.beginAsyncSection("SeatLayer.Picker.Load", traceCookie)
             }
             try {
-                val renderer = rendererHost?.takeUnless { it.isDestroyed } ?: SeatLayerRendererHost(
+                val kept = rendererHost?.takeUnless { it.isDestroyed }
+                val prepared = if (kept == null) SeatLayerPickerPrewarmer.takePage() else null
+                val renderer = kept ?: prepared?.host ?: SeatLayerRendererHost(
                     context = context,
                     parent = this@SeatLayerPickerMapView,
                     requireHostedAdapter = true,
-                    onMessage = { session?.ingest(it) },
-                    onTransportFailure = { message, cause -> session?.failTransport(message, cause) },
+                    onMessage = ::hear,
+                    onTransportFailure = ::failTransport,
                     onPageLost = ::pageLost,
-                ).also { rendererHost = it }
+                )
+                rendererHost = renderer
                 if (!renderer.isSupported) {
                     throw SeatLayerException.Transport(
                         "This Android System WebView does not support the secure " +
@@ -67,7 +70,11 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
                 val next = SeatLayerPickerSession(stateHolder)
                 session = next
                 next.beginHandshake(renderer)
-                renderer.load()
+                if (prepared == null) {
+                    renderer.load()
+                } else {
+                    prepared.moveInto(this@SeatLayerPickerMapView, ::hear, ::failTransport, ::pageLost)
+                }
                 next.awaitReady()
             } catch (error: SeatLayerException) {
                 if (stateHolder.state.value.phase !is SeatLayerPickerPhase.Failed) {
@@ -80,6 +87,14 @@ public class SeatLayerPickerMapView @JvmOverloads constructor(
                 }
             }
         }
+
+    private fun hear(message: String) {
+        session?.ingest(message)
+    }
+
+    private fun failTransport(message: String, cause: Throwable?) {
+        session?.failTransport(message, cause)
+    }
 
     /** The system ended the page: another one takes its place, or the load has failed. */
     private fun pageLost() {

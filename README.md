@@ -759,20 +759,25 @@ headless commands, lifecycle duties, and capability matrix.
 
 ## Prepare the picker in advance (optional)
 
-Call `SeatLayerPickerPrewarmer.prewarm(applicationContext)` while the event
-details screen is visible. It never creates a picker session and never receives
-an Activity, event key, public key, buyer token or hold.
+Call `SeatLayerPickerPrewarmer.prewarm` when the event screen appears, with the
+configuration you will open:
 
 ```kotlin
 lifecycleScope.launch {
-    val result = SeatLayerPickerPrewarmer.prewarm(applicationContext)
-    check(result.engineStarted)
+    SeatLayerPickerPrewarmer.prewarm(applicationContext, configuration)
 }
 ```
 
-`result.rendererPageLoaded` is `false` when only part of the preparation
-finished; the picker still opens normally. Several callers share one call, and a
-picker opened meanwhile waits for it.
+The page is loaded and kept for the next picker that opens. The event's map comes in
+advance too, for an event with a public key and with a page that names
+`page-prepare-v1`. Nothing is selected or held, and a buyer's own access is never asked
+for beforehand. The page is let go after five minutes, when Android asks for memory, or
+with `SeatLayerPickerPrewarmer.cancelPrewarm()`.
+
+`prewarm(applicationContext)` without a configuration starts Android's WebView engine
+and fills its cache, and keeps no page. With both, `rendererPageLoaded` in the result is
+`false` when only part of the preparation finished; the picker still opens normally. A
+picker opened meanwhile waits for the engine.
 
 ## Run the sample
 
