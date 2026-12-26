@@ -165,6 +165,9 @@ private fun PickerCartTicketCard(ticket: PickerCartTicket, modifier: Modifier = 
                             onDragStopped = { velocity ->
                                 if (pickerSwipeCommits(slide, width, -velocity)) {
                                     animate(slide, width) { value, _ -> slide = value }
+                                    // Out first, and then faded in its place
+                                    // until the page has answered.
+                                    slide = 0f
                                     ticket.remove()
                                 } else {
                                     animate(

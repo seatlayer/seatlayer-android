@@ -35,6 +35,8 @@
   or dark side it had, also after "Try again".
 - **Coming back to the app reports no error for such a page.** `onError` got a "SeatLayer
   picker is not ready" while the map was loading again.
+- **A swiped ticket leaves no red bar behind.** The bar stood in its place until the page
+  had removed the ticket, and for good where it could not.
 - **Back closes the picker of a small hall.** Where all seats show with the whole hall on
   the screen, Android's Back button did nothing at all.
 - **A phone held sideways keeps the phone's layout.** It got the side panel of a

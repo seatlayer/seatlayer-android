@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -120,20 +122,34 @@ public class PickerCartRowCardTest {
     public fun aSeatAloneInItsRowIsOneLine() {
         show(line("5"), line("1", row = "3"))
 
-        text("215\u00a0· Row\u00a028\u00a0· Seat\u00a05").assertCountEquals(1)
+        text(ALONE).assertCountEquals(1)
         text("215\u00a0· Row\u00a03\u00a0· Seat\u00a01").assertCountEquals(1)
         text("USD 78.00").assertCountEquals(2)
+    }
+
+    @Test
+    public fun aSwipedTicketThatStaysInTheCartComesBack() {
+        // The page is still answering for another ticket.
+        show(line("5"), presentation = SeatLayerPickerPresentationState(actionInFlight = true))
+        val before = bounds(ALONE)
+
+        text(ALONE)[0].performTouchInput { swipeLeft(startX = right, endX = -SWIPE) }
+        composeRule.waitForIdle()
+
+        assertEquals(emptyList<String>(), commands)
+        assertEquals(before, bounds(ALONE))
     }
 
     private fun show(
         vararg lines: SeatLayerPickerCartLine,
         selection: List<SeatLayerPickerSelectedSeat> = lines.map { seat(it.seatNumber.orEmpty()) },
         width: Dp = 360.dp,
+        presentation: SeatLayerPickerPresentationState = SeatLayerPickerPresentationState(),
     ) {
         val scope = pickerEvidenceScope(
             scenario = PickerEvidenceScenario.SectionFocus,
             themeMode = SeatLayerPickerThemeMode.Light,
-            presentationOverride = SeatLayerPickerPresentationState(),
+            presentationOverride = presentation,
             onCommand = commands::add,
             snapshotEdit = {
                 it.copy(cartLines = lines.toList(), ticketCount = lines.size, selection = selection)
@@ -176,5 +192,10 @@ public class PickerCartRowCardTest {
     private companion object {
         /** Bounds are whole pixels, which are not whole points. */
         const val ROUNDING = 0.6f
+
+        /** How far a finger goes past the start of the card, in pixels. */
+        const val SWIPE = 600f
+
+        const val ALONE = "215\u00a0· Row\u00a028\u00a0· Seat\u00a05"
     }
 }
