@@ -1105,10 +1105,12 @@ public final class io.seatlayer.android.SeatLayer3DTouchNavigation extends java.
     descriptor: ()Lkotlin/enums/EnumEntries;
 }
 public final class io.seatlayer.android.SeatLayerAppShellHost {
-  public io.seatlayer.android.SeatLayerAppShellHost(android.view.ViewGroup, io.seatlayer.android.SeatLayerAppShellSurface);
-    descriptor: (Landroid/view/ViewGroup;Lio/seatlayer/android/SeatLayerAppShellSurface;)V
+  public io.seatlayer.android.SeatLayerAppShellHost(android.view.ViewGroup, io.seatlayer.android.SeatLayerAppShellSurface, kotlin.jvm.functions.Function1<? super kotlin.coroutines.Continuation<? super kotlin.Unit>, ? extends java.lang.Object>);
+    descriptor: (Landroid/view/ViewGroup;Lio/seatlayer/android/SeatLayerAppShellSurface;Lkotlin/jvm/functions/Function1;)V
   public final java.lang.Object load(io.seatlayer.android.SeatLayerAppShellSpec, io.seatlayer.android.SeatLayerAppShellTarget, java.util.Map<java.lang.String, ? extends kotlinx.serialization.json.JsonElement>, kotlin.coroutines.Continuation<? super io.seatlayer.android.ReadyInfo>);
     descriptor: (Lio/seatlayer/android/SeatLayerAppShellSpec;Lio/seatlayer/android/SeatLayerAppShellTarget;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final void replaceLostPage(boolean);
+    descriptor: (Z)V
   public final void release();
     descriptor: ()V
 }
@@ -1123,6 +1125,8 @@ public final class io.seatlayer.android.SeatLayerAppShellSession {
     descriptor: (Lio/seatlayer/android/SeatLayerAppShellSpec;Lio/seatlayer/android/SeatLayerAppShellTarget;Ljava/util/Map;)V
   public io.seatlayer.android.SeatLayerAppShellSession(io.seatlayer.android.SeatLayerAppShellSpec, io.seatlayer.android.SeatLayerAppShellTarget, java.util.Map, int, kotlin.jvm.internal.DefaultConstructorMarker);
     descriptor: (Lio/seatlayer/android/SeatLayerAppShellSpec;Lio/seatlayer/android/SeatLayerAppShellTarget;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+  public final boolean isUp();
+    descriptor: ()Z
   public final void beginHandshake(io.seatlayer.android.BridgeChannel);
     descriptor: (Lio/seatlayer/android/BridgeChannel;)V
   public final java.lang.Object awaitReady(kotlin.coroutines.Continuation<? super io.seatlayer.android.ReadyInfo>);
@@ -6585,6 +6589,8 @@ public final class io.seatlayer.android.SeatLayerSeasonController {
     descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setThemeMode-JEQgSyQ(java.lang.String, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public final java.lang.String getPaintedSide--xPKuqY$seatlayer();
+    descriptor: ()Ljava/lang/String;
   public final java.lang.Object setViewportInsets(double, double, double, double, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (DDDDLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static java.lang.Object setViewportInsets$default(io.seatlayer.android.SeatLayerSeasonController, double, double, double, double, kotlin.coroutines.Continuation, int, java.lang.Object);

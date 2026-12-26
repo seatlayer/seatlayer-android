@@ -2,10 +2,12 @@ package io.seatlayer.android
 
 import android.os.Build
 import android.os.Trace
+import android.view.View
 import android.view.ViewGroup
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -120,6 +122,11 @@ internal class SeatLayerAppShellSession(
     private var readyDeferred: CompletableDeferred<ReadyInfo>? = null
     private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /** The page reported ready and has not failed since. */
+    @Volatile
+    var isUp = false
+        private set
+
     fun beginHandshake(channel: BridgeChannel) {
         close()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -157,6 +164,7 @@ internal class SeatLayerAppShellSession(
     }
 
     fun close() {
+        isUp = false
         scope.cancel()
         client?.close()
         client = null
@@ -230,11 +238,13 @@ internal class SeatLayerAppShellSession(
             )
             return
         }
+        isUp = true
         target.shellReady(info)
         waiting.complete(info)
     }
 
     private fun finishFailure(error: SeatLayerException) {
+        isUp = false
         val waiting = readyDeferred
         if (waiting != null && !waiting.isCompleted) waiting.completeExceptionally(error)
         target.shellFailed(error)
@@ -243,15 +253,21 @@ internal class SeatLayerAppShellSession(
 
 /**
  * The renderer and session of one app-shell map view. A renderer that exited
- * is replaced on the next load.
+ * is replaced on the next load. One that the system ended while its page was up
+ * is replaced at once, or as soon as the buyer can see it.
  */
 internal class SeatLayerAppShellHost(
     private val parent: ViewGroup,
     private val surface: SeatLayerAppShellSurface,
+    /** Loads the page again on the buyer's last hold. */
+    private val loadAgain: suspend () -> Unit,
 ) {
     private var renderer: SeatLayerRendererHost? = null
     private var session: SeatLayerAppShellSession? = null
+    private var target: SeatLayerAppShellTarget? = null
     private var destroyed = false
+    private val recovery = SeatLayerPageRecovery()
+    private val replacing = MainScope()
 
     suspend fun load(
         spec: SeatLayerAppShellSpec,
@@ -259,6 +275,8 @@ internal class SeatLayerAppShellHost(
         pageConfig: Map<String, JsonElement>,
     ): ReadyInfo = withContext(Dispatchers.Main.immediate) {
         check(!destroyed) { "The SeatLayer ${surface.pageName} view was destroyed" }
+        recovery.loading()
+        this@SeatLayerAppShellHost.target = target
         SeatLayerPickerPrewarmer.awaitPendingStartup()
         val traceCookie = System.identityHashCode(this@SeatLayerAppShellHost)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -272,6 +290,7 @@ internal class SeatLayerAppShellHost(
                 onMessage = { session?.ingest(it) },
                 onTransportFailure = { message, cause -> session?.failTransport(message, cause) },
                 pageUrl = surface.pageUrl,
+                onPageLost = ::pageLost,
             ).also { renderer = it }
             if (!active.isSupported) {
                 val error = SeatLayerException.Transport(
@@ -294,6 +313,31 @@ internal class SeatLayerAppShellHost(
         }
     }
 
+    /** The system ended the page: another one takes its place, or the load has failed. */
+    private fun pageLost() {
+        val active = session ?: return
+        if (!active.isUp) {
+            active.failTransport("The Android WebView renderer exited.")
+        } else if (!recovery.lost()) {
+            active.failTransport("The system keeps closing the SeatLayer ${surface.pageName}.")
+        } else {
+            active.close()
+            target?.shellBeginLoading()
+            replaceLostPage(shown = parent.windowVisibility == View.VISIBLE)
+        }
+    }
+
+    /**
+     * Loads the page that takes the place of a lost one, once the buyer can see
+     * it: the system mostly ends a page of an app in the background, and would
+     * only end the next one too.
+     */
+    fun replaceLostPage(shown: Boolean) {
+        if (destroyed || !recovery.replaceNow(shown)) return
+        // A failure is in the controller's phase.
+        replacing.launch { runCatching { loadAgain() } }
+    }
+
     /**
      * Releases the renderer. The controller tears the page's surface down
      * first, while the bridge is up.
@@ -301,6 +345,7 @@ internal class SeatLayerAppShellHost(
     fun release() {
         if (destroyed) return
         destroyed = true
+        replacing.cancel()
         session?.close()
         session = null
         renderer?.destroy()

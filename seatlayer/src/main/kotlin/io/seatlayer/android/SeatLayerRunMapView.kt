@@ -21,8 +21,9 @@ public class SeatLayerRunMapView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
-    private val host = SeatLayerAppShellHost(this, SeatLayerAppShellSurface.Run)
+    private val host = SeatLayerAppShellHost(this, SeatLayerAppShellSurface.Run) { loadAgain?.invoke() }
     private var boundController: SeatLayerRunController? = null
+    private var loadAgain: (suspend () -> Unit)? = null
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
@@ -48,6 +49,7 @@ public class SeatLayerRunMapView @JvmOverloads constructor(
         resumeLastHold: Boolean = false,
     ): ReadyInfo {
         boundController = controller
+        loadAgain = { load(configuration, controller, themeMode, resumeLastHold = true) }
         val resumed = if (resumeLastHold) controller.lastHold else null
         controller.readsHeldOrderOnReady = resumed != null ||
             (!resumeLastHold && configuration.initialOperationId != null)
@@ -59,6 +61,11 @@ public class SeatLayerRunMapView @JvmOverloads constructor(
             }
         }
         return host.load(configuration.appShellSpec(), controller.shellTarget, pageConfig)
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        host.replaceLostPage(shown = visibility == VISIBLE)
     }
 
     /**

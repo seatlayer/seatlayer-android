@@ -21,8 +21,9 @@ public class SeatLayerSeasonMapView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
-    private val host = SeatLayerAppShellHost(this, SeatLayerAppShellSurface.Season)
+    private val host = SeatLayerAppShellHost(this, SeatLayerAppShellSurface.Season) { loadAgain?.invoke() }
     private var boundController: SeatLayerSeasonController? = null
+    private var loadAgain: (suspend () -> Unit)? = null
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
@@ -49,8 +50,10 @@ public class SeatLayerSeasonMapView @JvmOverloads constructor(
         resumeLastHold: Boolean = false,
     ): ReadyInfo {
         boundController = controller
+        loadAgain = { load(configuration, controller, themeMode, resumeLastHold = true) }
         val pageConfig = buildMap<String, JsonElement> {
-            if (themeMode != SeatLayerPickerThemeMode.Auto) put("theme", JsonPrimitive(themeMode.raw))
+            val side = controller.paintedSide?.takeIf { resumeLastHold } ?: themeMode
+            if (side != SeatLayerPickerThemeMode.Auto) put("theme", JsonPrimitive(side.raw))
             if (resumeLastHold) {
                 put(
                     "initialOperationId",
@@ -59,6 +62,11 @@ public class SeatLayerSeasonMapView @JvmOverloads constructor(
             }
         }
         return host.load(configuration.appShellSpec(), controller.shellTarget, pageConfig)
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        host.replaceLostPage(shown = visibility == VISIBLE)
     }
 
     /**

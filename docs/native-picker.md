@@ -427,6 +427,10 @@ Two pages that end within a minute are replaced. The third ends in the error vie
 its "Try again", which starts the count again. `reloadRequests` hears each of these
 loads too, so an app that answers them as above needs nothing more.
 
+`SeatLayerSeasonMapView`, `SeatLayerRunMapView` and their ready-made pickers do the same.
+Their new page opens on the buyer's last hold and, for a season, on the side
+`setThemeMode` painted last; `phase` is `Loading` until it is up.
+
 ### Controls outside the catalogue
 
 Standalone public controls outside the builder catalogue include
