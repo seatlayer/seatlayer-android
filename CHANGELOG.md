@@ -24,6 +24,9 @@
 
 **Fixed**
 
+- **The card of a table that is sold whole says what all of its guests cost.** It gave
+  the price of one guest, and the cart then the whole amount. The price of one stands
+  under it.
 - **A map page that Android ended is loaded again.** Android ends the process that draws
   the map when it needs the memory. The picker then showed its error view, and "Try
   again" crashed the app. Now the map loads by itself, when the buyer can see it, and

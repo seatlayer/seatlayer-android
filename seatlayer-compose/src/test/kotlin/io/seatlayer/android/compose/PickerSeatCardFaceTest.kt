@@ -155,6 +155,27 @@ public class PickerSeatCardFaceTest {
     }
 
     @Test
+    public fun aTableSoldWholeSaysWhatItCostsForAllOfItsGuests() {
+        show(
+            evidenceRowSeat().copy(
+                objectType = "table",
+                bookingMode = "whole",
+                capacity = 6,
+                quantity = 6,
+                price = 60.0,
+                rowLabel = "V7",
+                seatNumber = null,
+                tiers = emptyList(),
+                tierId = null,
+            ),
+        )
+
+        composeRule.onNodeWithText("Table V7").assertExists()
+        composeRule.onNodeWithText("USD 360.00").assertExists()
+        composeRule.onNodeWithText("USD 60.00 each").assertExists()
+    }
+
+    @Test
     public fun theRemoveQuestionIsTheSameCardWithAnotherAnswer() {
         show(intent = SeatLayerPickerCardIntent.Remove, most = 4)
 
