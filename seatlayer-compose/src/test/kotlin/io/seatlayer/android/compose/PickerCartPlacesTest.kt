@@ -232,6 +232,42 @@ public class PickerCartPlacesTest {
         assertTrue(one("A 1").getUnclippedBoundsInRoot().left > home.left + 200.dp)
     }
 
+    @Test
+    public fun newTicketsLandOneAfterTheOther() {
+        show("A 1")
+        val stands = width("A 1")
+
+        change { seats = listOf("A 1", "B 1", "C 1") }
+
+        assertEquals(stands, width("A 1"), 0f)
+        assertTrue(width("B 1") < stands)
+        composeRule.mainClock.advanceTimeBy(SeatLayerMotionTokens.STAGGER.toLong())
+        assertTrue("${width("C 1")} against ${width("B 1")}", width("C 1") < width("B 1"))
+        settle()
+        listOf("A 1", "B 1", "C 1").forEach { assertEquals(it, stands, width(it), ROUNDING) }
+    }
+
+    @Test
+    public fun theSeatLeftOfARowOfTwoHasNotJustCome() {
+        show("A 1", "A 2")
+
+        change { seats = listOf("A 1") }
+
+        val first = width("A 1")
+        settle()
+        assertEquals(width("A 1"), first, 0f)
+    }
+
+    @Test
+    public fun eachTicketHasItsTurnUntilTheCartChanges() {
+        val arrivals = PickerCartArrivals()
+
+        assertEquals(mapOf<Any, Int>("a" to 0, "b" to 1), arrivals.of(listOf("a", "b")))
+        assertEquals(mapOf<Any, Int>("a" to 0, "b" to 1), arrivals.of(listOf("a", "b")))
+        assertEquals(mapOf<Any, Int>("c" to 0), arrivals.of(listOf("a", "c", "b")))
+        assertEquals(emptyMap<Any, Int>(), arrivals.of(listOf("a", "b")))
+    }
+
     private fun show(vararg shown: String, direction: LayoutDirection = LayoutDirection.Ltr) {
         seats = shown.toList()
         composeRule.setContent {
@@ -319,6 +355,9 @@ public class PickerCartPlacesTest {
     private fun text(words: String) = composeRule.onAllNodesWithText(words, useUnmergedTree = true)
 
     private fun seat(number: String): DpRect = text(number)[0].getUnclippedBoundsInRoot()
+
+    private fun width(seat: String): Float =
+        one(seat).getUnclippedBoundsInRoot().let { it.right - it.left }.value
 
     private fun height(): Float = composeRule.onNodeWithTag(UNDER).getUnclippedBoundsInRoot().top.value
 

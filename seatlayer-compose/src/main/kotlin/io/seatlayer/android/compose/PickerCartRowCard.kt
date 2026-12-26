@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun PickerCartRowCard(
     card: PickerCartPlaceCard<PickerCartTicket>,
+    /** The turns of the seats that have just come, by [PickerCartTicket.identity]. */
+    turns: Map<Any, Int>,
     still: Boolean,
     onClosed: (PickerCartTicket) -> Unit,
 ) {
@@ -60,7 +62,9 @@ internal fun PickerCartRowCard(
     val sets = if (listed) emptyList() else pickerCartSets(seats).filterNot { it.all(hasGone) }
     val placed: @Composable (PickerCartTicket, Boolean, @Composable () -> Unit) -> Unit = { ticket, across, drawn ->
         key(ticket.identity) {
-            PickerCartPlace(hasGone(ticket), { onClosed(ticket) }, still, across = across, content = drawn)
+            PickerCartPlace(hasGone(ticket), { onClosed(ticket) }, still, across = across) {
+                Box(pickerCartArrival(turns[ticket.identity], still)) { drawn() }
+            }
         }
     }
     // "4 × €80" beside the row has counted its seats already.

@@ -83,6 +83,8 @@ public fun SeatLayerPickerCartList(
     val tickets = pickerSuitesAsOne(confirmed.items).map { scope.cartTicket(it, coroutineScope) }
     val still = pickerReducedMotion()
     val places = remember { PickerCartPlaces(PickerCartTicket::identity, PickerCartTicket::words) }
+    val arrivals = remember { PickerCartArrivals() }
+    val turns = arrivals.of(tickets.map(PickerCartTicket::identity))
     // A place that has closed is one the page says nothing about.
     var closings by remember { mutableIntStateOf(0) }
     val cards = key(closings) { places.of(pickerCartCards(tickets, PickerCartTicket::words), still) }
@@ -106,10 +108,16 @@ public fun SeatLayerPickerCartList(
                     val under = if (index < top) gap else 0.dp
                     Box(Modifier.padding(top = over, bottom = under)) {
                         if (card.tickets.size == 1) {
-                            PickerCartTicketCard(card.tickets.single(), leaving = card.isGone)
+                            val ticket = card.tickets.single()
+                            PickerCartTicketCard(
+                                ticket = ticket,
+                                modifier = pickerCartArrival(turns[ticket.identity], still),
+                                leaving = card.isGone,
+                            )
                         } else {
                             PickerCartRowCard(
                                 card = card,
+                                turns = turns,
                                 still = still,
                                 onClosed = { seat ->
                                     places.closed(card.key, seat)
