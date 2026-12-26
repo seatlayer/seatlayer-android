@@ -9,7 +9,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.seatlayer.android.EventMode
 import io.seatlayer.android.SeatLayerPickerMapState
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerThemeMode
@@ -124,6 +126,29 @@ public class PickerListViewTest {
         assertEquals(listOf("list"), views())
     }
 
+    @Test
+    public fun theTestChipGoesUnderTheControlWhereBothDoNotFit() {
+        // Large text, on the narrowest phone.
+        RuntimeEnvironment.setQualifiers("+w320dp-h640dp")
+        show(has3D = true, mode = EventMode.Test, fontScale = 2f) { list() }
+
+        val chip = part(strings.testMode).getUnclippedBoundsInRoot()
+        val control = part(strings.mapView).getUnclippedBoundsInRoot()
+        assertTrue("$chip under $control", chip.top > control.bottom)
+        assertTrue(chip.right <= 320.dp)
+        // The list starts under the chip.
+        assertTrue("$asked", insets("top") >= 2 * SeatLayerSizeTokens.MAP_CONTROL_SIZE)
+    }
+
+    @Test
+    public fun besideTheControlTheTestChipKeepsTheTopLine() {
+        show(has3D = true, mode = EventMode.Test) { list() }
+
+        val chip = part(strings.testMode).getUnclippedBoundsInRoot()
+        val control = part(strings.mapView).getUnclippedBoundsInRoot()
+        assertTrue("$chip beside $control", chip.right < control.left && chip.top < control.bottom)
+    }
+
     private fun SeatLayerPickerMapState.list() = copy(
         rung = "sections",
         buyerView = "list",
@@ -150,6 +175,8 @@ public class PickerListViewTest {
         has3D: Boolean,
         hasList: Boolean = true,
         scenario: PickerEvidenceScenario = PickerEvidenceScenario.SectionFocus,
+        mode: EventMode? = null,
+        fontScale: Float = 1f,
         edit: SeatLayerPickerMapState.() -> SeatLayerPickerMapState,
     ) {
         composeRule.showWholePicker(
@@ -164,12 +191,14 @@ public class PickerListViewTest {
                 },
                 snapshotEdit = {
                     it.copy(
+                        event = it.event.copy(mode = mode ?: it.event.mode),
                         map = it.map.edit(),
                         capabilities = if (has3D) it.capabilities else it.capabilities - "venue3d",
                     )
                 },
             ),
             scenario,
+            fontScale = fontScale,
         )
     }
 }

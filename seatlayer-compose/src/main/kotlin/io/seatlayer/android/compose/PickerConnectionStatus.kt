@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -228,6 +229,19 @@ internal class PickerMapTopLine {
 
     /** Where the row under the line starts. */
     var below: Int by mutableIntStateOf(0)
+}
+
+/**
+ * Keeps the test chip clear of the Map/3D control. On a map too narrow for the two
+ * side by side the chip goes under the control. Stands outside the chip's own margin.
+ */
+internal fun Modifier.pickerClearOfSwitch(line: PickerMapTopLine): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val gap = SeatLayerSizeTokens.MAP_ANCHOR_GAP.dp.roundToPx()
+    val beside = line.end == 0 || placeable.width + gap + line.end <= constraints.maxWidth
+    // The chip's margin from the map's top is the air under the control here.
+    val down = if (beside) 0 else SeatLayerSizeTokens.MAP_CONTROL_SIZE.dp.roundToPx() + gap
+    layout(placeable.width, placeable.height + down) { placeable.placeRelative(0, down) }
 }
 
 /**

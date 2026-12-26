@@ -30,10 +30,13 @@ internal fun BoxScope.PickerSceneTruths(line: PickerMapTopLine, wide: Boolean) {
         else -> 0.dp
     }
     Box(
-        Modifier.align(Alignment.TopStart).onSizeChanged {
-            line.start = it.width
-            line.below = it.height
-        },
+        Modifier
+            .align(Alignment.TopStart)
+            .onSizeChanged {
+                line.start = it.width
+                line.below = it.height
+            }
+            .then(if (seated) Modifier else Modifier.pickerClearOfSwitch(line)),
     ) {
         SeatLayerPickerTestModeIndicator(
             modifier = Modifier.padding(start = inset, top = if (seated) taken + gap else inset),
