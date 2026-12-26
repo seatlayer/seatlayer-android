@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -115,6 +116,24 @@ public class PickerSeatCardLayerTest {
         open(inScene = true, lookingFrom = "d3")
 
         assertTrue(sent.none { it.first == "picker.frameSeat" })
+    }
+
+    /** One press goes back to the venue, and the card stays with its seat. */
+    @Test
+    public fun theWayBackToTheVenueLeavesTheCardUp() {
+        open(inScene = true, lookingFrom = "d3")
+
+        // The one under the card is hidden from a screen reader, and out of reach.
+        composeRule.onNode(
+            hasContentDescription(strings.backToVenue) and
+                SemanticsMatcher("can be reached") { !hiddenFromAccessibility(it) },
+        ).performClick()
+        composeRule.waitForIdle()
+
+        val asked = sent.last { it.first == "picker.setBuyerView" }.second as JsonObject
+        assertEquals(JsonPrimitive(true), asked["resetView"])
+        assertTrue(sent.none { it.first == "picker.deselectObjects" })
+        composeRule.onNodeWithText(strings.addSeat).assertIsDisplayed()
     }
 
     @Test

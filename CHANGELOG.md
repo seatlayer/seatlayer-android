@@ -21,8 +21,10 @@
   when the buyer comes back from the view of a seat.
 - **A lost connection and a test event are told in 3D too.** Both stood over the flat
   map only.
-- **The ticket stays readable until it lands in the cart.** It faded on its way, and the
-  number answered a third of a second after it was gone.
+- **The ticket stays readable until it lands in the cart, and the number answers it.**
+  The ticket faded on its way, and the total in the cart never grew.
+- **"Back to venue" takes one press while a seat card is up,** and the card stays.
+  The first press closed the card and gave the seat back.
 - **No wheelchair on the map of a venue without accessible seats.** The button
   opens only how the map is drawn there, and has two sliders for a mark now.
 

@@ -133,6 +133,7 @@ private fun BoxScope.CardOverFoot(
         // In the scene the seat is the picture: there is nothing to dim, and the
         // seat's point on the flat map would cut the hole somewhere else.
         Box(Modifier.matchParentSize().then(around))
+        if (immersive && !card.leaving) PickerWayBackOverCard()
     } else {
         SeatLayerSpotlightGlass(
             seat = seat,
