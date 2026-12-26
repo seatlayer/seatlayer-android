@@ -241,6 +241,24 @@ public class PickerCartPlacesTest {
 
         assertEquals(stands, width("A 1"), 0f)
         assertTrue(width("B 1") < stands)
+        fun look() = listOf("A 1", "B 1", "C 1").joinToString { "${width(it)}" } +
+            " @" + composeRule.mainClock.currentTime
+        val said = mutableListOf(look())
+        repeat(6) {
+            composeRule.mainClock.advanceTimeByFrame()
+            said += "f " + look()
+            composeRule.waitForIdle()
+            said += "i " + look()
+            composeRule.runOnIdle { Snapshot.sendApplyNotifications() }
+            composeRule.waitForIdle()
+            said += "s " + look()
+        }
+        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.waitForIdle()
+        said += "100 " + look()
+        settle()
+        said += "end " + look()
+        org.junit.Assert.fail(said.joinToString("\n"))
         val film = List(FRAMES) {
             (width("B 1") to width("C 1")).also {
                 composeRule.mainClock.advanceTimeByFrame()
