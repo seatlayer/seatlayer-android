@@ -4,6 +4,7 @@ import androidx.compose.ui.text.SpanStyle
 import io.seatlayer.android.SeatLayerPickerCartLine
 import io.seatlayer.android.SeatLayerPickerCategoryTier
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
+import io.seatlayer.android.SeatLayerPickerThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -60,6 +61,26 @@ class PickerCartFactsTest {
 
         assertEquals("Table 7", words.name)
         assertEquals(listOf("4 guests"), words.facts.map(PickerCartFact::text))
+    }
+
+    @Test
+    fun theLineUnderTheCountCallsATableATable() {
+        val table = evidenceTicketLine("table-7", "Terrace", "7", "").copy(objectType = "table", seatNumber = null)
+        val behind = seat().copy(
+            id = requireNotNull(table.seatId),
+            objectType = "table",
+            bookingMode = "whole",
+            tiers = emptyList(),
+        )
+        val snapshot = requireNotNull(
+            pickerEvidenceScope(PickerEvidenceScenario.SectionFocus, SeatLayerPickerThemeMode.Light).state.snapshot,
+        )
+        fun said(selection: List<SeatLayerPickerSelectedSeat>) =
+            pickerCartSeatLine(listOf(table), snapshot.copy(selection = selection), strings)
+
+        assertEquals("Terrace · Table 7", said(listOf(behind)))
+        // Where the table is sold by the chair, that is its row.
+        assertEquals("Terrace · 7", said(listOf(behind.copy(bookingMode = null))))
     }
 
     @Test

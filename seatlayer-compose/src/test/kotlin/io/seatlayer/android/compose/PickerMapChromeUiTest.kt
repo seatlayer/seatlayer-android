@@ -213,10 +213,25 @@ public class PickerMapChromeUiTest {
         composeRule.onAllNodesWithText("All levels").assertCountEquals(1)
     }
 
+    @Test
+    public fun besideTheCartASmallHallZoomedInCanBeZoomedOutAgain() {
+        // Its seats show from the start, so the page reports no change of rung
+        // and the fit pose stays as it was before the press.
+        renderControls(rung = "seats", canZoomIn = true, atVenueFit = true, compact = false)
+        composeRule.onNodeWithContentDescription("Zoom out").assertIsEnabled()
+    }
+
+    @Test
+    public fun besideTheCartTheWholeVenueHasNothingToZoomOutOf() {
+        renderControls(rung = "sections", canZoomIn = true, compact = false)
+        composeRule.onNodeWithContentDescription("Zoom out").assertIsNotEnabled()
+    }
+
     private fun renderControls(
         rung: String,
         canZoomIn: Boolean,
         atVenueFit: Boolean? = null,
+        compact: Boolean = true,
     ) {
         render(
             scope = scope(
@@ -224,7 +239,7 @@ public class PickerMapChromeUiTest {
             ),
         ) {
             Box(Modifier.fillMaxSize()) {
-                SeatLayerPickerMapControls(compact = true)
+                SeatLayerPickerMapControls(compact = compact)
             }
         }
     }

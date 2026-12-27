@@ -305,6 +305,7 @@ Three layers can be mixed without forking the SDK:
    third part of the Map | 3D control; `setBuyerView("list")` opens it from a
    button of your own, and `initialBuyerView = SeatLayerInitialBuyerView.List`
    opens the picker in it, with a page that names `first-view-list-v1`.
+   `enableList = false` takes the list out, for a picker with only the map and 3D.
 2. Use `SeatLayerPickerBuilders` to decorate, replace or remove any of 29
    independent parts.
 3. Use `SeatLayerPickerScope` and public components such as

@@ -11,9 +11,16 @@ import io.seatlayer.android.supportsSeatList
  * picker's own controls do while it is up.
  */
 
+/**
+ * Whether the buyer is offered the list. One that is up always is, so that they can leave
+ * a list the app has opened.
+ */
+internal val SeatLayerPickerScope.offersList: Boolean
+    get() = controller.supportsSeatList && (options.enableList || state.snapshot?.map?.isList == true)
+
 /** Whether the buyer has more than the map to look at. */
 internal val SeatLayerPickerScope.hasViews: Boolean
-    get() = controller.supportsSeatList ||
+    get() = offersList ||
         (options.enable3D && state.snapshot?.capabilities?.contains("venue3d") == true)
 
 /** The levels to choose from on the map. The list has the sections of all of them. */

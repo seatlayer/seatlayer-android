@@ -59,6 +59,19 @@ internal data class PickerCartWords(
     val type: String = "",
 )
 
+/** "Table 7" for a table booked as one, which has no row and no seat. Null for every other ticket. */
+internal fun pickerCartTableName(
+    line: SeatLayerPickerCartLine,
+    seat: SeatLayerPickerSelectedSeat?,
+    strings: SeatLayerPickerStrings,
+): String? {
+    if (line.objectType != "table" || seat?.bookingMode.isNullOrBlank()) return null
+    val name = firstWord(line.rowLabel, seat?.rowLabel)
+        ?: firstWord(line.displayLabel, seat?.displayLabel)
+        ?: line.label
+    return pickerTableName(name, strings)
+}
+
 /**
  * The words of [line]. [seat] is the seat behind it, where the map has one.
  *
@@ -94,10 +107,9 @@ internal fun pickerCartWords(
     // tapped has no seat on the map behind it.
     val section = firstWord(line.sectionLabel, seat?.sectionLabel)
     val rowLabel = firstWord(line.rowLabel, seat?.rowLabel)
-    if (line.objectType == "table" && !seat?.bookingMode.isNullOrBlank()) {
-        val table = rowLabel ?: firstWord(line.displayLabel, seat?.displayLabel) ?: line.label
+    pickerCartTableName(line, seat, strings)?.let { table ->
         return PickerCartWords(
-            name = pickerTableName(table, strings),
+            name = table,
             facts = listOfNotNull(PickerCartFact(strings.guestCount(line.quantity), whole = true), type),
         )
     }

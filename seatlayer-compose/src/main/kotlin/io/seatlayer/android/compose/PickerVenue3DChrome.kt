@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import io.seatlayer.android.SeatLayer3DTouchNavigation
 import io.seatlayer.android.SeatLayerPickerImmersive
 import io.seatlayer.android.SeatLayerPickerVenue3DAction
-import io.seatlayer.android.supportsSeatList
 import kotlinx.coroutines.launch
 
 /**
@@ -260,7 +259,7 @@ public fun SeatLayerPickerViewModeControl(
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map ?: return
     val has3D = scope.offersVenue3D
-    val hasList = scope.controller.supportsSeatList
+    val hasList = scope.offersList
     if (!has3D && !hasList) return
     val coroutineScope = rememberCoroutineScope()
     fun show(view: String) {
