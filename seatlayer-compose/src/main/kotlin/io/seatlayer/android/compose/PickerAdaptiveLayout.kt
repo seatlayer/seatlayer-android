@@ -457,7 +457,6 @@ internal fun PickerHeader(
     builders: SeatLayerPickerBuilders,
     onClose: () -> Unit,
     coroutineScope: kotlinx.coroutines.CoroutineScope,
-    compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     if (!scope.options.chrome.showHeader) return
@@ -477,16 +476,12 @@ internal fun PickerHeader(
                     ) { SeatLayerPickerHoldCountdown() }
                 }
             },
-            compact = compact,
         )
     }
 }
 
 @Composable
-internal fun PickerCart(
-    builders: SeatLayerPickerBuilders,
-    compact: Boolean = false,
-) {
+internal fun PickerCart(builders: SeatLayerPickerBuilders) {
     SeatLayerPickerPart(
         SeatLayerPickerPart.CartSheet,
         builders[SeatLayerPickerPart.CartSheet],
@@ -498,7 +493,6 @@ internal fun PickerCart(
                     builders[SeatLayerPickerPart.CartList],
                 ) {
                     SeatLayerPickerCartList(
-                        compact = compact,
                         changesGuests = LocalSeatLayerPickerScope.current.options.seatCardIsReadyMade(builders),
                     )
                 }
@@ -515,7 +509,6 @@ internal fun PickerCart(
                     builders[SeatLayerPickerPart.CheckoutBar],
                 ) { SeatLayerBookButton(onFindBestSeats = onFindBestSeats) }
             },
-            compact = compact,
         )
     }
 }

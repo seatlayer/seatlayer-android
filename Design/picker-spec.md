@@ -1530,8 +1530,17 @@ Add seat or an outside tap alike — one restore pans the map back by the sum
 of every lift, with the same count, so a buyer who has since taken the wheel
 is left where they are. A card replaced by another seat's card without a
 dismiss in between keeps the first lift standing and adds to it; the one
-restore at the end puts the map back where the buyer had it. Withheld in the
-immersive scene, which frames itself. Dart file: `lib/src/picker/picker_seat_lift.dart`.
+restore at the end puts the map back where the buyer had it. Dart file:
+`lib/src/picker/picker_seat_lift.dart`.
+
+**In the 3D scene nothing is panned: the view is told what the card covers.**
+With `seat-over-card-3d-v1` the shell sends `picker.frameSeat { seatId, covered }`,
+`covered` being the band above, 50 ms after the scene and the card hold still. The
+view brings a seat pressed under the card out over it, and while the buyer looks
+from a seat it aims at the part over the card. It is sent again when the height
+changes, and when the buyer goes to the view from a seat or comes back from it.
+Without the capability nothing is sent.
+Dart file: `lib/src/picker/picker_seat_over_card_3d.dart`.
 
 **Why, and what was tried.** The card used to move to the seat: first tracking
 the tapped seat's own y, then choosing between a resting and a raised home. On

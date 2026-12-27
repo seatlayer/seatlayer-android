@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.seatlayer.android.SeatLayerException
+import io.seatlayer.android.SeatLayerPickerCheckoutHandoff
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -52,15 +53,17 @@ internal class PickerPresses {
         checkoutPressed = true
         securing = true
         val answered = begin()
+        var taken: SeatLayerPickerCheckoutHandoff? = null
         try {
             scope.performAction {
                 scope.controller.handoffCheckout { handoff ->
                     // The seats are held: from here on the time is the app's own.
                     answered()
                     scope.callbacks.onCheckout(handoff)
+                    taken = handoff
                 }
             }
-            scope.callbacks.onContinue()
+            taken?.let(scope.callbacks.onContinue)
         } finally {
             answered()
             securing = false

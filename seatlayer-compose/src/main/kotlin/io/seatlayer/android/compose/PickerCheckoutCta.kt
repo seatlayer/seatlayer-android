@@ -64,7 +64,7 @@ public enum class SeatLayerPickerCheckoutBusy {
  * facts.
  */
 @Immutable
-public data class SeatLayerPickerCheckoutCtaState(
+internal data class SeatLayerPickerCheckoutCtaState(
     val label: String,
     val enabled: Boolean,
     val busy: Boolean,
@@ -83,7 +83,7 @@ public data class SeatLayerPickerCheckoutCtaState(
  * snapshot carries the split, the wording changes and nothing else does.
  */
 @Suppress("LongParameterList", "ReturnCount", "CyclomaticComplexMethod")
-public fun seatLayerCheckoutCtaState(
+internal fun seatLayerCheckoutCtaState(
     strings: SeatLayerPickerStrings,
     label: String,
     canCheckout: Boolean,

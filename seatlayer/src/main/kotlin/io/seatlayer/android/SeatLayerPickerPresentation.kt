@@ -115,11 +115,6 @@ public data class SeatLayerPickerPresentationState(
      */
     val suiteRequest: SeatLayerPickerSuiteRequest? = null,
 ) {
-    /** The seat a card is asking about. */
-    @Deprecated("Renamed to candidateSeat.", ReplaceWith("candidateSeat"))
-    public val pendingSeat: SeatLayerPickerSelectedSeat?
-        get() = candidateSeat
-
     /** The seat a Remove card is asking about, if that is the question. */
     public val seatAwaitingRemoval: SeatLayerPickerSelectedSeat?
         get() = candidateSeat.takeIf { cardIntent == SeatLayerPickerCardIntent.Remove }

@@ -38,14 +38,12 @@ import kotlinx.coroutines.withContext
  * `controller.setSelectionFocus(seat.id, count = 1)`. [SeatLayerPickerOptions.seatCard]
  * says what the card shows.
  *
- * [compact] is retained for source compatibility; nothing reads it. Give [asksForGuests]
- * as false where a dialog of your own asks how many come to a table.
+ * Give [asksForGuests] as false where a dialog of your own asks how many come to a table.
  */
 @Composable
 public fun SeatLayerConfirmCard(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
-    @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
     asksForGuests: Boolean = true,
 ) {
     CandidateSeatCard(modifier, style, wide = false, asksForGuests)
@@ -181,7 +179,9 @@ internal fun PickerSeatCard(
             onClose = onClose.takeIf { !busy && !answered },
         ),
         style = resolvedStyle,
-        modifier = modifier,
+        // One answer at a time, and the way out is one too: a press on the picture while
+        // the card is on its way out would open the view of a seat that was left.
+        modifier = modifier.pickerSwallowTouches(question.answering || answered),
         wide = wide,
     ) { leave ->
         PickerCardFace(
@@ -335,14 +335,14 @@ private fun pickerSeatLook(
     val inScene = scope.state.snapshot?.map?.isVenue3D == true
     if (scope.offersVenue3D && !scope.looksFrom(seat)) {
         return scope.strings.aroundLook(
-            { scope.lookAround(seat.id, question.coroutineScope) }.takeIf { !busy },
+            { scope.lookAround(seat, question.coroutineScope) }.takeIf { !busy },
         )
     }
     // On the phone's map the view is offered only where the venue has a photograph of it.
     val worth = inScene || wide || seat.seatViewThumbnail != null
     if (!scope.offersSeatView || !worth) return null
     return scope.strings.fromHereLook(
-        { scope.lookFrom(seat.id, question.coroutineScope) }.takeIf { !busy },
+        { scope.lookFrom(seat, question.coroutineScope) }.takeIf { !busy },
     )
 }
 
@@ -373,7 +373,7 @@ private fun pickerSeatSight(
                 // One that could not be had is asked for again on the next card.
                 decoded(loader.load(photograph)) ?: null.also { loader.evict(photograph) }
             },
-            onOpen = { scope.lookFrom(seat.id, question.coroutineScope) }.takeIf { !busy },
+            onOpen = { scope.lookFrom(seat, question.coroutineScope) }.takeIf { !busy },
             sightline = seat.sightlineMetres,
         )
     }

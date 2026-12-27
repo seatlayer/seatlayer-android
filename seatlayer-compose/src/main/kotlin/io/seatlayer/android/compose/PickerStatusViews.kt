@@ -163,7 +163,7 @@ public fun SeatLayerHoldLapseNotice(modifier: Modifier = Modifier) {
  * good for, when the session named a window, and how many of the seats are
  * gone for good, when some are and some are not.
  */
-public fun seatLayerHoldLapseBody(
+internal fun seatLayerHoldLapseBody(
     strings: SeatLayerPickerStrings,
     lapse: SeatLayerPickerHoldLapse,
 ): String? {

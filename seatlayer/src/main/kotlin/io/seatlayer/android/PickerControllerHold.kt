@@ -135,7 +135,25 @@ internal suspend fun SeatLayerPickerController.performCheckout(
         ?: throw pickerDecodingFailure("picker.continue returned no checkout handoff")
 }
 
-internal suspend fun SeatLayerPickerController.performRefreshAccess():
+internal suspend fun SeatLayerPickerController.performRefreshAccess(): Boolean {
+    if (!supportsCommand("refreshAccess")) return false
+    val refreshed = (command("refreshAccess") as? JsonObject)?.boolean("refreshed") ?: false
+    if (refreshed) readAfterRenewal()
+    return refreshed
+}
+
+/** The access is renewed whatever this read says, so its failure is not told as one. */
+private suspend fun SeatLayerPickerController.readAfterRenewal() {
+    try {
+        synchronize()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: SeatLayerException) {
+        // The page sends the new state by itself.
+    }
+}
+
+internal suspend fun SeatLayerPickerController.performRefreshAvailability():
     SeatLayerPickerLifecycleResult? {
     if (!supportsAvailabilityRefresh) return null
     return try {
@@ -171,7 +189,7 @@ internal suspend fun SeatLayerPickerController.performLifecycle(
     return try {
         val initial = lifecycleMutation("picker.lifecycle", payload)
         val refreshed = if (initial?.outcome == null && supportsAvailabilityRefresh) {
-            refreshAccess()
+            refreshAvailability()
         } else {
             null
         }

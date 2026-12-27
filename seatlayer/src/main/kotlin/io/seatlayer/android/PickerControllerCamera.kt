@@ -178,8 +178,11 @@ public val SeatLayerPickerController.supportsSeatOverCard3D: Boolean
  *
  * For a card of your own. A seat the buyer pressed there comes out over the card, and
  * a seat in sight stays where it is. Call it once the card has its height, and again
- * when the height changes: the view goes to a seat once for its press. Nothing happens
- * without [supportsSeatOverCard3D].
+ * when the height changes: the view goes to a seat once for its press.
+ *
+ * The view from a seat looks at the part over the card. Call it again when the buyer goes
+ * to that view or comes back with the card up, and with a [covered] of 0 once the card is
+ * gone. Nothing happens without [supportsSeatOverCard3D].
  */
 public suspend fun SeatLayerPickerController.seatOverCard3D(seatId: String, covered: Double) {
     requireNonEmptyValue(seatId, "seatId")

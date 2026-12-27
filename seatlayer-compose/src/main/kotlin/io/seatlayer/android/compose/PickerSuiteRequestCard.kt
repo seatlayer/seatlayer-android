@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import io.seatlayer.android.SeatLayerPickerController
 import io.seatlayer.android.SeatLayerPickerHapticCue
 import io.seatlayer.android.SeatLayerPickerSuiteRequest
 import kotlinx.coroutines.CoroutineScope
@@ -112,9 +113,15 @@ private fun SeatLayerPickerScope.lookAt(
     val busy = state.presentation.actionInFlight
     return when {
         offersVenue3D && state.snapshot?.map?.isVenue3D != true ->
-            strings.aroundLook({ lookAround(suite.seatId, coroutineScope) }.takeIf { !busy })
+            strings.aroundLook(look(coroutineScope) { showSeatIn3D(suite.seatId) }.takeIf { !busy })
         offersSeatView ->
-            strings.fromHereLook({ lookFrom(suite.seatId, coroutineScope) }.takeIf { !busy })
+            strings.fromHereLook(look(coroutineScope) { openSeatView(suite.seatId) }.takeIf { !busy })
         else -> null
     }
 }
+
+/** A look at a suite no seat of which is chosen yet, so the app hears of no seat. */
+private fun SeatLayerPickerScope.look(
+    coroutineScope: CoroutineScope,
+    command: suspend SeatLayerPickerController.() -> Unit,
+): () -> Unit = { coroutineScope.launch { performAction { controller.command() } } }

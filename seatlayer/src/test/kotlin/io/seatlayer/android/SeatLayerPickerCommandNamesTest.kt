@@ -9,73 +9,50 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * The controller members that changed name, proved to still answer under the
- * old one and to send the same command either way.
- *
- * A forwarder is a promise to an existing host that nothing moved under them
- * for one more release. The only way to keep it is to watch what reaches the
- * bridge, which is what each case here records.
- */
-@Suppress("DEPRECATION")
-class SeatLayerPickerRenamedControllerTest {
+/** Commands of the controller that the page knows by another name. */
+class SeatLayerPickerCommandNamesTest {
     @Test
-    fun aRemovalIsTheSameCommandUnderEitherName() = runTest {
+    fun aRemovalSendsThePagesOwnWord() = runTest {
         val sent = mutableListOf<String>()
         val controller = fixture(sent)
 
         controller.removeObject("A-1")
-        controller.removeCartLine("A-2")
 
-        // The Kotlin name changed; the wire word did not. A rename that
-        // silently renamed the command would take the cart with it.
-        assertEquals(listOf("picker.removeCartLine", "picker.removeCartLine"), sent)
+        assertEquals(listOf("picker.removeCartLine"), sent)
     }
 
     @Test
-    fun hidingLimitedViewSeatsIsTheSameCommandUnderEitherName() = runTest {
+    fun hidingLimitedViewSeatsSendsThePagesOwnWord() = runTest {
         val sent = mutableListOf<String>()
         val controller = fixture(sent)
 
         controller.setLimitedViewHidden(true)
-        controller.setLimitedViewFilter(true)
 
-        assertEquals(
-            listOf("picker.setLimitedViewFilter", "picker.setLimitedViewFilter"),
-            sent,
-        )
+        assertEquals(listOf("picker.setLimitedViewFilter"), sent)
     }
 
     @Test
-    fun theMapsGesturesAndThe3DNavigationModeKeepTheirOldNamesToo() = runTest {
+    fun theMapsGesturesAndThe3DNavigationModeSendThePagesOwnWords() = runTest {
         val sent = mutableListOf<String>()
         val controller = fixture(sent)
 
         controller.setMapInteractionEnabled(false)
-        controller.setInteractionEnabled(false)
         controller.set3DNavigationMode("orbit")
-        controller.setVenue3DNavigationMode("orbit")
 
         assertEquals(
-            listOf(
-                "picker.setInteractionEnabled",
-                "picker.setInteractionEnabled",
-                "picker.setVenue3DNavigationMode",
-                "picker.setVenue3DNavigationMode",
-            ),
+            listOf("picker.setInteractionEnabled", "picker.setVenue3DNavigationMode"),
             sent,
         )
     }
 
     @Test
-    fun aGeneralAdmissionQuantityIsTheSameCommandUnderEitherName() = runTest {
+    fun aGeneralAdmissionQuantitySendsThePagesOwnWord() = runTest {
         val sent = mutableListOf<String>()
         val controller = fixture(sent)
 
         controller.setGeneralAdmissionQuantity("ga", 2)
-        controller.holdGeneralAdmission("ga", 2)
 
-        assertEquals(listOf("picker.holdGA", "picker.holdGA"), sent)
+        assertEquals(listOf("picker.holdGA"), sent)
     }
 
     @Test
@@ -106,26 +83,25 @@ class SeatLayerPickerRenamedControllerTest {
                 total = 0.0,
             ),
         )
-        controller.rejectHandoff("h-1")
 
-        assertEquals(listOf("picker.rejectHandoff", "picker.rejectHandoff"), sent)
-        assertTrue(payloads.all { it?.get("holdId") == JsonPrimitive("h-1") })
+        assertEquals(listOf("picker.rejectHandoff"), sent)
+        assertEquals(JsonPrimitive("h-1"), payloads.single()?.get("holdId"))
     }
 
     @Test
-    fun theCartSheetAndTheErrorNoticeKeepTheirOldNames() {
+    fun theCartSheetOpensAndClosesAndTheErrorNoticeGoes() {
         val holder = holder()
 
         holder.controller.setCartSheetExpanded(true)
         assertTrue(holder.state.value.presentation.cartExpanded)
 
-        holder.controller.setCartExpanded(false)
+        holder.controller.setCartSheetExpanded(false)
         assertEquals(false, holder.state.value.presentation.cartExpanded)
 
         holder.controller.setCartSheetDetent(SeatLayerPickerSheetDetent.Open)
         assertTrue(holder.state.value.presentation.cartExpanded)
 
-        holder.controller.dismissActionError()
+        holder.controller.dismissError()
         assertNull(holder.state.value.presentation.lastActionError)
     }
 

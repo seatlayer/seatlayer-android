@@ -43,8 +43,8 @@ internal const val SEATLAYER_SHEET_RESTORE_FRACTION: Double = 0.5
  * runtime publishes, so a glide that lands with the card up is followed. A map the
  * buyer has dragged since stays where they put it. [onMoved] hears each pan, in dp.
  * In the scene ([immersive]) there is no map to pan: the view itself hears what the
- * card covers, and brings the seat out over it. Not while the buyer looks from a seat;
- * back in the venue it is told anew.
+ * card covers, and brings the seat out over it or looks from it at what stays free. It
+ * is told anew when the buyer goes to the view from a seat or comes back from it.
  */
 @Composable
 internal fun PickerLiftOverCard(
@@ -59,7 +59,7 @@ internal fun PickerLiftOverCard(
     val scope = LocalSeatLayerPickerScope.current
     val looking = scope.state.snapshot?.map?.view3DTargetSeatId != null
     LaunchedEffect(seatId, band, mapHeight, immersive, looking) {
-        if (!immersive || looking || band <= 0.dp) return@LaunchedEffect
+        if (!immersive || band <= 0.dp) return@LaunchedEffect
         // Both hold still first.
         delay(SETTLED)
         // A view that stays where it is takes nothing from the buyer.

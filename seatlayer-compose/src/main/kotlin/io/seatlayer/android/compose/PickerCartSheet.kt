@@ -64,8 +64,6 @@ public fun SeatLayerPickerCartSheet(
     checkoutBar: @Composable (onFindBestSeats: () -> Unit) -> Unit = { find ->
         SeatLayerBookButton(onFindBestSeats = find)
     },
-    /** Retained for source compatibility: there is one sheet on every width. */
-    @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val resolvedStyle = style ?: scope.styles[SeatLayerPickerPart.CartSheet]

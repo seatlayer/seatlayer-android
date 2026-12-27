@@ -57,8 +57,6 @@ public fun SeatLayerPickerHeader(
     modifier: Modifier = Modifier,
     holdContent: @Composable () -> Unit = { SeatLayerPickerHoldCountdown() },
     style: SeatLayerPickerPartStyle? = null,
-    /** Retained for source compatibility: there is one header. */
-    @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
 ) {
     val scope = LocalSeatLayerPickerScope.current
     val event = scope.state.snapshot?.event

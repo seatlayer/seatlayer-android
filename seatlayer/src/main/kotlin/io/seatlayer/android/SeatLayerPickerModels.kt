@@ -691,9 +691,6 @@ public data class SeatLayerPickerBehavior(
      */
     val enableList: Boolean = true,
 ) {
-    @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
-    val enableVenue3D: Boolean get() = enable3D
-
     init {
         require(holdTtlMillis == null || holdTtlMillis > 0) {
             "holdTtlMillis must be positive"

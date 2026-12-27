@@ -58,10 +58,13 @@ public class PickerConfirmCardViewTest {
     private val strings = SeatLayerPickerStrings.localized("en-US")
     private val sent = mutableListOf<Pair<String, JsonElement?>>()
     private val errors = mutableListOf<SeatLayerException>()
-    private val opened = mutableListOf<String>()
+    private val opened = mutableListOf<SeatLayerPickerSelectedSeat>()
 
     /** What the page answers when it is asked for a picture. */
     private var drawn: suspend () -> JsonElement? = { evidenceStill() }
+
+    /** How long the page takes to give a seat back. */
+    private var givenBack: suspend () -> Unit = {}
 
     @Test
     public fun theCardOpensWithTheViewThePageDraws() {
@@ -117,6 +120,40 @@ public class PickerConfirmCardViewTest {
         composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true).assertExists()
         ways(1)
         assertEquals(1, sentAs(STILL).size)
+    }
+
+    @Test
+    public fun aPressOnThePictureOfACardThatWasClosedOpensNoView(): Unit =
+        nothingOpensOnceItIsClosed(scope()) {
+            composeRule.waitForSeatPicture()
+            composeRule.onNodeWithTag(PICTURE, useUnmergedTree = true)
+        }
+
+    @Test
+    public fun aPressOnTheButtonBesideTheAnswerOpensNoneEither(): Unit =
+        nothingOpensOnceItIsClosed(scope(capabilities = emptyList())) {
+            composeRule.onNodeWithContentDescription(strings.lookAround)
+        }
+
+    /** The page takes its time to give the seat back, and [way] is pressed meanwhile. */
+    private fun nothingOpensOnceItIsClosed(
+        scope: SeatLayerPickerScope,
+        way: () -> SemanticsNodeInteraction,
+    ) {
+        val answered = CompletableDeferred<Unit>()
+        givenBack = { answered.await() }
+        composeRule.showSeatCard(scope)
+        val press = way()
+
+        composeRule.onNodeWithContentDescription(strings.cancel).performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, sentAs("picker.deselectObjects").size)
+        press.performClick()
+        // The page is asked for one thing after the other.
+        answered.complete(Unit)
+        composeRule.waitForIdle()
+
+        assertEquals(emptyList<JsonElement?>(), sentAs("picker.setBuyerView"))
     }
 
     @Test
@@ -237,12 +274,13 @@ public class PickerConfirmCardViewTest {
             JsonObject(mapOf("seatId" to JsonPrimitive(SEAT))),
             sentAs("picker.openSeatView").single(),
         )
-        assertEquals(listOf(SEAT), opened)
+        assertEquals(listOf(SEAT), opened.map { it.id })
         assertTrue(sentAs("picker.setBuyerView").isEmpty())
         // The plate on it goes to the seat in 3D.
         composeRule.onNodeWithContentDescription(strings.lookAround).performClick()
         composeRule.waitForIdle()
         assertEquals(1, sentAs("picker.setBuyerView").size)
+        assertEquals("the app hears of both", listOf(SEAT, SEAT), opened.map { it.id })
     }
 
     @Test
@@ -439,6 +477,7 @@ public class PickerConfirmCardViewTest {
         busy = busy,
         answer = { name, payload ->
             sent += name to payload
+            if (name == "picker.deselectObjects") givenBack()
             if (name == STILL) drawn() else null
         },
         snapshotEdit = { it.copy(capabilities = it.capabilities + features) },
