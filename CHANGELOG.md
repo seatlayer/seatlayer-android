@@ -179,6 +179,8 @@
   had when other seats are taken instead.
 - **"Look around" and "Add table for 2" stand beside each other wherever both fit.** On a
   tablet they stood under one another, and the higher card covered chairs of its own table.
+- **A press right after a card has closed counts.** The map took none for half a second,
+  so a buyer who closed one seat and pressed the next had to press again.
 - **A curved block carries its name in its middle.**
 - **The thin lines over a ticket's notes and between the filters are as light as every
   other line.** They were drawn almost black.

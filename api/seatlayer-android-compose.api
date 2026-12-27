@@ -653,7 +653,7 @@ public final class io.seatlayer.android.compose.PickerBlockedRegionsKt$WhenMappi
     descriptor: [I
 }
 public final class io.seatlayer.android.compose.PickerBlockedRegionsKt {
-  public static final long PICKER_BLOCKED_REGION_LINGER_MS = 600l;
+  public static final long PICKER_BLOCKED_REGION_LINGER_MS = 300l;
     descriptor: J
   public static final double pickerFiniteEdge(float);
     descriptor: (F)D

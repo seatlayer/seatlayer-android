@@ -139,7 +139,9 @@ internal class PickerBlockedRegionRegistry {
      *
      * The leak this guards against is a touch delivered to the page after the
      * native side has already handled it. A control that leaves on its own tap
-     * would otherwise take its rectangle away exactly where the finger is.
+     * would otherwise take its rectangle away exactly where the finger is. Such a
+     * touch was seen to arrive some 134 ms late. Much longer, and the next press of
+     * a buyer who closes a card and goes on at once is lost.
      */
     fun release(key: Any, scope: CoroutineScope) {
         lowered.add(key)
@@ -166,7 +168,7 @@ internal class PickerBlockedRegionRegistry {
     }
 }
 
-internal const val PICKER_BLOCKED_REGION_LINGER_MS: Long = 600
+internal const val PICKER_BLOCKED_REGION_LINGER_MS: Long = 300
 
 internal fun pickerFiniteEdge(value: Float): Double =
     if (value.isFinite()) value.toDouble() else 0.0
