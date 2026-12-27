@@ -3,6 +3,22 @@ package io.seatlayer.android
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+/**
+ * The mode and the colours a page opens in.
+ *
+ * A page that hears them only afterwards draws its map and its 3D view twice.
+ * `SeatLayerPickerScope` calls it itself. For a map view of your own, call it
+ * before the map loads, and [SeatLayerPickerController.setThemeMode] for a
+ * change on the open page. The page takes `#rrggbb` colours only: with any
+ * other it opens in the colours of [mode].
+ */
+public fun SeatLayerPickerStateHolder.opensWithTheme(
+    mode: SeatLayerPickerThemeMode?,
+    mapTheme: SeatLayerPickerMapTheme? = null,
+) {
+    openingTheme = SeatLayerPickerOpeningTheme(mode, mapTheme)
+}
+
 /** What a page is told of the app's theme when it opens. */
 internal data class SeatLayerPickerOpeningTheme(
     val mode: SeatLayerPickerThemeMode?,

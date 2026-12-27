@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import io.seatlayer.android.SeatLayerPickerMapTheme
 import io.seatlayer.android.SeatLayerPickerThemeMode
+import io.seatlayer.android.opensWithTheme
 
 /**
  * Keeps the page in the picker's mode and colours: it opens with them, and an
