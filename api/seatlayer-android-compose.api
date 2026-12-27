@@ -3513,13 +3513,13 @@ public final class io.seatlayer.android.compose.SeatLayerDarkTokens {
 public final class io.seatlayer.android.compose.SeatLayerDesignSource {
   public static final io.seatlayer.android.compose.SeatLayerDesignSource INSTANCE;
     descriptor: Lio/seatlayer/android/compose/SeatLayerDesignSource;
-  public static final java.lang.String TOKENS_SHA256 = "f8578e64ed57af2d46a25c7ebd837ef82f65324971a1fed3942819dd5dab10af";
+  public static final java.lang.String TOKENS_SHA256 = "7c528553a6e167077360813960d3e35e84b364dbbfb5d2506c9b2c25b6347aaf";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String LOCALE_STRINGS_SHA256 = "544fa98f1e8ca0f579192e8cf636caa1b7990909aa6eeaeb4416168cbe494c26";
+  public static final java.lang.String LOCALE_STRINGS_SHA256 = "b41c27bb05ca381063e5cbd2675bd920de59b8ba6891cac5fd403bb06d567e37";
     descriptor: Ljava/lang/String;
   public static final java.lang.String COMPONENTS_SHA256 = "c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String PICKER_SPEC_SHA256 = "e1535c94e0bc431541603920cf8d3dc9da1e9a162685159e0e344d529c42e544";
+  public static final java.lang.String PICKER_SPEC_SHA256 = "10678222f7dd655ea7653f880950a94d6bb44eb374d183f9ef5ae650cb0c5b2b";
     descriptor: Ljava/lang/String;
   public static final int $stable;
     descriptor: I
@@ -7703,7 +7703,7 @@ public final class io.seatlayer.android.compose.SeatLayerStringTokens {
     descriptor: Ljava/lang/String;
   public static final java.lang.String ACCESS_EXPIRED_TITLE = "Your seat session has expired";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String ACCESS_FREE_COUNT = "{count} free";
+  public static final java.lang.String ACCESS_FREE_COUNT = "{count} available";
     descriptor: Ljava/lang/String;
   public static final java.lang.String ACCESS_HEARING = "Hearing support";
     descriptor: Ljava/lang/String;
@@ -7977,13 +7977,13 @@ public final class io.seatlayer.android.compose.SeatLayerStringTokens {
     descriptor: Ljava/lang/String;
   public static final java.lang.String HOLD_LAPSED_BODY_OTHER = "They were held for {count} minutes.";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String HOLD_LAPSED_SOME_TAKEN_ONE = "Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free.";
+  public static final java.lang.String HOLD_LAPSED_SOME_TAKEN_ONE = "Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available.";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String HOLD_LAPSED_SOME_TAKEN_OTHER = "Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free.";
+  public static final java.lang.String HOLD_LAPSED_SOME_TAKEN_OTHER = "Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available.";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String HOLD_LAPSED_STILL_FREE_ONE = "Your hold ended while you were away. That seat is still free.";
+  public static final java.lang.String HOLD_LAPSED_STILL_FREE_ONE = "Your hold ended while you were away. That seat is still available.";
     descriptor: Ljava/lang/String;
-  public static final java.lang.String HOLD_LAPSED_STILL_FREE_OTHER = "Your hold ended while you were away. Those seats are still free.";
+  public static final java.lang.String HOLD_LAPSED_STILL_FREE_OTHER = "Your hold ended while you were away. Those seats are still available.";
     descriptor: Ljava/lang/String;
   public static final java.lang.String HOLD_LAPSED_TITLE = "Your seats were released";
     descriptor: Ljava/lang/String;

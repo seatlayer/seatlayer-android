@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: f8578e64ed57af2d46a25c7ebd837ef82f65324971a1fed3942819dd5dab10af
-// locale_strings.json SHA-256: 544fa98f1e8ca0f579192e8cf636caa1b7990909aa6eeaeb4416168cbe494c26
+// tokens.json         SHA-256: 7c528553a6e167077360813960d3e35e84b364dbbfb5d2506c9b2c25b6347aaf
+// locale_strings.json SHA-256: b41c27bb05ca381063e5cbd2675bd920de59b8ba6891cac5fd403bb06d567e37
 // components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
-// picker-spec.md      SHA-256: e1535c94e0bc431541603920cf8d3dc9da1e9a162685159e0e344d529c42e544
+// picker-spec.md      SHA-256: 10678222f7dd655ea7653f880950a94d6bb44eb374d183f9ef5ae650cb0c5b2b
 
 package io.seatlayer.android.compose
 
@@ -635,7 +635,7 @@ internal object SeatLayerPickerLocaleDataB {
         ),
         "en" to mapOf(
             "aboutBestSeats" to "About finding seats together", "accessExpiredCopy" to "Reload the seat map to continue. Seats already in your cart stay held until the timer ends.",
-            "accessExpiredTitle" to "Your seat session has expired", "accessFreeCount" to "{count} free",
+            "accessExpiredTitle" to "Your seat session has expired", "accessFreeCount" to "{count} available",
             "accessJumpFirstSection" to "Jump to the first section", "accessJumpNextSection" to "Jump to the next section",
             "accessNeedWithCount" to "{need} · {count}", "accessNeeds.cart" to "Live captions",
             "accessNeeds.companion" to "Companion seat", "accessNeeds.designated-aisle" to "Aisle / transfer",
@@ -701,9 +701,9 @@ internal object SeatLayerPickerLocaleDataB {
             "holdExpired" to "Your hold expired and the seats were released. Pick again.", "holdInCheckoutBody" to "Finish checkout to keep them. To pick different seats, release these first — they go back on sale.",
             "holdInCheckoutTitle" to "Your seats are already in checkout", "holdLapsedAllTaken.one" to "Your hold ended while you were away, and that seat has been taken.",
             "holdLapsedAllTaken.other" to "Your hold ended while you were away, and those seats have been taken.", "holdLapsedBody.one" to "They were held for {count} minute.",
-            "holdLapsedBody.other" to "They were held for {count} minutes.", "holdLapsedSomeTaken.one" to "Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free.",
-            "holdLapsedSomeTaken.other" to "Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free.", "holdLapsedStillFree.one" to "Your hold ended while you were away. That seat is still free.",
-            "holdLapsedStillFree.other" to "Your hold ended while you were away. Those seats are still free.", "holdLapsedTitle" to "Your seats were released",
+            "holdLapsedBody.other" to "They were held for {count} minutes.", "holdLapsedSomeTaken.one" to "Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available.",
+            "holdLapsedSomeTaken.other" to "Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available.", "holdLapsedStillFree.one" to "Your hold ended while you were away. That seat is still available.",
+            "holdLapsedStillFree.other" to "Your hold ended while you were away. Those seats are still available.", "holdLapsedTitle" to "Your seats were released",
             "holdMinutesLeft.one" to "{count} minute left", "holdMinutesLeft.other" to "{count} minutes left",
             "holdSecondsLeft.one" to "{count} second left", "holdSecondsLeft.other" to "{count} seconds left",
             "howManyTickets" to "How many tickets?", "interactive3dVenueView" to "Interactive 3D venue view",

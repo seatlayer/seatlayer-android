@@ -91,6 +91,12 @@
 
 **Fixed**
 
+- **A seat nobody has is "available" in English, never "free".** "Free" is the word for
+  a price of 0. It stood beside the kinds of seat in the accessibility list, and in the
+  words after a hold has ended.
+- **The number of seats in the accessibility list is never cut.** Longer words, Greek
+  ones for example, take their room from the name beside them, and in large type the
+  number stands under the name. A long name wraps and is not cut either.
 - **The picker says why tickets can not be bought.** An event that has not opened yet
   reads "Sales haven't opened yet", one whose online sales are over "Online sales have
   closed" with the box office where it sells on, and a past one "This event has ended"

@@ -1012,7 +1012,7 @@ fits**; a row whose name wraps grows, with 6 above and below the name:
 | icon | `size.accessRowIconCell` (20) | the attribute's own drawing at `size.accessRowIconSize`, in `color.*.mutedText` |
 | gap | `size.accessRowGap` (10) | — |
 | label + ⓘ | flexible | the short name at `size.accessRowLabelFontSize` / w600 in `color.*.text`, wrapping (never cut); then, only where the row has a note, the ⓘ in a 36-wide column |
-| count | 68, trailing-aligned | `strings.accessFreeCount`, or `0`; wide enough for "999 free" |
+| count | at least 68, trailing-aligned | `strings.accessFreeCount`, or `0`, on one line and never cut: a language with longer words takes the room from the name. At a text size over 1.3 it stands under the name instead, at its leading edge, and the row has no count column |
 | gap | `size.accessRowSwitchGap` (12) | — |
 | switch | `size.accessSwitchWidth` × `size.accessSwitchHeight` | drawn, not the platform's |
 
@@ -1054,7 +1054,7 @@ the two do different things. Where the count is not pressable it is the static
 muted figure it has always been.
 
 This is where the web and the phone diverge on purpose. The web's menu is a
-popover over the map, so its `12 free` button steps the camera with the menu
+popover over the map, so its `12 available` button steps the camera with the menu
 still open; a modal bottom sheet covers the map, so the phone hands the walk to
 a control that lives where the map is visible.
 

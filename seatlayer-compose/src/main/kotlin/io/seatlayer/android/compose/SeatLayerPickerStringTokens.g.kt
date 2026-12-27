@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-tokens.mjs
 //
-// tokens.json         SHA-256: f8578e64ed57af2d46a25c7ebd837ef82f65324971a1fed3942819dd5dab10af
-// locale_strings.json SHA-256: 544fa98f1e8ca0f579192e8cf636caa1b7990909aa6eeaeb4416168cbe494c26
+// tokens.json         SHA-256: 7c528553a6e167077360813960d3e35e84b364dbbfb5d2506c9b2c25b6347aaf
+// locale_strings.json SHA-256: b41c27bb05ca381063e5cbd2675bd920de59b8ba6891cac5fd403bb06d567e37
 // components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
-// picker-spec.md      SHA-256: e1535c94e0bc431541603920cf8d3dc9da1e9a162685159e0e344d529c42e544
+// picker-spec.md      SHA-256: 10678222f7dd655ea7653f880950a94d6bb44eb374d183f9ef5ae650cb0c5b2b
 
 package io.seatlayer.android.compose
 
@@ -19,7 +19,7 @@ internal object SeatLayerStringTokens {
     internal const val ACCESS_DESIGNATED_AISLE: String = "Aisle seat"
     internal const val ACCESS_EXPIRED_COPY: String = "Reload the seat map to continue. Seats already in your cart stay held until the timer ends."
     internal const val ACCESS_EXPIRED_TITLE: String = "Your seat session has expired"
-    internal const val ACCESS_FREE_COUNT: String = "{count} free"
+    internal const val ACCESS_FREE_COUNT: String = "{count} available"
     internal const val ACCESS_HEARING: String = "Hearing support"
     internal const val ACCESS_JUMP_FIRST_SECTION: String = "Jump to the first section"
     internal const val ACCESS_JUMP_NEXT_SECTION: String = "Jump to the next section"
@@ -156,10 +156,10 @@ internal object SeatLayerStringTokens {
     internal const val HOLD_LAPSED_BODY: String = "They were held for {n} minutes."
     internal const val HOLD_LAPSED_BODY_ONE: String = "They were held for {count} minute."
     internal const val HOLD_LAPSED_BODY_OTHER: String = "They were held for {count} minutes."
-    internal const val HOLD_LAPSED_SOME_TAKEN_ONE: String = "Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free."
-    internal const val HOLD_LAPSED_SOME_TAKEN_OTHER: String = "Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free."
-    internal const val HOLD_LAPSED_STILL_FREE_ONE: String = "Your hold ended while you were away. That seat is still free."
-    internal const val HOLD_LAPSED_STILL_FREE_OTHER: String = "Your hold ended while you were away. Those seats are still free."
+    internal const val HOLD_LAPSED_SOME_TAKEN_ONE: String = "Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available."
+    internal const val HOLD_LAPSED_SOME_TAKEN_OTHER: String = "Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available."
+    internal const val HOLD_LAPSED_STILL_FREE_ONE: String = "Your hold ended while you were away. That seat is still available."
+    internal const val HOLD_LAPSED_STILL_FREE_OTHER: String = "Your hold ended while you were away. Those seats are still available."
     internal const val HOLD_LAPSED_TITLE: String = "Your seats were released"
     internal const val HOLD_MINUTES_LEFT_ONE: String = "{count} minute left"
     internal const val HOLD_MINUTES_LEFT_OTHER: String = "{count} minutes left"

@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -41,7 +42,6 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -84,8 +84,14 @@ internal data class PickerAccessRowModel(
  */
 internal const val PICKER_ACCESS_ROW_HEIGHT: Float = 50f
 
-/** The count column, trailing-aligned, wide enough for "999 free". */
+/** The least width of the count column, trailing-aligned. Longer words widen it. */
 internal const val PICKER_ACCESS_COUNT_COLUMN: Float = 68f
+
+/** Past this text size a count stands under its name: beside it neither has room. */
+private const val COUNT_UNDER_NAME_SCALE: Float = 1.3f
+
+/** What keeps a row's name off its hairlines once it has grown. */
+private const val ROW_LABEL_PADDING_Y: Float = 6f
 
 /** The ⓘ column inside the label cell. */
 private const val NOTE_COLUMN: Float = 36f
@@ -117,6 +123,10 @@ internal fun PickerAccessRow(
     }
     val jump = onJump?.takeIf { model.enabled && (model.count ?: 0) > 0 }
     val spoken = listOfNotNull(model.label, countText).joinToString(", ")
+    val countUnder = LocalDensity.current.fontScale > COUNT_UNDER_NAME_SCALE
+    val figure: (@Composable () -> Unit)? = countText?.let { text ->
+        { PickerAccessCount(text = text, jumpLabel = model.jumpLabel, onJump = jump) }
+    }
     Column(modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -150,46 +160,41 @@ internal fun PickerAccessRow(
                 )
             }
             Spacer(Modifier.width(SeatLayerSizeTokens.ACCESS_ROW_GAP.dp))
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = model.label,
-                    modifier = Modifier.weight(1f, fill = false),
-                    color = scope.theme.text,
-                    fontSize = SeatLayerSizeTokens.ACCESS_ROW_LABEL_FONT_SIZE.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = scope.theme.fontFamily,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                model.note?.let { note ->
-                    Box(
-                        modifier = Modifier.width(NOTE_COLUMN.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        PickerAccessNoteButton(
-                            open = noteOpen,
-                            note = note,
-                            onPress = { noteOpen = !noteOpen },
-                        )
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // A name that does not fit wraps and its row grows: it is never cut.
+                    Text(
+                        text = model.label,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(vertical = ROW_LABEL_PADDING_Y.dp),
+                        color = scope.theme.text,
+                        fontSize = SeatLayerSizeTokens.ACCESS_ROW_LABEL_FONT_SIZE.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = scope.theme.fontFamily,
+                    )
+                    model.note?.let { note ->
+                        Box(
+                            modifier = Modifier.width(NOTE_COLUMN.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            PickerAccessNoteButton(
+                                open = noteOpen,
+                                note = note,
+                                onPress = { noteOpen = !noteOpen },
+                            )
+                        }
                     }
+                }
+                if (countUnder && figure != null) {
+                    Box(Modifier.padding(bottom = ROW_LABEL_PADDING_Y.dp)) { figure() }
                 }
             }
-            if (countText != null || model.reservesCountColumn) {
+            if (!countUnder && (figure != null || model.reservesCountColumn)) {
                 Box(
-                    modifier = Modifier.width(PICKER_ACCESS_COUNT_COLUMN.dp),
+                    modifier = Modifier.widthIn(min = PICKER_ACCESS_COUNT_COLUMN.dp),
                     contentAlignment = Alignment.CenterEnd,
-                ) {
-                    countText?.let { text ->
-                        PickerAccessCount(
-                            text = text,
-                            jumpLabel = model.jumpLabel,
-                            onJump = jump,
-                        )
-                    }
-                }
+                ) { figure?.invoke() }
             }
             Spacer(Modifier.width(SeatLayerSizeTokens.ACCESS_ROW_SWITCH_GAP.dp))
             PickerAccessSwitch(on = model.checked)
@@ -289,7 +294,7 @@ private fun PickerAccessNoteButton(
 }
 
 /**
- * The `12 free` at the end of a row — a fact, or the button that starts the
+ * The `12 available` at the end of a row — a fact, or the button that starts the
  * accessible-section tour.
  *
  * One drawing for both, so the figure does not move or change size when it
@@ -311,6 +316,7 @@ private fun PickerAccessCount(
             fontFamily = scope.theme.fontFamily,
             textAlign = TextAlign.End,
             maxLines = 1,
+            softWrap = false,
         )
     }
     // A count that is only a fact merges into the row's own line rather than
@@ -336,7 +342,7 @@ private fun PickerAccessCount(
     ) {
         Box(
             modifier = Modifier
-                .height(SeatLayerSizeTokens.ACCESS_STEP_HEIGHT.dp)
+                .heightIn(min = SeatLayerSizeTokens.ACCESS_STEP_HEIGHT.dp)
                 .clip(RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp))
                 .background(scope.theme.text.copy(alpha = COUNT_CHIP_OPACITY))
                 .padding(horizontal = SeatLayerSizeTokens.ACCESS_STEP_PADDING_X.dp),
