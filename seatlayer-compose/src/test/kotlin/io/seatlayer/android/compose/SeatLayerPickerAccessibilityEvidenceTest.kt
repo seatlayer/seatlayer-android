@@ -159,7 +159,7 @@ public class SeatLayerPickerAccessibilityEvidenceTest {
         composeRule.waitForIdle()
         // The design source's own minimum, not Android's older 48: every
         // number in this chrome comes from the generated tokens.
-        composeRule.onNodeWithContentDescription("Wheelchair space, 8 free")
+        composeRule.onNodeWithContentDescription("Wheelchair space, 8 available")
             .assertHasClickAction()
             .assertIsOn()
             .assertHeightIsAtLeast(SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)

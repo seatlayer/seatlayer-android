@@ -34,6 +34,8 @@ internal class PickerCardContent(
     val receipt: String? = null,
     /** The way to look first: on the view, or beside [answer] without one. */
     val look: PickerCardLook? = null,
+    /** A second answer beside [answer], where there is one. */
+    val other: PickerCardLook? = null,
     /** The view from the seat, which is given what stands on it. Null is a card without one. */
     val view: (@Composable (look: PickerCardLook?) -> Unit)? = null,
     /** How tall [view] is where there is room for all of it. */
@@ -101,7 +103,7 @@ internal fun PickerCardFace(
         closeInset = if (up) SeatLayerSizeTokens.CONFIRM_VIEW_INSET.dp else BARE_CLOSE_INSET,
         foot = {
             PickerCardGo(
-                look = content.look.takeUnless { up },
+                look = content.other ?: content.look.takeUnless { up },
                 labels = content.labels,
                 receipt = content.receipt,
                 answer = content.answer,

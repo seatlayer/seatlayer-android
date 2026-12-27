@@ -4,10 +4,10 @@
 //         Design/components.md, Design/picker-spec.md
 // Regenerate: node tool/generate-picker-locales.mjs
 //
-// tokens.json         SHA-256: 0b9934f0f5e56cea453e00bea068fb6451239f8e74dd2f26c0f3459347b594ad
-// locale_strings.json SHA-256: 79ee07b0a15dacf0a6cc9b1728ea3418ce87b17750c5ecf4027c6e4ea734e83e
-// components.md       SHA-256: 4193ab29bdaaf3b91051598626a4209101d73291cd1dc8622f580d2e5bf2ea09
-// picker-spec.md      SHA-256: ba7bb8ef9f2031254dabe22f38e256800e5c7e00f81d49a801a43e5f4c6b8dae
+// tokens.json         SHA-256: 7c528553a6e167077360813960d3e35e84b364dbbfb5d2506c9b2c25b6347aaf
+// locale_strings.json SHA-256: b41c27bb05ca381063e5cbd2675bd920de59b8ba6891cac5fd403bb06d567e37
+// components.md       SHA-256: c566aad9f0bac6cafd558e8e5d139519492919ed94ce5d678070b0cde6e5f9b1
+// picker-spec.md      SHA-256: 10678222f7dd655ea7653f880950a94d6bb44eb374d183f9ef5ae650cb0c5b2b
 
 package io.seatlayer.android.compose
 
@@ -271,23 +271,38 @@ public data class SeatLayerPickerStrings(
     public val activeFiltersOther: String get() = more.activeFiltersOther
     public val addSeatsOne: String get() = more.addSeatsOne
     public val addSeatsOther: String get() = more.addSeatsOther
+    public val addTable: String get() = more.addTable
+    public val addTableFor: String get() = more.addTableFor
+    public val addTicketsForOne: String get() = more.addTicketsForOne
+    public val addTicketsForOther: String get() = more.addTicketsForOther
     public val aisleSeat: String get() = more.aisleSeat
+    public val atThisTable: String get() = more.atThisTable
     public val back: String get() = more.back
     public val backOnline: String get() = more.backOnline
     public val backToSeatMap: String get() = more.backToSeatMap
+    public val bookWholeArea: String get() = more.bookWholeArea
+    public val bookWord: String get() = more.bookWord
     public val boothTypeCorner: String get() = more.boothTypeCorner
     public val boothTypeInline: String get() = more.boothTypeInline
     public val boothTypeIsland: String get() = more.boothTypeIsland
     public val boothTypePeninsula: String get() = more.boothTypePeninsula
+    public val changeGuests: String get() = more.changeGuests
+    public val changeWord: String get() = more.changeWord
     public val chooseFromList: String get() = more.chooseFromList
     public val couldNotReachCheckout: String get() = more.couldNotReachCheckout
     public val dismissError: String get() = more.dismissError
     public val entrance: String get() = more.entrance
+    public val eventEndedTitle: String get() = more.eventEndedTitle
+    public val eventEndedToast: String get() = more.eventEndedToast
     public val fewerSeats: String get() = more.fewerSeats
     public val floorWord: String get() = more.floorWord
     public val free: String get() = more.free
+    public val guestCountOne: String get() = more.guestCountOne
+    public val guestCountOther: String get() = more.guestCountOther
     public val holdLapsedBodyOne: String get() = more.holdLapsedBodyOne
     public val holdLapsedBodyOther: String get() = more.holdLapsedBodyOther
+    public val howManyTickets: String get() = more.howManyTickets
+    public val keepGuests: String get() = more.keepGuests
     public val listLast: String get() = more.listLast
     public val listMiddle: String get() = more.listMiddle
     public val listPair: String get() = more.listPair
@@ -299,6 +314,7 @@ public data class SeatLayerPickerStrings(
     public val onlyLeftOne: String get() = more.onlyLeftOne
     public val onlyLeftOther: String get() = more.onlyLeftOther
     public val openInteractive3dVenue: String get() = more.openInteractive3dVenue
+    public val perGuestPrice: String get() = more.perGuestPrice
     public val placeSeat: String get() = more.placeSeat
     public val placeSeats: String get() = more.placeSeats
     public val placesAvailableOne: String get() = more.placesAvailableOne
@@ -306,10 +322,19 @@ public data class SeatLayerPickerStrings(
     public val priceEach: String get() = more.priceEach
     public val removeSeatsOne: String get() = more.removeSeatsOne
     public val removeSeatsOther: String get() = more.removeSeatsOther
+    public val removeTable: String get() = more.removeTable
     public val resale: String get() = more.resale
     public val resaleHolder: String get() = more.resaleHolder
     public val rowSeat: String get() = more.rowSeat
     public val rowSeats: String get() = more.rowSeats
+    public val salesCloseHeldOne: String get() = more.salesCloseHeldOne
+    public val salesCloseHeldOther: String get() = more.salesCloseHeldOther
+    public val salesCloseSwitch: String get() = more.salesCloseSwitch
+    public val salesCloseTap: String get() = more.salesCloseTap
+    public val salesCloseTitle: String get() = more.salesCloseTitle
+    public val salesCloseVenue: String get() = more.salesCloseVenue
+    public val salesNotOpenCopy: String get() = more.salesNotOpenCopy
+    public val salesNotOpenPill: String get() = more.salesNotOpenPill
     public val seatAlone: String get() = more.seatAlone
     public val seatCategories: String get() = more.seatCategories
     public val seatRange: String get() = more.seatRange
@@ -325,6 +350,8 @@ public data class SeatLayerPickerStrings(
     public val ticketWord: String get() = more.ticketWord
     public val totalWord: String get() = more.totalWord
     public val updating: String get() = more.updating
+    public val wholeTable: String get() = more.wholeTable
+    public val wholeTableNote: String get() = more.wholeTableNote
     public val yourSeats: String get() = more.yourSeats
 
     public fun accessFreeCount(count: Int): String = accessFreeCount
@@ -349,6 +376,16 @@ public data class SeatLayerPickerStrings(
 
     public fun addMinutes(minutes: Int): String = addMinutes
         .replace("{count}", minutes.toString())
+
+    public fun addTableFor(count: Int): String = addTableFor
+        .replace("{count}", count.toString())
+
+    public fun atThisTable(minimum: Int, maximum: Int): String = atThisTable
+        .replace("{min}", minimum.toString())
+        .replace("{max}", maximum.toString())
+
+    public fun changeGuests(guests: String): String = changeGuests
+        .replace("{guests}", guests)
 
     public fun chooseMinMaxGuests(minimum: Int, maximum: Int): String = chooseMinMaxGuests
         .replace("{min}", minimum.toString())
@@ -381,6 +418,9 @@ public data class SeatLayerPickerStrings(
             .replace("{n}", minutes.toString())
             .replace("{count}", minutes.toString())
     }
+
+    public fun keepGuests(guests: String): String = keepGuests
+        .replace("{guests}", guests)
 
     public fun labelNoLongerAvailable(label: String): String = labelNoLongerAvailable
         .replace("{labels}", label)
@@ -418,6 +458,9 @@ public data class SeatLayerPickerStrings(
     public fun peekSecured(count: Int, total: String): String = peekSecured
         .replace("{count}", count.toString())
         .replace("{total}", total)
+
+    public fun perGuestPrice(price: String): String = perGuestPrice
+        .replace("{price}", price)
 
     public fun placeSeat(place: String, seat: String): String = placeSeat
         .replace("{place}", place)
@@ -488,6 +531,9 @@ public data class SeatLayerPickerStrings(
     public fun venueMap(venue: String): String = venueMap
         .replace("{venue}", venue)
 
+    public fun wholeTableNote(guests: String): String = wholeTableNote
+        .replace("{guests}", guests)
+
     public fun accessibilityFiltersActive(count: Int): String = (if (count == 1) accessibilityFiltersActiveOne else accessibilityFiltersActiveOther)
         .replace("{count}", count.toString())
 
@@ -497,7 +543,14 @@ public data class SeatLayerPickerStrings(
     public fun addSeats(count: Int): String = (if (count == 1) addSeatsOne else addSeatsOther)
         .replace("{count}", count.toString())
 
+    public fun addTicketsFor(count: Int, price: String): String = (if (count == 1) addTicketsForOne else addTicketsForOther)
+        .replace("{count}", count.toString())
+        .replace("{price}", price)
+
     public fun findBestSeats(count: Int): String = (if (count == 1) findBestSeatsOne else findBestSeatsOther)
+        .replace("{count}", count.toString())
+
+    public fun guestCount(count: Int): String = (if (count == 1) guestCountOne else guestCountOther)
         .replace("{count}", count.toString())
 
     public fun holdLapsedAllTaken(count: Int): String = (if (count == 1) holdLapsedAllTakenOne else holdLapsedAllTakenOther)
@@ -525,6 +578,9 @@ public data class SeatLayerPickerStrings(
         .replace("{count}", count.toString())
 
     public fun reselectSeats(count: Int): String = (if (count == 1) reselectSeatsOne else reselectSeatsOther)
+        .replace("{count}", count.toString())
+
+    public fun salesCloseHeld(count: Int): String = (if (count == 1) salesCloseHeldOne else salesCloseHeldOther)
         .replace("{count}", count.toString())
 
     public fun seatsFree(count: Int): String = (if (count == 1) seatsFreeOne else seatsFreeOther)

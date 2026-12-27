@@ -29,12 +29,21 @@ public data class SeatLayerPickerEventDetails(
     val timezone: String?,
     val locale: String?,
     val posterUrl: String?,
+    /** Whether tickets can not be bought online now. */
     val salesClosed: Boolean,
     /**
      * The date and time in the event's own time zone and the picker's language,
      * as the page writes it; null on a page that does not send it.
      */
     val startsAtLabel: String? = null,
+    /**
+     * Why [salesClosed], in the map's own word: `setup` or `testable` before
+     * sales have opened, `paused` or `live` once online sales have closed,
+     * `ended` after the event. Null when the map does not say.
+     */
+    val salesState: String? = null,
+    /** Whether the box office sells on while [salesClosed] is true. */
+    val venueSelling: Boolean = false,
 )
 
 public data class SeatLayerPickerBranding(
@@ -140,6 +149,12 @@ public data class SeatLayerPickerScreenPoint(
     val y: Double,
 )
 
+/** How wide and high something is on screen right now, in map-view pixels. */
+public data class SeatLayerPickerScreenSize(
+    val width: Double,
+    val height: Double,
+)
+
 /** A photograph of the view from a seat. Only a real photograph is offered. */
 public data class SeatLayerPickerSeatViewThumbnail(
     val reference: String,
@@ -214,6 +229,11 @@ public data class SeatLayerPickerSelectedSeat(
     val entrance: String? = null,
     /** Set on a seat that its holder sells on, with the seats that go with it. */
     val resale: SeatLayerPickerSeatResale? = null,
+    /**
+     * What a table that is sold as one takes of the screen round [screenPoint], its chairs
+     * included. Null for a seat, and with a page that does not name `table-card-v1`.
+     */
+    val screenSize: SeatLayerPickerScreenSize? = null,
 ) {
     public val buyerFacingLabel: String get() = displayLabel ?: label
     public val isVariableTable: Boolean
@@ -273,6 +293,14 @@ public data class SeatLayerPickerCartLine(
     val suiteId: String? = null,
     /** The same suite with its name; on every seat of a suite in a handoff. */
     val suite: SeatLayerPickerSeatSuite? = null,
+    /**
+     * While a hold runs, whether this line is on it. A seat the buyer chose
+     * since is not, and nobody keeps it for them until the next hold.
+     *
+     * Null without a hold, and with a map page that does not name
+     * `cart-line-held-v1`: every line counts as held there.
+     */
+    val held: Boolean? = null,
 ) {
     public val total: Double get() = unitPrice * quantity
 }
@@ -415,6 +443,22 @@ public data class SeatLayerPickerGeneralAdmissionArea(
     val price: Double?,
     val currency: String?,
     val tiers: List<SeatLayerPickerCategoryTier>,
+    /** What the buyer reads: the area's own name and kind, where the organizer gave them. */
+    val displayLabel: String? = null,
+    val displayType: String? = null,
+    /** The way in to the area ("Door 4"), or to its section. */
+    val entrance: String? = null,
+    /**
+     * `whole` or `variable` where the area is sold to one party and to nobody
+     * beside it: all of its places, or any number from [minOccupancy] to
+     * [maxOccupancy]. Null where its tickets are sold one by one.
+     */
+    val bookingMode: String? = null,
+    val minOccupancy: Int? = null,
+    val maxOccupancy: Int? = null,
+    /** How many of its places are wheelchair spaces, and how many of those are left. */
+    val wheelchairPlaces: Int? = null,
+    val wheelchairAvailable: Int? = null,
 )
 
 public data class SeatLayerPickerMapState(
@@ -610,6 +654,33 @@ public data class SeatLayerPickerBehavior(
      * press, as a page without `prepare-3d-v1` always does.
      */
     val prepare3D: Boolean = true,
+    /**
+     * Whether a picker that opened in 3D goes back to the map on a device that
+     * draws 3D too slowly: fewer than 8 pictures in each of the first 3 seconds
+     * of movement.
+     *
+     * A buyer who chose a seat there, or pressed 3D, stays in it. A message says
+     * that 3D is slow either way, once. Needs a page that names
+     * `leave-slow-3d-v1`; an older one does nothing.
+     */
+    val leaveSlow3D: Boolean = false,
+    /**
+     * Whether the free seats left out of
+     * [SeatLayerConfiguration.selectableObjects] show as unavailable.
+     *
+     * They look free otherwise, and a press on one does nothing. Needs a page
+     * that names `unselectable-unavailable-v1`; an older one does nothing.
+     */
+    val unselectableAsUnavailable: Boolean = false,
+    /**
+     * From how many seats on a chart opens in 3D whose author left "Opens in" on
+     * Automatic. Standing places are not counted. Null opens such a chart in the
+     * map.
+     *
+     * It decides only while [initialBuyerView] is [SeatLayerInitialBuyerView.Chart].
+     * Needs a page that names `first-view-by-size-v1`; an older one opens the map.
+     */
+    val open3DFromSeats: Int? = null,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

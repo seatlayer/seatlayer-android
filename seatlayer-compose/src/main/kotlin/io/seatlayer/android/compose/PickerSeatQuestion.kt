@@ -35,6 +35,18 @@ internal class PickerSeatQuestion(
     /** The ticket type the buyer has chosen on the card, or null for the seat's own. */
     var tierId: String? by mutableStateOf(null)
 
+    /** How many guests the buyer has asked for at the table, or null for the number it has. */
+    var guests: Int? by mutableStateOf(null)
+
+    /**
+     * How many the cart had the table for, from the press that changes that: the page
+     * says the new number before it has answered.
+     */
+    var had: Int? by mutableStateOf(null)
+
+    /** Why the last answer about a table was refused. */
+    val refusal: PickerAnswerRefusal = PickerAnswerRefusal()
+
     /** The pictures the card has had, by where they come from. */
     val pictures: MutableMap<String, ImageBitmap> = mutableStateMapOf()
 

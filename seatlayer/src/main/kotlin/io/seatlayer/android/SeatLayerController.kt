@@ -151,6 +151,8 @@ public class SeatLayerController {
 
     private fun handleEvent(name: String, payload: JsonElement?) {
         when (name) {
+            // Its scripts are still coming. The chart can come beside them.
+            "page.opening" -> configuration?.pagePreparePayload()?.let { client?.sendPrepare(it) }
             "sys.ready" -> {
                 val info = decodeReady(payload)
                 mutableReady.value = info

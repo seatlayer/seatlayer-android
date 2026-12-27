@@ -55,7 +55,7 @@ public class PickerCartSheetTest {
         composeRule.onNodeWithText("Continue to checkout").assertIsDisplayed()
         // The cards wait behind the circle: laid out so the sheet knows how
         // tall it would open to, and clipped away until the buyer opens it.
-        composeRule.onAllNodesWithText("Section 102")[0].assertIsNotDisplayed()
+        composeRule.onNodeWithText(ROW_A).assertIsNotDisplayed()
     }
 
     @Test
@@ -67,11 +67,11 @@ public class PickerCartSheetTest {
     @Test
     public fun theCollapsedSummaryNamesTheSeatsAndOpensTheCards() {
         render(collapsed())
-        composeRule.onNodeWithText("Section 102 · Row A · Seat 12", substring = true)
+        composeRule.onNodeWithText("Section 102 · Row A · 12, 13, 14")
             .assertIsDisplayed()
             .performClick()
         composeRule.waitForIdle()
-        composeRule.onAllNodesWithText("Section 102")[0].assertIsDisplayed()
+        composeRule.onNodeWithText(ROW_A).assertIsDisplayed()
     }
 
     @Test
@@ -121,11 +121,11 @@ public class PickerCartSheetTest {
         withCommands(scope, "picker.frameSeat")
         val commands = recordCommands(scope)
         render(scope)
-        composeRule.onAllNodesWithText("Section 102")[0].performClick()
+        composeRule.onNodeWithText("13").performClick()
         composeRule.waitForIdle()
         assertTrue("the map is asked to frame the seat", commands.contains("picker.frameSeat"))
         assertTrue("the sheet stays where the buyer put it", scope.state.presentation.cartExpanded)
-        composeRule.onAllNodesWithText("Section 102")[0].assertIsDisplayed()
+        composeRule.onNodeWithText(ROW_A).assertIsDisplayed()
     }
 
     @Test
@@ -134,7 +134,7 @@ public class PickerCartSheetTest {
         withoutCommands(scope, "picker.frameSeat")
         val commands = recordCommands(scope)
         render(scope)
-        composeRule.onAllNodesWithText("Section 102")[0].performClick()
+        composeRule.onNodeWithText("13").performClick()
         composeRule.waitForIdle()
         assertFalse(
             "an unadvertised command is a feature that is not offered",
@@ -157,10 +157,10 @@ public class PickerCartSheetTest {
     }
 
     @Test
-    public fun twoSeatsOfOneRowDrawTwoCards() {
+    public fun twoSeatsOfOneRowAreBothDrawn() {
         // The runtime's `lineKey` is ROW-scoped: both seats of 102-A arrive
-        // under one `row_…` string. Keyed on that, the second card was never
-        // drawn and the buyer could not see the seat they had just paid for.
+        // under one `row_…` string. Keyed on that, the second seat was never
+        // drawn and the buyer could not see what they had just paid for.
         val scope = pickerEvidenceScope(
             PickerEvidenceScenario.Cart,
             SeatLayerPickerThemeMode.Light,
@@ -189,27 +189,29 @@ public class PickerCartSheetTest {
             )
         }
         render(scope)
-        // The SHORT row word beside each seat, not the chart's qualified one.
-        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a012").assertIsDisplayed()
-        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a013").assertIsDisplayed()
+        // The SHORT row word over the seats, not the chart's qualified one.
+        composeRule.onNodeWithText("102\u00a0· Row\u00a0A").assertIsDisplayed()
+        composeRule.onNodeWithText("12").assertIsDisplayed()
+        composeRule.onNodeWithText("13").assertIsDisplayed()
         composeRule.onAllNodesWithText("102-A", substring = true).assertCountEquals(0)
     }
 
     @Test
-    public fun theCartStopsAtThreeCardsAndTheRestIsScrolledTo() {
+    public fun theCartStopsAtItsHeightAndTheRestIsScrolledTo() {
         val scope = pickerEvidenceScope(
             PickerEvidenceScenario.Cart,
             SeatLayerPickerThemeMode.Light,
         )
         mutate(scope) { state ->
             val snapshot = state.snapshot ?: return@mutate state
-            val lines = snapshot.cartLines + (15..17).map { number ->
+            val lines = snapshot.cartLines + (15..20).map { number ->
                 snapshot.cartLines.first().copy(
                     lineKey = "line-a$number",
                     label = "A-$number",
-                    displayLabel = "Section 102 · Row A · Seat $number",
+                    displayLabel = "Section 102 · Row $number · Seat $number",
                     objectId = "seat-A-$number",
                     seatId = "seat-A-$number",
+                    rowLabel = number.toString(),
                     seatNumber = number.toString(),
                 )
             }
@@ -222,9 +224,9 @@ public class PickerCartSheetTest {
             )
         }
         render(scope)
-        composeRule.onNodeWithText("6 tickets").assertIsDisplayed()
-        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a017").assertIsNotDisplayed()
-        composeRule.onNodeWithText("Row\u00a0A\u00a0· Seat\u00a017")
+        composeRule.onNodeWithText("9 tickets").assertIsDisplayed()
+        composeRule.onNodeWithText("Section 102\u00a0· Row\u00a020\u00a0· Seat\u00a020").assertIsNotDisplayed()
+        composeRule.onNodeWithText("Section 102\u00a0· Row\u00a020\u00a0· Seat\u00a020")
             .performScrollTo()
             .assertIsDisplayed()
     }
@@ -448,5 +450,10 @@ public class PickerCartSheetTest {
         field.isAccessible = true
         field.set(scope.controller, transport)
         return recorded
+    }
+
+    private companion object {
+        /** The heading of the fixture's three seats. */
+        const val ROW_A = "Section 102\u00a0· Row\u00a0A"
     }
 }

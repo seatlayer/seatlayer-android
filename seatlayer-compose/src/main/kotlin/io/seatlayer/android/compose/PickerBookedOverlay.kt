@@ -179,8 +179,8 @@ private fun pickerHandedOffCount(): String? {
 }
 
 /**
- * What was booked, one pill per line and one per whole suite, scrolling past
- * four of them.
+ * What was booked, one pill per line, one per whole suite and one for the same
+ * standing tickets, scrolling past four of them.
  */
 @Composable
 private fun BookedSeatList(handoff: SeatLayerPickerCheckoutHandoff) {
@@ -192,7 +192,7 @@ private fun BookedSeatList(handoff: SeatLayerPickerCheckoutHandoff) {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(BOOKED_PILL_GAP.dp),
     ) {
-        pickerSuitesAsOne(handoff.lineItems).forEach { line ->
+        pickerStandingAsOne(pickerSuitesAsOne(handoff.lineItems)).forEach { line ->
             Surface(
                 color = scope.theme.divider.copy(alpha = BOOKED_PILL_WASH),
                 contentColor = scope.theme.text,

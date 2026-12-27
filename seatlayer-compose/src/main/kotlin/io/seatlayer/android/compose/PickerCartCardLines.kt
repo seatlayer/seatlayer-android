@@ -1,20 +1,19 @@
 package io.seatlayer.android.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,189 +22,229 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
-import io.seatlayer.android.SeatLayerPriceOffer
+import kotlin.math.max
 
 /*
- * The two lines of a cart card, what leads them and what ends them.
+ * What a ticket has on a card of its own and on the card of its row: the line of
+ * words, the mark that leads it, the price and the actions that end it.
  */
-
-/** One of a card's actions: the glyph stays small, the target does not. */
-internal class PickerCartAction(
-    val glyph: SeatLayerPickerGlyph,
-    val label: String,
-    val enabled: Boolean,
-    val onClick: () -> Unit,
-)
 
 /**
- * A card's name, then where in it the ticket is with the price and the actions
- * at the end.
+ * The line of a ticket on a card of its own.
  *
- * The actions stand over the lines, not between them: each is a whole touch
- * target, which is taller than a line, and in the row it would set the row's
- * height.
+ * The price and the actions stand in the middle of the card's height, however
+ * many lines the words take. "Change" follows the words.
  */
 @Composable
-internal fun PickerCartCardLines(
-    words: PickerCartWords,
-    amount: String,
-    offer: SeatLayerPriceOffer?,
-    mark: @Composable () -> Unit,
-    actions: List<PickerCartAction>,
-) {
-    val theme = LocalSeatLayerPickerScope.current.theme
-    val name = pickerCartLineStyle(
-        size = SeatLayerTypeTokens.CART_CARD_NAME_SIZE,
-        weight = SeatLayerTypeTokens.CART_CARD_NAME_WEIGHT,
-        line = SeatLayerSizeTokens.CART_NAME_LINE_HEIGHT,
-    )
-    Box(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(
-                start = SeatLayerSizeTokens.CART_CARD_PAD_X.dp,
-                top = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
-                bottom = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
-            ),
+internal fun PickerCartCardLine(ticket: PickerCartTicket) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PickerCartWordsAndChange(
+            modifier = Modifier.weight(1f),
+            indent = SeatLayerSizeTokens.CART_CARD_PAD_X.dp + pickerCardMarkSize(ticket.held) +
+                SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp - CHANGE_PAD,
+            change = { PickerCartChange(ticket) },
         ) {
-            Box(
-                Modifier.height(pickerLineExtent(SeatLayerSizeTokens.CART_NAME_LINE_HEIGHT)),
-                contentAlignment = Alignment.Center,
-            ) { mark() }
-            Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
-            Column(Modifier.weight(1f)) {
-                PickerCartName(
-                    name = words.name,
-                    offer = offer,
-                    style = name,
-                    modifier = Modifier.padding(end = SeatLayerSizeTokens.CART_CARD_PAD_X.dp),
-                )
-                Spacer(Modifier.height(SeatLayerSizeTokens.CART_CARD_LINE_GAP.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        PickerCartFactsLine(words.facts)
-                        words.place?.let { PickerCartFactsLine(listOf(PickerCartFact(it))) }
-                    }
-                    Spacer(Modifier.width(AMOUNT_GAP))
-                    Text(
-                        text = amount,
-                        color = theme.text,
-                        maxLines = 1,
-                        softWrap = false,
-                        style = pickerCartLineStyle(
-                            size = SeatLayerTypeTokens.CART_CARD_AMOUNT_SIZE,
-                            weight = SeatLayerTypeTokens.CART_CARD_AMOUNT_WEIGHT,
-                            line = SeatLayerSizeTokens.CART_FACT_LINE_HEIGHT,
-                        ),
+            Row(
+                Modifier.padding(
+                    start = SeatLayerSizeTokens.CART_CARD_PAD_X.dp,
+                    top = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
+                    bottom = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp,
+                ),
+            ) {
+                PickerCartFirstLine { PickerCardMark(ticket.held, ticket.color) }
+                Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
+                Column {
+                    PickerCartText(
+                        name = ticket.words.name,
+                        facts = ticket.words.facts,
+                        offer = ticket.offer,
                     )
-                    Spacer(
-                        Modifier.width(
-                            if (actions.isEmpty()) {
-                                SeatLayerSizeTokens.CART_CARD_PAD_X.dp
-                            } else {
-                                (SeatLayerSizeTokens.MINIMUM_HIT_TARGET * actions.size).dp
-                            },
-                        ),
-                    )
+                    ticket.words.place?.let { PickerCartText(facts = listOf(PickerCartFact(it))) }
                 }
             }
         }
-        if (actions.isNotEmpty()) {
-            Row(Modifier.align(Alignment.BottomEnd)) {
-                actions.forEach { PickerCartActionButton(it) }
-            }
+        Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_MARK_GAP.dp))
+        PickerCartAmount(ticket.amount)
+        PickerCartActions(ticket)
+    }
+}
+
+/**
+ * [words], and [change] behind them. Where that would break a word, or the words over
+ * more than one line more, it stands under them, [indent] from the start.
+ */
+@Composable
+private fun PickerCartWordsAndChange(
+    modifier: Modifier,
+    indent: Dp,
+    change: @Composable () -> Unit,
+    words: @Composable () -> Unit,
+) {
+    val lineHeight = pickerCartLineExtent()
+    Layout(contents = listOf(words, change), modifier = modifier) { (said, buttons), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val line = said.first()
+        val button = buttons.firstOrNull()?.measure(loose)
+        val beside = max(0, constraints.maxWidth - (button?.width ?: 0))
+        val most = line.minIntrinsicHeight(constraints.maxWidth) + lineHeight.roundToPx()
+        val fits = button == null || line.minIntrinsicWidth(Constraints.Infinity) <= beside &&
+            line.minIntrinsicHeight(beside) <= most
+        val text = line.measure(if (fits) loose.copy(maxWidth = beside) else loose)
+        val under = button?.height.takeUnless { fits } ?: 0
+        val height = max(text.height + under, button?.height ?: 0)
+        layout(constraints.maxWidth, height) {
+            text.placeRelative(0, (height - under - text.height) / 2)
+            button?.placeRelative(
+                x = if (fits) text.width else indent.roundToPx(),
+                y = if (fits) (height - button.height) / 2 else text.height,
+            )
         }
     }
 }
 
-/**
- * A card's name, and after its last word the mark of the ticket offer that sets
- * the price. A name of more than one line keeps the mark in its text.
- */
+/** "Change", behind the guests of a table: a small outlined button in a whole target. */
 @Composable
-private fun PickerCartName(
-    name: String,
-    offer: SeatLayerPriceOffer?,
-    style: TextStyle,
-    modifier: Modifier,
-) {
-    val theme = LocalSeatLayerPickerScope.current.theme
-    val offerName = offer?.name
-    if (offerName == null) {
-        Text(text = name, modifier = modifier, color = theme.text, style = style)
-        return
-    }
-    val extent = with(LocalDensity.current) { SeatLayerSizeTokens.OFFER_MARK_SIZE.dp.toSp() }
-    Text(
-        text = buildAnnotatedString {
-            append(name)
-            append('\u00a0')
-            appendInlineContent(OFFER_MARK, offerName)
-        },
-        modifier = modifier,
-        color = theme.text,
-        style = style,
-        inlineContent = mapOf(
-            OFFER_MARK to InlineTextContent(
-                Placeholder(extent, extent, PlaceholderVerticalAlign.TextCenter),
-            ) { PickerOfferMark(offer.earlyBird, pickerOfferInk(theme)) },
-        ),
-    )
-}
-
-/** How tall a line of [height] draws at the text size in force here. */
-@Composable
-private fun pickerLineExtent(height: Float): Dp =
-    with(LocalDensity.current) { height.sp.toDp() }
-
-/**
- * A press box that is tight to the touch floor, not the platform's own 48. It
- * ends at the card's own edge, and its glyph stands on the middle of the card's
- * last line.
- */
-@Composable
-private fun PickerCartActionButton(action: PickerCartAction) {
-    val theme = LocalSeatLayerPickerScope.current.theme
-    val target = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp
-    // The middle of the last line, from the bottom of the target.
-    val middle = SeatLayerSizeTokens.CART_CARD_PAD_Y.dp +
-        pickerLineExtent(SeatLayerSizeTokens.CART_FACT_LINE_HEIGHT) / 2
+private fun PickerCartChange(ticket: PickerCartTicket) {
+    val change = ticket.change ?: return
+    val scope = LocalSeatLayerPickerScope.current
+    val label = ticket.changeLabel(scope.strings)
     Box(
         modifier = Modifier
-            .size(target)
             .clip(RoundedCornerShape(ACTION_RADIUS))
-            .clickable(enabled = action.enabled, onClick = action.onClick)
-            .semantics(mergeDescendants = true) {
-                role = Role.Button
-                contentDescription = action.label
-            }
-            .padding(top = max(0.dp, target - middle * 2)),
+            .clickable(enabled = !ticket.removing, role = Role.Button, onClick = change)
+            .semantics { contentDescription = label }
+            .heightIn(min = SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
+            .padding(horizontal = CHANGE_PAD),
         contentAlignment = Alignment.Center,
     ) {
-        SeatLayerPickerIcon(
-            glyph = action.glyph,
-            color = theme.mutedText,
-            modifier = Modifier.size(SeatLayerSizeTokens.CART_ACTION_ICON_SIZE.dp),
+        Text(
+            text = scope.strings.changeWord,
+            modifier = Modifier
+                .clearAndSetSemantics { }
+                .border(1.dp, scope.theme.divider, RoundedCornerShape(SeatLayerRadiusTokens.PILL.dp))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+            color = scope.theme.text,
+            maxLines = 1,
+            softWrap = false,
+            style = pickerCartLineStyle(size = SeatLayerTypeTokens.CART_TEXT_SIZE - 1, weight = 600),
         )
     }
 }
 
+/** [content] in the middle of the first line of the words beside it. */
+@Composable
+internal fun PickerCartFirstLine(content: @Composable () -> Unit) {
+    Box(
+        Modifier.height(pickerCartLineExtent()),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+/** How tall one line of words draws at the text size in force here. */
+@Composable
+internal fun pickerCartLineExtent(): Dp =
+    with(LocalDensity.current) { SeatLayerSizeTokens.CART_LINE_HEIGHT.sp.toDp() }
+
+/**
+ * The price at the end of a line. It is never cut: what stands before the
+ * amount wraps above it.
+ */
+@Composable
+internal fun PickerCartAmount(
+    text: String,
+    modifier: Modifier = Modifier,
+    /** The ticket type of the seats that cost it. */
+    lead: String = "",
+) {
+    Text(
+        text = if (lead.isEmpty()) text else "$lead\u00a0· ${text.replace(' ', '\u00a0')}",
+        modifier = modifier,
+        color = LocalSeatLayerPickerScope.current.theme.text,
+        textAlign = TextAlign.End,
+        softWrap = lead.isNotEmpty(),
+        style = pickerCartLineStyle(
+            size = SeatLayerTypeTokens.CART_AMOUNT_SIZE,
+            weight = SeatLayerTypeTokens.CART_AMOUNT_WEIGHT,
+        ),
+    )
+}
+
+/** The eye and the × of [ticket], or the card's own padding where it has neither. */
+@Composable
+internal fun PickerCartActions(ticket: PickerCartTicket) {
+    val openView = ticket.openView
+    if (openView != null) {
+        PickerCartActionButton(
+            glyph = SeatLayerPickerGlyph.Eye,
+            label = LocalSeatLayerPickerScope.current.strings.viewFromHere,
+            onClick = openView,
+        )
+    }
+    if (ticket.removeLabel != null) {
+        PickerCartActionButton(
+            glyph = SeatLayerPickerGlyph.Close,
+            label = ticket.removeLabel,
+            enabled = !ticket.removing,
+            onClick = ticket.remove,
+        )
+    } else if (openView == null) {
+        Spacer(Modifier.width(SeatLayerSizeTokens.CART_CARD_PAD_X.dp))
+    }
+}
+
+/**
+ * One of a ticket's actions: the glyph stays small, the target does not. Its box
+ * is tight to the touch floor, not the platform's own 48.
+ */
+@Composable
+internal fun PickerCartActionButton(
+    glyph: SeatLayerPickerGlyph,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    glyphSize: Dp = SeatLayerSizeTokens.CART_ACTION_ICON_SIZE.dp,
+    shape: Shape = RoundedCornerShape(ACTION_RADIUS),
+) {
+    Box(
+        modifier = Modifier
+            .size(SeatLayerSizeTokens.MINIMUM_HIT_TARGET.dp)
+            .clip(shape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = label
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        SeatLayerPickerIcon(
+            glyph = glyph,
+            color = LocalSeatLayerPickerScope.current.theme.mutedText,
+            modifier = Modifier.size(glyphSize),
+        )
+    }
+}
+
+/** How wide the mark at the head of a ticket is. */
+internal fun pickerCardMarkSize(held: Boolean): Dp =
+    (if (held) CartCardLiterals.LOCK_DISC_SIZE else CartCardLiterals.DOT_SIZE).dp
+
 /** A lock is not a colour: a held card gets a mark that survives greyscale. */
 @Composable
-internal fun PickerCardMark(held: Boolean, color: Color) {
+internal fun PickerCardMark(held: Boolean, color: Color?) {
     val theme = LocalSeatLayerPickerTheme.current
     if (held) {
         Box(
@@ -228,7 +267,7 @@ internal fun PickerCardMark(held: Boolean, color: Color) {
     Box(
         modifier = Modifier
             .size(CartCardLiterals.DOT_SIZE.dp)
-            .background(color, CircleShape)
+            .background(color ?: theme.accent, CircleShape)
             .drawBehind {
                 drawCircle(
                     color = ring,
@@ -239,9 +278,9 @@ internal fun PickerCardMark(held: Boolean, color: Color) {
     )
 }
 
-/** The mark a held card wears instead of its category dot. */
+/** A held card's mark instead of its category dot, and the header's beside closed sales. */
 @Composable
-private fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
+internal fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier = modifier) {
         val stroke = size.minDimension * 0.14f
         val bodyTop = size.height * 0.44f
@@ -269,8 +308,7 @@ private fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-private const val OFFER_MARK = "offer"
-
-/** The gap before a card's price. */
-private val AMOUNT_GAP = 8.dp
 private val ACTION_RADIUS = 8.dp
+
+/** The room beside "Change", which takes a press as well. */
+private val CHANGE_PAD = 7.dp

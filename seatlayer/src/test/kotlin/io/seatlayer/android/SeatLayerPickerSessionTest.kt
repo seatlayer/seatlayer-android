@@ -79,6 +79,32 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitNamesTheSizeAHallOpensIn3DFrom() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["open3DFromSeats"].toString()
+
+        assertEquals("null", sent(SeatLayerPickerBehavior()))
+        assertEquals("500", sent(SeatLayerPickerBehavior(open3DFromSeats = 500)))
+        assertEquals("null", sent(SeatLayerPickerBehavior(enable3D = false, open3DFromSeats = 500)))
+    }
+
+    @Test
+    fun pickerInitLeavesSlow3DOnlyWhereTheAppAsksForIt() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["leaveSlow3D"].toString()
+
+        assertEquals("false", sent(SeatLayerPickerBehavior()))
+        assertEquals("true", sent(SeatLayerPickerBehavior(leaveSlow3D = true)))
+        assertEquals("false", sent(SeatLayerPickerBehavior(enable3D = false, leaveSlow3D = true)))
+    }
+
+    @Test
+    fun pickerInitShowsTheSeatsLeftOutAsUnavailableOnlyWhereTheAppAsksForIt() = runTest {
+        fun sent(behavior: SeatLayerPickerBehavior) = initConfig(behavior)["unselectableAsUnavailable"].toString()
+
+        assertEquals("false", sent(SeatLayerPickerBehavior()))
+        assertEquals("true", sent(SeatLayerPickerBehavior(unselectableAsUnavailable = true)))
+    }
+
+    @Test
     fun pickerInitSaysWhatThePickerOpensOn() = runTest {
         fun sent(view: SeatLayerInitialBuyerView) =
             initConfig(SeatLayerPickerBehavior(initialBuyerView = view)).string("initialBuyerView")
@@ -116,6 +142,43 @@ class SeatLayerPickerSessionTest {
         )
 
         assertFalse("initialBuyerView" in config)
+    }
+
+    @Test
+    fun aPageThatIsStillLoadingLearnsWhichPublicEventToAskFor() = runTest {
+        val opening = Envelope(kind = "evt", type = "page.opening").encode()
+        fun answerTo(configuration: SeatLayerConfiguration): List<Envelope> {
+            val outbound = mutableListOf<Envelope>()
+            val session = SeatLayerPickerSession(SeatLayerPickerStateHolder(configuration))
+            session.beginHandshake(BridgeChannel(outbound::add))
+            session.ingest(opening)
+            return outbound
+        }
+
+        val prepare = answerTo(
+            SeatLayerConfiguration(event = "ev", apiBase = "https://api.test", publicKey = "pk_live_1"),
+        ).single()
+        assertEquals("cmd", prepare.kind)
+        assertEquals("page.prepare", prepare.type)
+        // Nothing waits for an answer to it.
+        assertEquals(null, prepare.id)
+        val payload = prepare.payload as JsonObject
+        assertEquals("ev", payload.string("event"))
+        assertEquals("pk_live_1", payload.string("publicKey"))
+        assertEquals("https://api.test", payload.string("apiBase"))
+
+        // Without a public key, or with a buyer's own access, only `init` can say it.
+        assertEquals(emptyList<Envelope>(), answerTo(SeatLayerConfiguration(event = "ev")))
+        assertEquals(
+            emptyList<Envelope>(),
+            answerTo(
+                SeatLayerConfiguration(
+                    event = "ev",
+                    publicKey = "pk_live_1",
+                    buyerAccessTokenProvider = { BuyerAccessToken("private") },
+                ),
+            ),
+        )
     }
 
     @Test
@@ -388,7 +451,7 @@ class SeatLayerPickerSessionTest {
         capabilities: List<String> = emptyList(),
     ): JsonObject = JsonObject(
         mapOf(
-            "bundle" to JsonPrimitive("1.7.18"),
+            "bundle" to JsonPrimitive("1.7.19"),
             "protocol" to holder.bridgeProfile.protocolRange.toJson(),
             "capabilities" to JsonArray(
                 (holder.bridgeProfile.requiredCapabilities + capabilities).map(::JsonPrimitive),

@@ -64,7 +64,7 @@ public class PickerCartBarTest {
         assertTrue("$count is beside $total", count.right <= total.left)
         assertTrue("$total is beside $button", total.right <= button.left)
         val middle = (button.top + button.bottom) / 2
-        val words = text("Section 102 · Row A · Seat 12", substring = true)
+        val words = text("Section 102 · Row A · 12, 13, 14")
         assertTrue("$count and $words stand around $middle", count.top < middle && words.bottom > middle)
         assertTrue("the row is one row", bar().height < 70.dp)
     }
@@ -138,6 +138,24 @@ public class PickerCartBarTest {
         show(closed)
 
         text(strings.salesClosed)
+        composeRule.onAllNodesWithText(strings.salesClosedCta).assertCountEquals(0)
+    }
+
+    @Test
+    public fun heldSeatsCanStillBePaidForWhenSalesClose() {
+        val held = pickerEvidenceScope(
+            PickerEvidenceScenario.Cart,
+            SeatLayerPickerThemeMode.Light,
+            snapshotEdit = {
+                it.copy(
+                    event = it.event.copy(salesClosed = true),
+                    hold = it.hold.copy(active = true, owner = "picker"),
+                )
+            },
+        )
+        show(held)
+
+        text(strings.ticketCount(3))
         composeRule.onAllNodesWithText(strings.salesClosedCta).assertCountEquals(0)
     }
 

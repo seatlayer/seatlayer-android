@@ -44,8 +44,10 @@ import androidx.compose.ui.unit.Dp
 import io.seatlayer.android.SeatLayerPickerNotice
 import io.seatlayer.android.SeatLayerPickerNoticeTone
 import io.seatlayer.android.SeatLayerPickerProjections
+import io.seatlayer.android.SeatLayerPickerRefusedPress
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerRemovalUndo
+import io.seatlayer.android.SeatLayerPickerSnapshot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -162,6 +164,7 @@ internal fun PickerToastLayer(
 
     PickerPageMessages(queue)
     PickerPressMessages(queue)
+    PickerSalesClosedMessages(queue)
 
     val toast = queue.current ?: return
     var rise by remember(queue.generation) { mutableFloatStateOf(if (reducedMotion) 1f else 0f) }
@@ -211,11 +214,12 @@ private fun pickerRemovedWords(undo: SeatLayerPickerRemovalUndo): String {
     return pickerSuiteBehind(undo.line, scope.state.snapshot)?.name ?: scope.strings.seatRemoved
 }
 
-/** The page's own messages, and a tap past the ticket limit, which selected nothing. */
+/** The page's own messages, and the taps that selected nothing: past the ticket limit, or refused. */
 @Composable
 private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
     val scope = LocalSeatLayerPickerScope.current
     val strings by rememberUpdatedState(scope.strings)
+    val snapshot by rememberUpdatedState(scope.state.snapshot)
     LaunchedEffect(scope.stateHolder, queue) {
         scope.stateHolder.notices.collect { queue.show(pickerNoticeToast(it)) }
     }
@@ -227,6 +231,24 @@ private fun PickerPageMessages(queue: SeatLayerPickerToastQueue) {
             queue.show(SeatLayerPickerToast(words, SeatLayerPickerToastTone.Warning))
         }
     }
+    LaunchedEffect(scope.stateHolder, queue) {
+        scope.stateHolder.refusedPresses.collect { press ->
+            val words = pickerRefusedPressWords(press, snapshot, strings) ?: return@collect
+            queue.dismiss()
+            queue.show(SeatLayerPickerToast(words, SeatLayerPickerToastTone.Warning))
+        }
+    }
+}
+
+/** Why a press was not taken, or null for a reason this version does not know. */
+private fun pickerRefusedPressWords(
+    press: SeatLayerPickerRefusedPress,
+    snapshot: SeatLayerPickerSnapshot?,
+    strings: SeatLayerPickerStrings,
+): String? = when (press) {
+    SeatLayerPickerRefusedPress.SalesClosed -> pickerSalesClosedWords(snapshot, strings).press
+    SeatLayerPickerRefusedPress.SoldOut -> strings.soldOutTitle
+    else -> null
 }
 
 internal fun pickerNoticeToast(notice: SeatLayerPickerNotice): SeatLayerPickerToast =

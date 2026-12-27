@@ -56,6 +56,17 @@ class PickerSpotlightReachTest {
     }
 
     @Test
+    fun aTableSoldAsOneIsLitWithItsChairs() {
+        val table = at(100.0, 300.0)
+
+        assertEquals(
+            reach(0f, 0f, SeatLayerSizeTokens.CONFIRM_TABLE_LIGHT),
+            seatLayerSpotlightReach(table, listOf(table), table = true),
+        )
+        assertEquals(ONE_SEAT, seatLayerSpotlightReach(null, listOf(null), table = true))
+    }
+
+    @Test
     fun withoutThePressedSeatsPointThereIsNothingToMeasureFrom() {
         assertEquals(
             ONE_SEAT,

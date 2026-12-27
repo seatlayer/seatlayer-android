@@ -27,6 +27,16 @@ internal suspend fun SeatLayerPickerController.performCloseSeatCard() {
     performRestoreSeatLift()
 }
 
+/** Closes a card about a ticket of the cart, which keeps it. */
+internal suspend fun SeatLayerPickerController.performDismissSeatRemoval() {
+    if (presentation.cardIntent != SeatLayerPickerCardIntent.Remove) return
+    val kept = presentation.candidateSeat
+    performCloseSeatCard()
+    // The ticket itself was answered long ago. What the buyer had pressed on the map
+    // before that card came still waits for an answer, and is asked about again.
+    kept?.let(stateHolder::answer)
+}
+
 /**
  * Lifts the map so the seat clears the card standing over it.
  *

@@ -19,17 +19,36 @@ internal suspend fun SeatLayerPickerController.performSetGeneralAdmissionQuantit
     requirePositiveValue(quantity, "quantity")
     tierId?.let { requireNonEmptyValue(it, "tierId") }
     ttlMillis?.let { requirePositiveValue(it, "ttlMillis") }
-    val updated = mutation(
-        "picker.holdGA",
-        jsonObject(
-            "areaId" to JsonPrimitive(areaId),
-            "qty" to JsonPrimitive(quantity),
-            "tierId" to jsonString(tierId),
-            "ttlMs" to jsonNumber(ttlMillis),
-        ),
+    val payload = jsonObject(
+        "areaId" to JsonPrimitive(areaId),
+        "qty" to JsonPrimitive(quantity),
+        "tierId" to jsonString(tierId),
+        "ttlMs" to jsonNumber(ttlMillis),
     )
-    dismissGeneralAdmissionCandidate()
-    return updated
+    val send = suspend {
+        val answer = answeredMutation("picker.holdGA", payload) as? JsonObject
+        // The page's refusal: it took no places, and gives no error.
+        if (answer?.boolean("held") == false) {
+            throw SeatLayerException.Bridge(
+                BridgeErrorDetails(
+                    code = SeatLayerPickerErrorCodes.HOLD_UNAVAILABLE,
+                    message = "The standing places could not be held.",
+                    retryable = false,
+                    conflicts = emptyList(),
+                    metadata = null,
+                ),
+            )
+        }
+    }
+    try {
+        answersOnTheWay.sending(areaId) { answering("picker.holdGA", payload, send) }
+    } finally {
+        // Where nothing is left there by now, there is nothing to ask about either.
+        stateHolder.recomputePresentation()
+    }
+    val asked = presentation.activePrompt as? SeatLayerPickerPrompt.GeneralAdmission
+    if (asked?.area?.id == areaId) dismissGeneralAdmissionCandidate()
+    return snapshot
 }
 
 internal suspend fun SeatLayerPickerController.performHoldSelection(

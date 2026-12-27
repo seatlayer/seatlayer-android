@@ -73,7 +73,8 @@ public class SeatLayerPickerVisualEvidenceTest {
     public fun generalAdmissionQuantityAndTiers() {
         render(PickerEvidenceScenario.GeneralAdmission)
         composeRule.onNodeWithText("Standing floor").assertIsDisplayed()
-        composeRule.onNodeWithText("Choose tickets").assertIsDisplayed()
+        composeRule.onNodeWithText("How many tickets?").assertIsDisplayed()
+        composeRule.onNodeWithText("Add 1 ticket · USD 78.00").assertIsDisplayed()
     }
 
     @Test
@@ -82,19 +83,17 @@ public class SeatLayerPickerVisualEvidenceTest {
             PickerEvidenceScenario.Table,
             themeMode = SeatLayerPickerThemeMode.Dark,
         )
-        composeRule.onNodeWithText("Terrace table 7").assertIsDisplayed()
-        composeRule.onNodeWithText("Choose the number of guests for this table")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("2 to 8 at this table").assertIsDisplayed()
+        composeRule.onNodeWithText("Add table for 4").assertIsDisplayed()
     }
 
     @Test
     public fun expandedCartWithHold() {
         render(PickerEvidenceScenario.Cart)
-        // One card per ticket: the card names the section and the line under it
-        // carries the row and the seat.
-        composeRule.onAllNodesWithText("Section 102").assertCountEquals(3)
-        listOf("Seat\u00a012", "Seat\u00a013", "Seat\u00a014")
-            .forEach { composeRule.onNodeWithText(it, substring = true).assertIsDisplayed() }
+        // One card for the row: it names the section and the row once, and each
+        // seat by its number.
+        composeRule.onNodeWithText("Section 102\u00a0· Row\u00a0A").assertIsDisplayed()
+        listOf("12", "13", "14").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
         // A live hold moves the ladder on from "Hold seats & checkout".
         composeRule.onNodeWithText("Continue to checkout").assertIsDisplayed()
     }
@@ -165,7 +164,9 @@ public class SeatLayerPickerVisualEvidenceTest {
     @Test
     public fun salesClosedState() {
         render(PickerEvidenceScenario.SalesClosed)
-        composeRule.onNodeWithText("Sold out").assertIsDisplayed()
+        // In the header, and in the cart's row; the map is not covered.
+        composeRule.onAllNodesWithText("Sales are closed").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Sold out").assertCountEquals(0)
     }
 
     @Test

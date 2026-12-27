@@ -9,7 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The two lines of a cart card, whatever was sold. */
+/** What the cart says about a ticket, whatever was sold. */
 class PickerCartFactsTest {
     private val strings = SeatLayerPickerStrings()
 
@@ -27,6 +27,13 @@ class PickerCartFactsTest {
 
         assertEquals("211", words.name)
         assertEquals("Row Q", words.facts.first().text)
+    }
+
+    @Test
+    fun aSeatNumberedLikeItsSectionSaysItsNumber() {
+        val words = words(evidenceTicketLine("6-A-6", "6", "A", "6"))
+
+        assertEquals(listOf("Row A", "Seat 6"), words.facts.map(PickerCartFact::text))
     }
 
     @Test
@@ -52,7 +59,19 @@ class PickerCartFactsTest {
         val words = words(line, seat().copy(objectType = "table", bookingMode = "whole", tiers = emptyList()))
 
         assertEquals("Table 7", words.name)
-        assertEquals(listOf("Guests 4"), words.facts.map(PickerCartFact::text))
+        assertEquals(listOf("4 guests"), words.facts.map(PickerCartFact::text))
+    }
+
+    @Test
+    fun aTableWhoseNameHasTheWordAlreadyIsNotCalledTableTwice() {
+        fun name(row: String) = words(
+            evidenceTicketLine("table-7", "Terrace", row, "").copy(objectType = "table", seatNumber = null),
+            seat().copy(objectType = "table", bookingMode = "variable", rowLabel = row, tiers = emptyList()),
+        ).name
+
+        assertEquals("Table 7", name("Table 7"))
+        assertEquals("table 7", name("table 7"))
+        assertEquals("Table Tablet", name("Tablet"))
     }
 
     @Test
@@ -86,10 +105,20 @@ class PickerCartFactsTest {
     fun theLineBreaksBetweenTwoFactsAndNeverInsideOne() {
         val facts = listOf(PickerCartFact("Row", "D"), PickerCartFact("Seat", "6"))
 
-        val text = pickerCartFactsText(facts, SpanStyle()).text
+        val text = pickerCartText("Stalls", facts, ink = SpanStyle()).text
 
-        assertEquals("Row\u00a0D\u00a0· Seat\u00a06", text)
-        assertEquals("one place to break", 1, text.count { it == ' ' })
+        assertEquals("Stalls\u00a0· Row\u00a0D\u00a0· Seat\u00a06", text)
+        assertEquals("two places to break", 2, text.count { it == ' ' })
+    }
+
+    @Test
+    fun theOffersMarkStandsBehindTheNameOrBehindTheFactsWhereThereIsNone() {
+        val seat = listOf(PickerCartFact("Seat", "6"))
+        fun text(name: String) =
+            pickerCartText(name, seat, ink = SpanStyle()) { append(" %") }.text
+
+        assertEquals("Stalls %\u00a0· Seat\u00a06", text("Stalls"))
+        assertEquals("Seat\u00a06 %", text(""))
     }
 
     @Test

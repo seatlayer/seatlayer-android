@@ -16,10 +16,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import io.seatlayer.android.SeatLayerPickerCartLanding
 import io.seatlayer.android.SeatLayerPickerHapticCue
+import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.setSelectionFocus
 import kotlinx.coroutines.launch
 
@@ -42,7 +46,10 @@ internal fun PickerSeatCardLayer(
     val scope = LocalSeatLayerPickerScope.current
     if (!scope.options.chrome.showConfirmCard) return
     val suiteAsked = scope.suiteOnCard != null
-    val candidate = scope.state.presentation.candidateSeat.takeIf { !suiteAsked }
+    val presentation = scope.state.presentation
+    val candidate = scope.seatOnCard(scope.options.seatCardAsksForGuests(builders))
+        // One card at a time: the newest press is the one that is asked about.
+        .takeIf { !suiteAsked && presentation.activePrompt !is SeatLayerPickerPrompt.GeneralAdmission }
     val answers = rememberPickerSeatAnswers()
     // The card stays for the length of its own sweep after the seat is in the cart: the
     // cart is told on the press, and only the departure waits.
@@ -65,6 +72,7 @@ internal fun PickerSeatCardLayer(
                     ask = card.ask,
                     onAnswer = { answers.give(scope, card.ask, flight) },
                     onClose = close,
+                    onRemove = { answers.remove(scope, card.ask) },
                     style = scope.styles[part],
                     wide = place.beside,
                 )
@@ -166,8 +174,11 @@ private fun CardBesideSeat(card: PickerCardStand<PickerSeatAsk>, content: @Compo
     val placed by remember(seat, focusPoint) {
         derivedStateOf { seatLayerSpotlightCentre(seat, 0f, focusPoint.value) != null }
     }
+    // A second press names the table without its size: the snapshot still knows that.
+    val drawn = scope.state.snapshot?.selection?.firstOrNull { it.id == seat.id } ?: seat
     PickerBesideSeat(
         seat = { seatLayerSpotlightCentre(seat, 0f, focusPoint.value) },
+        table = drawn.screenSize?.let { DpSize(it.width.dp, it.height.dp) },
         modifier = if (placed) Modifier else Modifier.background(scope.confirmScrim()),
     ) {
         PickerMapChromeRegion(Modifier.pickerCardRises(card)) { content() }
@@ -179,22 +190,26 @@ private fun CardBesideSeat(card: PickerCardStand<PickerSeatAsk>, content: @Compo
  * stands on every camera frame.
  *
  * With "Seats together" on the card the page is asked for one seat, and answers how many
- * there can be. A focus is cleared only where this card has set it.
+ * there can be. For a table it is told how many guests come, and marks as many chairs. A
+ * focus is cleared only where this card has set it.
  */
 @Composable
 internal fun PickerSeatFocus(ask: PickerSeatAsk?) {
     val scope = LocalSeatLayerPickerScope.current
     val together = scope.options.seatCard.showSeatsTogether && ask?.removing == false
     var named by remember(scope.stateHolder) { mutableStateOf(false) }
+    val guests by rememberUpdatedState(ask?.party(scope.state.snapshot)?.guests)
     LaunchedEffect(ask?.question, scope.stateHolder) {
         val seat = ask?.seat
         if (seat != null) {
             named = true
-            runCatching {
-                if (together) {
-                    scope.controller.setSelectionFocus(seat.id, count = 1)
-                } else {
-                    scope.controller.setSelectionFocus(seat.id)
+            snapshotFlow { guests ?: 1.takeIf { together } }.collect { count ->
+                runCatching {
+                    if (count != null) {
+                        scope.controller.setSelectionFocus(seat.id, count)
+                    } else {
+                        scope.controller.setSelectionFocus(seat.id)
+                    }
                 }
             }
         } else if (named) {

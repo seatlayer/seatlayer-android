@@ -32,6 +32,19 @@ class SeatLayerPickerSnapshotFieldsTest {
     }
 
     @Test
+    fun whySalesAreClosedIsThePagesOwnWord() {
+        val paused = snapshot(
+            event = """{"key":"ev","salesClosed":true,"salesState":"paused","venueSelling":true}""",
+        ).event
+        assertEquals("paused", paused.salesState)
+        assertEquals(true, paused.venueSelling)
+
+        val older = snapshot(event = """{"key":"ev","salesClosed":true}""").event
+        assertNull(older.salesState)
+        assertEquals(false, older.venueSelling)
+    }
+
+    @Test
     fun accessibleSpacesAreCountedOnlyWhenTheRuntimeCountsThem() {
         val counted = snapshot(
             sections = """[{"id":"s1","accessibleFree":{"wheelchair":2,"companion":1}}]""",
@@ -68,6 +81,16 @@ class SeatLayerPickerSnapshotFieldsTest {
         assertFalse(needs[1].isAvailable)
         assertEquals(3, needs[2].count)
         assertTrue(needs[2].isAvailable)
+    }
+
+    @Test
+    fun theSizeOfATableArrivesWholeOrNotAtAll() {
+        fun size(value: String) = seat("""{"id":"t","label":"T1","screenSize":$value}""").screenSize
+
+        assertEquals(SeatLayerPickerScreenSize(214.5, 200.0), size("""{"w":214.5,"h":200}"""))
+        assertNull(seat("""{"id":"a","label":"A-1"}""").screenSize)
+        assertNull(size("""{"w":1}"""))
+        assertNull(size("""{"w":0,"h":200}"""))
     }
 
     @Test

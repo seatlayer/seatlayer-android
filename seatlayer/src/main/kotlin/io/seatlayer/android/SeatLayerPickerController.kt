@@ -24,7 +24,7 @@ public class SeatLayerPickerController internal constructor(
     internal val revisionWaitMillis: Long = 2_000,
 ) {
     private val mutationMutex = Mutex()
-    private val presentationCoordinator =
+    internal val presentationCoordinator =
         SeatLayerPickerPresentationCoordinator(stateHolder, this)
 
     @Volatile
@@ -37,6 +37,8 @@ public class SeatLayerPickerController internal constructor(
     private val availabilityFlight = SeatLayerSharedFlight<SeatLayerPickerLifecycleResult?>()
     private val lineFlight = SeatLayerJoinLineFlight(this)
     internal val suiteAsking = SeatLayerSuiteAsking(this)
+    internal val pressesGivenBack = SeatLayerPressesGivenBack(this)
+    internal val answersOnTheWay = SeatLayerAnswersOnTheWay()
 
     public val snapshot: SeatLayerPickerSnapshot?
         get() = stateHolder.state.value.snapshot
@@ -581,10 +583,7 @@ public class SeatLayerPickerController internal constructor(
         get() = presentation.seatAwaitingRemoval
 
     /** Closes a Remove card without touching the seat. */
-    public suspend fun dismissSeatRemoval() {
-        if (presentation.cardIntent != SeatLayerPickerCardIntent.Remove) return
-        performCloseSeatCard()
-    }
+    public suspend fun dismissSeatRemoval(): Unit = performDismissSeatRemoval()
 
     /** Lifts the map so a seat clears the card standing over it. */
     public suspend fun liftSeat(
@@ -704,6 +703,7 @@ public class SeatLayerPickerController internal constructor(
         presentationCoordinator.reset()
         lineFlight.reset()
         suiteAsking.reset()
+        pressesGivenBack.reset()
         availabilityFlight.cancel()
         disconnect()
     }

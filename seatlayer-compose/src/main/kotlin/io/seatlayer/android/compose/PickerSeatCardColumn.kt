@@ -129,7 +129,7 @@ internal fun PickerCardGo(
         val wants = max(words, told + PICKER_TICK_ROOM.roundToPx()) +
             2 * SeatLayerSizeTokens.CONFIRM_BODY_PAD_X.dp.roundToPx()
         val other = others.firstOrNull()
-        val least = if (other == null) 0 else looks + PICKER_LOOK_CHROME.dp.roundToPx()
+        val least = if (other == null) 0 else looks + (look?.chrome ?: 0f).dp.roundToPx()
         val spare = row - gap - wants - least
         if (other != null && spare >= 0) {
             val beside = other.measure(Constraints.fixedWidth(least + spare / 2))

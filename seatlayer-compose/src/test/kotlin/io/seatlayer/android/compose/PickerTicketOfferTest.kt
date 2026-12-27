@@ -173,7 +173,8 @@ public class PickerTicketOfferTest {
     public fun aTicketOnOfferHasTheMarkAndSaysTheOffer() {
         show(scope(PickerEvidenceScenario.Cart)) { SeatLayerPickerCartList() }
 
-        marks().assertCountEquals(3)
+        // The three seats of one row share their price, and its mark.
+        marks().assertCountEquals(1)
         composeRule.onAllNodesWithContentDescription("Early bird, $NOW", substring = true)
             .assertCountEquals(3)
     }
@@ -190,7 +191,7 @@ public class PickerTicketOfferTest {
         }
         show(scope) { SeatLayerPickerCartList() }
 
-        text("Suite 4").assertCountEquals(1)
+        text("Suite 4", substring = true).assertCountEquals(1)
         // The one mark is on the ticket sold on its own.
         marks().assertCountEquals(1)
         composeRule.onAllNodesWithContentDescription("Suite 4", substring = true)

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.seatlayer.android.SeatLayerPickerPrompt
 import io.seatlayer.android.SeatLayerWaitingLineButton
 import io.seatlayer.android.SelectionValidity
 import kotlinx.coroutines.launch
@@ -227,6 +228,7 @@ internal fun rememberCheckoutCtaState(
     val snapshot = scope.state.snapshot
     val presentation = scope.state.presentation
     val confirmed = presentation.confirmedCart(snapshot)
+    val closed = pickerClosedForThisBuyer(snapshot)
     val busy = when {
         presentation.checkoutHoldsTheCart -> SeatLayerPickerCheckoutBusy.OpeningCheckout
         securing -> SeatLayerPickerCheckoutBusy.SecuringSeats
@@ -236,17 +238,30 @@ internal fun rememberCheckoutCtaState(
         strings = scope.strings,
         label = scope.strings.holdAndCheckout,
         canCheckout = scope.controller.canCheckout,
-        salesClosed = snapshot?.event?.salesClosed == true,
-        promptUnanswered = presentation.activePrompt != null,
+        salesClosed = closed,
+        promptUnanswered = when (presentation.activePrompt) {
+            null -> false
+            is SeatLayerPickerPrompt.GeneralAdmission -> true
+            is SeatLayerPickerPrompt.Table -> LocalPickerTablePrompts.current?.any == true
+        },
         seatCardOpen = scope.cartWaitsForCard(),
         busy = busy,
         selectionValidity = snapshot?.selectionValidity,
         ticketCount = confirmed.totals.quantity,
-        // The bridge does not distinguish held lines from freshly picked ones.
-        pendingCount = 0,
+        pendingCount = if (snapshot?.hold?.active == true) {
+            confirmed.items.filter { it.held == false }.sumOf { it.quantity.coerceAtLeast(1) }
+        } else {
+            0
+        },
         holdActive = snapshot?.hold?.active == true,
         canOfferFind = canOfferFind,
-    ).let { if (label == scope.strings.holdAndCheckout) it else it.copy(label = label) }
+    ).let {
+        when {
+            closed -> it.copy(label = pickerSalesClosedWords(snapshot, scope.strings).button)
+            label == scope.strings.holdAndCheckout -> it
+            else -> it.copy(label = label)
+        }
+    }
 }
 
 /**

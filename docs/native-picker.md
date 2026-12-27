@@ -155,6 +155,9 @@ runtime fails clearly instead of showing controls that cannot work.
 | `touchNavigation3D` | How fingers move the 3D venue. `Map`, the default: one finger moves it, a pinch zooms, a two-finger twist turns it and a two-finger drag tilts it. `Classic` keeps the earlier gestures: one finger turns it until the buyer presses the move button |
 | `enable3DCrowd` | Whether the 3D venue draws people in its standing areas. On by default |
 | `prepare3D` | Whether 3D is made ready while the buyer looks at the map, so that a press on 3D shows it at once. On by default. It downloads about 330 kB the first time, also for a buyer who never opens 3D. Needs `prepare-3d-v1` |
+| `open3DFromSeats` | From how many seats on a chart opens in 3D whose author left "Opens in" on Automatic, standing places not counted. Unset opens such a chart in the map. It decides only while `initialBuyerView` is `Chart`. Needs `first-view-by-size-v1` |
+| `leaveSlow3D` | Whether a picker that opened in 3D goes back to the map on a device that draws 3D too slowly. A buyer who chose a seat there, or pressed 3D, stays; a message says that 3D is slow either way, once. Off by default. Needs `leave-slow-3d-v1` |
+| `unselectableAsUnavailable` | Whether the free seats left out of the configuration's `selectableObjects` show as unavailable, on the map, in 3D and in the list. They look free otherwise, and a press on one does nothing. Off by default. Needs `unselectable-unavailable-v1` |
 | `holdTtl` | Requested picker-owned hold duration as a `Duration`. Left unset, the server's own window applies and the SDK never names a number |
 | `initialHoldId` | Restores an opaque host-owned hold into a new session |
 | `max3DSeats` | Caps the selected-seat set offered to venue 3D |
@@ -334,8 +337,8 @@ layouts unless the last column says otherwise:
 | `BestAvailable` | `bestAvailable` | `SeatLayerBestSeatsForm` | Phone: in the open cart sheet. Wide: in the side panel |
 | `SeatConfirmation` | `seatConfirmation` | `SeatLayerPickerSeatConfirmation`, tier selector and tier choices | **Wide layout only**, on the map |
 | `ConfirmCard` | `confirmCard` | `SeatLayerConfirmCard` | **Phone only**, on the map |
-| `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` | Both, in a window over the picker |
-| `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` | Both, in a window over the picker |
+| `GeneralAdmissionPrompt` | `generalAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` | Both, where the card of a seat stands |
+| `TablePrompt` | `tablePrompt` | `SeatLayerPickerTablePrompt` | Both, where the card of a seat stands. The ready-made seat card asks for the guests of a table itself; this is for a card of your own |
 | `CartList` | `cartList` | `SeatLayerPickerCartList` | Phone: in the open cart sheet. Wide: in the side panel |
 | `CartSheet` | `cartSheet` | `SeatLayerPickerCartSheet` | **Phone only**: the whole cart |
 | `Venue3D` | `venue3D` | `SeatLayerVenue3D` | Over the 3D venue |
@@ -569,10 +572,33 @@ contract does not.
 - `confirmPending(tierId)` dispatches `picker.setSeatTier` before accepting the
   pending seat. A tier failure leaves confirmation open and cannot momentarily
   add the wrong-priced line to cart.
-- GA uses runtime area capacity, available count, category, price, currency, and
-  tier metadata. The quantity prompt creates one authoritative hold mutation.
-- Variable tables use capacity plus min/max occupancy. The prompt prevents an
-  out-of-bounds quantity before the controller validates it again.
+- A press on a standing area opens the look of the seat card: what the area is and
+  costs, its notes and ticket types, how many tickets, and a button with the number and
+  the total. An area that is sold to one party (`bookingMode` `whole` or `variable`)
+  asks for its guests. The answer creates one authoritative hold mutation; a refused one
+  leaves the card up with the reason, and `setGeneralAdmissionQuantity` throws it.
+- `snapshot.amountsOf(area)` is what a buyer can ask for there now: `least`, `most` and
+  how many are `available`. Null is nothing, and then no prompt comes up. Where only the
+  order's limit is in the way, `stateHolder.selectionLimits` reports it, and
+  `stateHolder.refusedPresses` reports an area that is sold out. An area adds nothing to a
+  hold your app owns: a press there is refused like any other change of that hold.
+- A table that is sold as one (`bookingMode` `whole` or `variable`) has the seat card.
+  One for a party of any size it has room for asks for the guests on it. Nothing is sent
+  while the buyer counts: the answer calls `setTableQuantity`, which checks the number
+  again, and then adds the table. A refused one leaves the card up with the reason.
+- "Change" on the table's line in the cart, or a second press on the table, opens the
+  card again with the guests it has. `SeatLayerPickerCartList(changesGuests = true)` shows
+  "Change" in a layout of your own that has `SeatLayerConfirmCard`.
+- `SeatLayerPickerTablePrompt` asks the same without the view. The ready-made picker uses
+  it where the seat card is your own or switched off, and where `confirmSelection` is off.
+  While it is up, `SeatLayerConfirmCard` leaves the table to it.
+- A dialog of your own can ask instead, for the table in `presentation.pendingTable`. Give
+  `SeatLayerConfirmCard(asksForGuests = false)`, so that the card does not ask as well, and
+  answer with `controller.confirmTable(table, guests)`. It sets the guests and puts that
+  table in the cart, whatever the buyer has pressed since. `SeatLayerPickerSeatConfirmation`
+  takes the same parameter.
+- `snapshot.amountsOf(table)` is what a buyer can ask for at a table for a party: `least`
+  and `most`, with the order's limit counted in. Null is a table that asks for no number.
 - Selection validity, maximum selection, in-flight mutations, read-only mode,
   and host-owned holds all participate in enabled/disabled state.
 
@@ -605,6 +631,11 @@ contract does not.
   command, the quantity and the ticket the buyer had asked for.
 - A tap past the ticket limit selects nothing and says the limit in a toast.
   `stateHolder.selectionLimits` reports it to a layout of your own.
+- While sales are closed, a press on a seat, a table or a standing area opens no card and
+  puts nothing in the cart. The seat goes back to the page, and a toast says that sales are
+  closed. `stateHolder.refusedPresses` reports it to a layout of your own, with
+  `SeatLayerPickerRefusedPress.SalesClosed`. Tickets the buyer has already stay in the
+  cart, can be removed there, and can be paid for where they are held.
 
 ### When the connection goes
 
@@ -661,6 +692,9 @@ contract does not.
 - Before the sale opens, `event.salesClosed` is true. While `button` or `note`
   is there (`line.speaks`), do not say that sales are closed: the buyer can
   already choose.
+- Without a line, `event.salesState` says why `salesClosed` is true: `setup` or
+  `testable` before sales open, `paused` or `live` once online sales have closed
+  (`venueSelling` where the box office sells on), and `ended` after the event.
 - `stateHolder.notices` has the page's short messages with their tone. The
   ready-made picker shows each as a toast, and plays the hold haptic for
   `SeatLayerPickerNoticeTone.Success`.
@@ -711,7 +745,8 @@ contract does not.
 - A press on a free seat opens one card: the view from the seat, where it is with its
   category, its number and price, its notes, its ticket types, "Seats together" and
   the answer. A part with nothing to say is not there. A press on a seat in the cart
-  opens the same card with "Remove seat".
+  opens the same card with "Remove seat". A table that is sold as one asks for its
+  guests there, and keeps, changes or removes them once it is in the cart.
 - On a phone it stands on the foot of the screen, over the cart, and the map brings
   the seat into the part that stays clear. In the wide layout it stands beside its
   seat. Its cross, a press beside it, a push down and Back all close it without an
@@ -790,7 +825,9 @@ contract does not.
   unavailable state. Closing restores the same target rather than changing the
   selection or 3D seat.
 - Hardware/predictive Back walks prompt → expanded cart → panorama → a suite sold
-  on request → 3D → seat confirmation → list of seats → focused section → host close. `picker.closeSeatView` is sent
+  on request → 3D → seat confirmation → list of seats → focused section → host close. A card
+  about a ticket of the cart closes before the open sheet under it, and the view from a
+  table before the card that asks for its guests. `picker.closeSeatView` is sent
   only when advertised. A runtime that does not advertise it keeps its own
   panorama close affordance authoritative, and native Back is not claimed for
   that path.
@@ -909,10 +946,10 @@ the same capability checks but do not pretend to change authoritative inventory.
 | Reserved selection | `selectObjects`, `deselectObjects`, `clearSelection`, `setSeatTier`, `setSelectableObjects`, `setMaxSelection` |
 | Categories and access | `selectCategories`, `deselectCategories`, `setCategoryFilter`, `setAccessibilityFilter`, `setLimitedViewHidden`, `setColorblindSafe`, `focusAccessibilityFilter`, `focusNextAccessibleSection` |
 | Venue navigation | `focusSection`, `overview`, `setRung`, `setFloor`, `showAllFloors`, `setViewMode`, `zoomIn`, `zoomOut`, `zoomToFit`, `frameSeat`, `setSelectionFocus`, `forgetSelectionFocus`, `setBlockedRegions` |
-| GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `bestAvailable`, `holdSelection` |
+| GA, tables, best available | `setGeneralAdmissionQuantity`, `setTableQuantity`, `confirmTable`, `bestAvailable`, `holdSelection` |
 | Immersive views | `setBuyerView`, `showSeatIn3D`, `venue3D`, `set3DNavigationMode`, `openSeatView`, `closeSeatView`, `seatStill` |
 | Native-overlay coordination | `setThemeMode`, `setMapInteractionEnabled`, `setViewportInsets`, `setScreenReaderEnabled` |
-| Cart and holds | `removeObject`, `removeWithUndo`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
+| Cart and holds | `removeObject`, `removeCartLines`, `removeWithUndo`, `removeTogether`, `undoLastRemoval`, `resumeHold`, `extendHold`, `abort`, `reselectLapsedSeats`, `releasePickerOwnedHold` |
 | Waiting line | `joinLine` |
 | Host prices | `setPricing` |
 | A suite without a price | `suiteRequest`, `sendSuiteRequest`, `dismissSuiteRequest`, `leaveSuiteRequest` |
@@ -957,10 +994,15 @@ lifecycleScope.launch {
 
 `rendererPageLoaded` is `true` when the pinned credential-free mobile document
 finishes warming and `false` when that optional page step times out or fails
-after the engine starts. `pickerSessionCreated` is always `false`. The
-prewarmer receives no event identity, credentials, or hold; stores only
+after the engine starts. `pickerSessionCreated` is always `false`. This call
+receives no event identity, credentials, or hold; stores only
 application context; and destroys its temporary hardened WebView immediately
-after the attempt. Concurrent calls share the process startup. Cancelling a
+after the attempt.
+
+`prewarm(applicationContext, configuration)` also keeps the page, for the next
+`SeatLayerPickerMapView` that loads, and asks for the event's map in advance where
+the event has a public key and the page names `page-prepare-v1`. The page is let go
+after five minutes, when Android asks for memory, or with `cancelPrewarm()`. Concurrent calls share the process startup. Cancelling a
 caller stops its wait, not the platform startup already in flight.
 
 The raw and picker map Views are created lazily during `load` and wait for an

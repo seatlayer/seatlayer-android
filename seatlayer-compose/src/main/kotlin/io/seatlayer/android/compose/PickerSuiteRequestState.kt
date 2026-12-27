@@ -23,9 +23,12 @@ internal val SeatLayerPickerScope.suiteOnCard: SeatLayerPickerSuiteRequest?
     get() = state.presentation.suiteRequest
         ?.takeIf { !options.readOnly && state.seatView == null }
 
-/** Whether a card stands over the map: a seat's, or that of a suite without a price. */
+/**
+ * Whether a card stands over the map: a seat's, one that asks how many, or that of a
+ * suite without a price.
+ */
 internal val SeatLayerPickerScope.cardOverMap: Boolean
-    get() = suiteOnCard != null ||
+    get() = suiteOnCard != null || state.presentation.activePrompt != null ||
         (options.chrome.showConfirmCard && state.presentation.candidateSeat != null)
 
 /**
@@ -34,7 +37,7 @@ internal val SeatLayerPickerScope.cardOverMap: Boolean
  */
 @Composable
 internal fun SeatLayerPickerScope.cartWaitsForCard(): Boolean =
-    state.presentation.candidateSeat != null ||
+    state.presentation.candidateSeat != null || state.presentation.activePrompt != null ||
         (suiteOnCard != null && !LocalPickerWideLayout.current)
 
 /**

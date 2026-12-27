@@ -88,8 +88,7 @@ public class PickerSuiteViewsTest {
             }
         }
 
-        text("Suite 4").assertCountEquals(1)
-        text("12 guests\u00a0· Whole suite").assertCountEquals(1)
+        text("Suite 4\u00a0· 12 guests\u00a0· Whole suite").assertCountEquals(1)
         text("Rows A–B, seats 1–6").assertCountEquals(1)
         text("USD 3000.00").assertCountEquals(1)
         text("USD 250.00").assertCountEquals(0)
@@ -98,7 +97,7 @@ public class PickerSuiteViewsTest {
         text("USD 3078.00").assertCountEquals(1)
         text(COUNT).assertCountEquals(1)
         text(strings.ticketCount(13)).assertCountEquals(0)
-        text("A · 12,  Suite 4").assertCountEquals(1)
+        text("Section 102 A-12, Suite 4").assertCountEquals(1)
     }
 
     @Test
@@ -153,8 +152,7 @@ public class PickerSuiteViewsTest {
             }
         }
 
-        text("Suite 4").assertCountEquals(1)
-        text("Guests\u00a012").assertCountEquals(1)
+        text("Suite 4\u00a0· Guests\u00a012").assertCountEquals(1)
         // The one ticket's price, and nothing that adds up parts of a suite.
         text("USD", substring = true).assertCountEquals(1)
         composeRule.onAllNodesWithContentDescription("${strings.removeSeat} Suite 4")

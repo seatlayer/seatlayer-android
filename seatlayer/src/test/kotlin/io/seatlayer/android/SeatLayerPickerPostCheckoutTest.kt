@@ -50,6 +50,23 @@ class SeatLayerPickerPostCheckoutTest {
     }
 
     @Test
+    fun aLineSaysWhetherTheHoldKeepsItWhereThePageDoes() {
+        val snapshot = requireNotNull(
+            decodeSeatLayerPickerSnapshot(
+                json(
+                    """
+                    {"schema":"$SEATLAYER_PICKER_SNAPSHOT_SCHEMA","sessionId":"s","revision":1,
+                     "event":{"key":"ev","currency":"EUR"},"hold":{"active":true,"ownership":"picker"},
+                     "cart":{"items":[{"label":"A-1","held":true},{"label":"A-2","held":false},{"label":"A-3"}]}}
+                    """.trimIndent(),
+                ),
+            ),
+        )
+
+        assertEquals(listOf(true, false, null), snapshot.cartLines.map { it.held })
+    }
+
+    @Test
     fun aHoldThatNoLongerCoversTheSelectionIsReplacedOnContinue() = runTest {
         var mismatched = false
         val fixture = CheckoutFixture { command, _ ->

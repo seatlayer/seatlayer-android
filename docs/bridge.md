@@ -9,7 +9,7 @@ SeatLayer Android exposes two intentionally separate hosted bridge profiles:
 
 Adding the native picker does not renegotiate or change an existing raw
 integration. Both profiles load the immutable
-`seatlayer-js@1.7.18/mobile.html` runtime.
+`seatlayer-js@1.7.19/mobile.html` runtime.
 
 **Wire names are unchanged in 0.4.0.** The 0.4.0 release renames a number of
 Kotlin symbols to the names every SeatLayer buyer SDK shares, but every
@@ -120,6 +120,8 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `seat-still-3d-v1` | the view from a seat as a picture, for its card in 3D: `picker.seatStill` |
 | `seat-still-map-v1` | the same picture on the map, where `snapshot.features.seatStillOnMap` is true |
 | `seats-together-v1` | the free seats beside the pressed one: `count` in `picker.setSelectionFocus`, and `snapshot.selection.together` |
+| `table-card-v1` | the map behind the card of a table: its guests as `count` in `picker.setSelectionFocus`, all of it in sight with `picker.frameSeat`, and `snapshot.selection[].screenSize` |
+| `cart-lines-remove-v1` | several lines taken off the cart at once: `labels` in `picker.removeCartLine` |
 
 **Present-only reads.** Three capabilities gate no command at all. They say only
 that the runtime puts a field in its snapshot, and the SDK decodes that field
@@ -171,6 +173,11 @@ the last `suite.ask`. It answers `{ sent: true }`, or `{ sent: false }` with
 `fields` (`name`, `email`: what is wrong with each) and `messageText`, in the
 buyer's language. It does not wait for other commands, and they do not wait for it.
 
+`picker.removeCartLine` takes `{ label }`. With `cart-lines-remove-v1` it takes
+`{ labels }` too and gives all of those lines back in one step, such as the standing
+tickets of one area (`removeCartLines`). A page without it is sent one command for each
+line.
+
 `picker.setSelectionFocus`, with `seats-together-v1`, takes `{ seatId, count }`: the
 pressed seat, and how many seats the buyer wants in all. The page selects free seats
 beside it and names them in `selection.together` of the next snapshot:
@@ -178,6 +185,11 @@ beside it and names them in `selection.together` of the next snapshot:
 can be. The seat card sends `count: 1` when it opens and the new number at each press.
 `{ seatId: null }` ends the question: seats that were added stay, and when the
 pressed seat is given back, the page gives back the others with it.
+
+For a table that is sold to a party, the `count` is its guests, and a page with
+`table-card-v1` marks as many of its chairs. The number the table is sold for changes with
+`picker.setTableQuantity` only. `screenSize: { w, h }` of a selected table is what it takes of
+the map round its `screenPoint`, its chairs included.
 
 A seat that its holder sells on has `resale: { seatIds }` in the snapshot's
 selection: the seats that go together, itself among them. One id is a seat that is sold
@@ -276,6 +288,9 @@ when it does not:
 | `selection[].screenPoint` | where the seat is on screen, so a card can be placed off it |
 | `features.seatStillOnMap` | the seat card asks for a drawn view on the map too |
 | `selection.together` | the seats one card asks about: their names, their prices and the count on it |
+| `gaAreas[].displayLabel`, `displayType` and `entrance` | what the card of a standing area calls it, and the way in |
+| `gaAreas[].bookingMode`, `minOccupancy` and `maxOccupancy` | an area that is sold to one party: its card asks for guests |
+| `gaAreas[].wheelchairPlaces` and `wheelchairAvailable` | how many wheelchair spaces of an area are left |
 | `selection[].aisle`, `entrance` and `boothType` | where the seat is, on the seat card |
 | `selection[].accessibility`, `wheelchairSpaceType`, `restrictedView`, `obstructedView`, `premium`, and the organizer's note | the seat notes on the seat card, and the same words on the cart card |
 | `selection[].seatViewThumb`, `sightlineMetres`, `seatViewConfidence` | the photograph from the seat, its distance to the stage, and how the view was produced |
@@ -415,7 +430,7 @@ Replies arriving after a timeout, reload, or destroyed session are discarded.
 The exact production page is:
 
 ```text
-https://cdn.seatlayer.io/seatlayer-js@1.7.18/mobile.html
+https://cdn.seatlayer.io/seatlayer-js@1.7.19/mobile.html
 ```
 
 The AndroidX WebKit listener accepts only main-frame messages from the exact
@@ -432,7 +447,7 @@ transport failure instead of a silent blank view.
 
 Use matching versions of the Android core and Compose artifacts. 0.4.0 moves
 the hosted renderer pin from `0.71.5` to `1.2.0`, 0.5.0 to `1.2.1`, 0.6.0 to
-`1.7.9`, 0.7.0 to `1.7.14`, 0.8.0 to `1.7.16` and 0.9.0 to `1.7.18`. Wire names are
+`1.7.9`, 0.7.0 to `1.7.14`, 0.8.0 to `1.7.16` and 0.9.0 to `1.7.19`. Wire names are
 unchanged; a command that can place a hold waits at least 45 seconds, and the page has
 45 seconds to report ready.
 
@@ -440,7 +455,7 @@ unchanged; a command that can place a hold waits at least 45 seconds, and the pa
 | --- | --- |
 | Android core | `0.9.0` |
 | Android Compose | `0.9.0` |
-| Hosted SeatLayer mobile runtime | `1.7.18` |
+| Hosted SeatLayer mobile runtime | `1.7.19` |
 | Raw bridge protocol | `1` |
 | Native picker bridge protocol | `2` |
 | Picker snapshot schema | `seatlayer.picker.snapshot/1` |

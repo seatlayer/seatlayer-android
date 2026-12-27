@@ -290,7 +290,11 @@ Three layers can be mixed without forking the SDK:
    ready-made picker. `SeatLayerPickerOptions(max3DSeats = ...)`: 3D opens for venues up to 60,000 seats; on a touch screen the default is 30,000 unless you set this option.
    A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
    `initialBuyerView = SeatLayerInitialBuyerView.Map` or `.Venue3D` to decide it
-   in the app. Where 3D cannot be shown the map stays. `enable3DCrowd = false`
+   in the app. `open3DFromSeats = 500` opens a chart left on Automatic in 3D from 500
+   seats on; it needs a page that names `first-view-by-size-v1`. Where 3D cannot be
+   shown the map stays. `leaveSlow3D = true` takes a
+   picker that opened in 3D back to the map, with a message, on a device that draws
+   3D too slowly; it needs a page that names `leave-slow-3d-v1`. `enable3DCrowd = false`
    removes the standing crowd from 3D, and
    `touchNavigation3D = SeatLayer3DTouchNavigation.Classic` keeps the earlier 3D
    gestures with their button. While the buyer looks at the map the page makes 3D
@@ -727,7 +731,7 @@ part.
 | `SeatConfirmation` | `SeatLayerPickerSeatConfirmation`, `SeatLayerPickerTierSelector`, and `SeatLayerPickerTierChoices` |
 | `ConfirmCard` | `SeatLayerConfirmCard` |
 | `GeneralAdmissionPrompt` | `SeatLayerPickerGeneralAdmissionPrompt` |
-| `TablePrompt` | `SeatLayerPickerTablePrompt` |
+| `TablePrompt` | `SeatLayerPickerTablePrompt`: how many guests at a table. The ready-made seat card asks it itself; this is for a card of your own |
 | `CartList` | `SeatLayerPickerCartList` |
 | `CartSheet` | `SeatLayerPickerCartSheet` |
 | `Venue3D` | `SeatLayerVenue3D` |
@@ -760,20 +764,25 @@ headless commands, lifecycle duties, and capability matrix.
 
 ## Prepare the picker in advance (optional)
 
-Call `SeatLayerPickerPrewarmer.prewarm(applicationContext)` while the event
-details screen is visible. It never creates a picker session and never receives
-an Activity, event key, public key, buyer token or hold.
+Call `SeatLayerPickerPrewarmer.prewarm` when the event screen appears, with the
+configuration you will open:
 
 ```kotlin
 lifecycleScope.launch {
-    val result = SeatLayerPickerPrewarmer.prewarm(applicationContext)
-    check(result.engineStarted)
+    SeatLayerPickerPrewarmer.prewarm(applicationContext, configuration)
 }
 ```
 
-`result.rendererPageLoaded` is `false` when only part of the preparation
-finished; the picker still opens normally. Several callers share one call, and a
-picker opened meanwhile waits for it.
+The page is loaded and kept for the next picker that opens. The event's map comes in
+advance too, for an event with a public key and with a page that names
+`page-prepare-v1`. Nothing is selected or held, and a buyer's own access is never asked
+for beforehand. The page is let go after five minutes, when Android asks for memory, or
+with `SeatLayerPickerPrewarmer.cancelPrewarm()`.
+
+`prewarm(applicationContext)` without a configuration starts Android's WebView engine
+and fills its cache, and keeps no page. With both, `rendererPageLoaded` in the result is
+`false` when only part of the preparation finished; the picker still opens normally. A
+picker opened meanwhile waits for the engine.
 
 ## Run the sample
 

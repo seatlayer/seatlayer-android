@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -19,6 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerPresentationState
 import io.seatlayer.android.SeatLayerPickerRemovalPhase
 import io.seatlayer.android.SeatLayerPickerRemovalUndo
+import io.seatlayer.android.SeatLayerPickerSnapshot
 import io.seatlayer.android.SeatLayerPickerThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -104,8 +104,7 @@ public class PickerWidePanelTest {
 
         composeRule.onAllNodesWithText(strings.findSeatsTogether).assertCountEquals(0)
         val heading = bounds(strings.yourSeats)
-        val ticket = composeRule.onAllNodesWithText("Seat\u00a012", substring = true, useUnmergedTree = true)
-            .onFirst().getUnclippedBoundsInRoot()
+        val ticket = bounds("Section 102\u00a0· Row\u00a0A")
         assertTrue("$ticket follows $heading", ticket.top - heading.bottom < 60.dp)
     }
 
@@ -155,10 +154,15 @@ public class PickerWidePanelTest {
     public fun atALargeTextSizeEverythingOverTheFootScrollsTogether() {
         // A low tablet, where the tickets need more height than there is.
         RuntimeEnvironment.setQualifiers("+sw600dp-w1024dp-h600dp-land")
-        show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart, fontScale = 1.6f)
+        show(SeatLayerPickerOptions(), PickerEvidenceScenario.Cart, fontScale = 1.6f) { snapshot ->
+            // Six rows, each with a card of its own.
+            snapshot.copy(
+                cartLines = (1..6).map { evidenceTicketLine("$it-14", "Section 102", "$it", "14") },
+            )
+        }
 
         composeRule.onNodeWithText(strings.continueToCheckout).assertIsDisplayed()
-        val last = composeRule.onNodeWithText("Seat\u00a014", substring = true, useUnmergedTree = true)
+        val last = composeRule.onNodeWithText("Row\u00a06\u00a0· Seat\u00a014", substring = true, useUnmergedTree = true)
         last.performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(strings.ticketPrices).assertIsNotDisplayed()
     }
@@ -208,9 +212,15 @@ public class PickerWidePanelTest {
         options: SeatLayerPickerOptions,
         scenario: PickerEvidenceScenario = PickerEvidenceScenario.SectionFocus,
         fontScale: Float = 1f,
+        snapshotEdit: (SeatLayerPickerSnapshot) -> SeatLayerPickerSnapshot = { it },
     ) {
         composeRule.showWholePicker(
-            pickerEvidenceScope(scenario, SeatLayerPickerThemeMode.Light, options),
+            pickerEvidenceScope(
+                scenario,
+                SeatLayerPickerThemeMode.Light,
+                options,
+                snapshotEdit = snapshotEdit,
+            ),
             scenario,
             fontScale,
         )

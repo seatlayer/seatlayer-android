@@ -150,7 +150,15 @@ private fun decodePickerSelectedSeat(value: JsonElement): SeatLayerPickerSelecte
         boothType = root.string("boothType")?.takeIf(String::isNotEmpty),
         entrance = root.string("entrance")?.trim()?.takeIf(String::isNotEmpty),
         resale = decodeSeatResale(root["resale"]),
+        screenSize = decodePickerScreenSize(root["screenSize"]),
     )
+}
+
+private fun decodePickerScreenSize(value: JsonElement?): SeatLayerPickerScreenSize? {
+    val root = value as? JsonObject ?: return null
+    val width = finitePickerDouble(root["w"])?.takeIf { it > 0 } ?: return null
+    val height = finitePickerDouble(root["h"])?.takeIf { it > 0 } ?: return null
+    return SeatLayerPickerScreenSize(width, height)
 }
 
 private fun decodePickerScreenPoint(value: JsonElement?): SeatLayerPickerScreenPoint? {
@@ -287,6 +295,8 @@ private fun decodePickerEvent(value: JsonElement?): SeatLayerPickerEventDetails?
         posterUrl = root.string("posterUrl"),
         salesClosed = root.boolean("salesClosed") ?: false,
         startsAtLabel = root.string("startsAtLabel")?.takeIf(String::isNotBlank),
+        salesState = root.string("salesState")?.takeIf(String::isNotBlank),
+        venueSelling = root.boolean("venueSelling") ?: false,
     )
 }
 
@@ -377,6 +387,14 @@ internal fun decodeSeatLayerPickerGeneralAdmissionArea(
         price = finitePickerDouble(root["price"]),
         currency = root.string("currency"),
         tiers = decodePickerList(root["tiers"], ::decodePickerTier),
+        displayLabel = root.words("displayLabel"),
+        displayType = root.words("displayType"),
+        entrance = root.words("entrance"),
+        bookingMode = root.words("bookingMode"),
+        minOccupancy = exactPickerInteger(root["minOccupancy"]),
+        maxOccupancy = exactPickerInteger(root["maxOccupancy"]),
+        wheelchairPlaces = exactPickerInteger(root["wheelchairPlaces"]),
+        wheelchairAvailable = exactPickerInteger(root["wheelchairAvailable"]),
     )
 }
 
@@ -460,6 +478,7 @@ private fun decodePickerCartLine(value: JsonElement): SeatLayerPickerCartLine? {
         seatNumber = root.string("seatNumber"),
         suiteId = root.string("suiteId")?.takeIf(String::isNotEmpty) ?: suite?.id,
         suite = suite,
+        held = root.boolean("held"),
     )
 }
 

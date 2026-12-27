@@ -37,6 +37,27 @@ internal fun SeatLayerPickerSelectedSeat.mayBeAskedAbout(ownHoldActive: Boolean)
     seatLayerPickerMayAskAboutSeat(status, ownHoldActive)
 
 /**
+ * Puts [table] in the cart for [guests], in the ticket type [tierId], and answers the
+ * question about it and no other.
+ *
+ * For a card of your own, with the table it asks about: the buyer may have pressed
+ * another one by the time the page has answered. It throws where the page refuses, and
+ * the question is still open then.
+ */
+public suspend fun SeatLayerPickerController.confirmTable(
+    table: SeatLayerPickerSelectedSeat,
+    guests: Int,
+    tierId: String? = null,
+    ttlMillis: Int? = null,
+) {
+    answersOnTheWay.sending(table.label) {
+        if (tierId != null && tierId != table.tierId) setSeatTier(table.id, tierId)
+        setTableQuantity(table.label, guests, ttlMillis)
+        stateHolder.answer(table)
+    }
+}
+
+/**
  * The seat a new card stands over: the last one tapped that [mayAsk] allows.
  *
  * One tap on a whole suite selects all of its seats. They are one question, so

@@ -5,6 +5,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -21,11 +24,12 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * One hardened renderer host shared by the raw map, the picker, the Season and
  * the run. Each host loads one page, which must be one of the pinned hosted
- * pages.
+ * pages. Without a [parent] the page is prepared for a place that is not there
+ * yet, see [moveInto].
  */
 internal class SeatLayerRendererHost(
     context: Context,
-    private val parent: ViewGroup,
+    parent: ViewGroup?,
     private val requireHostedAdapter: Boolean,
     private val onMessage: (String) -> Unit,
     private val onTransportFailure: (message: String, cause: Throwable?) -> Unit,
@@ -39,6 +43,7 @@ internal class SeatLayerRendererHost(
     }
 
     private val webView = WebView(context)
+    private val main = Handler(Looper.getMainLooper())
     private var destroyed = false
 
     /** The renderer exited or the host was torn down: load a new host. */
@@ -56,6 +61,13 @@ internal class SeatLayerRendererHost(
         get() = supportsMessageListener && (!requireHostedAdapter || supportsDocumentStart)
 
     init {
+        parent?.let(::show)
+        hardenWebView()
+        if (supportsMessageListener) installMessageListener()
+        if (supportsDocumentStart) installHostedAdapter()
+    }
+
+    private fun show(parent: ViewGroup) {
         parent.addView(
             webView,
             ViewGroup.LayoutParams(
@@ -63,9 +75,26 @@ internal class SeatLayerRendererHost(
                 ViewGroup.LayoutParams.MATCH_PARENT,
             ),
         )
-        hardenWebView()
-        if (supportsMessageListener) installMessageListener()
-        if (supportsDocumentStart) installHostedAdapter()
+    }
+
+    /**
+     * Puts a page that was prepared without a place into [parent].
+     *
+     * It gets its size at once and not with the next layout: a page that is
+     * ready to draw would frame the map in no room, and once more in the right one.
+     */
+    fun moveInto(parent: ViewGroup) {
+        show(parent)
+        if (parent.width <= 0 || parent.height <= 0) return
+        webView.measure(
+            View.MeasureSpec.makeMeasureSpec(parent.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(parent.height, View.MeasureSpec.EXACTLY),
+        )
+        webView.layout(0, 0, parent.width, parent.height)
+    }
+
+    private fun WebView.leaveParent() {
+        (parent as? ViewGroup)?.removeView(this)
     }
 
     @Suppress("SetJavaScriptEnabled")
@@ -120,7 +149,7 @@ internal class SeatLayerRendererHost(
             ): Boolean {
                 val answers = !destroyed
                 destroyed = true
-                parent.removeView(view)
+                view.leaveParent()
                 view.destroy()
                 if (answers) onPageLost()
                 return true
@@ -161,7 +190,8 @@ internal class SeatLayerRendererHost(
     override fun send(envelope: Envelope) {
         if (destroyed) throw SeatLayerException.Destroyed()
         val wireLiteral = JsonPrimitive(envelope.encode()).toString()
-        webView.post {
+        // Not `webView.post`: a view without a place keeps its work until it has one.
+        main.post {
             if (!destroyed) {
                 webView.evaluateJavascript(
                     "window.__slBridge&&window.__slBridge.recv($wireLiteral);",
@@ -177,7 +207,7 @@ internal class SeatLayerRendererHost(
         webView.stopLoading()
         webView.loadUrl("about:blank")
         webView.clearHistory()
-        parent.removeView(webView)
+        webView.leaveParent()
         webView.destroy()
     }
 

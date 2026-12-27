@@ -69,11 +69,19 @@ public fun seatLayerPickerIsSoldOut(state: SeatLayerPickerState): Boolean {
     return seated.all { it.available <= 0 }
 }
 
+/** The same, unless sales are closed: that is said in its own words, and the map stays in sight. */
+@Composable
+internal fun pickerSaysSoldOut(): Boolean {
+    val state = LocalSeatLayerPickerScope.current.state
+    val closed = state.snapshot?.event?.salesClosed == true && !pickerLineSpeaks()
+    return !closed && seatLayerPickerIsSoldOut(state)
+}
+
 /** Nothing seated is left. Informational — the picker offers no waitlist. */
 @Composable
 public fun SeatLayerPickerSoldOutOverlay(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    if (!scope.state.isReady || !seatLayerPickerIsSoldOut(scope.state)) return
+    if (!scope.state.isReady || !pickerSaysSoldOut()) return
     val snapshot = scope.state.snapshot
     val eyebrow = (
         snapshot?.branding?.brandName
@@ -131,7 +139,8 @@ public fun SeatLayerPickerSoldOutOverlay(modifier: Modifier = Modifier) {
 }
 
 /**
- * "Sales are closed", said once, where the tickets would have been.
+ * Why tickets can not be bought now, said once, where the tickets would have
+ * been, with the event's own date under it.
  *
  * Neutral by design: an accent-coloured panel reads as something to act on,
  * and there is nothing here to act on.
@@ -139,15 +148,20 @@ public fun SeatLayerPickerSoldOutOverlay(modifier: Modifier = Modifier) {
 @Composable
 public fun SeatLayerPickerSalesClosedStatement(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
-    val event = scope.state.snapshot?.event ?: return
-    // A sale that has not opened yet is not one that has ended, and the waiting
-    // line says when it opens.
-    if (!event.salesClosed || pickerLineSpeaks()) return
+    val snapshot = scope.state.snapshot ?: return
+    // Before a sale opens the page says closed too, and the waiting line says
+    // when it does open.
+    if (!pickerSaysSalesClosed()) return
+    val words = pickerSalesClosedWords(
+        snapshot,
+        scope.strings,
+        held = scope.state.presentation.confirmedCart(snapshot).totals.quantity,
+    )
     PickerStatementCard(
-        title = scope.strings.salesClosed,
-        body = scope.strings.salesClosedCopy,
+        title = words.title,
+        body = words.sentence,
         modifier = modifier,
-        footnote = event.venue?.takeIf(String::isNotBlank),
+        footnote = snapshot.event.startsAtLabel ?: snapshot.event.venue?.takeIf(String::isNotBlank),
     )
 }
 

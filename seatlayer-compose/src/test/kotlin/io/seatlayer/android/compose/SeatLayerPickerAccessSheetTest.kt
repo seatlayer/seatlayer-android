@@ -5,18 +5,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerAccessNeed
@@ -28,6 +35,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 /**
@@ -59,9 +67,34 @@ public class SeatLayerPickerAccessSheetTest {
         composeRule.onNodeWithText(WHEELCHAIR)
             .assertHasClickAction()
             .assertHeightIsAtLeast(PICKER_ACCESS_ROW_HEIGHT.dp)
-        composeRule.onAllNodesWithText("8 free").assertCountEquals(2)
-        composeRule.onNodeWithContentDescription("$WHEELCHAIR, 8 free").assertIsOn()
-        composeRule.onNodeWithContentDescription("Step-free, 4 free").assertIsOff()
+        composeRule.onAllNodesWithText("8 available").assertCountEquals(2)
+        composeRule.onNodeWithContentDescription("$WHEELCHAIR, 8 available").assertIsOn()
+        composeRule.onNodeWithContentDescription("Step-free, 4 available").assertIsOff()
+    }
+
+    @Test
+    public fun longerWordsForTheFigureTakeTheirRoomFromTheName() {
+        val strings = SeatLayerPickerStrings.localized("el")
+        showSheet(listOf(SeatLayerPickerAccessNeed("wheelchair", 128)), strings = strings)
+
+        val figure = composeRule.onNodeWithText(strings.accessFreeCount(128), useUnmergedTree = true)
+        figure.assertWidthIsAtLeast((PICKER_ACCESS_COUNT_COLUMN + 1f).dp)
+        val bounds = figure.getUnclippedBoundsInRoot()
+        val name = composeRule
+            .onNodeWithText(strings.accessNeeds.getValue("wheelchair"), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        assertTrue("$name and $bounds", name.right <= bounds.left)
+        assertEquals(1, linesOf(figure))
+    }
+
+    @Test
+    public fun inLargeTypeTheFigureStandsUnderItsName() {
+        showSheet(listOf(SeatLayerPickerAccessNeed("wheelchair", 8)), fontScale = 2f)
+
+        val name = composeRule.onNodeWithText(WHEELCHAIR, useUnmergedTree = true)
+        val figure = composeRule.onNodeWithText("8 available", useUnmergedTree = true)
+        assertTrue(figure.getUnclippedBoundsInRoot().top >= name.getUnclippedBoundsInRoot().bottom)
+        assertEquals(1, linesOf(figure))
     }
 
     @Test
@@ -193,6 +226,12 @@ public class SeatLayerPickerAccessSheetTest {
         const val WHEELCHAIR = "Wheelchair space"
     }
 
+    private fun linesOf(node: SemanticsNodeInteraction): Int {
+        val laidOut = mutableListOf<TextLayoutResult>()
+        node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(laidOut)
+        return laidOut.single().lineCount
+    }
+
     private fun showSheet(
         needs: List<SeatLayerPickerAccessNeed>,
         active: List<String> = emptyList(),
@@ -202,15 +241,25 @@ public class SeatLayerPickerAccessSheetTest {
                 limitedView = true,
                 colorblindSafe = true,
             ),
+        strings: SeatLayerPickerStrings = SeatLayerPickerStrings.localized("en"),
+        fontScale: Float = 1f,
     ) {
-        val scope = pickerAccessScope(needs = needs, active = active)
+        // The sheet is a window of its own and reads the device's text size again.
+        RuntimeEnvironment.setFontScale(fontScale)
+        val fixture = pickerAccessScope(needs = needs, active = active)
+        val scope = object : SeatLayerPickerScope by fixture {
+            override val strings: SeatLayerPickerStrings = strings
+        }
         composeRule.setContent {
             SeatLayerPickerThemeProvider(
                 mode = SeatLayerPickerThemeMode.Light,
                 explicitTheme = scope.theme,
                 branding = null,
             ) {
-                CompositionLocalProvider(LocalSeatLayerPickerScope provides scope) {
+                CompositionLocalProvider(
+                    LocalSeatLayerPickerScope provides scope,
+                    LocalDensity provides Density(LocalDensity.current.density, fontScale),
+                ) {
                     Column(Modifier.fillMaxSize().background(scope.theme.background)) {
                         SeatLayerPickerAccessibilityFiltersForEvidence(
                             availability = availability,

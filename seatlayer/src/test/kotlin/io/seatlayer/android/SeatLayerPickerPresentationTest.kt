@@ -156,21 +156,34 @@ class SeatLayerPickerPresentationTest {
             SeatLayerPickerBackStep.Venue3D,
             SeatLayerPickerPresentationState(candidateSeat = pending).nextBackStep(venue3D),
         )
+        val view = SeatLayerSeatView(
+            seatId = "seat-2",
+            title = "A-2",
+            caption = null,
+            badge = null,
+            real = true,
+            generated = false,
+            dragHint = null,
+        )
         assertEquals(
             SeatLayerPickerBackStep.Panorama,
-            SeatLayerPickerPresentationState(candidateSeat = pending).nextBackStep(
-                venue3D,
-                SeatLayerSeatView(
-                    seatId = "seat-2",
-                    title = "A-2",
-                    caption = null,
-                    badge = null,
-                    real = true,
-                    generated = false,
-                    dragHint = null,
-                ),
-            ),
+            SeatLayerPickerPresentationState(candidateSeat = pending).nextBackStep(venue3D, view),
         )
+        // The view opens from the card about a table, also from the one over the open cart.
+        val table = SeatLayerPickerPresentationState(
+            pendingTable = pending,
+            activePrompt = SeatLayerPickerPrompt.Table(pending),
+            cartExpanded = true,
+        )
+        assertEquals(SeatLayerPickerBackStep.Panorama, table.nextBackStep(section, view))
+        assertEquals(SeatLayerPickerBackStep.Prompt, table.nextBackStep(section))
+        val inCart = SeatLayerPickerPresentationState(
+            candidateSeat = pending,
+            cardIntent = SeatLayerPickerCardIntent.Remove,
+            cartExpanded = true,
+        )
+        assertEquals(SeatLayerPickerBackStep.Panorama, inCart.nextBackStep(section, view))
+        assertEquals(SeatLayerPickerBackStep.Confirmation, inCart.nextBackStep(section))
     }
 
     @Test

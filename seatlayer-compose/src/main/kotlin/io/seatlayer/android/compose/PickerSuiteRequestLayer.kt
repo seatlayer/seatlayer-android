@@ -45,7 +45,7 @@ internal fun PickerSuiteRequestLayer(
             lifted = true
         } else if (lifted) {
             lifted = false
-            val next = scope.state.presentation.candidateSeat
+            val next = scope.state.presentation.run { candidateSeat ?: pendingTable }
             if (wide || next == null) scope.controller.restoreSeatLift()
         }
     }

@@ -285,6 +285,7 @@ internal fun CompactCards(
     )
     Box(Modifier.fillMaxSize().pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT)) {
         PickerSeatCardLayer(place, SeatLayerPickerPart.ConfirmCard, builders)
+        PickerPromptLayer(place, builders)
         PickerSuiteRequestLayer(place, builders)
     }
 }
@@ -495,7 +496,12 @@ internal fun PickerCart(
                 SeatLayerPickerPart(
                     SeatLayerPickerPart.CartList,
                     builders[SeatLayerPickerPart.CartList],
-                ) { SeatLayerPickerCartList(compact = compact) }
+                ) {
+                    SeatLayerPickerCartList(
+                        compact = compact,
+                        changesGuests = LocalSeatLayerPickerScope.current.options.seatCardIsReadyMade(builders),
+                    )
+                }
             },
             bestAvailable = {
                 SeatLayerPickerPart(
@@ -514,7 +520,7 @@ internal fun PickerCart(
     }
 }
 
-/** What stands over the map on every width: the controls of a scene, and the prompts. */
+/** What stands over the map on every width: the controls of a scene. */
 @Composable
 internal fun BoxScope.PickerMapOverlays(
     builders: SeatLayerPickerBuilders,
@@ -574,20 +580,6 @@ internal fun BoxScope.PickerMapOverlays(
             SeatLayerPickerPart.SeatViewChrome,
             builders[SeatLayerPickerPart.SeatViewChrome],
         ) { SeatLayerSeatViewChrome() }
-    }
-    Box(
-        Modifier
-            .matchParentSize()
-            .pickerReadingOrder(SeatLayerPickerReadingOrder.PROMPT),
-    ) {
-        SeatLayerPickerPart(
-            SeatLayerPickerPart.GeneralAdmissionPrompt,
-            builders[SeatLayerPickerPart.GeneralAdmissionPrompt],
-        ) { SeatLayerPickerGeneralAdmissionPrompt() }
-        SeatLayerPickerPart(
-            SeatLayerPickerPart.TablePrompt,
-            builders[SeatLayerPickerPart.TablePrompt],
-        ) { SeatLayerPickerTablePrompt() }
     }
 }
 

@@ -395,8 +395,9 @@ and its dot pulses. Copy `strings.heldFor`. It is never hidden while the hold
 lives: the countdown is said once, here.
 
 **Sales-closed pill.** Same pill geometry, deliberately neutral — the text
-colour on a lightly text-tinted surface, never the accent. Copy
-`strings.salesClosedPill`. A padlock glyph leads it.
+colour on a lightly text-tinted surface, never the accent. Copy by the reason
+(§3.13.4). A padlock glyph leads it. It takes at most half of the header and ends
+in an ellipsis past that: the cart says the same in full.
 
 **States.** compact / wide; with and without a hold; expiring; sales closed;
 event name known from the host before the runtime reports it (the runtime's name
@@ -417,7 +418,8 @@ countdown updates politely, not assertively — it must not interrupt a screen
 reader every second; announce it on the minute and on the expiring transition.
 
 **Snapshot.** `event.name`, `event.venue`, `event.startsAtLabel` (optional
-string; absent until the runtime sends it), `event.salesClosed`, `branding.logoUrl`,
+string; absent until the runtime sends it), `event.salesClosed`, `event.salesState`
+(optional string), `branding.logoUrl`,
 `branding.brandName`, `hold.active`, `hold.expiresAt`, `hold.owner`.
 
 ### 3.2 Price rail, chips and All prices
@@ -1010,7 +1012,7 @@ fits**; a row whose name wraps grows, with 6 above and below the name:
 | icon | `size.accessRowIconCell` (20) | the attribute's own drawing at `size.accessRowIconSize`, in `color.*.mutedText` |
 | gap | `size.accessRowGap` (10) | — |
 | label + ⓘ | flexible | the short name at `size.accessRowLabelFontSize` / w600 in `color.*.text`, wrapping (never cut); then, only where the row has a note, the ⓘ in a 36-wide column |
-| count | 68, trailing-aligned | `strings.accessFreeCount`, or `0`; wide enough for "999 free" |
+| count | at least 68, trailing-aligned | `strings.accessFreeCount`, or `0`, on one line and never cut: a language with longer words takes the room from the name. At a text size over 1.3 it stands under the name instead, at its leading edge, and the row has no count column |
 | gap | `size.accessRowSwitchGap` (12) | — |
 | switch | `size.accessSwitchWidth` × `size.accessSwitchHeight` | drawn, not the platform's |
 
@@ -1052,7 +1054,7 @@ the two do different things. Where the count is not pressable it is the static
 muted figure it has always been.
 
 This is where the web and the phone diverge on purpose. The web's menu is a
-popover over the map, so its `12 free` button steps the camera with the menu
+popover over the map, so its `12 available` button steps the camera with the menu
 still open; a modal bottom sheet covers the map, so the phone hands the walk to
 a control that lives where the map is visible.
 
@@ -1625,11 +1627,14 @@ stand `size.confirmBodyGap` apart.
    row with its section prefix stripped**, or the card reads "Row Stalls D C".
 
    **A table booked as one** (`objectType` table with a `bookingMode`) is
-   "Table T2", and its party stands with where it is: "Gallery · Guests 2–6"
-   (`capacity` for a whole table, `minOccupancy`–`maxOccupancy` for a party
-   table). The 3D view's caption says the same facts.
+   "Table T2": `strings.tableWord` with the table's own name, or that name alone
+   where it starts with the word already. Its guests have a part of their own
+   (item 7). The 3D view's caption says them with the name, "Gallery · Guests
+   2–6 · Table T2" (`capacity` for a whole table, `minOccupancy`–`maxOccupancy`
+   for a party table).
 
-   The price is that of the chosen ticket type.
+   The price is that of the chosen ticket type. A table's is the one of all its
+   guests, with `strings.priceEach` over it.
 5. **Seat notes**: §3.8.9.
 6. **Ticket types**, where the seat has more than one: a row each, at least
    `size.confirmTierHeight`, `size.confirmTierGap` apart, with a mark of
@@ -1638,13 +1643,15 @@ stand `size.confirmBodyGap` apart.
    accent does not reach 3:1. `strings.ticketType` is only spoken. One type alone
    is no choice: only its guidance is said (`strings.tierCompanionGuidance` and
    its kin).
-7. **The passport** (§3.8.7), the **host's own words** (§3.8.3b) and **Seats
-   together** (§3.8.3a), in that order.
+7. **The passport** (§3.8.7), the **host's own words** (§3.8.3b), **the guests of
+   a table** (§3.13.12) and **Seats together** (§3.8.3a), in that order.
 8. **The answers**, `size.confirmActionHeight` tall:
    - **Add seat**, the accent, `radius.confirmPrimary`, at
      `size.confirmPrimaryFontSize` w700. Copy: `strings.addSeat` for a seat,
-     `strings.select` for a booth, table or general-admission unit,
-     `strings.addSeats` for several. **No price on the button.**
+     `strings.select` for a booth or a general-admission unit,
+     `strings.addSeats` for several, `strings.addTable` for a table sold whole and
+     `strings.addTableFor` ("Add table for 4") for a party. **No price on the
+     button.**
    - **The way to look**, one and only one. Where the seat can be flown to in 3D
      and the buyer is not at it yet it is `strings.lookAround`, with a cube.
      Otherwise it is `strings.viewFromHere`, with an eye, spoken as
@@ -1856,12 +1863,21 @@ is no ticket type to choose either; where there was, the one that was bought sta
 with where the seat is: "Stalls · Standard · Adult".
 On the wide layout it stands beside its seat as the add card does (§3.8.3).
 
+**A table that a party of another size could have** is asked about differently:
+the guests stand on the card, at the number the cart has, and the answer on the
+accent is `strings.keepGuests` ("Keep 4 guests") until the buyer chooses another
+number, and then `strings.changeGuests` ("Change to 5 guests"). It sends
+`picker.setTableQuantity`, and the host hears of no seat selected or removed.
+`strings.removeTable` stands beside it on the quiet ground. A table sold whole has
+that one answer alone.
+
 - **Primary** reads `strings.removeSeat` ("Remove seat", the runtime's own
   `picker.removeSeat`, so both pickers say it the same way in every locale). It
   stands on the quiet ground, not on the accent: taking a seat back is nothing
   the card recommends.
   Pressing it takes the seat back out down the **same path the cart's ✕ uses**
-  (`picker.removeCartLine`), and the seat is then answered for.
+  (`picker.removeCartLine`), and the seat is then answered for. The host hears of
+  it as of the ✕: `onSeatRemoved`, once for each seat that goes.
 - **Cancel keeps the seat.** So does the tap outside, the downward drag and the
   platform's back gesture: they are ways out of the question, not answers to
   it. A stray press on the map must never be the thing that empties a cart.
@@ -2022,7 +2038,7 @@ Inside the venue scene the card asks the same question, in the same place and in
 the same size.
 
 **Every question is asked in the scene**, on a phone and on a wide layout: the
-add card, the remove card, the standing-area prompt (§3.13.11) and the table
+add card, the remove card, the card of a standing area (§3.13.11) and the table
 prompt (§3.13.12). The scene gets **no wash** behind any of them, whatever `scrimColor`
 says. On the wide layout a seat in the scene gets this card at the foot of the
 map: the scene does not say where a seat is drawn, so a card in the middle could
@@ -2226,8 +2242,8 @@ and at least 44 high.
   than that share of it, and under the words where it is wider.
 - **While a seat card is asking** the circle is not drawn and its place is kept,
   the row is drawn at 58 per cent, and nothing in it can be pressed (§3.8.4).
-- **After the sale has closed**, with no seat held, the words are
-  `strings.salesClosed` and there is no button.
+- **While sales are closed**, with no seat held, the words are the title of the
+  reason (§3.13.4) over the event's date, and there is no button.
 
 **Collapsed height is the height of the foot** and the bottom safe inset. Never
 a fixed peek: a surface clipped to a *different* height than the content it
@@ -2273,7 +2289,8 @@ sheet already shows — which is now zero — so peek stays zero and the detent
 table below is unchanged.
 
 **Snapshot.** `cart.ticketCount`, `cart.cartTotal`, `cart.lines[]`, `hold`,
-`event.currency`, `event.salesClosed`, `capabilities.bestAvailable`.
+`event.currency`, `event.salesClosed`, `event.salesState`, `event.venueSelling`,
+`capabilities.bestAvailable`.
 
 ### 3.10 The open sheet, cart cards and foot
 
@@ -2311,58 +2328,95 @@ seat (§3.10.2) leaves the sheet where the buyer put it.
 **Name** `SeatLayerCartList` / `SeatLayerCartCard` ·
 **file** `lib/src/picker/picker_cart_list.dart`
 
-ONE CARD PER TICKET, AND THE SAME CARD ON EVERY WIDTH: the phone draws the same
-card design as desktop. The phone used to draw a second
-cart — a bordered plate of `44` pt hairline-divided lines, with consecutive
-seats folded into runs behind a `+N more`. It saved real pixels and it cost the
-sheet its coherence: a bordered list on its own surface between a band of
-chrome and a shadowed foot reads as three blocks stacked in a panel rather than
-as one panel. **The run model, the fold and the `+N more` are gone**; the open
-sheet caps the list and scrolls instead.
+THE SEATS OF ONE ROW SHARE A CARD, a place alone in its row has one of its own,
+and both are the same cards on every width. The section and the row are said
+once, so four seats beside each other take the room that one of them took
+before, and the open sheet shows a whole cart more often than it scrolls. It
+caps the list and scrolls past that.
 
-Each card is at least `size.cartCardMinHeight` (58) on `color.*.surface`, with
-a hairline border, corner `size.cartCardRadius` (12) and padding
-`size.cartCardPadX` (12) by `size.cartCardPadY` (8). Cards are separated by
-`size.cartCardGap` (6). TWO LINES, the same two for a seat, a table, a suite
-and a standing area:
+Every card stands on `color.*.surface` with a hairline border and the corner
+`size.cartCardRadius` (12). Cards are separated by `size.cartCardGap` (6). All
+the words are one size on lines of `size.cartLineHeight` (20): a place and a
+value at `type.cartValue` (14 / w700) in `color.*.text`, the words before a
+value at `type.cartText` (14 / w500) in `color.*.mutedText`, an amount at
+`type.cartAmount` (14 / w700) in `color.*.text`, tabular. ` · ` stands between
+two facts.
 
-- **Line 1**: a 9 pt category dot with a hairline of the ink at 22 per cent, so
-  a pale category on the panel's own surface is still a disc you can find,
-  `size.cartCardMarkGap` (8), then the **name** at `type.cartCardName`
-  (15 / w700) in `color.*.text`: the section, or the ticket type where the
-  chart has no sections. The name has the line to itself and wraps; it is never
-  cut. The dot stands on its first line.
-- **Line 2**, `size.cartCardLineGap` (2) under it and in line with the name:
-  the **facts**, then the amount and the actions at the end. A fact is its word
-  at `type.cartCardPosition` (13 / w500) in `color.*.mutedText` and its value at
-  `type.cartCardValue` (13 / w700) in `color.*.text`, and ` · ` stands between
-  two: `Row D · Seat 6`. Tabular figures, `size.cartFactLineHeight` (18). Facts
-  that do not fit wrap between two facts, so a seat's number is never cut, and
-  the amount and the actions stay on the last line.
+**One ticket.** `SeatLayerCartCard`: a line of words in the padding
+`size.cartCardPadX` (12) by `size.cartCardPadY` (8), at least
+`size.cartCardMinHeight` (46) high.
 
-| The line is | Line 1 | The facts |
+- A 9 pt category dot with a hairline of the ink at 22 per cent, so a pale
+  category on the panel's own surface is still a disc you can find, and
+  `size.cartCardMarkGap` (8).
+- The **name** and then the **facts**, as one run of text:
+  `Stalls B · Row C · Seat 9`. The name is the section, or the ticket type where
+  the chart has no sections. A text that does not fit wraps between two facts,
+  and nothing is cut. The dot stands on its first line.
+- The amount, the **eye** and the **×** at the end, in the middle of the card's
+  height. The amount is never cut. The actions are `size.cartActionIconSize`
+  (18) glyphs in `color.*.mutedText` inside TIGHT `size.minimumHitTarget`
+  boxes. The eye is drawn only where the host allows it, the runtime advertises
+  `seatView`, and the seat carries an authored photograph.
+
+| The line is | The name | The facts |
 | --- | --- | --- |
-| a seat | its section | `Row D`, `Seat 6` |
-| a table booked as one | `Table T2` | `Guests 4`, the guests on the line |
+| a seat alone in its row | its section | `Row D`, `Seat 6` |
+| a table booked as one | `Table T2` | `4 guests` (`strings.guestCount`), the guests on the line |
 | a whole suite (§3.13.17) | its name | `guestsText`, `kindText`, and `placeText` on a line of its own |
-| a standing area | the area's name | the number of tickets |
+| a standing area | the area's name | the number of tickets, `strings.ticketCount` |
 
 A ticket type the buyer had a choice of ends the facts (`Row D · Seat 6 ·
 Child`). The category's own name is not drawn: its colour leads the card. It is
 read out before the name, unless it is the name.
 
-- The amount at `type.cartCardAmount` (15 / w800) in `color.*.text`, tabular,
-  which never truncates.
-- The **eye**, then the **×**, drawn as `size.cartActionIconSize` (18) glyphs in
-  `color.*.mutedText` inside TIGHT `size.minimumHitTarget` boxes. The boxes
-  stand over the lines, in the card's bottom corner, with the glyph on the
-  middle of the last line: a touch target is taller than a line, and in the line
-  it would set the card's height. The eye is drawn only where the host allows
-  it, the runtime advertises `seatView`, and the seat carries an authored
-  photograph.
+**A table whose guests can be changed has `strings.changeWord`** behind them,
+"Table V6 · 4 guests · Change": a small button with a hairline border and round
+ends, its word a point smaller than the line, in a target of
+`size.minimumHitTarget`. It raises the seat card about
+that table (§3.8.4a), as a second press on it in the map does. Its spoken name is the
+word with the table's own line. It is there where the ready-made seat card is: a host
+with a seat card of its own, or a cart on its own, says so
+(`changesGuests`).
 
-**A press on the card's own face — not on the × and not on the eye — takes the
-buyer to the seat.** It sends `picker.frameSeat { seatId, fraction: 0.5 }`, so
+**Standing tickets that are the same are one line**: the same area, category,
+ticket type and price, and on the hold or not. Nothing tells one from another, so
+the line has their number ("Dance Floor", "3 tickets · Student") and their sum, and
+its × takes all of them off, spoken as `strings.removeTickets` and the area's name.
+With `cart-lines-remove-v1` that is one command, `picker.removeCartLine { labels }`,
+and the hold is made again once; an older page gets one command for each ticket. The
+runtime names a place of an area `__sl_ga__<area>__<number>`, which is how the lines
+of one area are known. The booked list (§3.13.10) counts them the same way:
+"Dance Floor × 3".
+
+**The seats of one row.** `PickerCartRowCard`: two or more numbered seats with
+the same section and the same row, or at the same table. The card stands where
+the first of them was chosen, and its seats stand in the order of their numbers
+(6 before 10), in the padding `size.cartCardPadX` (12) by `size.cartRowPadY`
+(10).
+
+- **The heading**: the section and the row, all of it in `color.*.text`:
+  `215 · Row 28`. When all of the seats cost the same, their price ends the line:
+  `4 × €80`. Otherwise the heading counts them, `215 · Row 28 · 6 seats`, and
+  each price stands beside its own seats.
+- **The seats**, `size.cartRowGap` (6) under it: chips of `size.cartChipHeight`
+  (36), at least `size.cartChipMinWidth` (78) wide and `size.cartChipGap` (6)
+  apart, with a hairline border and round ends. A chip has the category's dot,
+  the number and a × of `size.cartChipIconSize` (16). The × is a whole
+  `size.minimumHitTarget` box that reaches 4 pt past the chip on every side, and
+  the number's half is nearly as wide, so that a press meant for the number does
+  not land on the ×.
+- **A price** has the ticket type before it where the buyer had one to choose
+  (`Adult · 2 × €480`) and the offer's mark behind it. One longer than half of
+  the line stands under what it is about, at the end of a line of its own, and is
+  never cut.
+- **Seats with more to say.** Where one of the row's seats has a note or an eye,
+  the row lists them one under the other instead, each a line of
+  `size.minimumHitTarget` under a hairline: the dot, `Seat 3`, its amount and its
+  actions, and its notes under the number.
+
+**A press on a card's own face or on a seat of a row — not on the × and not on
+the eye — takes the buyer to the seat.** It sends `picker.frameSeat { seatId, fraction: 0.5 }`, so
 the map pans the seat to the middle of the band the chrome leaves. **The sheet
 stays where the buyer put it**: the phone map sits above the sheet in the same
 column, so the seat lands in the room the open sheet leaves it, and a buyer can
@@ -2370,7 +2424,7 @@ check one seat after another without reopening the cart each time. A card
 whose line carries no selected seat is not pressable.
 
 **Notes.** What the organizer said about the seat, said ONCE and in WORDS, on
-the card, under a hairline of `color.*.divider` as it is inside it, with
+the card of one ticket, under a hairline of `color.*.divider` as it is inside it, with
 `size.cartNotePadTop` above and below the rule and `size.cartNoteGap` between
 lines. The rows are exactly the rows of §3.8.9 — `seatLayerCartNoteLines` maps
 `seatLayerSeatNotesFor` one to one — so the order is fixed: accommodations,
@@ -2392,15 +2446,46 @@ a lock is not a colour. A held card is never swipeable; its × stays, because
 hiding it left a buyer back from checkout with a washed card and no way to
 change anything, and the runtime's refusal is drawn as a state with a way out.
 
+**A seat chosen after the hold.** The buyer who takes the best seats, which the
+picker holds, and then taps one more has a cart that is kept in part.
+`cart.items[].held` (`cart-line-held-v1`) says which lines are on the hold. While
+the picker owns it, a line with `held: false` is dashed: its chip or its own card
+has a dashed outline in `color.*.mutedText` instead of the hairline, and in a row
+that lists its seats the hairline over it is dashed. Dashes of 3 stand in gaps of
+2, a whole number of them round the outline where the platform leaves that to the
+port. The button counts them (§3.10.3,
+`strings.secureMoreAndCheckout`), and the next hold makes them solid. While the
+host owns the hold the lock says which seats are on it and nothing is dashed: a
+line with `held: false` is an ordinary card, on a card of its own beside the held
+seats of its row, and can be swiped. A runtime that leaves `held` out holds every
+line.
+
 **Motion.** A card arrives on `motion.duration.enter` with a small rise and
 scale-up, staggered across a set that lands together. A card whose removal has
 been asked for fades to `opacity.removing` in the same frame as the press and
 its × goes inert, against a decision that has already been taken; the mark is
 dropped by the snapshot that no longer carries the line, or restored if the
-mutation fails. A swipe on a card settles from the finger, committing past
+mutation fails.
+
+**A ticket that has gone leaves its place behind, and the place closes** over
+`motion.duration.sheet` on `motion.curve.easeEnter`: its height goes to nothing,
+with the gap beside it, while the card fades, and the cards under it move up. A
+seat of a row does the same, a chip in its width and a line in its height, and
+the heading counts without it from the first frame. A row of two that becomes the
+card of one ticket changes its height in the same time, and so does a card that
+gets one line of chips more or less. What is closing is not there to press or to
+read out, and a ticket that is back before the end opens its place again. The
+last ticket leaves with the list. With less movement asked for there is no place
+to close.
+
+A swipe on a card settles from the finger, committing past
 `motion.physics.swipeCommitFraction` of its width or above
 `motion.physics.swipeFlingVelocity`; the red plate under it is clipped to the
-card's own corner.
+card's own corner. The ticket is asked for with the release. The card goes on
+out at the finger's speed and fades on the way as one picture with the red under
+it, which at `opacity.removing` would show through the card. It stays out until
+its ticket has gone and its place closes, and it comes back the same way when
+the ticket stays in the cart.
 
 **Haptics.** `haptics.ticketRemoved`.
 
@@ -2430,7 +2515,8 @@ not a Material grey: a surface-toned ground, muted ink, an inset hairline.
 Label ladder, in priority order. No seats held and a `line.button` from a waiting
 line (§3.13.15) → its words, before anything below. Otherwise:
 
-1. sales closed → disabled, `strings.salesClosedCta`
+1. sales closed and no seats held, or the event has ended → disabled, the
+   button's words of the reason (§3.13.4)
 2. a general-admission prompt is unanswered → disabled,
    `strings.confirmYourTickets`
 3. a seat card is open → the button **keeps the label the ladder would give it
@@ -2451,7 +2537,8 @@ line (§3.13.15) → its words, before anything below. Otherwise:
    on it saying no. Gated exactly as the tray's own card is —
    best-available enabled, not read-only, no existing hold — because a door
    into an empty room is worse than none.
-8. a hold exists and more are pending → `strings.secureMoreAndCheckout`
+8. a hold exists and tickets were chosen since → `strings.secureMoreAndCheckout`
+   with how many (the sum of `quantity` over the lines with `held: false`)
 9. a hold exists, nothing pending → `strings.continueToCheckout`
 10. tickets, no hold → `strings.holdAndCheckout`
 11. nothing picked, and no finder to offer → disabled, `strings.selectSeats`
@@ -2790,13 +2877,36 @@ A polite live region.
 
 Said in five places, each a different job:
 
-- header — `strings.salesClosedPill`, neutral
+- header — the short words below, neutral
 - cart region — the tray statement below, drawn only in the open sheet
-- checkout button — disabled, `strings.salesClosedCta`
-- toast on any attempted action — `strings.salesClosedToast`, warning tone
+- checkout button — disabled, the button's words below
+- toast when the sale closes while the picker is open — the toast below, warning
+  tone
 - **tray statement** (`SeatLayerPickerSalesClosedStatement`) — a card on a
-  neutral text-tinted ground with `strings.salesClosed`,
-  `strings.salesClosedCopy`, and the event's own date line
+  neutral text-tinted ground with the title, the sentence, and the event's own
+  date line
+
+**Why it is closed.** The event says why (`event.salesState`,
+`event.venueSelling`), and all five say the same reason. An event that has not
+opened yet is never said to have ended.
+
+| `salesState` | Title | Sentence | Header | Button | Toast |
+| --- | --- | --- | --- | --- | --- |
+| `setup`, `testable` | `salesNotOpenPill` | `salesNotOpenCopy` | the title | the title | `salesNotOpenCopy` |
+| `paused`, `live` | `salesCloseTitle` | seats held: `salesCloseHeld`; the box office sells on: `salesCloseVenue`; otherwise none | `salesClosedPill` | `salesClosedCta` | `salesCloseSwitch` |
+| `ended` | `eventEndedTitle` | none, the date line says when | the title | `salesClosedCta` | `eventEndedToast` |
+| absent, or a value not known | `salesClosed` | `salesClosedCopy` | `salesClosedPill` | `salesClosedCta` | `salesClosedToast` |
+
+A press on a seat, a table or an area is given back while sales are closed, and the
+toast says why. With `paused` and `live` that is `salesCloseTap`: sales may have
+closed long before the press.
+
+Seats held before online sales closed can still be paid for, so the button stays
+in use for them. After the event has ended it does not.
+
+The best-seats card is not drawn in any layout while sales are closed: it asks for
+seats that can not be had. In the side panel the statement stands over the
+checkout button, and an empty cart has no "Your seats" heading then.
 
 Neutral throughout, never the accent. None of the five is said while a waiting
 line (§3.13.15) has a button or a note: that sale has not opened yet, or runs by
@@ -2966,29 +3076,83 @@ subtitle of the ticket count plus `strings.confirmedAndOnWay`; a scrolling list
 of the seats as pills; and a way back, `strings.backToMap`, at `radius.pill`,
 focused on the next frame. The copy rises in sequence behind the badge.
 
-#### 3.13.11 General-admission prompt
+#### 3.13.11 Standing tickets
 
-`SeatLayerPickerGeneralAdmissionPrompt` — `lib/src/picker/picker_prompts.dart`.
-On a phone this is a **bottom sheet** (on wide, an anchored popover), one focus
-trap either way. A scrim, then a sheet with rounded top corners on
-`color.*.surface`: an uppercase eyebrow, a large title, a subtitle, a close
-control, then one row per area with a stepper, a total row, an optional hint,
-and a full-width action pair whose bottom padding absorbs the safe inset.
-Where a word of either answer does not fit its half, the two stand one over the
-other, the primary answer first: a word is never broken in the middle.
-Copy `strings.generalAdmission`, `strings.placesAvailable`,
-`strings.addTickets`, `strings.continueWithTotal`, `strings.removeWord`.
-Steppers use `strings.fewerTickets` / `strings.moreTickets`. Springs in on
-`motion.duration.sheet` with `motion.curve.spring`; still under reduced motion.
+`SeatLayerPickerGeneralAdmissionPrompt`. A press on a standing area, or on any
+place without a number, asks how many. **It is the seat card (§3.8) with another
+question on it**: the same box, the same place at the foot of a phone, the same
+way out and the same answer key. Beside the panel it stands in the middle of the
+map, over the wash. From top to bottom:
 
-#### 3.13.12 Table prompt
+1. **What it is, its name and its price**, as items 3 and 4 of §3.8.3. The small
+   line is the area's `displayType`, or `strings.generalAdmission`. The name is
+   its `displayLabel`, or its `label`. The price is that of one ticket, of the
+   ticket type that is chosen.
+2. **Notes** (§3.8.9): the wheelchair places of the area with how many of them
+   are left (`wheelchairPlaces`, `wheelchairAvailable`), and the `entrance`.
+3. **Ticket types**, where the area sells more than one, as item 6 of §3.8.3. An
+   answer carries one type.
+4. **How many**, the line of §3.8.3a: `strings.howManyTickets`, under it how many
+   are left (`strings.seatsLeft`), then a minus, the number and a plus
+   (`strings.fewerTickets`, `strings.moreTickets`). At the most tickets of one
+   order the small line says so instead (`strings.maxTicketsForOrder`,
+   `strings.maxOneTicketForOrder`). A key that can do nothing is drawn faint. The
+   number starts at one, and keeps what was chosen when the type changes.
+5. **The answer** carries the number and the total, `strings.addTicketsFor`: "Add
+   2 tickets · €50". Without a price it is `strings.addTickets`.
 
-`SeatLayerPickerTablePrompt`. The same bottom-sheet shape. Eyebrow, title,
-`strings.chooseGuestsCopy`, a summary grid, `strings.numberOfGuests` over a wide
-stepper, a range caption `strings.chooseMinMaxGuests`, and the action pair
-`strings.cancel` with `strings.selectTable` / `strings.updateTable`. Labels
-`strings.fewerGuests` / `strings.moreGuests`. Accessible name for the whole
-sheet: `strings.chooseTableGuests`. Capability `table-quantity-v1`.
+A refused answer stands above the button in `color.*.error`, in the buyer's words,
+and is read out. The card stays, with the number that was asked for.
+
+**An area that is sold to one party** (`bookingMode`) counts guests. The price
+says so, `strings.perGuestPrice`, in the quiet ink of a sentence, and the question
+is `strings.numberOfGuests`.
+
+| `bookingMode` | the number | under the question | the answer |
+| --- | --- | --- | --- |
+| `whole` | all of its places, without keys | nothing | `strings.bookWholeArea` · the total |
+| `variable` | from `minOccupancy` to `maxOccupancy` | `strings.chooseMinMaxGuests` | `strings.bookWord` · the total |
+
+**The map behind it** has the seat card's veil without the clear hole: there is no
+one seat to leave open. In the scene there is no wash (§3.8.8). A press beside the
+card puts it away, as the way out, Escape and Back do. Nothing is ordered before
+the answer, so putting it away gives nothing back.
+
+In a layout of the host's own the prompt opens over the whole screen, on the same
+veil, with the card at the foot of a phone and in the middle of a larger window.
+
+#### 3.13.12 Guests at a table
+
+**A table that is sold as one has the seat card**, with its view, its name and the
+price of all its guests (§3.8.3), and the light on the map takes in the table with
+its chairs: `size.confirmTableLight` more on every side than one seat.
+
+**Sold whole** (`bookingMode` `whole`) it has a box in place of a question, as the
+host's own words have (§3.8.3b): `strings.wholeTable` over `strings.wholeTableNote`,
+"6 guests. Nobody else sits here." The answer is `strings.addTable`.
+
+**For a party of any size it has room for** (`bookingMode` `variable`, capability
+`table-quantity-v1`) it asks for the guests on the line of §3.8.3a:
+`strings.guestsWord`, under it `strings.atThisTable` ("2 to 6 at this table"), and
+the keys `strings.fewerGuests` and `strings.moreGuests`.
+
+- The number starts at the count the page sends with the table, which is the fewest
+  it takes, and goes to `maxOccupancy`. Where the order takes fewer tickets than the
+  table has chairs, the last number is the one that still fits beside the rest of the
+  cart, and the small line says why (`strings.maxTicketsForOrder`).
+- Nothing is sent while the buyer counts. The answer, `strings.addTableFor`, sends
+  `picker.setTableQuantity` and then takes the table. A refusal leaves the card up
+  with its number.
+- In the cart: §3.8.4a and §3.10.2.
+
+**The card on its own.** `SeatLayerPickerTablePrompt` asks for the guests on the card
+of §3.13.11, with the same words and no view. The ready-made layouts use it only
+where they have no seat card of their own to ask: the host replaces that card, has
+switched it or the question about a seat off, or gives a table prompt of its own.
+While it is up the seat card does not ask about that table. Its answer is
+`strings.addTableFor`; for a table the buyer holds already it is
+`strings.keepGuests` or `strings.changeGuests`, with `strings.removeTable` beside it.
+The way out gives back the table that was pressed.
 
 #### 3.13.13 Seats already in checkout
 
@@ -3638,10 +3802,6 @@ not fake them, and do not design around their absence as if it were permanent.
   price. Natively this needs a per-category previous price, which the snapshot
   does not carry. (The sold-out half is built: `free`, under
   `category-availability-v1`, separates *zero* from *not reported*; §3.2.)
-- **Held versus pending counts for `Secure more`.** `strings.secureMoreAndCheckout`
-  needs how many of the buyer's tickets are already held and how many are still
-  pending. Until the split is reported the label falls back to
-  `strings.continueToCheckout`.
 - **The camera's fit pose, `map.atVenueFit`.** The two back-out discs
   (§3.5) dim from it, and the SDK reads it from the snapshot's `map` object as
   an optional boolean. A runtime that does not report it leaves the field
@@ -3848,6 +4008,7 @@ from the wrong one.
 | `table-quantity-v1` | the table guest-count prompt |
 | `hold-ownership-v1`, `hold-selection-v1` | who owns a hold, and holding a named selection |
 | `checkout-handoff-v1`, `checkout-handoff-reject-v1` | the hold crossing to the host, and giving it back |
+| `cart-line-held-v1` | `cart.items[].held`: while a hold runs, whether the line is on it. A line that is not can be removed and changed, also where the host owns the hold (§3.10.2) |
 | `cart-line-remove-v1` | removing a cart line the selection cannot name |
 | `host-pricing-v1` | the host's own category and tier prices (`pricing.categories`) and, from runtime 1.0.0, single-seat and table prices by label (`pricing.objects`: a number, or `{ tiers }`) on the rail, the seat card, the cart and the handoff, sent in `init.config.pricing` and changed live with `picker.setPricing`; a category the host leaves out keeps the chart's price, a seat listed in `objects` wins over its category, and an older runtime keeps the chart's prices for all |
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |

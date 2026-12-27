@@ -11,72 +11,13 @@ import io.seatlayer.android.SeatLayerPickerSnapshot
  * is the seat, and what does it cost".
  */
 
-/** One fact of a seat's identity: the word for it, and its value. */
-internal data class SeatLayerIdentityCell(
-    val eyebrow: String,
-    val value: String,
-) {
-    /** Whether the chart named the fact but left it empty. */
-    val isEmpty: Boolean get() = value.isBlank() || value == EMPTY_CELL
-
-    /** "Row D". */
-    fun words(): String = "$eyebrow $value"
-}
-
-/** The em dash a cell holds where the chart named the fact but left it empty. */
-private const val EMPTY_CELL = "—"
-
 /**
  * How many guests [seat] is paid for: a table booked as one has its price for
  * each of them, and everything else is one ticket.
  */
 internal fun seatLayerGuestsOf(seat: SeatLayerPickerSelectedSeat): Int {
-    val mode = seat.bookingMode?.trim().orEmpty()
-    if (seat.objectType != "table" || mode.isEmpty()) return 1
-    return (seat.quantity ?: (if (mode == "variable") seat.minOccupancy else seat.capacity) ?: 1).coerceAtLeast(1)
-}
-
-/**
- * The cells a table booked as one (`objectType` table with a `bookingMode`)
- * names itself with after the section: its party size and its name, "Guests 4"
- * and "Table T2", or null for anything else. A party table gives its range
- * ("Guests 2–6"); with [inCart], the party it carries ("Guests 3"). Before the
- * buyer chooses, the runtime sends the least as the count, so only a table
- * already in the cart names one.
- *
- * The runtime sends such a table with its name as the row and no seat number,
- * so the row and place cells would print the name twice. The name is a cell
- * with or without a section.
- */
-internal fun seatLayerTableIdentityCells(
-    seat: SeatLayerPickerSelectedSeat,
-    strings: SeatLayerPickerStrings,
-    inCart: Boolean = false,
-): List<SeatLayerIdentityCell>? {
-    val mode = seat.bookingMode?.trim().orEmpty()
-    if (seat.objectType != "table" || mode.isEmpty()) return null
-    val min = seat.minOccupancy
-    val max = seat.maxOccupancy
-    val party = seat.quantity
-    val chosen = inCart && party != null && party > 0 &&
-        (min == null || party >= min) && (max == null || party <= max)
-    val guests = when {
-        mode == "variable" && chosen -> party.toString()
-        mode == "variable" && min != null && max != null ->
-            if (min == max) "$min" else "$min\u2013$max"
-        else -> seat.capacity?.toString()
-    }
-    val name = listOf(seat.rowLabel, seat.displayLabel)
-        .map { it?.trim().orEmpty() }
-        .firstOrNull(String::isNotEmpty)
-        ?: seat.buyerFacingLabel.trim()
-    return listOfNotNull(
-        guests?.let { SeatLayerIdentityCell(eyebrow = strings.guestsWord, value = it) },
-        SeatLayerIdentityCell(
-            eyebrow = strings.tableWord,
-            value = name.takeIf(String::isNotEmpty) ?: EMPTY_CELL,
-        ),
-    )
+    if (!seat.isTableSoldAsOne) return 1
+    return (seat.quantity ?: (if (seat.isVariableTable) seat.minOccupancy else seat.capacity) ?: 1).coerceAtLeast(1)
 }
 
 /**

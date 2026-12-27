@@ -221,10 +221,12 @@ public fun SeatLayerPickerScope(
             onDispose(assets::clear)
         }
         val flight = remember(stateHolder) { SeatLayerPickerFlightState() }
+        val tablePrompts = remember(stateHolder) { PickerTablePrompts() }
         androidx.compose.runtime.CompositionLocalProvider(
             LocalSeatLayerPickerScope provides scope,
             LocalSeatLayerBuyerAssets provides assets,
             LocalSeatLayerPickerFlight provides flight,
+            LocalPickerTablePrompts provides tablePrompts,
         ) {
             scope.content()
         }
