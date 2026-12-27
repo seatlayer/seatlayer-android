@@ -2767,8 +2767,9 @@ Every state below is a **designed state**, not a set of disabled controls.
 `SeatLayerPickerLoadingView` — `lib/src/picker/picker_status_views.dart`.
 Fills the map area on `color.*.background`. It draws the **venue silhouette**,
 not a spinner: three concentric seating shells around a stage, in the accent at
-low opacity, breathing slowly under a diagonal sweep, with a thin indeterminate
-progress strip at the top of the map. The sentence
+low opacity, breathing slowly over
+`motion.durationOutsideBudget.loadingBreath`, with a thin
+indeterminate progress strip at the top of the map. The sentence
 `strings.loading` is announced but not drawn.
 
 Where the map area is shorter than the silhouette and its line, as on a phone
