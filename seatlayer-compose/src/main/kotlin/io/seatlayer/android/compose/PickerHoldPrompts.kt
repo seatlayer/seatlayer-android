@@ -48,10 +48,10 @@ import kotlinx.coroutines.launch
  */
 
 /** Below this much time left, the buyer is offered more of it. */
-public const val SEATLAYER_HOLD_EXTEND_THRESHOLD_MS: Long = 60_000L
+internal const val SEATLAYER_HOLD_EXTEND_THRESHOLD_MS: Long = 60_000L
 
 /** One tap asks for this many minutes, and the button prints the number. */
-public const val SEATLAYER_HOLD_EXTEND_STEP_MINUTES: Int = 5
+internal const val SEATLAYER_HOLD_EXTEND_STEP_MINUTES: Int = 5
 
 /** How the picker answers one extend attempt. */
 public enum class SeatLayerHoldExtendOutcome {
@@ -85,7 +85,7 @@ public data class SeatLayerHoldExtendAnswer(
  * way to sit on inventory by reflex rather than by decision, and a countdown
  * that can always be pushed back is not a deadline.
  */
-public fun seatLayerHoldExtendAnswer(
+internal fun seatLayerHoldExtendAnswer(
     strings: SeatLayerPickerStrings,
     outcome: SeatLayerHoldExtendOutcome,
 ): SeatLayerHoldExtendAnswer = when (outcome) {

@@ -166,7 +166,7 @@ public fun SeatLayerPickerSalesClosedStatement(modifier: Modifier = Modifier) {
 }
 
 /** One access reason's title, sentence, and the action that would help. */
-public data class SeatLayerPickerAccessTelling(
+internal data class SeatLayerPickerAccessTelling(
     val title: String,
     val body: String,
     val action: String,
@@ -180,7 +180,7 @@ public data class SeatLayerPickerAccessTelling(
  * close to get out of it. A recovery that might not work is still a way
  * forward; a dead end is not.
  */
-public fun seatLayerPickerAccessTelling(
+internal fun seatLayerPickerAccessTelling(
     strings: SeatLayerPickerStrings,
     reason: String?,
 ): SeatLayerPickerAccessTelling = when (reason) {
