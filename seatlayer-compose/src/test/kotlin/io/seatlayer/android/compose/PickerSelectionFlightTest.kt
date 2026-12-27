@@ -60,6 +60,9 @@ class PickerSelectionFlightTest {
         // It goes past the cart and comes back to it.
         assertTrue(seatLayerFlightWay(0.6f) > 1.05f)
         assertEquals(1f, seatLayerFlightWay(1f), TOLERANCE)
+        // Beside the map it would leave the screen there.
+        assertTrue((0..100).all { seatLayerFlightWay(it / 100f, beside = true) <= 1f })
+        assertEquals(1f, seatLayerFlightWay(1f, beside = true), TOLERANCE)
     }
 
     @Test

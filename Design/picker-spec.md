@@ -1790,7 +1790,7 @@ box. A function that throws is a card without them.
 | label swap | immediate | — | `strings.addSeat` → `strings.added` |
 | a view that does not come | `motion.duration.thumbOut` | `motion.curve.easeExit` | its frame folds |
 | card exit | `motion.duration.exit` after the sweep | `motion.curve.easeExit` | opacity out, and the same 14 points down |
-| flight chip | `motion.durationOutsideBudget.confirmFlight` | `motion.curve.spring` | a small pill in the category colour carrying the seat label flies from the card to the cart summary |
+| flight chip | `motion.durationOutsideBudget.confirmFlight` | `motion.curve.spring` | a small pill in the category colour carrying the seat label flies from the card to the cart summary; to a cart beside the map on `motion.curve.easeEnter` |
 
 **A card that waits stands still.** Nothing on it moves until it is touched.
 
@@ -1803,7 +1803,9 @@ one before it (web 0.84.1):
    `motion.duration.pressSweep`, and the label turns to `strings.added`;
 3. only then does the card fly: a **chip in the category's own colour carrying
    the seat's label** leaves the card's centre for the foot and travels for
-   `motion.durationOutsideBudget.confirmFlight` on `motion.curve.spring`,
+   `motion.durationOutsideBudget.confirmFlight` on `motion.curve.spring`, or on
+   `motion.curve.easeEnter` to a cart beside the map, where the spring would carry
+   it off the screen,
    while the card itself is dismissed;
 4. **on landing** the chip tells the controller the flight is over
    (`beginCartLanding` / `endCartLanding` in
