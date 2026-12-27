@@ -61,6 +61,16 @@ class PickerSeatCardWordsTest {
     }
 
     @Test
+    fun aChairStandsAtItsTable() {
+        val chair = seat(null, "9", "1").copy(displayType = null, objectType = "table")
+
+        assertEquals("Table 9, seat 1", names(chair).title)
+        // The page's word for the object is no word for a row.
+        assertEquals("Table 9, seat 1", names(chair.copy(displayType = "table")).title)
+        assertEquals("Row 9, seat 1", names(seat(null, "9", "1")).title)
+    }
+
+    @Test
     fun severalSeatsAreOneName() {
         val row = listOf("3", "4", "5").map { seat("Stalls D", "D", it).copy(id = it) }
 

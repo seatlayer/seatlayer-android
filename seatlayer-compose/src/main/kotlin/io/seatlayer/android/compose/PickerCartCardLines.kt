@@ -305,6 +305,15 @@ internal fun PickerLockGlyph(color: Color, modifier: Modifier = Modifier) {
             ),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
         )
+        // Down into the body: an arch that ends over it is an open lock.
+        for (x in listOf(0.28f, 0.72f)) {
+            drawLine(
+                color = color,
+                start = Offset(size.width * x, size.height * 0.38f),
+                end = Offset(size.width * x, bodyTop + stroke / 2),
+                strokeWidth = stroke,
+            )
+        }
     }
 }
 

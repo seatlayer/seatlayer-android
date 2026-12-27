@@ -2739,10 +2739,10 @@ public final class io.seatlayer.android.SeatLayerPickerBridgeProfile {
     descriptor: ()Lkotlinx/serialization/json/JsonObject;
   public final void validate(io.seatlayer.android.BundleInfo);
     descriptor: (Lio/seatlayer/android/BundleInfo;)V
-  public final kotlinx.serialization.json.JsonObject initPayload(io.seatlayer.android.SeatLayerConfiguration, io.seatlayer.android.BundleInfo, io.seatlayer.android.SeatLayerHostPricing, boolean, io.seatlayer.android.SeatLayerVenueSketch);
-    descriptor: (Lio/seatlayer/android/SeatLayerConfiguration;Lio/seatlayer/android/BundleInfo;Lio/seatlayer/android/SeatLayerHostPricing;ZLio/seatlayer/android/SeatLayerVenueSketch;)Lkotlinx/serialization/json/JsonObject;
-  public static kotlinx.serialization.json.JsonObject initPayload$default(io.seatlayer.android.SeatLayerPickerBridgeProfile, io.seatlayer.android.SeatLayerConfiguration, io.seatlayer.android.BundleInfo, io.seatlayer.android.SeatLayerHostPricing, boolean, io.seatlayer.android.SeatLayerVenueSketch, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerBridgeProfile;Lio/seatlayer/android/SeatLayerConfiguration;Lio/seatlayer/android/BundleInfo;Lio/seatlayer/android/SeatLayerHostPricing;ZLio/seatlayer/android/SeatLayerVenueSketch;ILjava/lang/Object;)Lkotlinx/serialization/json/JsonObject;
+  public final kotlinx.serialization.json.JsonObject initPayload(io.seatlayer.android.SeatLayerConfiguration, io.seatlayer.android.BundleInfo, io.seatlayer.android.SeatLayerHostPricing, boolean, io.seatlayer.android.SeatLayerVenueSketch, io.seatlayer.android.SeatLayerPickerOpeningTheme);
+    descriptor: (Lio/seatlayer/android/SeatLayerConfiguration;Lio/seatlayer/android/BundleInfo;Lio/seatlayer/android/SeatLayerHostPricing;ZLio/seatlayer/android/SeatLayerVenueSketch;Lio/seatlayer/android/SeatLayerPickerOpeningTheme;)Lkotlinx/serialization/json/JsonObject;
+  public static kotlinx.serialization.json.JsonObject initPayload$default(io.seatlayer.android.SeatLayerPickerBridgeProfile, io.seatlayer.android.SeatLayerConfiguration, io.seatlayer.android.BundleInfo, io.seatlayer.android.SeatLayerHostPricing, boolean, io.seatlayer.android.SeatLayerVenueSketch, io.seatlayer.android.SeatLayerPickerOpeningTheme, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerBridgeProfile;Lio/seatlayer/android/SeatLayerConfiguration;Lio/seatlayer/android/BundleInfo;Lio/seatlayer/android/SeatLayerHostPricing;ZLio/seatlayer/android/SeatLayerVenueSketch;Lio/seatlayer/android/SeatLayerPickerOpeningTheme;ILjava/lang/Object;)Lkotlinx/serialization/json/JsonObject;
   public final io.seatlayer.android.ProtocolRange component1();
     descriptor: ()Lio/seatlayer/android/ProtocolRange;
   public final java.util.Set<java.lang.String> component2();
@@ -5411,6 +5411,12 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: ()Lio/seatlayer/android/SeatLayerVenueSketch;
   public final void setVenueSketch(io.seatlayer.android.SeatLayerVenueSketch);
     descriptor: (Lio/seatlayer/android/SeatLayerVenueSketch;)V
+  public final io.seatlayer.android.SeatLayerPickerOpeningTheme getOpeningTheme$seatlayer();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerOpeningTheme;
+  public final void opensWithTheme-JEQgSyQ(java.lang.String, io.seatlayer.android.SeatLayerPickerMapTheme);
+    descriptor: (Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerMapTheme;)V
+  public static void opensWithTheme-JEQgSyQ$default(io.seatlayer.android.SeatLayerPickerStateHolder, java.lang.String, io.seatlayer.android.SeatLayerPickerMapTheme, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerStateHolder;Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerMapTheme;ILjava/lang/Object;)V
   public final io.seatlayer.android.SeatLayerPickerReloadHold getReloadHold$seatlayer();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerReloadHold;
   public final io.seatlayer.android.SeatLayerPickerBridgeProfile getBridgeProfile$seatlayer();
@@ -5547,6 +5553,42 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerRemovalUndo;)V
   public final void recomputePresentation$seatlayer();
     descriptor: ()V
+}
+public final class io.seatlayer.android.SeatLayerPickerOpeningTheme {
+  public final java.lang.String getMode--xPKuqY();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerPickerMapTheme getMapTheme();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerMapTheme;
+  public final java.util.Map<java.lang.String, kotlinx.serialization.json.JsonObject> toBridge();
+    descriptor: ()Ljava/util/Map;
+  public final java.lang.String component1--xPKuqY();
+    descriptor: ()Ljava/lang/String;
+  public final io.seatlayer.android.SeatLayerPickerMapTheme component2();
+    descriptor: ()Lio/seatlayer/android/SeatLayerPickerMapTheme;
+  public final io.seatlayer.android.SeatLayerPickerOpeningTheme copy-JEQgSyQ(java.lang.String, io.seatlayer.android.SeatLayerPickerMapTheme);
+    descriptor: (Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerMapTheme;)Lio/seatlayer/android/SeatLayerPickerOpeningTheme;
+  public static io.seatlayer.android.SeatLayerPickerOpeningTheme copy-JEQgSyQ$default(io.seatlayer.android.SeatLayerPickerOpeningTheme, java.lang.String, io.seatlayer.android.SeatLayerPickerMapTheme, int, java.lang.Object);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerOpeningTheme;Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerMapTheme;ILjava/lang/Object;)Lio/seatlayer/android/SeatLayerPickerOpeningTheme;
+  public java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+  public int hashCode();
+    descriptor: ()I
+  public boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+  public io.seatlayer.android.SeatLayerPickerOpeningTheme(java.lang.String, io.seatlayer.android.SeatLayerPickerMapTheme, kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerMapTheme;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+public final class io.seatlayer.android.SeatLayerPickerOpeningThemeKt {
+  public static final kotlinx.serialization.json.JsonObject toBridge(io.seatlayer.android.SeatLayerPickerMapTheme);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerMapTheme;)Lkotlinx/serialization/json/JsonObject;
+}
+final class io.seatlayer.android.SeatLayerPickerOpeningTheme$Companion {
+  public final java.util.Set<java.lang.String> getMODES();
+    descriptor: ()Ljava/util/Set;
+  public final kotlin.text.Regex getCOLOUR();
+    descriptor: ()Lkotlin/text/Regex;
+  public io.seatlayer.android.SeatLayerPickerOpeningTheme$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+    descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 public final class io.seatlayer.android.SeatLayerPickerStateHolderKt {
 }

@@ -152,8 +152,9 @@ class SeatLayerPickerPresentationTest {
             SeatLayerPickerBackStep.Close,
             SeatLayerPickerPresentationState().nextBackStep(snapshot()),
         )
+        // The card goes before the view it stands over.
         assertEquals(
-            SeatLayerPickerBackStep.Venue3D,
+            SeatLayerPickerBackStep.Confirmation,
             SeatLayerPickerPresentationState(candidateSeat = pending).nextBackStep(venue3D),
         )
         val view = SeatLayerSeatView(

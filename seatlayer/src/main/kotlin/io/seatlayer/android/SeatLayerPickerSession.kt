@@ -100,6 +100,7 @@ internal class SeatLayerPickerSession(
                         pricing = stateHolder.hostPricing,
                         askForSuites = stateHolder.asksForSuites,
                         venueSketch = stateHolder.venueSketch,
+                        theme = stateHolder.openingTheme,
                     ),
                 ),
             )

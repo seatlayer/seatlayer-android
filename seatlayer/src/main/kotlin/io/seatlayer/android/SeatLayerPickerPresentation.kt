@@ -200,8 +200,9 @@ public data class SeatLayerPickerPresentationState(
             cartExpanded -> SeatLayerPickerBackStep.Cart
             seatView != null -> SeatLayerPickerBackStep.Panorama
             suiteRequest != null -> SeatLayerPickerBackStep.SuiteRequest
-            snapshot?.map?.buyerView == "venue3d" -> SeatLayerPickerBackStep.Venue3D
+            // The card stands over the view it was opened in, 3D or the map.
             candidateSeat != null -> SeatLayerPickerBackStep.Confirmation
+            snapshot?.map?.buyerView == "venue3d" -> SeatLayerPickerBackStep.Venue3D
             // On a phone the list opens a section by itself: from its rows to the sections.
             snapshot?.map?.isList == true && snapshot.map.listSectionId != null ->
                 SeatLayerPickerBackStep.Section

@@ -85,6 +85,26 @@ public class SeatLayerPickerStateHolder(
     @Volatile
     public var venueSketch: SeatLayerVenueSketch? = null
 
+    @Volatile
+    internal var openingTheme: SeatLayerPickerOpeningTheme? = null
+        private set
+
+    /**
+     * The side and the colours a page opens in.
+     *
+     * A page that hears them only afterwards draws its map and its 3D view twice.
+     * `SeatLayerPickerScope` calls it itself. For a map view of your own, call it
+     * before the map loads, and [SeatLayerPickerController.setThemeMode] for a
+     * change on the open page. The page takes `#rrggbb` colours only: with any
+     * other it opens in the colours of [mode].
+     */
+    public fun opensWithTheme(
+        mode: SeatLayerPickerThemeMode?,
+        mapTheme: SeatLayerPickerMapTheme? = null,
+    ) {
+        openingTheme = SeatLayerPickerOpeningTheme(mode, mapTheme)
+    }
+
     internal val reloadHold = SeatLayerPickerReloadHold(behavior.initialHoldId)
 
     internal val bridgeProfile: SeatLayerPickerBridgeProfile =

@@ -95,6 +95,10 @@
 
 - **Under the total a table is "Table 7".** It said "7", which reads like a row or a
   seat. The cart named it right already.
+- **A chair of table 5 says "Table 5, seat 3" on its card.** It said "Row 5".
+- **Back in 3D closes the seat card first,** before it leaves the 3D view.
+- **The lock beside "Sales are closed" is closed.** Its arch stood clear of the body.
+- TalkBack no longer reads the number of a table twice on its remove button.
 - **On a tablet a small hall can be zoomed out again.** `−` stayed off after `+` until a
   card was opened and closed.
 - **A seat nobody has is "available" in English, never "free".** "Free" is the word for
@@ -167,7 +171,9 @@
 - **No wheelchair on the map of a venue without accessible seats.** The button
   opens only how the map is drawn there, and has two sliders for a mark now.
 - **A picker that opens in 3D shows no flat map first.** The venue is built beside the map,
-  and its picture stays until 3D stands.
+  and its picture stays until 3D stands. The page
+  opens in the app's colours, so it builds 3D once. For a map view of your own:
+  `SeatLayerPickerStateHolder.opensWithTheme()`.
 - **A Season lists only the ticket types it sells.** The others stood there without a use.
 - **A hold whose answer never came is asked for again,** and the buyer keeps the seats they
   had when other seats are taken instead.
