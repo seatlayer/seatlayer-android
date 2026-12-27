@@ -6,9 +6,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.LayoutDirection
 
 /*
  * Where the ticket leaves from, and where it is going.
@@ -84,3 +86,18 @@ internal fun Modifier.pickerFlightTarget(state: SeatLayerPickerFlightState): Mod
     onGloballyPositioned { coordinates ->
         state.cartAnchor = coordinates.boundsInWindow().center
     }
+
+/** The same for a line across a panel: the point is [fromEnd] pixels before the end of it. */
+internal fun Modifier.pickerFlightTarget(
+    state: SeatLayerPickerFlightState,
+    fromEnd: Float,
+    direction: LayoutDirection,
+): Modifier = onGloballyPositioned { coordinates ->
+    state.cartAnchor = pickerFlightEnd(coordinates.boundsInWindow(), fromEnd, direction)
+}
+
+/** The point [fromEnd] pixels before the end of [line], which is its left side where words run to the left. */
+internal fun pickerFlightEnd(line: Rect, fromEnd: Float, direction: LayoutDirection): Offset = Offset(
+    x = if (direction == LayoutDirection.Rtl) line.left + fromEnd else line.right - fromEnd,
+    y = line.center.y,
+)

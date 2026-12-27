@@ -9,8 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.seatlayer.android.SeatLayerPickerCartLanding
@@ -37,6 +40,13 @@ import org.robolectric.annotation.GraphicsMode
 class PickerSelectionFlightTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun acrossAPanelTheChipAimsAtTheAmountAtTheEndOfTheLine() {
+        val line = Rect(left = 800f, top = 700f, right = 1120f, bottom = 720f)
+        assertEquals(Offset(1092f, 710f), pickerFlightEnd(line, 28f, LayoutDirection.Ltr))
+        assertEquals(Offset(828f, 710f), pickerFlightEnd(line, 28f, LayoutDirection.Rtl))
+    }
 
     @Test
     fun theChipGrowsIntoItsFlightAndShrinksAsItLands() {

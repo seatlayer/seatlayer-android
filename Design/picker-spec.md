@@ -1665,9 +1665,10 @@ stand `size.confirmBodyGap` apart.
      photograph of it. It stands on the view, as a plate of
      `size.confirmPillHeight`, or beside Add seat where there is none.
 
-   Side by side the two share the row in proportion to their words. Where they do
-   not fit beside each other each has a row of its own, Add seat at the foot. No
-   word is cut and none is drawn smaller.
+   Side by side the two share the row in proportion to their words. Before they
+   give up the row they keep 8 points at the sides of their words in place of
+   `size.confirmBodyPadX`. Where they do not fit beside each other each has a row
+   of its own, Add seat at the foot. No word is cut and none is drawn smaller.
 
 **Short of room**, the words scroll above the answers, from the first line down.
 The way out keeps its corner. For as long as more follows, the foot of the list fades into

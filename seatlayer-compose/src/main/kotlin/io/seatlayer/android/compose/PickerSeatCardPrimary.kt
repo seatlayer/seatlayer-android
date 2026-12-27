@@ -86,7 +86,7 @@ internal fun PickerSeatCardPrimary(
             .then(holder)
             .clickable(enabled = !answered, role = Role.Button, onClick = onClick)
             .heightIn(min = SeatLayerSizeTokens.CONFIRM_ACTION_HEIGHT.dp)
-            .padding(horizontal = SeatLayerSizeTokens.CONFIRM_BODY_PAD_X.dp, vertical = PAD_Y),
+            .padding(horizontal = PICKER_CARD_BUTTON_PAD.dp, vertical = PAD_Y),
         contentAlignment = Alignment.Center,
     ) {
         Row(

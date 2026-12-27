@@ -177,6 +177,8 @@
 - **A Season lists only the ticket types it sells.** The others stood there without a use.
 - **A hold whose answer never came is asked for again,** and the buyer keeps the seats they
   had when other seats are taken instead.
+- **"Look around" and "Add table for 2" stand beside each other wherever both fit.** On a
+  tablet they stood under one another, and the higher card covered chairs of its own table.
 - **A curved block carries its name in its middle.**
 - **The thin lines over a ticket's notes and between the filters are as light as every
   other line.** They were drawn almost black.
