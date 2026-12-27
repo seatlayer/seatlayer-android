@@ -138,8 +138,19 @@ internal suspend fun SeatLayerPickerController.performCheckout(
 internal suspend fun SeatLayerPickerController.performRefreshAccess(): Boolean {
     if (!supportsCommand("refreshAccess")) return false
     val refreshed = (command("refreshAccess") as? JsonObject)?.boolean("refreshed") ?: false
-    if (refreshed) synchronize()
+    if (refreshed) readAfterRenewal()
     return refreshed
+}
+
+/** The access is renewed whatever this read says, so its failure is not told as one. */
+private suspend fun SeatLayerPickerController.readAfterRenewal() {
+    try {
+        synchronize()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: SeatLayerException) {
+        // The page sends the new state by itself.
+    }
 }
 
 internal suspend fun SeatLayerPickerController.performRefreshAvailability():

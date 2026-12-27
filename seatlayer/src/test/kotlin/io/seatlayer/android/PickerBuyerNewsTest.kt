@@ -83,6 +83,16 @@ class PickerBuyerNewsTest {
     }
 
     @Test
+    fun anAccessIsRenewedEvenWhenTheEventCannotBeRead() = runTest {
+        connect(
+            commands = listOf("refreshAccess"),
+            read = { throw SeatLayerException.Timeout("picker.getSnapshot", 1_000) },
+        ) { json("""{"refreshed":true}""") }
+
+        assertTrue(holder.controller.refreshAccess())
+    }
+
+    @Test
     fun anAccessThatStaysRefusedReadsNothing() = runTest {
         val sent = connect(listOf("refreshAccess")) { json("""{"refreshed":false}""") }
 
@@ -113,7 +123,11 @@ class PickerBuyerNewsTest {
         }
     }
 
-    private fun connect(commands: List<String>, access: () -> JsonElement): List<String> {
+    private fun connect(
+        commands: List<String>,
+        read: () -> JsonElement = { JsonObject(mapOf("snapshot" to snapshot(2))) },
+        access: () -> JsonElement,
+    ): List<String> {
         val sent = mutableListOf<String>()
         val profile = holder.bridgeProfile
         holder.beginLoading()
@@ -122,7 +136,7 @@ class PickerBuyerNewsTest {
                 sent += command
                 when (command) {
                     "refreshAccess" -> access()
-                    "picker.getSnapshot" -> JsonObject(mapOf("snapshot" to snapshot(2)))
+                    "picker.getSnapshot" -> read()
                     else -> json("{}")
                 }
             },
