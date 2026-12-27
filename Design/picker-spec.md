@@ -1686,8 +1686,8 @@ because the card never covers its seat, and the control column fades out. Withou
 a seat point it stands in the middle of the map over the wash.
 
 **The card of a table sold as one** leaves its chairs free: it stands
-`size.confirmCardTopInset` from them, and a third of that where the map has no more
-room. Beside a table that fills the map it stands as beside a seat.
+`size.confirmCardTopInset` from them, and where the map has no more room a third of
+that, from them and from the map's edge. Beside a table that fills the map it stands as beside a seat.
 
 #### 3.8.3a Seats together
 
