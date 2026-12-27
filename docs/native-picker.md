@@ -219,13 +219,16 @@ The picker draws no "Powered by SeatLayer" line, on any plan.
 | `onError` | Typed bridge, runtime, access, validation, or host-callback error |
 | `onClose` | Host dismissal after orderly picker close |
 
-`SeatLayerPickerCallbacks` additionally declares the rest of the shared
-cross-SDK callback surface — `onSelectionValidityChanged`, `onHoldExpired`,
-`onBooked`, `onAccessExpired`, `onAccessUnavailable`,
-`onSelectedObjectUnavailable`, `onThemeResolved`, `onSectionFocused`,
-`onSeatSelected`, `onSeatRemoved`, `onSeatViewOpened`, `onSeatConfidence`, and
-`onContinue`. A host can wire them today through `SeatLayerPickerScope` without
-a later source change; each has a no-op default.
+| `onContinue` | The same handoff, once `onCheckout` has taken it without an error |
+| `onAccessExpired` | `BuyerAccessExpiredEvent`: the reason, and `refreshed` where the page has a new access already |
+| `onAccessUnavailable` | `BuyerAccessUnavailableEvent`: the reason, the server's status, and `retryable` |
+| `onSelectedObjectUnavailable` | `SelectedObjectUnavailableEvent`: the labels that went to someone else, and why |
+| `onSeatViewOpened` | The seat whose view the buyer opened, or that they went to look around in 3D |
+
+`SeatLayerPickerCallbacks` has the rest of the callbacks that every SeatLayer SDK
+has: `onSelectionValidityChanged`, `onHoldExpired`, `onBooked`, `onThemeResolved`,
+`onSectionFocused`, `onSeatSelected`, `onSeatRemoved` and `onSeatConfidence`. Each
+does nothing until you set it.
 
 ## Theme, localized copy, and per-part styles
 
@@ -940,7 +943,7 @@ the same capability checks but do not pretend to change authoritative inventory.
 
 | Group | Public operations |
 | --- | --- |
-| Synchronization | `synchronize`, `lifecycle`, `setLifecycle`, `refreshAccess`, `retry` |
+| Synchronization | `synchronize`, `lifecycle`, `setLifecycle`, `refreshAccess`, `refreshAvailability`, `retry` |
 | Reserved selection | `selectObjects`, `deselectObjects`, `clearSelection`, `setSeatTier`, `setSelectableObjects`, `setMaxSelection` |
 | Categories and access | `selectCategories`, `deselectCategories`, `setCategoryFilter`, `setAccessibilityFilter`, `setLimitedViewHidden`, `setColorblindSafe`, `focusAccessibilityFilter`, `focusNextAccessibleSection` |
 | Venue navigation | `focusSection`, `overview`, `setRung`, `setFloor`, `showAllFloors`, `setViewMode`, `zoomIn`, `zoomOut`, `zoomToFit`, `frameSeat`, `setSelectionFocus`, `forgetSelectionFocus`, `setBlockedRegions` |

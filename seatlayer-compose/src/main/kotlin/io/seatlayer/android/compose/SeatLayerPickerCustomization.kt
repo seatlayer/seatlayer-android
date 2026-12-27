@@ -6,6 +6,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration
+import io.seatlayer.android.BuyerAccessExpiredEvent
+import io.seatlayer.android.BuyerAccessUnavailableEvent
 import io.seatlayer.android.ReadyInfo
 import io.seatlayer.android.SeatLayerChartLoad
 import io.seatlayer.android.SeatLayerPickerHold
@@ -20,6 +22,7 @@ import io.seatlayer.android.SeatLayerPickerSeatConfidence
 import io.seatlayer.android.SeatLayerPickerSectionSummary
 import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import io.seatlayer.android.SeatLayerPickerSnapshot
+import io.seatlayer.android.SelectedObjectUnavailableEvent
 import io.seatlayer.android.SelectionValidity
 import io.seatlayer.android.SeatLayerPickerState
 import io.seatlayer.android.SeatLayerPickerThemeMode
@@ -344,9 +347,12 @@ public data class SeatLayerPickerCallbacks(
      * never from here.
      */
     val onBooked: (SeatLayerPickerCheckoutHandoff) -> Unit = {},
-    val onAccessExpired: () -> Unit = {},
-    val onAccessUnavailable: (String?) -> Unit = {},
-    val onSelectedObjectUnavailable: (List<String>) -> Unit = {},
+    /** The buyer's access ran out. The event says whether the page has a new one already. */
+    val onAccessExpired: (BuyerAccessExpiredEvent) -> Unit = {},
+    /** The buyer has no access to this event, with the reason. */
+    val onAccessUnavailable: (BuyerAccessUnavailableEvent) -> Unit = {},
+    /** Seats of the buyer that the server has given to someone else. */
+    val onSelectedObjectUnavailable: (SelectedObjectUnavailableEvent) -> Unit = {},
     val onThemeResolved: (SeatLayerPickerTheme) -> Unit = {},
     val onSectionFocused: (SeatLayerPickerSectionSummary?) -> Unit = {},
     /**
@@ -355,7 +361,8 @@ public data class SeatLayerPickerCallbacks(
      */
     val onSeatSelected: (SeatLayerPickerSelectedSeat) -> Unit = {},
     val onSeatRemoved: (SeatLayerPickerSelectedSeat) -> Unit = {},
-    val onSeatViewOpened: (String) -> Unit = {},
+    /** The buyer opened the view from a seat, or went to look around it in 3D. */
+    val onSeatViewOpened: (SeatLayerPickerSelectedSeat) -> Unit = {},
     /**
      * The buyer asked how a modelled view was produced.
      *
@@ -364,7 +371,8 @@ public data class SeatLayerPickerCallbacks(
      * nothing is worse than the sentence it replaced.
      */
     val onSeatConfidence: ((SeatLayerPickerSeatConfidence) -> Unit)? = null,
-    val onContinue: () -> Unit = {},
+    /** The hold is handed over: [onCheckout] has taken it without an error. */
+    val onContinue: (SeatLayerPickerCheckoutHandoff) -> Unit = {},
 )
 
 public enum class SeatLayerPickerPart {

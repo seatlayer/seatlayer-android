@@ -65,9 +65,14 @@ public class PickerPressMessagesTest {
     public fun aCheckoutTheServerFailedOffersThePressOnceMore() {
         val presses = PickerPresses()
         val calls = mutableListOf<String>()
-        val scope = scope(bridge("command_failed", status = 500), CHECKOUT) { calls += "again" }
+        val scope = scope(
+            bridge("command_failed", status = 500),
+            CHECKOUT,
+            SeatLayerPickerCallbacks(onError = { calls += "failed" }, onContinue = { calls += "on" }),
+        )
         // The press that failed: the picker's own button sent it.
         runBlocking { presses.checkout(scope) }
+        assertEquals("a checkout that failed is not told as one", listOf("failed"), calls)
         calls.clear()
         show(scope, presses)
 
@@ -178,7 +183,7 @@ public class PickerPressMessagesTest {
     private fun scope(
         error: SeatLayerException?,
         command: String?,
-        onContinue: () -> Unit = {},
+        callbacks: SeatLayerPickerCallbacks = SeatLayerPickerCallbacks(),
     ): SeatLayerPickerScope {
         val base = pickerAccessScope(
             presentation = SeatLayerPickerPresentationState(
@@ -187,7 +192,7 @@ public class PickerPressMessagesTest {
             ),
         )
         return object : SeatLayerPickerScope by base {
-            override val callbacks = SeatLayerPickerCallbacks(onContinue = onContinue)
+            override val callbacks = callbacks
         }
     }
 

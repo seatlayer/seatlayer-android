@@ -605,14 +605,19 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun setLifecycle(state: String): SeatLayerPickerSnapshot? =
         lifecycle(state)?.snapshot ?: snapshot
 
-    @Deprecated("Renamed to refreshAccess.", ReplaceWith("refreshAccess()"))
-    public suspend fun refreshAvailability(): SeatLayerPickerLifecycleResult? = refreshAccess()
-
     /** Asks the runtime what is still free, and what the hold still covers. */
-    public suspend fun refreshAccess(): SeatLayerPickerLifecycleResult? {
+    public suspend fun refreshAvailability(): SeatLayerPickerLifecycleResult? {
         if (!supportsAvailabilityRefresh) return null
-        return availabilityFlight.share { performRefreshAccess() }
+        return availabilityFlight.share { performRefreshAvailability() }
     }
+
+    /**
+     * Renews the buyer's access to a private event without loading the map again: the
+     * buyer keeps their seats and their place on the map.
+     *
+     * False where the access is still refused, and on a page that cannot do it.
+     */
+    public suspend fun refreshAccess(): Boolean = performRefreshAccess()
 
     public fun dismissHoldLapse() {
         stateHolder.clearHoldLapse()

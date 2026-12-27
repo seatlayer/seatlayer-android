@@ -1,5 +1,6 @@
 package io.seatlayer.android.compose
 
+import io.seatlayer.android.SeatLayerPickerSelectedSeat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -17,15 +18,23 @@ internal val SeatLayerPickerScope.offersVenue3D: Boolean
     get() = options.enable3D && controller.supportsVenue3D &&
         state.snapshot?.capabilities?.contains("venue3d") == true
 
-/** Flies to the seat [seatId] in 3D. */
-internal fun SeatLayerPickerScope.lookAround(seatId: String, coroutineScope: CoroutineScope) {
-    coroutineScope.launch { performAction { controller.showSeatIn3D(seatId) } }
+/** Flies to [seat] in 3D, and tells the app once the page has it. */
+internal fun SeatLayerPickerScope.lookAround(
+    seat: SeatLayerPickerSelectedSeat,
+    coroutineScope: CoroutineScope,
+) {
+    coroutineScope.launch {
+        if (performActionResult { controller.showSeatIn3D(seat.id) }) callbacks.onSeatViewOpened(seat)
+    }
 }
 
-/** Opens the view from the seat [seatId]. */
-internal fun SeatLayerPickerScope.lookFrom(seatId: String, coroutineScope: CoroutineScope) {
+/** Opens the view from [seat], and tells the app once the page has it. */
+internal fun SeatLayerPickerScope.lookFrom(
+    seat: SeatLayerPickerSelectedSeat,
+    coroutineScope: CoroutineScope,
+) {
     coroutineScope.launch {
-        if (performActionResult { controller.openSeatView(seatId) }) callbacks.onSeatViewOpened(seatId)
+        if (performActionResult { controller.openSeatView(seat.id) }) callbacks.onSeatViewOpened(seat)
     }
 }
 

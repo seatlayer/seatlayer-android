@@ -21,8 +21,8 @@ Where a Kotlin name and a wire name now differ — `setLimitedViewHidden` sends
 `picker.setInteractionEnabled`, `set3DNavigationMode` sends
 `picker.setVenue3DNavigationMode`, `setGeneralAdmissionQuantity` sends
 `picker.holdGA`, `rejectCheckoutHandoff` sends `picker.rejectHandoff`,
-`removeObject` sends `picker.removeCartLine`, and `refreshAccess` sends
-`picker.refreshAvailability` — the wire name is the one on this page.
+and `removeObject` sends `picker.removeCartLine` — the wire name is the one on
+this page.
 
 ## Raw lifecycle
 
@@ -101,7 +101,7 @@ them; `enable3D` adds `picker.setBuyerView` and
 | `viewport-insets-v1` | pushing native chrome bounds into the map's camera |
 | `floor-stack-v1` | the floor selector and strip |
 | `chart-load-trace-v1` | typed chart-load traces on `chartLoads` |
-| `availability-refresh-v1` | `refreshAccess()` on foreground |
+| `availability-refresh-v1` | `refreshAvailability()`, also on foreground |
 | `access-needs-v1` | the runtime-authored accessibility sheet |
 | `hold-selection-v1` | `holdSelection()` |
 | `seat-view-thumbnail-v1` | the seat-view thumbnail and sightline metadata on a seat |

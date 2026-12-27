@@ -7,6 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,14 +44,6 @@ private data class DefaultSeatLayerPickerScope(
 ) : SeatLayerPickerScope {
     override val controller: SeatLayerPickerController = stateHolder.controller
 }
-
-/**
- * The reasons that mean the buyer's own session lapsed.
- *
- * A revoked link and a link that was never verified are different facts and
- * are reported only through `onAccessUnavailable`.
- */
-private val SEATLAYER_ACCESS_EXPIRY_REASONS = setOf("no_token", "provider_failed")
 
 internal val LocalSeatLayerPickerScope = compositionLocalOf<SeatLayerPickerScope> {
     error("SeatLayer picker component must be placed inside SeatLayerPickerScope")
@@ -179,21 +172,16 @@ public fun SeatLayerPickerScope(
         // Seats taken from under the buyer. Also an event rather than a state:
         // the next snapshot shows a shorter cart, which is what removing a
         // seat looks like too.
-        LaunchedEffect(stateHolder, callbacks.onSelectedObjectUnavailable) {
-            stateHolder.unavailableSelections.collect(callbacks.onSelectedObjectUnavailable)
+        val told by rememberUpdatedState(callbacks)
+        LaunchedEffect(stateHolder) {
+            stateHolder.unavailableSelections.collect { told.onSelectedObjectUnavailable(it) }
         }
-        // One session the server will no longer answer for, told once per
-        // reason. `onAccessExpired` is the narrower of the two: it fires only
-        // where the session itself lapsed rather than where the link was
-        // revoked or was never verified.
-        val accessReason = state.snapshot
-            ?.takeIf { it.accessConfigured && it.accessStatus == "unavailable" }
-            ?.accessReason
-        LaunchedEffect(state.snapshot?.accessStatus, accessReason) {
-            if (state.snapshot?.accessStatus != "unavailable") return@LaunchedEffect
-            if (state.snapshot?.accessConfigured != true) return@LaunchedEffect
-            callbacks.onAccessUnavailable(accessReason)
-            if (accessReason in SEATLAYER_ACCESS_EXPIRY_REASONS) callbacks.onAccessExpired()
+        // The page's own words for the buyer's access, in both cases.
+        LaunchedEffect(stateHolder) {
+            stateHolder.accessExpirations.collect { told.onAccessExpired(it) }
+        }
+        LaunchedEffect(stateHolder) {
+            stateHolder.accessUnavailability.collect { told.onAccessUnavailable(it) }
         }
 
         // The buyer's own image transport, and the two anchors the flight chip

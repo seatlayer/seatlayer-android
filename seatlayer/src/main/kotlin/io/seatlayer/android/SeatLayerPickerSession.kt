@@ -139,8 +139,8 @@ internal class SeatLayerPickerSession(
             NOTICE_EVENT -> stateHolder.acceptNotice(payload)
             CONNECTION_EVENT -> stateHolder.acceptConnection(payload)
             SELECTION_LIMIT_EVENT -> stateHolder.acceptSelectionLimit(payload)
-            "selection.unavailable" ->
-                stateHolder.acceptSelectedObjectsUnavailable(payload)
+            ACCESS_EXPIRED_EVENT, ACCESS_UNAVAILABLE_EVENT, SEATS_LOST_EVENT ->
+                stateHolder.buyerNews.accept(name, payload)
             "hold.expired" -> stateHolder.acceptHoldExpired()
             "seatView.changed" -> stateHolder.acceptSeatView(
                 (payload as? JsonObject)?.get("seatView") ?: payload,

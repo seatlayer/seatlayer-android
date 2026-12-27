@@ -58,7 +58,7 @@ public class PickerConfirmCardViewTest {
     private val strings = SeatLayerPickerStrings.localized("en-US")
     private val sent = mutableListOf<Pair<String, JsonElement?>>()
     private val errors = mutableListOf<SeatLayerException>()
-    private val opened = mutableListOf<String>()
+    private val opened = mutableListOf<SeatLayerPickerSelectedSeat>()
 
     /** What the page answers when it is asked for a picture. */
     private var drawn: suspend () -> JsonElement? = { evidenceStill() }
@@ -274,12 +274,13 @@ public class PickerConfirmCardViewTest {
             JsonObject(mapOf("seatId" to JsonPrimitive(SEAT))),
             sentAs("picker.openSeatView").single(),
         )
-        assertEquals(listOf(SEAT), opened)
+        assertEquals(listOf(SEAT), opened.map { it.id })
         assertTrue(sentAs("picker.setBuyerView").isEmpty())
         // The plate on it goes to the seat in 3D.
         composeRule.onNodeWithContentDescription(strings.lookAround).performClick()
         composeRule.waitForIdle()
         assertEquals(1, sentAs("picker.setBuyerView").size)
+        assertEquals("the app hears of both", listOf(SEAT, SEAT), opened.map { it.id })
     }
 
     @Test

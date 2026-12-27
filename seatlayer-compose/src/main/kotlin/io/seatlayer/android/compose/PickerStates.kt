@@ -335,12 +335,8 @@ private suspend fun recoverPickerAccess(
         scope.controller.retry()
         return
     }
-    // A refresh that failed does not throw: it answers nothing, or says so.
     var refreshed = false
-    scope.performActionResult {
-        val answer = scope.controller.refreshAccess()
-        refreshed = answer != null && answer.outcome?.refreshed != false
-    }
+    scope.performActionResult { refreshed = scope.controller.refreshAccess() }
     if (!refreshed && !scope.hostOwnsAccessRecovery) scope.controller.retry()
 }
 

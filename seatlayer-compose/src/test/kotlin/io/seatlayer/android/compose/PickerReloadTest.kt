@@ -22,7 +22,6 @@ import io.seatlayer.android.SeatLayerPickerThemeMode
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -254,17 +253,14 @@ public class PickerReloadTest {
         scenario = PickerEvidenceScenario.Overview,
         themeMode = SeatLayerPickerThemeMode.Light,
         callbacks = callbacks,
-        extraCapabilities = listOf("availability-refresh-v1"),
         extraCommands = listOf(REFRESH),
         onCommand = { commands += it },
         answer = { command, _ -> if (command == REFRESH) answer() else null },
         snapshotEdit = { it.copy(accessStatus = "unavailable", accessReason = "expired") },
     )
 
-    private fun refreshed(refreshed: Boolean): JsonObject = buildJsonObject {
-        put("refreshed", refreshed)
-        putJsonArray("lost") { }
-    }
+    private fun refreshed(refreshed: Boolean): JsonObject =
+        buildJsonObject { put("refreshed", refreshed) }
 
     /** The map's place in the picker, where a load is counted and opens no page. */
     private val ownMap = SeatLayerPickerBuilders(map = { _, _ -> Loads(PAGE) })
@@ -282,6 +278,6 @@ public class PickerReloadTest {
 
     private companion object {
         const val PAGE = "the page"
-        const val REFRESH = "picker.refreshAvailability"
+        const val REFRESH = "refreshAccess"
     }
 }

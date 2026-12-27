@@ -826,6 +826,26 @@ public final class io.seatlayer.android.PickerBridgeContractKt {
   public static final io.seatlayer.android.SeatLayerPickerAccessibleStep decodeSeatLayerPickerAccessibleStep(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)Lio/seatlayer/android/SeatLayerPickerAccessibleStep;
 }
+public final class io.seatlayer.android.PickerBuyerNews {
+  public io.seatlayer.android.PickerBuyerNews();
+    descriptor: ()V
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.BuyerAccessExpiredEvent> getAccessExpirations();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.BuyerAccessUnavailableEvent> getAccessUnavailability();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.SelectedObjectUnavailableEvent> getLostSeats();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final void accept(java.lang.String, kotlinx.serialization.json.JsonElement);
+    descriptor: (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+}
+public final class io.seatlayer.android.PickerBuyerNewsKt {
+  public static final java.lang.String ACCESS_EXPIRED_EVENT = "access.expired";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String ACCESS_UNAVAILABLE_EVENT = "access.unavailable";
+    descriptor: Ljava/lang/String;
+  public static final java.lang.String SEATS_LOST_EVENT = "selection.unavailable";
+    descriptor: Ljava/lang/String;
+}
 public final class io.seatlayer.android.PickerCartLinesKt {
   public static final java.lang.String CART_LINES_REMOVE_CAPABILITY = "cart-lines-remove-v1";
     descriptor: Ljava/lang/String;
@@ -909,7 +929,9 @@ public final class io.seatlayer.android.PickerControllerHoldKt {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static final java.lang.Object performCheckout(io.seatlayer.android.SeatLayerPickerController, java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerCheckoutHandoff>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public static final java.lang.Object performRefreshAccess(io.seatlayer.android.SeatLayerPickerController, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerLifecycleResult>);
+  public static final java.lang.Object performRefreshAccess(io.seatlayer.android.SeatLayerPickerController, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
+    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+  public static final java.lang.Object performRefreshAvailability(io.seatlayer.android.SeatLayerPickerController, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerLifecycleResult>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static final java.lang.Object performLifecycle(io.seatlayer.android.SeatLayerPickerController, java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerLifecycleResult>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3361,7 +3383,7 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object refreshAvailability(kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerLifecycleResult>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public final java.lang.Object refreshAccess(kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerLifecycleResult>);
+  public final java.lang.Object refreshAccess(kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final void dismissHoldLapse();
     descriptor: ()V
@@ -5409,6 +5431,8 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: ()Lio/seatlayer/android/SeatLayerConfiguration;
   public final io.seatlayer.android.SeatLayerPickerBehavior getBehavior();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerBehavior;
+  public final io.seatlayer.android.PickerBuyerNews getBuyerNews$seatlayer();
+    descriptor: ()Lio/seatlayer/android/PickerBuyerNews;
   public final io.seatlayer.android.SeatLayerConnectionWatch getConnectionWatch$seatlayer();
     descriptor: ()Lio/seatlayer/android/SeatLayerConnectionWatch;
   public final io.seatlayer.android.SeatLayerHostPricing getHostPricing$seatlayer();
@@ -5457,7 +5481,11 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final kotlinx.coroutines.flow.SharedFlow<kotlin.Unit> getHoldExpiries();
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
-  public final kotlinx.coroutines.flow.SharedFlow<java.util.List<java.lang.String>> getUnavailableSelections();
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.SelectedObjectUnavailableEvent> getUnavailableSelections();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.BuyerAccessExpiredEvent> getAccessExpirations();
+    descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
+  public final kotlinx.coroutines.flow.SharedFlow<io.seatlayer.android.BuyerAccessUnavailableEvent> getAccessUnavailability();
     descriptor: ()Lkotlinx/coroutines/flow/SharedFlow;
   public final io.seatlayer.android.SeatLayerPickerController getController();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerController;
@@ -5511,8 +5539,6 @@ public final class io.seatlayer.android.SeatLayerPickerStateHolder {
     descriptor: (Ljava/lang/String;)V
   public final void acceptHoldExpired$seatlayer();
     descriptor: ()V
-  public final void acceptSelectedObjectsUnavailable$seatlayer(kotlinx.serialization.json.JsonElement);
-    descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void acceptSeatView$seatlayer(kotlinx.serialization.json.JsonElement);
     descriptor: (Lkotlinx/serialization/json/JsonElement;)V
   public final void acceptGeneralAdmissionCandidate$seatlayer(kotlinx.serialization.json.JsonElement);

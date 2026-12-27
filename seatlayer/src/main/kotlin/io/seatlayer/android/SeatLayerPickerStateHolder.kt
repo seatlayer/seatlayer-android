@@ -37,9 +37,7 @@ public class SeatLayerPickerStateHolder(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     private val mutableHoldExpiries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    private val mutableUnavailableSelections = MutableSharedFlow<List<String>>(
-        extraBufferCapacity = 1,
-    )
+    internal val buyerNews = PickerBuyerNews()
     private val answeredSeatIdentities = linkedSetOf<String>()
     private val focusPoints = SeatLayerPickerFocusPoints()
     private val lineFeed = SeatLayerWaitingLineFeed()
@@ -183,8 +181,15 @@ public class SeatLayerPickerStateHolder(
      * next snapshot arrives the seats are simply gone, and a host cannot tell
      * a seat taken away from a seat the buyer removed.
      */
-    public val unavailableSelections: SharedFlow<List<String>> =
-        mutableUnavailableSelections.asSharedFlow()
+    public val unavailableSelections: SharedFlow<SelectedObjectUnavailableEvent> =
+        buyerNews.lostSeats
+
+    /** The buyer's access ran out; the event says whether the page has a new one already. */
+    public val accessExpirations: SharedFlow<BuyerAccessExpiredEvent> = buyerNews.accessExpirations
+
+    /** The server refuses the buyer's access, with the reason. */
+    public val accessUnavailability: SharedFlow<BuyerAccessUnavailableEvent> =
+        buyerNews.accessUnavailability
     public val controller: SeatLayerPickerController = SeatLayerPickerController(this)
 
     public suspend fun close() {
@@ -392,13 +397,6 @@ public class SeatLayerPickerStateHolder(
     internal fun acceptHoldExpired() {
         holdExpiredReported = true
         mutableHoldExpiries.tryEmit(Unit)
-    }
-
-    /** The runtime's own report that held seats went to someone else. */
-    internal fun acceptSelectedObjectsUnavailable(value: JsonElement?) {
-        val event = decodeSelectedObjectsUnavailable(value) ?: return
-        if (event.labels.isEmpty()) return
-        mutableUnavailableSelections.tryEmit(event.labels)
     }
 
     internal fun acceptSeatView(value: JsonElement?) {

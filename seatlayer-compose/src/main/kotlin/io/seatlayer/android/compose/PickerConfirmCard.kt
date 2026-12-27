@@ -335,14 +335,14 @@ private fun pickerSeatLook(
     val inScene = scope.state.snapshot?.map?.isVenue3D == true
     if (scope.offersVenue3D && !scope.looksFrom(seat)) {
         return scope.strings.aroundLook(
-            { scope.lookAround(seat.id, question.coroutineScope) }.takeIf { !busy },
+            { scope.lookAround(seat, question.coroutineScope) }.takeIf { !busy },
         )
     }
     // On the phone's map the view is offered only where the venue has a photograph of it.
     val worth = inScene || wide || seat.seatViewThumbnail != null
     if (!scope.offersSeatView || !worth) return null
     return scope.strings.fromHereLook(
-        { scope.lookFrom(seat.id, question.coroutineScope) }.takeIf { !busy },
+        { scope.lookFrom(seat, question.coroutineScope) }.takeIf { !busy },
     )
 }
 
@@ -373,7 +373,7 @@ private fun pickerSeatSight(
                 // One that could not be had is asked for again on the next card.
                 decoded(loader.load(photograph)) ?: null.also { loader.evict(photograph) }
             },
-            onOpen = { scope.lookFrom(seat.id, question.coroutineScope) }.takeIf { !busy },
+            onOpen = { scope.lookFrom(seat, question.coroutineScope) }.takeIf { !busy },
             sightline = seat.sightlineMetres,
         )
     }

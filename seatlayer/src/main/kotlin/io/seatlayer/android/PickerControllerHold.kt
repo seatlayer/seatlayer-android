@@ -135,7 +135,14 @@ internal suspend fun SeatLayerPickerController.performCheckout(
         ?: throw pickerDecodingFailure("picker.continue returned no checkout handoff")
 }
 
-internal suspend fun SeatLayerPickerController.performRefreshAccess():
+internal suspend fun SeatLayerPickerController.performRefreshAccess(): Boolean {
+    if (!supportsCommand("refreshAccess")) return false
+    val refreshed = (command("refreshAccess") as? JsonObject)?.boolean("refreshed") ?: false
+    if (refreshed) synchronize()
+    return refreshed
+}
+
+internal suspend fun SeatLayerPickerController.performRefreshAvailability():
     SeatLayerPickerLifecycleResult? {
     if (!supportsAvailabilityRefresh) return null
     return try {
@@ -171,7 +178,7 @@ internal suspend fun SeatLayerPickerController.performLifecycle(
     return try {
         val initial = lifecycleMutation("picker.lifecycle", payload)
         val refreshed = if (initial?.outcome == null && supportsAvailabilityRefresh) {
-            refreshAccess()
+            refreshAvailability()
         } else {
             null
         }
