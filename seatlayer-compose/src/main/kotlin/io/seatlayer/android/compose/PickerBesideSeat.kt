@@ -49,9 +49,9 @@ internal fun pickerBesideSeat(
     )
     if (at == null || !pickerPointInside(at, map)) return middle
     return pickerPlaceClearOf(card, map, at, pickerSeatGap(table, gap, edge), edge)
-        // A table that fills the map: the card comes nearer to its chairs, and then only
-        // its middle is kept free.
-        ?: table?.let { pickerPlaceClearOf(card, map, at, pickerSeatGap(it, gap, edge / 3), edge) }
+        // A table that fills the map: the card comes nearer to its chairs and to the
+        // map's edge, and then only its middle is kept free.
+        ?: table?.let { pickerPlaceClearOf(card, map, at, pickerSeatGap(it, gap, edge / 3), edge / 3) }
         ?: table?.let { pickerPlaceClearOf(card, map, at, IntSize(gap, gap), edge) }
         ?: middle
 }
