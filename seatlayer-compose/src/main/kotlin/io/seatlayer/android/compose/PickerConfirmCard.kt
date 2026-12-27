@@ -181,7 +181,9 @@ internal fun PickerSeatCard(
             onClose = onClose.takeIf { !busy && !answered },
         ),
         style = resolvedStyle,
-        modifier = modifier,
+        // One answer at a time, and the way out is one too: a press on the picture while
+        // the card is on its way out would open the view of a seat that was left.
+        modifier = modifier.pickerSwallowTouches(question.answering || answered),
         wide = wide,
     ) { leave ->
         PickerCardFace(
