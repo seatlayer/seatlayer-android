@@ -7,7 +7,7 @@ ticket list and changes two chrome defaults.
 
 **Every old name still compiles.** The renamed symbols are kept as
 `@Deprecated` forwarders: they work in `0.4.0` up to `0.9.0`,
-and they are removed in `0.10.0`. Android Studio's *Code → Inspect Code* or a
+and they are removed in `1.0.0`. Android Studio's *Code → Inspect Code* or a
 `Replace with` quick-fix moves a call site in one step, because every
 deprecation carries a `ReplaceWith`.
 

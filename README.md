@@ -35,7 +35,7 @@ Season tickets and runs open with `SeatLayerSeasonPicker` and `SeatLayerRunPicke
 - [Buyer seat-map demo](https://app.seatlayer.io/demo/play/grand-theatre) in your browser, no account needed · [All live demos](https://seatlayer.io/demo/)
 - [Quickstart](https://docs.seatlayer.io/start/quickstart/): your first event and keys
 - [Kotlin and Jetpack Compose seat-map guide](https://docs.seatlayer.io/buyer-sdk/android/) · [Holds and checkout](https://docs.seatlayer.io/buyer-sdk/holds-and-checkout/) · [SDK catalog](https://docs.seatlayer.io/sdk-catalog.json)
-- [SeatLayer Android SDK on Maven Central](https://central.sonatype.com/artifact/io.seatlayer/seatlayer-android) · [Native picker reference](docs/native-picker.md) · [0.3.x migration guide](docs/migration-0.4.md) · [0.2.x migration guide](docs/migration-0.3.md) · [Commands and events](docs/bridge.md)
+- [SeatLayer Android SDK on Maven Central](https://central.sonatype.com/artifact/io.seatlayer/seatlayer-android) · [Native picker reference](docs/native-picker.md) · [Moving from 0.x to 1.0](docs/migration-1.0.md) · [0.3.x migration guide](docs/migration-0.4.md) · [0.2.x migration guide](docs/migration-0.3.md) · [Commands and events](docs/bridge.md)
 - [Pricing](https://seatlayer.io/pricing/): test mode is free; live, the first 100 sold seats each month are free, then 10¢ down to 5¢ per sold seat, with no subscription, and purchased credits never expire.
 
 Two-step shape: the buyer picks and holds seats in the client with your public key, then your server confirms the booking with your secret key while your platform keeps checkout and its own payment provider.
@@ -78,23 +78,22 @@ picker says "Updating…" where it should say "You’re offline". The SDK asks f
 
 ## Install
 
-Version 0.9.0 adds choosing seats from a list. Version 0.8.0 added a new seat card with
-the view from the seat, seats together and resale seats, 0.7.0 ticket offers, levels in
-3D and choosing seats with TalkBack, 0.6.0 the waiting line and whole suites, and 0.5.0
-the Season and run pickers.
-Version 0.4.0 gave the public API the names every SeatLayer buyer SDK shares.
-The `0.2.x` `SeatLayerView` API is unchanged. Apps on `0.3.x` follow the [0.3.x migration guide](docs/migration-0.4.md).
+Version 1.0.0 is 0.9 without the old names, and from here on an update builds without a
+change in your app: [what 1.x promises](#what-1x-promises). Apps on `0.4` to `0.9` have a
+few lines to change, old and new code side by side in
+[Moving from 0.x to 1.0](docs/migration-1.0.md). Apps on `0.3.x` start with the
+[0.3.x migration guide](docs/migration-0.4.md). The `0.2.x` `SeatLayerView` API is unchanged.
 
-> **Aligned release:** Use `0.9.0` for both Android artifacts. Pin the exact
+> **Aligned release:** Use `1.0.0` for both Android artifacts. Pin the exact
 > version in production so core and Compose cannot drift.
 
-Add both aligned `0.9.0` artifacts for the native picker:
+Add both aligned `1.0.0` artifacts for the native picker:
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.seatlayer:seatlayer-android:0.9.0")
-    implementation("io.seatlayer:seatlayer-android-compose:0.9.0")
+    implementation("io.seatlayer:seatlayer-android:1.0.0")
+    implementation("io.seatlayer:seatlayer-android-compose:1.0.0")
 }
 ```
 
@@ -805,6 +804,18 @@ Supported values are `ready-compose`, `branded-compose`, `custom-compose`,
 
 To build and test the SDK itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## What 1.x promises
+
+An app that builds with one 1.x version also builds with every later one. Public names stay, and a setting keeps its meaning. A name that gets a better one is marked as deprecated and works until 2.0.
+
+What can come in any update:
+
+- New values in lists of values, such as error codes, notices and busy states. Keep a default case where you handle them.
+- New settings. Pass settings by name, not by position.
+- Changes to how the ready-made picker looks and moves. Your own theme, styles and parts stay as you set them.
+
+Each version of the SDK loads one fixed version of the map page. That page changes only when you update the SDK.
+
 ## Frequently asked questions
 
 ### Which seat map SDK should I use for an Android ticketing app?
@@ -825,7 +836,7 @@ place `SeatLayerPicker` in a bounded screen with your event configuration. It
 already includes the interactive seating chart, filters, seat confirmation,
 cart, holds, 3D/panorama controls for venues up to 60,000 seats, and checkout
 handoff. Existing production apps on `0.2.x` can continue to use
-`SeatLayerView` and migrate to `0.9.0` when ready.
+`SeatLayerView` and migrate to `1.0.0` when ready.
 
 ### What is native in the SeatLayer Android SDK?
 
@@ -883,6 +894,7 @@ and a colorblind-safe palette, and keeps clear of system bars.
   controller, adaptive UI, and capability behavior.
 - [Read the command and event reference](docs/bridge.md) for snapshots, command
   availability, lifecycle, checkout ownership and security.
+- [Move from 0.x to 1.0](docs/migration-1.0.md), with old and new code side by side.
 - [Migrate from 0.3.x to 0.4.0](docs/migration-0.4.md) for the renamed public
   API, the removed parts, and the changed defaults.
 - [Migrate from raw Android 0.2.x](docs/migration-0.3.md) without breaking the

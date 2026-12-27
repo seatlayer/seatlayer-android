@@ -453,8 +453,8 @@ unchanged; a command that can place a hold waits at least 45 seconds, and the pa
 
 | Component | Version |
 | --- | --- |
-| Android core | `0.9.0` |
-| Android Compose | `0.9.0` |
+| Android core | `1.0.0` |
+| Android Compose | `1.0.0` |
 | Hosted SeatLayer mobile runtime | `1.7.19` |
 | Raw bridge protocol | `1` |
 | Native picker bridge protocol | `2` |

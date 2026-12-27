@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.0.0
+
+The picker looks and works as in 0.9, and from here on an update of 1.x builds without a
+change in your app: [what 1.x promises](README.md#what-1x-promises). Some apps have a few
+lines to change: [moving from 0.x to 1.0](docs/migration-1.0.md).
+
+**Changed**
+
+- **The callbacks say as much as those of the other SDKs.** `onContinue` brings the
+  handoff, and comes only once `onCheckout` has taken it. `onAccessExpired`,
+  `onAccessUnavailable` and `onSelectedObjectUnavailable` bring the page's own event, with
+  the reason. `onSeatViewOpened` brings the seat, and also comes when the buyer goes to
+  look around in 3D.
+- **`refreshAccess()` of the picker renews the buyer's access** and says whether it is
+  back. It used to read the free seats again: that is `refreshAvailability()` now.
+- **"Refresh access" on the picker's panel asks your token provider,** so a buyer whose
+  access ran out is back without the map loading again.
+
+**Removed**
+
+- The names that were marked as deprecated since 0.4. Each had its new name beside it.
+- `SeatLayerPickerAttribution`, `showAttribution`, `compact` of the header, the cart and
+  the seat card, and `keepsSlotWhenRetired`, which did nothing.
+- The rules for the words of the ready-made parts are not public any more:
+  `seatLayerCheckoutCtaState`, `seatLayerPickerAccessTelling`, `seatLayerHoldLapseBody`,
+  `seatLayerHoldExtendAnswer` and the two constants of the hold prompt.
+
+**Fixed**
+
+- **A card that is being answered takes no more presses.** A press on its picture just
+  after the X opened the 3D view of a seat that was left.
+- **The view from a seat in 3D looks at the part above the card.** What the buyer wants to
+  see stood behind it.
+
 ## 0.9.0
 
 **The map: 1.7.16 to 1.7.19**

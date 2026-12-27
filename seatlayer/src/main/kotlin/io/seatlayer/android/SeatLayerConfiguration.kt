@@ -3,7 +3,7 @@ package io.seatlayer.android
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-public const val SEATLAYER_ANDROID_VERSION: String = "0.9.0"
+public const val SEATLAYER_ANDROID_VERSION: String = "1.0.0"
 public const val SEATLAYER_HOSTED_WEB_VERSION: String = "1.7.19"
 
 /**
