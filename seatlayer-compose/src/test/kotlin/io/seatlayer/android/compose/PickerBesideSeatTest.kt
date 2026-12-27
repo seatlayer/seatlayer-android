@@ -88,6 +88,7 @@ class PickerBesideSeatTest {
             MAP.height - EDGE * 2,
             pickerRoomBesideSeat(at, MAP, GAP, EDGE, LEAST, table, width = 330),
         )
+        assertEquals("a little nearer without more room", 300 - 119 - EDGE / 3, place(CARD, IntSize(560, 238)).y + CARD.height)
         val all = IntSize(780, 580)
         assertEquals("a table that fills the map", pickerBesideSeat(CARD, MAP, at, GAP, EDGE), place(CARD, all))
         assertEquals(LEAST, pickerRoomBesideSeat(Offset(300f, 312f), MAP, GAP, EDGE, LEAST, all, width = 330))

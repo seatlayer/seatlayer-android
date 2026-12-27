@@ -134,7 +134,7 @@ internal fun SeatLayerPickerScope.cartTicket(
         removeLabel = when {
             !removable -> null
             soldWith.size > 1 -> strings.removeSeats(soldWith.size)
-            else -> pickerCartRemoveLabel(line, suite, words, strings)
+            else -> pickerCartRemoveLabel(line, seat, suite, words, strings)
         },
         removing = removing,
         swipes = changeable && !removing,
@@ -196,6 +196,7 @@ private suspend fun SeatLayerPickerScope.removeStanding(lines: List<SeatLayerPic
  */
 private fun pickerCartRemoveLabel(
     line: SeatLayerPickerCartLine,
+    seat: SeatLayerPickerSelectedSeat?,
     suite: PickerSuiteFace?,
     words: PickerCartWords,
     strings: SeatLayerPickerStrings,
@@ -203,6 +204,8 @@ private fun pickerCartRemoveLabel(
     "${suite.told?.removeText ?: strings.removeSeat} ${words.name}"
 } else if (line.objectType == "ga") {
     "${strings.removeTickets(line.quantity)} ${words.name}"
+} else if (pickerCartTableName(line, seat, strings) != null) {
+    "${strings.removeSeat} ${words.name}"
 } else {
     listOfNotNull(
         strings.removeSeat,

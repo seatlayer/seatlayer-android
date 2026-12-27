@@ -18,10 +18,10 @@ import kotlin.math.roundToInt
  * seat, its row and the card are read together and the seat is never covered.
  */
 
-/** How far from the middle of a seat, or of a [table] of that size, its card stands. */
-private fun pickerSeatGap(table: IntSize?, gap: Int, edge: Int): IntSize = IntSize(
-    width = max(gap, (table?.width ?: 0) / 2 + edge),
-    height = max(gap, (table?.height ?: 0) / 2 + edge),
+/** How far from the middle of a seat, or of a [table] of that size, its card stands: [clear] from the chairs. */
+private fun pickerSeatGap(table: IntSize?, gap: Int, clear: Int): IntSize = IntSize(
+    width = max(gap, (table?.width ?: 0) / 2 + clear),
+    height = max(gap, (table?.height ?: 0) / 2 + clear),
 )
 
 /**
@@ -48,7 +48,16 @@ internal fun pickerBesideSeat(
         y = max(0, (map.height - card.height) / 2),
     )
     if (at == null || !pickerPointInside(at, map)) return middle
-    val clear = pickerSeatGap(table, gap, edge)
+    return pickerPlaceClearOf(card, map, at, pickerSeatGap(table, gap, edge), edge)
+        // A table that fills the map: the card comes nearer to its chairs, and then only
+        // its middle is kept free.
+        ?: table?.let { pickerPlaceClearOf(card, map, at, pickerSeatGap(it, gap, edge / 3), edge) }
+        ?: table?.let { pickerPlaceClearOf(card, map, at, IntSize(gap, gap), edge) }
+        ?: middle
+}
+
+/** The place of [card] that leaves [clear] round [at] free, or null where the [map] has none. */
+private fun pickerPlaceClearOf(card: IntSize, map: IntSize, at: Offset, clear: IntSize, edge: Int): IntOffset? {
     val left = max(edge, min((at.x - card.width / 2f).roundToInt(), map.width - edge - card.width))
     val over = (at.y - clear.height).roundToInt() - card.height
     if (over >= edge) return IntOffset(left, over)
@@ -56,9 +65,7 @@ internal fun pickerBesideSeat(
     if (under + card.height <= map.height - edge) return IntOffset(left, under)
     val aside = if (at.x <= map.width / 2f) at.x + clear.width else at.x - clear.width - card.width
     val side = aside.roundToInt()
-    if (side < edge || side + card.width > map.width - edge) {
-        return if (table == null) middle else pickerBesideSeat(card, map, at, gap, edge)
-    }
+    if (side < edge || side + card.width > map.width - edge) return null
     val level = min((at.y - card.height / 2f).roundToInt(), map.height - edge - card.height)
     return IntOffset(side, max(edge, level))
 }

@@ -133,6 +133,24 @@ class SeatLayerPickerSessionTest {
     }
 
     @Test
+    fun pickerInitSaysThatTheListIsOutOnlyWhereTheAppTakesItOut() = runTest {
+        assertFalse("enableList" in initConfig(SeatLayerPickerBehavior()))
+        assertEquals("false", initConfig(SeatLayerPickerBehavior(enableList = false))["enableList"].toString())
+        // There is no list to open in then.
+        for (enable3D in listOf(true, false)) {
+            val config = initConfig(
+                SeatLayerPickerBehavior(
+                    enable3D = enable3D,
+                    initialBuyerView = SeatLayerInitialBuyerView.List,
+                    enableList = false,
+                ),
+                capabilities = listOf("first-view-list-v1"),
+            )
+            assertEquals("map", config.string("initialBuyerView"))
+        }
+    }
+
+    @Test
     fun anAppWithout3DDoesNotSayWhatThePickerOpensOn() = runTest {
         val config = initConfig(
             SeatLayerPickerBehavior(

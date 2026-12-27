@@ -571,7 +571,10 @@ filters and drills in, the second clears.
 `lib/src/picker/picker_map_controls.dart`
 
 3D is there where the event offers it **and** the device can render it, List
-where the page names `seat-list-v1`. With neither there is no control.
+where the page names `seat-list-v1` and the app has not switched it off
+(`enableList: false`). With neither there is no control. The list is a part for as
+long as it is up, also where it is switched off: an app can open it from a button of
+its own, and the buyer can leave it here.
 
 **Anatomy.** A segmented track at `radius.pill` on the plate of the map's
 buttons (§3.5), height `size.viewModeControlHeight`, holding two or three
@@ -768,8 +771,10 @@ below it. Two discs for one move reads as a puzzle, and a disc that only
 sometimes has something to do reads as a control that only sometimes works.
 **Pinch steps out**, and the whole-venue disc goes home from any depth.
 `SeatLayerPickerZoomOutButton` stays a public component for a host composing
-its own column; mounted, it is live only while `map.rung` is `seats` and
-`map.canStepBack` is not false.
+its own column. There and on the wide rail it is live while `map.rung` is
+`seats`, and only then. `map.atVenueFit` is not asked: a hall whose seats show
+from the start is zoomed in without a change of rung, so no new pose is
+reported, and `−` stayed dim with the hall zoomed in.
 
 **The whole-venue disc is never dimmed.** The camera facts in the snapshot are
 only as fresh as the last state change, and a pinch changes no state — so
@@ -1660,9 +1665,10 @@ stand `size.confirmBodyGap` apart.
      photograph of it. It stands on the view, as a plate of
      `size.confirmPillHeight`, or beside Add seat where there is none.
 
-   Side by side the two share the row in proportion to their words. Where they do
-   not fit beside each other each has a row of its own, Add seat at the foot. No
-   word is cut and none is drawn smaller.
+   Side by side the two share the row in proportion to their words. Before they
+   give up the row they keep 8 points at the sides of their words in place of
+   `size.confirmBodyPadX`. Where they do not fit beside each other each has a row
+   of its own, Add seat at the foot. No word is cut and none is drawn smaller.
 
 **Short of room**, the words scroll above the answers, from the first line down.
 The way out keeps its corner. For as long as more follows, the foot of the list fades into
@@ -1678,6 +1684,10 @@ its height and stands at the side of the seat with more room, the same gap away.
 It follows the seat as the phone's clear hole does. The map takes no wash then,
 because the card never covers its seat, and the control column fades out. Without
 a seat point it stands in the middle of the map over the wash.
+
+**The card of a table sold as one** leaves its chairs free: it stands
+`size.confirmCardTopInset` from them, and a third of that where the map has no more
+room. Beside a table that fills the map it stands as beside a seat.
 
 #### 3.8.3a Seats together
 
@@ -1781,7 +1791,7 @@ box. A function that throws is a card without them.
 | label swap | immediate | — | `strings.addSeat` → `strings.added` |
 | a view that does not come | `motion.duration.thumbOut` | `motion.curve.easeExit` | its frame folds |
 | card exit | `motion.duration.exit` after the sweep | `motion.curve.easeExit` | opacity out, and the same 14 points down |
-| flight chip | `motion.durationOutsideBudget.confirmFlight` | `motion.curve.spring` | a small pill in the category colour carrying the seat label flies from the card to the cart summary |
+| flight chip | `motion.durationOutsideBudget.confirmFlight` | `motion.curve.spring` | a small pill in the category colour carrying the seat label flies from the card to the cart summary; to a cart beside the map on `motion.curve.easeEnter` |
 
 **A card that waits stands still.** Nothing on it moves until it is touched.
 
@@ -1794,7 +1804,9 @@ one before it (web 0.84.1):
    `motion.duration.pressSweep`, and the label turns to `strings.added`;
 3. only then does the card fly: a **chip in the category's own colour carrying
    the seat's label** leaves the card's centre for the foot and travels for
-   `motion.durationOutsideBudget.confirmFlight` on `motion.curve.spring`,
+   `motion.durationOutsideBudget.confirmFlight` on `motion.curve.spring`, or on
+   `motion.curve.easeEnter` to a cart beside the map, where the spring would carry
+   it off the screen,
    while the card itself is dismissed;
 4. **on landing** the chip tells the controller the flight is over
    (`beginCartLanding` / `endCartLanding` in
@@ -2758,8 +2770,9 @@ Every state below is a **designed state**, not a set of disabled controls.
 `SeatLayerPickerLoadingView` — `lib/src/picker/picker_status_views.dart`.
 Fills the map area on `color.*.background`. It draws the **venue silhouette**,
 not a spinner: three concentric seating shells around a stage, in the accent at
-low opacity, breathing slowly under a diagonal sweep, with a thin indeterminate
-progress strip at the top of the map. The sentence
+low opacity, breathing slowly over
+`motion.durationOutsideBudget.loadingBreath`, with a thin
+indeterminate progress strip at the top of the map. The sentence
 `strings.loading` is announced but not drawn.
 
 Where the map area is shorter than the silhouette and its line, as on a phone
@@ -3802,14 +3815,12 @@ not fake them, and do not design around their absence as if it were permanent.
   price. Natively this needs a per-category previous price, which the snapshot
   does not carry. (The sold-out half is built: `free`, under
   `category-availability-v1`, separates *zero* from *not reported*; §3.2.)
-- **The camera's fit pose, `map.atVenueFit`.** The two back-out discs
-  (§3.5) dim from it, and the SDK reads it from the snapshot's `map` object as
-  an optional boolean. A runtime that does not report it leaves the field
-  absent, and the SDK falls back to `map.canZoomOut` rather than reading the
-  absence as a pose. That fallback is honest but coarse: `canZoomOut` is
-  computed from whether seats are the visible layer, so every camera a pinch
-  leaves between the venue fit and the seats reads as "already home" and both
-  discs dim with the venue still not framed. Absent must never be read as
+- **The camera's fit pose, `map.atVenueFit`, on every move.** It is reported
+  with a change of rung only, so no disc dims from it (§3.5). What still reads
+  it is the step a system Back press takes on the map, from the snapshot's `map`
+  object as an optional boolean. A runtime that does not report it leaves the
+  field absent, and the SDK falls back to `map.canZoomOut` rather than reading
+  the absence as a pose. Absent must never be read as
   `false`, and the SDK must never infer a pose from scale, rung or what happens
   to be on screen — only a pose the engine reports is a pose.
 - **A premium quick-pick chip on the best-seats card.** The web card offers one

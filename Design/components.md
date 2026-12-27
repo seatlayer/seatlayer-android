@@ -280,8 +280,7 @@ substitutes an emoji or a platform icon. An unknown key draws nothing.
 **Name** `SeatLayerPickerMapControls` · **Style slot** `iconButtonStyle`
 
 - **Inputs** `map.isVenue3D`, `map.focusedSectionId`, `map.canZoomIn`,
-  `map.canStepBack` (from `map.atVenueFit`, falling back to `map.canZoomOut`),
-  `capabilities`. **Instance override** `accessibilityControl:` — the widget
+  `map.rung`, `capabilities`. **Instance override** `accessibilityControl:` — the widget
   drawn at the head of the column; null draws
   `SeatLayerPickerAccessibilityFilters`. The drop-in layout passes whatever
   `builders.accessibilityFilters` returns, so replacing the control does not

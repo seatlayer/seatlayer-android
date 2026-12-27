@@ -151,7 +151,7 @@ internal fun PickerCardLookButton(
                 horizontal = if (onPicture) {
                     SeatLayerSizeTokens.CONFIRM_LOOK_PAD_X.dp
                 } else {
-                    SeatLayerSizeTokens.CONFIRM_BODY_PAD_X.dp
+                    PICKER_CARD_BUTTON_PAD.dp
                 },
             ),
         contentAlignment = Alignment.Center,
@@ -181,9 +181,15 @@ internal fun PickerCardLookButton(
     }
 }
 
+/**
+ * The least a button of the card keeps free at each side of its words, in dp:
+ * closer round them before two buttons give up their row.
+ */
+internal const val PICKER_CARD_BUTTON_PAD = 8f
+
 /** What [PickerCardLookButton] adds to its words, beside the card's answer. */
 internal val PickerCardLook.chrome: Float
-    get() = 2 * SeatLayerSizeTokens.CONFIRM_BODY_PAD_X + if (glyph == null) {
+    get() = 2 * PICKER_CARD_BUTTON_PAD + if (glyph == null) {
         0f
     } else {
         SeatLayerSizeTokens.CONFIRM_LOOK_ICON_SIZE + SeatLayerSizeTokens.CONFIRM_LOOK_GAP

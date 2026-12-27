@@ -127,7 +127,7 @@ internal fun PickerCardGo(
         val row = constraints.maxWidth
         val gap = SeatLayerSizeTokens.CONFIRM_ACTION_GAP.dp.roundToPx()
         val wants = max(words, told + PICKER_TICK_ROOM.roundToPx()) +
-            2 * SeatLayerSizeTokens.CONFIRM_BODY_PAD_X.dp.roundToPx()
+            2 * PICKER_CARD_BUTTON_PAD.dp.roundToPx()
         val other = others.firstOrNull()
         val least = if (other == null) 0 else looks + (look?.chrome ?: 0f).dp.roundToPx()
         val spare = row - gap - wants - least

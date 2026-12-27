@@ -108,7 +108,7 @@ internal fun SeatLayerSelectionFlight(
         val raw = time.value
         // The spring is at the cart early, goes a little past it and comes back.
         // The chip stays readable all that time: it fades with the time, not the way.
-        val way = seatLayerFlightWay(raw)
+        val way = seatLayerFlightWay(raw, wide)
         val point = Offset(
             from.x + (to.x - from.x) * way,
             from.y + (to.y - from.y) * way,
@@ -162,8 +162,19 @@ internal fun seatLayerFlightOpacity(raw: Float): Float = when {
     else -> 0f
 }
 
-/** How far along its way the chip is: past the cart once, and back. */
-internal fun seatLayerFlightWay(raw: Float): Float = FLIGHT_SPRING.transform(raw)
+/**
+ * How far along its way the chip is: past the cart once, and back. Past a cart
+ * [beside] the map is the end of the screen, and there it stops at the cart.
+ */
+internal fun seatLayerFlightWay(raw: Float, beside: Boolean = false): Float =
+    (if (beside) FLIGHT_CALM else FLIGHT_SPRING).transform(raw)
+
+private val FLIGHT_CALM = CubicBezierEasing(
+    SeatLayerCurveTokens.EASE_ENTER_X1,
+    SeatLayerCurveTokens.EASE_ENTER_Y1,
+    SeatLayerCurveTokens.EASE_ENTER_X2,
+    SeatLayerCurveTokens.EASE_ENTER_Y2,
+)
 
 private val FLIGHT_SPRING = CubicBezierEasing(
     SeatLayerCurveTokens.SPRING_X1,

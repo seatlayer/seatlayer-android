@@ -681,6 +681,15 @@ public data class SeatLayerPickerBehavior(
      * Needs a page that names `first-view-by-size-v1`; an older one opens the map.
      */
     val open3DFromSeats: Int? = null,
+    /**
+     * Whether the Map | 3D | List control offers the list.
+     *
+     * False makes a picker with only the map and 3D, and
+     * [SeatLayerInitialBuyerView.List] then opens the map.
+     * [SeatLayerPickerController.setBuyerView] still opens the list, and the
+     * control names it for as long as it is up.
+     */
+    val enableList: Boolean = true,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D

@@ -130,6 +130,7 @@ internal fun pickerEvidenceScope(
         events = listOf("picker.snapshot", "seatView.changed"),
         commands = listOf(
             "picker.setViewportInsets",
+            "picker.setThemeMode",
             "picker.setInteractionEnabled",
             "picker.setScreenReader",
             "picker.setFloor",

@@ -86,14 +86,7 @@ internal suspend fun SeatLayerPickerController.performSetThemeMode(
         "picker.setThemeMode",
         jsonObject(
             "mode" to (mode?.raw?.let(::JsonPrimitive) ?: JsonNull),
-            "mapTheme" to mapTheme?.let {
-                jsonObject(
-                    "background" to JsonPrimitive(it.background),
-                    "rowLabelColor" to JsonPrimitive(it.rowLabel),
-                    "textColor" to JsonPrimitive(it.text),
-                    "selectionColor" to JsonPrimitive(it.selection),
-                )
-            },
+            "mapTheme" to mapTheme?.toBridge(),
         ),
     )
 }

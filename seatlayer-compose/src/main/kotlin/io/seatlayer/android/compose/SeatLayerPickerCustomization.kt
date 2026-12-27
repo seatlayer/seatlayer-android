@@ -308,6 +308,15 @@ public data class SeatLayerPickerOptions(
      * Needs a page that names `first-view-by-size-v1`; an older one opens the map.
      */
     val open3DFromSeats: Int? = null,
+    /**
+     * Whether the Map | 3D | List control offers the list.
+     *
+     * False makes a picker with only the map and 3D, and
+     * [io.seatlayer.android.SeatLayerInitialBuyerView.List] then opens the map.
+     * [io.seatlayer.android.SeatLayerPickerController.setBuyerView] still opens the list, and the
+     * control names it for as long as it is up.
+     */
+    val enableList: Boolean = true,
 ) {
     @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
     val enableVenue3D: Boolean get() = enable3D
@@ -342,6 +351,7 @@ public data class SeatLayerPickerOptions(
         leaveSlow3D = leaveSlow3D,
         unselectableAsUnavailable = unselectableAsUnavailable,
         open3DFromSeats = open3DFromSeats,
+        enableList = enableList,
     )
 }
 

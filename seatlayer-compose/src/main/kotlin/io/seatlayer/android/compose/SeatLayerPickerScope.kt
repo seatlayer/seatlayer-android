@@ -130,21 +130,7 @@ public fun SeatLayerPickerScope(
             }
         }
 
-        LaunchedEffect(
-            state.isReady,
-            themeMode.raw,
-            resolvedTheme.mapTheme,
-            stateHolder,
-        ) {
-            if (state.isReady) {
-                scope.performAction {
-                    stateHolder.controller.setThemeMode(
-                        mode = themeMode,
-                        mapTheme = resolvedTheme.mapTheme,
-                    )
-                }
-            }
-        }
+        PickerPageTheme(scope, themeMode, resolvedTheme.mapTheme)
 
         LaunchedEffect(state.phase) {
             (state.phase as? io.seatlayer.android.SeatLayerPickerPhase.Ready)

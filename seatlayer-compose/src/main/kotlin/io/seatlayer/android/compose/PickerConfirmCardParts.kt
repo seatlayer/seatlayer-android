@@ -27,14 +27,16 @@ internal fun seatLayerGuestsOf(seat: SeatLayerPickerSelectedSeat): Int {
  * field, so a chart that names neither leaves the OBJECT's word standing where
  * the row's should be — and a seat card then reads "Seat A · Seat 12". A word
  * that merely repeats the object type is therefore not a row word.
+ *
+ * A chair that is sold on its own stands at a table, and not in a row.
  */
 internal fun seatLayerRowWord(
     seat: SeatLayerPickerSelectedSeat,
     strings: SeatLayerPickerStrings,
 ): String {
-    val named = seat.displayType?.trim()?.takeIf(String::isNotEmpty) ?: return strings.rowWord
-    if (named.equals(seat.objectType?.trim(), ignoreCase = true)) return strings.rowWord
-    return named
+    val named = seat.displayType?.trim()?.takeIf(String::isNotEmpty)
+    if (named != null && !named.equals(seat.objectType?.trim(), ignoreCase = true)) return named
+    return if (seat.objectType == "table") pickerWordInSentence(strings.tableWord) else strings.rowWord
 }
 
 /** A booth holds places rather than seats, and says so. */

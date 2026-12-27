@@ -19,28 +19,6 @@ import org.junit.Test
 /** The map chrome's reading rules, with no composition in the way. */
 public class PickerMapChromeTest {
     @Test
-    public fun aFramedSectionAlwaysHasAStepBack() {
-        assertTrue(
-            "inside a section there is always a rung left",
-            mapState(focusedSectionId = "section-102", atVenueFit = true).canStepBack,
-        )
-    }
-
-    @Test
-    public fun theVenueFitPoseEndsTheLadder() {
-        assertFalse(mapState(atVenueFit = true).canStepBack)
-        assertTrue(mapState(atVenueFit = false).canStepBack)
-    }
-
-    @Test
-    public fun anOlderSnapshotFallsBackToCanZoomOut() {
-        // Absent is a THIRD answer, not a false: a runtime that cannot report
-        // its fit pose must still be able to say there is a way out.
-        assertTrue(mapState(atVenueFit = null, canZoomOut = true).canStepBack)
-        assertFalse(mapState(atVenueFit = null, canZoomOut = false).canStepBack)
-    }
-
-    @Test
     public fun theWholeVenueDiscNeverReadsTheCamera() {
         // Nothing in this file may make the whole-venue disc conditional: it is
         // wired straight to `overview` with no enabled expression at all. The
@@ -295,35 +273,6 @@ public class PickerMapChromeTest {
         assertFalse(tour.exhausted)
     }
 }
-
-private fun mapState(
-    rung: String = "sections",
-    focusedSectionId: String? = null,
-    canZoomIn: Boolean = true,
-    canZoomOut: Boolean = true,
-    atVenueFit: Boolean? = null,
-): SeatLayerPickerMapState = SeatLayerPickerMapState(
-    rung = rung,
-    viewMode = "flat",
-    buyerView = "map",
-    view3DNavigationMode = "orbit",
-    view3DTargetSeatId = null,
-    activeFloorId = null,
-    focusedSectionId = focusedSectionId,
-    focusedSection = null,
-    colorblindSafe = false,
-    hideLimitedView = false,
-    canZoomIn = canZoomIn,
-    canZoomOut = canZoomOut,
-    atVenueFit = atVenueFit,
-    categoryFilter = emptyList(),
-    accessibilityFilter = emptyList(),
-    accessNeeds = emptyList(),
-    floors = emptyList(),
-    floorMode = null,
-    floorLabelStyle = null,
-    viewportInsets = null,
-)
 
 private fun priceLine(category: SeatLayerPickerCategory): PickerPriceLine =
     pickerPriceLines(listOf(category), counted = false) { "USD$it" }.single()

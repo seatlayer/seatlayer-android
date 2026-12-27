@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -41,9 +42,6 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                // Where a ticket in the air is going. This line is what the ticket
-                // has just changed, so it is what the chip flies to.
-                .pickerFlightTarget(LocalSeatLayerPickerFlight.current)
                 .padding(
                     start = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
                     end = SeatLayerSizeTokens.WIDE_PANEL_PAD_X.dp,
@@ -53,7 +51,16 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
         ) {
             PickerHoldLapsePart()
             PickerActionErrorPart()
-            PickerTotalLine(names = !inPanel)
+            PickerTotalLine(
+                // Where a ticket in the air is going: the amount, which it has just
+                // changed, or the place of it before the first ticket.
+                modifier = Modifier.pickerFlightTarget(
+                    LocalSeatLayerPickerFlight.current,
+                    fromEnd = with(LocalDensity.current) { AMOUNT_MIDDLE.toPx() },
+                    direction = LocalLayoutDirection.current,
+                ),
+                names = !inPanel,
+            )
             Spacer(Modifier.height(SeatLayerSizeTokens.FOOT_TOTAL_GAP.dp))
             CompositionLocalProvider(LocalPickerCartBarRow provides false) {
                 PickerBookButton(namesFinder = inPanel)
@@ -61,6 +68,9 @@ internal fun PickerPanelFoot(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** How far from the end of its line the middle of an amount is. */
+private val AMOUNT_MIDDLE = 28.dp
 
 /**
  * The panel's count and total, each at its own end of the line, over the seats'

@@ -360,9 +360,11 @@ public fun SeatLayerPickerZoomInButton(
 /**
  * One rung out — the wide rail only.
  *
- * Live only once the buyer is in among the seats: at a section's own frame the
- * only step back is the whole venue, and that is a different control. Over a 3D
- * scene that names its places it is always live, as `+` is.
+ * Live among the seats, and only there: at a section's own frame the only step
+ * back is the whole venue, and that is a different control. Over a 3D scene that
+ * names its places it is always live, as `+` is. `atVenueFit` is not asked: the
+ * page reports it with a change of rung, and a hall whose seats show from the
+ * start is zoomed in without one.
  */
 @Composable
 public fun SeatLayerPickerZoomOutButton(modifier: Modifier = Modifier) {
@@ -373,23 +375,8 @@ public fun SeatLayerPickerZoomOutButton(modifier: Modifier = Modifier) {
         modifier = modifier,
         label = scope.strings.zoomOut,
         glyph = SeatLayerPickerGlyph.Minus,
-        enabled = map != null &&
-            (map.scenePlaces != null || (map.canStepBack && map.rung == "seats")),
+        enabled = map != null && (map.scenePlaces != null || map.rung == "seats"),
     ) {
         coroutineScope.launch { scope.performAction { scope.controller.zoomOut() } }
     }
 }
-
-/**
- * Whether the ladder has a rung left going out.
- *
- * `atVenueFit` is a POSE, not a scale, and it is present-only: absent is a
- * third answer and never a `false`. The fallback matters because `canZoomOut`
- * is computed from whether seats are the visible layer, so every camera a pinch
- * leaves between the venue fit and the seats reads as "already home".
- */
-internal val SeatLayerPickerMapState.canStepBack: Boolean
-    get() = when {
-        focusedSectionId != null || focusedSection != null -> true
-        else -> atVenueFit?.not() ?: canZoomOut
-    }

@@ -61,6 +61,33 @@ public class PickerListViewTest {
     }
 
     @Test
+    public fun anAppCanTakeTheListOut() {
+        show(has3D = true, options = SeatLayerPickerOptions(enableList = false)) { this }
+
+        part(strings.mapView).assertIsDisplayed()
+        part(strings.venue3D).assertIsDisplayed()
+        composeRule.onNodeWithText(strings.listView).assertDoesNotExist()
+    }
+
+    @Test
+    public fun withNeitherTheListNor3DThereIsNoControl() {
+        show(has3D = false, options = SeatLayerPickerOptions(enableList = false)) { this }
+
+        composeRule.onNodeWithText(strings.mapView).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.listView).assertDoesNotExist()
+    }
+
+    @Test
+    public fun aListTheAppHasOpenedCanBeLeft() {
+        show(has3D = false, options = SeatLayerPickerOptions(enableList = false)) { list() }
+
+        part(strings.listView).assertIsSelected()
+        part(strings.mapView).performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf("map"), views())
+    }
+
+    @Test
     public fun anOlderPageKeepsTheTwoParts() {
         show(has3D = true, hasList = false) { this }
 
@@ -177,12 +204,14 @@ public class PickerListViewTest {
         scenario: PickerEvidenceScenario = PickerEvidenceScenario.SectionFocus,
         mode: EventMode? = null,
         fontScale: Float = 1f,
+        options: SeatLayerPickerOptions = SeatLayerPickerOptions(),
         edit: SeatLayerPickerMapState.() -> SeatLayerPickerMapState,
     ) {
         composeRule.showWholePicker(
             pickerEvidenceScope(
                 scenario = scenario,
                 themeMode = SeatLayerPickerThemeMode.Light,
+                options = options,
                 presentationOverride = SeatLayerPickerPresentationState(),
                 extraCapabilities = if (hasList) listOf("seat-list-v1") else emptyList(),
                 answer = { command, payload ->

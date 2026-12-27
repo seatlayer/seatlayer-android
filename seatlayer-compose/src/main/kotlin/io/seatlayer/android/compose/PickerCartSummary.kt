@@ -84,6 +84,7 @@ internal fun pickerCartSeatLine(
     val shared = lines.map { it.sectionLabel.orEmpty().trim() }.distinct()
         .singleOrNull()
         ?.takeIf { !hasSuite }
+    val tables = lines.map { pickerCartTableName(it, pickerSeatBehind(it, snapshot?.selection.orEmpty()), strings) }
     val rows = lines.map { line ->
         pickerRowLabel(line.rowLabel, line.sectionLabel, pickerSectionCode(snapshot, line.sectionLabel))
     }
@@ -102,9 +103,10 @@ internal fun pickerCartSeatLine(
     val places = lines.mapIndexed { index, line ->
         val suite = pickerSuiteBehind(line, snapshot)
         if (suite != null) return@mapIndexed suite.name
-        val place = listOf(rows[index], numbers[index]).filter(String::isNotEmpty).joinToString("-")
-            .ifEmpty { line.displayLabel?.trim().orEmpty() }
-            .ifEmpty { line.label.trim() }
+        val place = tables[index]
+            ?: listOf(rows[index], numbers[index]).filter(String::isNotEmpty).joinToString("-")
+                .ifEmpty { line.displayLabel?.trim().orEmpty() }
+                .ifEmpty { line.label.trim() }
         listOf(line.sectionLabel.orEmpty().trim().takeIf { shared == null }.orEmpty(), place)
             .filter(String::isNotEmpty)
             .joinToString(" ")
