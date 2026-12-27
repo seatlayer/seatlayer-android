@@ -6,6 +6,8 @@ The picker looks and works as in 0.9, and from here on an update of 1.x builds w
 change in your app: [what 1.x promises](README.md#what-1x-promises). Some apps have a few
 lines to change: [moving from 0.x to 1.0](docs/migration-1.0.md).
 
+**The map: 1.7.19 to 1.8.0**
+
 **Changed**
 
 - **The callbacks say as much as those of the other SDKs.** `onContinue` brings the
@@ -33,6 +35,13 @@ lines to change: [moving from 0.x to 1.0](docs/migration-1.0.md).
   after the X opened the 3D view of a seat that was left.
 - **The view from a seat in 3D looks at the part above the card.** What the buyer wants to
   see stood behind it.
+- **A press on a section shows no seat's name first.** The name of the seat under the
+  finger stood there for a moment.
+- **A turned tablet keeps the seat of an open card in sight.**
+- **The whole venue stays in the 3D picture** when the buyer presses a stand, a price or a
+  ticket.
+- **A Season or a run on a phone:** the number of tickets in the cart is never cut, and a
+  long date fits on its button.
 
 ## 0.9.0
 

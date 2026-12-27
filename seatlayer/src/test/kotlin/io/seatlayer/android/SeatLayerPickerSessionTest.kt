@@ -469,7 +469,7 @@ class SeatLayerPickerSessionTest {
         capabilities: List<String> = emptyList(),
     ): JsonObject = JsonObject(
         mapOf(
-            "bundle" to JsonPrimitive("1.7.19"),
+            "bundle" to JsonPrimitive("1.8.0"),
             "protocol" to holder.bridgeProfile.protocolRange.toJson(),
             "capabilities" to JsonArray(
                 (holder.bridgeProfile.requiredCapabilities + capabilities).map(::JsonPrimitive),
