@@ -111,6 +111,7 @@ const MORE_STRINGS = Object.freeze([
   'salesCloseHeldOne',
   'salesCloseHeldOther',
   'salesCloseSwitch',
+  'salesCloseTap',
   'salesCloseTitle',
   'salesCloseVenue',
   'salesNotOpenCopy',

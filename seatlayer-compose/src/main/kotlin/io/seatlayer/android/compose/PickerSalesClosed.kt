@@ -25,6 +25,8 @@ internal data class PickerSalesClosedWords(
     val button: String,
     /** Said once, when the sale closes while the picker is open. */
     val toast: String,
+    /** Said about a press that is given back. The sale may have closed long before it. */
+    val press: String = toast,
 )
 
 /** Reads the reason from the event. [held] is the number of tickets the buyer holds. */
@@ -50,6 +52,7 @@ internal fun pickerSalesClosedWords(
         pill = strings.salesClosedPill,
         button = strings.salesClosedCta,
         toast = strings.salesCloseSwitch,
+        press = strings.salesCloseTap,
     )
     EVENT_ENDED -> PickerSalesClosedWords(
         title = strings.eventEndedTitle,

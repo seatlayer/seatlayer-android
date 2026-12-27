@@ -246,7 +246,7 @@ private fun pickerRefusedPressWords(
     snapshot: SeatLayerPickerSnapshot?,
     strings: SeatLayerPickerStrings,
 ): String? = when (press) {
-    SeatLayerPickerRefusedPress.SalesClosed -> pickerSalesClosedWords(snapshot, strings).toast
+    SeatLayerPickerRefusedPress.SalesClosed -> pickerSalesClosedWords(snapshot, strings).press
     SeatLayerPickerRefusedPress.SoldOut -> strings.soldOutTitle
     else -> null
 }

@@ -2897,6 +2897,10 @@ opened yet is never said to have ended.
 | `ended` | `eventEndedTitle` | none, the date line says when | the title | `salesClosedCta` | `eventEndedToast` |
 | absent, or a value not known | `salesClosed` | `salesClosedCopy` | `salesClosedPill` | `salesClosedCta` | `salesClosedToast` |
 
+A press on a seat, a table or an area is given back while sales are closed, and the
+toast says why. With `paused` and `live` that is `salesCloseTap`: sales may have
+closed long before the press.
+
 Seats held before online sales closed can still be paid for, so the button stays
 in use for them. After the event has ended it does not.
 
