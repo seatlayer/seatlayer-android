@@ -38,14 +38,12 @@ import kotlinx.coroutines.withContext
  * `controller.setSelectionFocus(seat.id, count = 1)`. [SeatLayerPickerOptions.seatCard]
  * says what the card shows.
  *
- * [compact] is retained for source compatibility; nothing reads it. Give [asksForGuests]
- * as false where a dialog of your own asks how many come to a table.
+ * Give [asksForGuests] as false where a dialog of your own asks how many come to a table.
  */
 @Composable
 public fun SeatLayerConfirmCard(
     modifier: Modifier = Modifier,
     style: SeatLayerPickerPartStyle? = null,
-    @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
     asksForGuests: Boolean = true,
 ) {
     CandidateSeatCard(modifier, style, wide = false, asksForGuests)

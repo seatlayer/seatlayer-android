@@ -2555,10 +2555,6 @@ public final class io.seatlayer.android.SeatLayerPickerBehavior {
     descriptor: ()Ljava/lang/Integer;
   public final boolean getEnableList();
     descriptor: ()Z
-  public final boolean getEnableVenue3D();
-    descriptor: ()Z
-  public static void getEnableVenue3D$annotations();
-    descriptor: ()V
   public final boolean component1();
     descriptor: ()Z
   public final boolean component2();
@@ -3175,8 +3171,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object removeObject(java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public final java.lang.Object removeCartLine(java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
-    descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setTableQuantity(java.lang.String, int, java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/lang/String;ILjava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static java.lang.Object setTableQuantity$default(io.seatlayer.android.SeatLayerPickerController, java.lang.String, int, java.lang.Integer, kotlin.coroutines.Continuation, int, java.lang.Object);
@@ -3202,8 +3196,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
   public final java.lang.Object setAccessibilityFilter(java.util.List<java.lang.String>, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setLimitedViewHidden(boolean, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
-    descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public final java.lang.Object setLimitedViewFilter(boolean, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object focusAccessibilityFilter(java.util.List<java.lang.String>, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3251,8 +3243,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object set3DNavigationMode(java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public final java.lang.Object setVenue3DNavigationMode(java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
-    descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object zoomIn(kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object zoomOut(kotlin.coroutines.Continuation<? super kotlin.Unit>);
@@ -3265,8 +3255,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;Lio/seatlayer/android/SeatLayerPickerMapTheme;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
   public final java.lang.Object setMapInteractionEnabled(boolean, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public final java.lang.Object setInteractionEnabled(boolean, kotlin.coroutines.Continuation<? super kotlin.Unit>);
-    descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setScreenReaderEnabled(boolean, kotlin.coroutines.Continuation<? super kotlin.Unit>);
     descriptor: (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object setViewportInsets(io.seatlayer.android.SeatLayerPickerViewportInsets, kotlin.coroutines.Continuation<? super kotlin.Unit>);
@@ -3274,10 +3262,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
   public final java.lang.Object setGeneralAdmissionQuantity(java.lang.String, int, java.lang.String, java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/lang/String;ILjava/lang/String;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public static java.lang.Object setGeneralAdmissionQuantity$default(io.seatlayer.android.SeatLayerPickerController, java.lang.String, int, java.lang.String, java.lang.Integer, kotlin.coroutines.Continuation, int, java.lang.Object);
-    descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;ILjava/lang/String;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-  public final java.lang.Object holdGeneralAdmission(java.lang.String, int, java.lang.String, java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
-    descriptor: (Ljava/lang/String;ILjava/lang/String;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public static java.lang.Object holdGeneralAdmission$default(io.seatlayer.android.SeatLayerPickerController, java.lang.String, int, java.lang.String, java.lang.Integer, kotlin.coroutines.Continuation, int, java.lang.Object);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerController;Ljava/lang/String;ILjava/lang/String;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
   public final java.lang.Object holdSelection(java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3297,8 +3281,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object rejectCheckoutHandoff(io.seatlayer.android.SeatLayerPickerCheckoutHandoff, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerCheckoutHandoff;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-  public final java.lang.Object rejectHandoff(java.lang.String, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerSnapshot>);
-    descriptor: (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object joinLine(kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
   public final java.lang.Object checkout(java.lang.Integer, kotlin.coroutines.Continuation<? super io.seatlayer.android.SeatLayerPickerCheckoutHandoff>);
@@ -3320,8 +3302,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
   public final void confirmPendingTable();
     descriptor: ()V
   public final void setCartSheetExpanded(boolean);
-    descriptor: (Z)V
-  public final void setCartExpanded(boolean);
     descriptor: (Z)V
   public final void setCartSheetDetent(io.seatlayer.android.SeatLayerPickerSheetDetent);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerSheetDetent;)V
@@ -3356,8 +3336,6 @@ public final class io.seatlayer.android.SeatLayerPickerController {
   public final void retry();
     descriptor: ()V
   public final void dismissError();
-    descriptor: ()V
-  public final void dismissActionError();
     descriptor: ()V
   public final java.lang.Object removeWithUndo(io.seatlayer.android.SeatLayerPickerCartLine, kotlin.coroutines.Continuation<? super java.lang.Boolean>);
     descriptor: (Lio/seatlayer/android/SeatLayerPickerCartLine;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -4289,10 +4267,6 @@ public final class io.seatlayer.android.SeatLayerPickerPresentationState {
     descriptor: ()Ljava/lang/String;
   public final io.seatlayer.android.SeatLayerPickerSuiteRequest getSuiteRequest();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerSuiteRequest;
-  public final io.seatlayer.android.SeatLayerPickerSelectedSeat getPendingSeat();
-    descriptor: ()Lio/seatlayer/android/SeatLayerPickerSelectedSeat;
-  public static void getPendingSeat$annotations();
-    descriptor: ()V
   public final io.seatlayer.android.SeatLayerPickerSelectedSeat getSeatAwaitingRemoval();
     descriptor: ()Lio/seatlayer/android/SeatLayerPickerSelectedSeat;
   public final io.seatlayer.android.SeatLayerPickerSheetDetent getSheetDetent();

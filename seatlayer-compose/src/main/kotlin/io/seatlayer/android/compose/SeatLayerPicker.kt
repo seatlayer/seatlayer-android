@@ -250,7 +250,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             builders = builders,
                             onClose = callbacks.onClose,
                             coroutineScope = coroutineScope,
-                            compact = false,
                         )
                     }
                 }
@@ -320,7 +319,6 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                             builders = builders,
                             onClose = callbacks.onClose,
                             coroutineScope = coroutineScope,
-                            compact = true,
                         )
                     }
                 }
@@ -389,7 +387,7 @@ internal fun SeatLayerPickerScope.SeatLayerReadyMadePicker(
                                     // A card stands over it, and it waits for the answer.
                                     .pickerHiddenFromAccessibility(cardOverMap && !panorama),
                             ) {
-                                PickerCart(builders, compact = true)
+                                PickerCart(builders)
                             }
                         }
                     },

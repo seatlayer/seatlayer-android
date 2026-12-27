@@ -206,9 +206,7 @@ In 3D both widths have the level button, and it lists the zones too. See
 Your own `floorStrip` builder is drawn on every width, and the level button stays
 on the map with it.
 
-The picker draws no "Powered by SeatLayer" line, on any plan. `showAttribution`
-and `SeatLayerPickerAttribution` are kept so that your app still builds, and do
-nothing.
+The picker draws no "Powered by SeatLayer" line, on any plan.
 
 | `SeatLayerPickerCallbacks` | Delivered value |
 | --- | --- |

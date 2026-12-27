@@ -106,7 +106,7 @@ public fun CustomPickerExample(
                 .background(resolvedPickerTheme.background)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            SeatLayerPickerHeader(onClose, compact = true)
+            SeatLayerPickerHeader(onClose)
             Box(Modifier.weight(1f)) {
                 // It loads again by itself on `controller.retry()`.
                 SeatLayerPickerMap(Modifier.fillMaxSize())
@@ -154,10 +154,7 @@ public fun CustomPickerExample(
                                 .background(resolvedPickerTheme.background.copy(alpha = 0.64f)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            SeatLayerConfirmCard(
-                                Modifier.padding(horizontal = 15.dp),
-                                compact = true,
-                            )
+                            SeatLayerConfirmCard(Modifier.padding(horizontal = 15.dp))
                         }
                     }
                 }
@@ -178,8 +175,6 @@ public fun CustomPickerExample(
             }
             if (state.isReady && !soldOut) {
                 SeatLayerPickerCartSheet(
-                    compact = true,
-                    cartList = { SeatLayerPickerCartList(compact = true) },
                     checkoutBar = { SeatLayerBookButton(Modifier.padding(12.dp)) },
                 )
             }

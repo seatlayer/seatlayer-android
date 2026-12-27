@@ -54,7 +54,3 @@ internal fun SeatLayerPickerScope.pickerMoney(amount: Double, currency: String):
     } else {
         moneyFormatter.format(amount, currency)
     }
-
-/** The name this formatter had before the four SDKs agreed on one. */
-@Deprecated("Renamed to SeatLayerMoneyFormatter.", ReplaceWith("SeatLayerMoneyFormatter"))
-public typealias SeatLayerPickerMoneyFormatter = SeatLayerMoneyFormatter

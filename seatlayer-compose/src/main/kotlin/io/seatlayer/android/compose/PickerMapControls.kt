@@ -55,23 +55,6 @@ public fun SeatLayerPickerMapControls(
     }
 }
 
-/** How the standalone control stack was arranged before the map anchors. */
-public enum class SeatLayerPickerMapControlsLayout { Vertical, Horizontal }
-
-@Deprecated(
-    "The map controls now take the map's own anchor regions.",
-    ReplaceWith("SeatLayerPickerMapControls(modifier)"),
-)
-@Composable
-public fun SeatLayerPickerMapControls(
-    modifier: Modifier = Modifier,
-    layout: SeatLayerPickerMapControlsLayout,
-) {
-    @Suppress("UNUSED_EXPRESSION")
-    layout
-    SeatLayerPickerMapControls(modifier = modifier, compact = false)
-}
-
 /** Where a disc may start under the Map/3D control, from the map's top. */
 internal val PICKER_UNDER_VIEW_MODE: Dp = (
     SeatLayerSizeTokens.MAP_ANCHOR_INSET +
@@ -335,15 +318,10 @@ public fun SeatLayerPickerOverviewButton(modifier: Modifier = Modifier) {
  *
  * Among the seats or at the zoom ceiling it has nothing to do: it fades and
  * keeps its place, so the column above it never moves under a reaching thumb.
- * [keepsSlotWhenRetired] stays for apps that already pass it; the button keeps
- * its place either way. Over a 3D scene that names its places it is always
- * live: the scene has no rungs.
+ * Over a 3D scene that names its places it is always live: the scene has no rungs.
  */
 @Composable
-public fun SeatLayerPickerZoomInButton(
-    modifier: Modifier = Modifier,
-    @Suppress("UNUSED_PARAMETER") keepsSlotWhenRetired: Boolean = true,
-) {
+public fun SeatLayerPickerZoomInButton(modifier: Modifier = Modifier) {
     val scope = LocalSeatLayerPickerScope.current
     val map = scope.state.snapshot?.map
     val coroutineScope = rememberCoroutineScope()

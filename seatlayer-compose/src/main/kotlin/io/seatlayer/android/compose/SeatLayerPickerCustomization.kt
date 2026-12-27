@@ -89,9 +89,6 @@ public data class SeatLayerPickerChromeOptions(
     val showVenue3DChrome: Boolean = true,
     val showSeatViewChrome: Boolean = true,
     val showHoldPill: Boolean = true,
-    // Kept so an app that sets it still builds. The picker draws no SeatLayer
-    // credit, whatever this says.
-    val showAttribution: Boolean = true,
     /** The strip of levels at the top of a phone's map, in place of the level button. */
     val showFloorStripOnPhone: Boolean = false,
     /**
@@ -100,51 +97,6 @@ public data class SeatLayerPickerChromeOptions(
      */
     val showSectionNavigator: Boolean = false,
 ) {
-    @Deprecated("Renamed to showHeader.", ReplaceWith("showHeader"))
-    val header: Boolean get() = showHeader
-
-    @Deprecated("Renamed to showPriceRail.", ReplaceWith("showPriceRail"))
-    val priceLegend: Boolean get() = showPriceRail
-
-    @Deprecated("Renamed to showFloorSelector.", ReplaceWith("showFloorSelector"))
-    val floorSelector: Boolean get() = showFloorSelector
-
-    @Deprecated("Renamed to showFloorStrip.", ReplaceWith("showFloorStrip"))
-    val floorStrip: Boolean get() = showFloorStrip
-
-    @Deprecated("Renamed to showMapControls.", ReplaceWith("showMapControls"))
-    val mapControls: Boolean get() = showMapControls
-
-    @Deprecated("Renamed to showOverviewControl.", ReplaceWith("showOverviewControl"))
-    val overview: Boolean get() = overviewControlFor(phone = false)
-
-    @Deprecated("Renamed to showZoomControls.", ReplaceWith("showZoomControls"))
-    val zoom: Boolean get() = zoomControlsFor(phone = false)
-
-    @Deprecated("Renamed to showColorblindControl.", ReplaceWith("showColorblindControl"))
-    val colorblind: Boolean get() = colorblindControlFor(phone = false)
-
-    @Deprecated("Renamed to showViewModeControl.", ReplaceWith("showViewModeControl"))
-    val map3D: Boolean get() = showViewModeControl
-
-    @Deprecated(
-        "Renamed to showAccessibilityControl.",
-        ReplaceWith("showAccessibilityControl"),
-    )
-    val accessibility: Boolean get() = showAccessibilityControl
-
-    @Deprecated("Renamed to showTicketPanel.", ReplaceWith("showTicketPanel"))
-    val cartSheet: Boolean get() = showTicketPanel
-
-    @Deprecated("Renamed to showConfirmCard.", ReplaceWith("showConfirmCard"))
-    val confirmCard: Boolean get() = showConfirmCard
-
-    @Deprecated("Renamed to showHoldPill.", ReplaceWith("showHoldPill"))
-    val holdCountdown: Boolean get() = showHoldPill
-
-    @Deprecated("Renamed to showAttribution.", ReplaceWith("showAttribution"))
-    val attribution: Boolean get() = showAttribution
-
     /**
      * Whether the strip of levels is drawn at this width.
      *
@@ -176,23 +128,6 @@ public data class SeatLayerPickerChromeOptions(
      * rest of the display choices are, rather than alone in a map corner.
      */
     public fun colorblindControlFor(phone: Boolean): Boolean = showColorblindControl ?: !phone
-
-    /**
-     * The dock bar moved to [SeatLayerPickerOptions.showDockBar] and is off by
-     * default on every width: the section it named is already on the map.
-     */
-    @Deprecated(
-        "Moved to SeatLayerPickerOptions.showDockBar, default off.",
-        ReplaceWith("SeatLayerPickerOptions().showDockBar"),
-    )
-    val dock: Boolean get() = false
-
-    /**
-     * The zoom-to-fit control is retired: the whole-venue control does the same
-     * thing without going stale under a pinch.
-     */
-    @Deprecated("Retired; use the whole-venue control.", ReplaceWith("showOverviewControl"))
-    val fit: Boolean get() = false
 }
 
 @Immutable
@@ -318,11 +253,7 @@ public data class SeatLayerPickerOptions(
      */
     val enableList: Boolean = true,
 ) {
-    @Deprecated("Renamed to enable3D.", ReplaceWith("enable3D"))
-    val enableVenue3D: Boolean get() = enable3D
-
-    @Deprecated("Renamed to holdTtl, which takes a Duration.", ReplaceWith("holdTtl"))
-    val holdTtlMillis: Int? get() = holdTtl?.inWholeMilliseconds?.toInt()
+    internal val holdTtlMillis: Int? get() = holdTtl?.inWholeMilliseconds?.toInt()
 
     /** Resolves [suiteRequests] for the ready-made picker, or for a layout of your own. */
     public fun suiteRequestsFor(readyMadeLayout: Boolean): Boolean =

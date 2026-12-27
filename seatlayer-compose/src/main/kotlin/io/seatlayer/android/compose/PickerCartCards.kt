@@ -75,8 +75,6 @@ import kotlin.math.roundToInt
 @Composable
 public fun SeatLayerPickerCartList(
     modifier: Modifier = Modifier,
-    /** Retained for source compatibility: there is one design of the cards. */
-    @Suppress("UNUSED_PARAMETER") compact: Boolean = false,
     /**
      * Puts "Change" on a table that a party of another size could have. It raises
      * [SeatLayerConfirmCard] about that table, so it is for a layout that has the card.

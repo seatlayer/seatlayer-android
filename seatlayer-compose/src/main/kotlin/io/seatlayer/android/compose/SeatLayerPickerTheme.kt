@@ -49,15 +49,6 @@ public data class SeatLayerPickerTheme(
      */
     val logo: (@Composable () -> Unit)? = null,
 ) {
-    @Deprecated("Renamed to text.", ReplaceWith("text"))
-    val onSurface: Color get() = text
-
-    @Deprecated("Renamed to mutedText.", ReplaceWith("mutedText"))
-    val muted: Color get() = mutedText
-
-    @Deprecated("Renamed to radius.", ReplaceWith("radius"))
-    val cornerRadius: Dp get() = radius
-
     public companion object {
         public fun light(): SeatLayerPickerTheme = SeatLayerPickerTheme(
             background = Color(SeatLayerLightTokens.BACKGROUND),

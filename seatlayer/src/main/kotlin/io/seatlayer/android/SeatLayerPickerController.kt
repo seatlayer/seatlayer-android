@@ -183,10 +183,6 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun removeObject(label: String): SeatLayerPickerSnapshot? =
         performRemoveObject(label)
 
-    @Deprecated("Renamed to removeObject.", ReplaceWith("removeObject(label)"))
-    public suspend fun removeCartLine(label: String): SeatLayerPickerSnapshot? =
-        removeObject(label)
-
     public suspend fun setTableQuantity(
         label: String,
         quantity: Int,
@@ -251,13 +247,6 @@ public class SeatLayerPickerController internal constructor(
     /** Hides seats the chart marks as limited-view. */
     public suspend fun setLimitedViewHidden(hidden: Boolean): SeatLayerPickerSnapshot? =
         performSetLimitedViewHidden(hidden)
-
-    @Deprecated(
-        "Renamed to setLimitedViewHidden.",
-        ReplaceWith("setLimitedViewHidden(enabled)"),
-    )
-    public suspend fun setLimitedViewFilter(enabled: Boolean): SeatLayerPickerSnapshot? =
-        setLimitedViewHidden(enabled)
 
     /**
      * Flies the map to the spaces the accommodation filter matches.
@@ -368,13 +357,6 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun set3DNavigationMode(mode: String): SeatLayerPickerSnapshot? =
         performSet3DNavigationMode(mode)
 
-    @Deprecated(
-        "Renamed to set3DNavigationMode.",
-        ReplaceWith("set3DNavigationMode(mode)"),
-    )
-    public suspend fun setVenue3DNavigationMode(mode: String): SeatLayerPickerSnapshot? =
-        set3DNavigationMode(mode)
-
     public suspend fun zoomIn() {
         mutation("picker.zoomIn")
     }
@@ -404,13 +386,6 @@ public class SeatLayerPickerController internal constructor(
             jsonObject("enabled" to JsonPrimitive(enabled)),
         )
     }
-
-    @Deprecated(
-        "Renamed to setMapInteractionEnabled.",
-        ReplaceWith("setMapInteractionEnabled(enabled)"),
-    )
-    public suspend fun setInteractionEnabled(enabled: Boolean): Unit =
-        setMapInteractionEnabled(enabled)
 
     /**
      * Tells the page that TalkBack is on, or off again.
@@ -442,18 +417,6 @@ public class SeatLayerPickerController internal constructor(
     ): SeatLayerPickerSnapshot? =
         performSetGeneralAdmissionQuantity(areaId, quantity, tierId, ttlMillis)
 
-    @Deprecated(
-        "Renamed to setGeneralAdmissionQuantity.",
-        ReplaceWith("setGeneralAdmissionQuantity(areaId, quantity, tierId, ttlMillis)"),
-    )
-    public suspend fun holdGeneralAdmission(
-        areaId: String,
-        quantity: Int,
-        tierId: String? = null,
-        ttlMillis: Int? = null,
-    ): SeatLayerPickerSnapshot? =
-        setGeneralAdmissionQuantity(areaId, quantity, tierId, ttlMillis)
-
     public suspend fun holdSelection(ttlMillis: Int? = null): SeatLayerPickerSnapshot? =
         performHoldSelection(ttlMillis)
 
@@ -478,13 +441,6 @@ public class SeatLayerPickerController internal constructor(
     public suspend fun rejectCheckoutHandoff(
         handoff: SeatLayerPickerCheckoutHandoff,
     ): SeatLayerPickerSnapshot? = performRejectHandoff(handoff.holdId)
-
-    @Deprecated(
-        "Take the handoff itself: rejectCheckoutHandoff(handoff).",
-        ReplaceWith("rejectCheckoutHandoff(handoff)"),
-    )
-    public suspend fun rejectHandoff(holdId: String): SeatLayerPickerSnapshot? =
-        performRejectHandoff(holdId)
 
     /**
      * Joins the event's waiting line, where its button offers to
@@ -548,12 +504,6 @@ public class SeatLayerPickerController internal constructor(
 
     public fun setCartSheetExpanded(expanded: Boolean): Unit =
         presentationCoordinator.setCartSheetExpanded(expanded)
-
-    @Deprecated(
-        "Renamed to setCartSheetExpanded.",
-        ReplaceWith("setCartSheetExpanded(expanded)"),
-    )
-    public fun setCartExpanded(expanded: Boolean): Unit = setCartSheetExpanded(expanded)
 
     /** Opens the sheet to a named detent rather than to a boolean. */
     public fun setCartSheetDetent(detent: SeatLayerPickerSheetDetent): Unit =
@@ -627,9 +577,6 @@ public class SeatLayerPickerController internal constructor(
     public fun retry(): Unit = stateHolder.requestReload()
 
     public fun dismissError(): Unit = presentationCoordinator.dismissError()
-
-    @Deprecated("Renamed to dismissError.", ReplaceWith("dismissError()"))
-    public fun dismissActionError(): Unit = dismissError()
 
     /** Removes one authoritative cart line and opens a session-scoped undo window. */
     public suspend fun removeWithUndo(line: SeatLayerPickerCartLine): Boolean =
