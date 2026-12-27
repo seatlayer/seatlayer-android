@@ -112,10 +112,12 @@ public class PickerSeatCardLayerTest {
     }
 
     @Test
-    public fun theSceneIsNotToldOfTheCardWhileTheBuyerLooksFromASeat() {
+    public fun theViewFromASeatHearsWhatTheCardCovers() {
         open(inScene = true, lookingFrom = "d3")
 
-        assertTrue(sent.none { it.first == "picker.frameSeat" })
+        val framed = sent.last { it.first == "picker.frameSeat" }.second as JsonObject
+        assertEquals(JsonPrimitive("d3"), framed["seatId"])
+        assertTrue((framed["covered"] as JsonPrimitive).double > 0)
     }
 
     /** One press goes back to the venue, and the card stays with its seat. */
